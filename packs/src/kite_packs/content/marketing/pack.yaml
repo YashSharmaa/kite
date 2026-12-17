@@ -1,0 +1,39 @@
+kind: Pack
+metadata: {name: marketing, title: Marketing and consent}
+spec:
+  title: Marketing and consent
+  summary: 'For those who speak to customers: campaigns, messages, what people agreed to and what came of it. Consent comes first in everything here.'
+  version: 1.0.0
+  released: 2026-12-17
+  kind: function
+  needs: [{pack: common, versions: '>=1.0,<2'}]
+  kite_min: 0.1.0
+  systems: [Salesforce, Adobe Experience Platform]
+  classes: [personal]
+  sources:
+    - id: schema-org
+      name: schema.org
+      licence: CC-BY-SA-3.0
+      url: https://schema.org/docs/terms.html
+      read_on: 2026-12-17
+      taken: Only the addresses of its types, as links. None of its texts, since its licence asks that whoever changes them shares alike
+    - id: dpv
+      name: W3C Data Privacy Vocabulary
+      version: '2.2'
+      licence: W3C Software and Document License (2023)
+      url: https://w3id.org/dpv
+      read_on: 2026-12-17
+      taken: Addresses of its purposes and of the states of consent, as links
+    - id: cfr-64-1200
+      name: Calls and texts, 47 CFR 64.1200
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-47/chapter-I/subchapter-B/part-64/subpart-L/section-64.1200
+      read_on: 2026-12-17
+      taken: That a withdrawn consent takes effect within ten business days
+  not_taken:
+    - {name: IAB audience and content taxonomies, why: Not looked into for this version, instead: A customer who uses them loads them as a taxonomy of its own}
+    - {name: Benchmarks for opens and clicks, why: They belong to those who publish them, instead: A number is compared with the customer's own past}
+    - {name: The descriptions of schema.org, why: Their licence (CC BY-SA 3.0) puts a duty on whoever passes on a changed version, instead: 'The descriptions here are our own, and the link leads to theirs'}
+  unproven:
+    - The signal "Somebody gets too many messages" and the action "Stop messages to a person" are drafts. Nobody has seen them work on real tables yet. They do nothing until somebody here has named the source and the system, tried them and put them into force.

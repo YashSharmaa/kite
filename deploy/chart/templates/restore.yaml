@@ -1,0 +1,145 @@
+{{- define "kite.ownerJob" -}}
+{{- $root := .root }}
+{{- if $root.Values.network.policies }}
+# Its own way out: the rules of what runs now do not know the places that Kite moves to. `operate.py` takes it away.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "kite.name" $root }}-{{ .name }}-job
+  labels: {{- include "kite.labels" $root | nindent 4 }}
+spec:
+  podSelector: {matchLabels: {batch.kubernetes.io/job-name: {{ include "kite.name" $root }}-{{ .name }}}}
+  {{- include "kite.wayOut" (dict "root" $root "part" (.part | default "prepare")) | nindent 2 }}
+---
+{{- end }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kite.name" $root }}-{{ .name }}
+  labels: {{- include "kite.labels" $root | nindent 4 }}
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {{- include "kite.labels" $root | nindent 8 }}
+        app.kubernetes.io/component: prepare
+        {{- with $root.Values.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kite.account" $root }}{{ if not .part }}-prepare{{ end }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "kite.podSecurity" $root | nindent 8 }}
+      {{- include "kite.placement" $root | nindent 6 }}
+{{- end }}
+{{- $v := .Values }}
+{{- $trial := $v.database.trial.enabled }}
+{{- $name := include "kite.name" . }}
+{{- if $v.restore.enabled }}
+# Rendered on its own by `operate.py restore`, never part of an installation.
+{{- if $trial }}
+{{- range $claim, $size := dict (printf "data-%s-database-0" $name) $v.database.trial.size $name $v.storage.size }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $claim }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep, meta.helm.sh/release-name: {{ $.Release.Name }}, meta.helm.sh/release-namespace: {{ $.Release.Namespace }}}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with $v.storage.className }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources: {requests: {storage: {{ $size }}}}
+{{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "kite.account" . }}-prepare
+automountServiceAccountToken: false
+{{- end }}
+---
+{{ include "kite.ownerJob" (dict "root" . "name" "restore") }}
+      containers:
+        - name: restore
+          image: {{ ternary (include "kite.databaseImage" .) (include "kite.image" .) (not (empty (include "kite.copies" .))) }}
+          command: [/opt/python/bin/python3, -m, kite_adapters.state.backup, restore]
+          args: {{ concat (ternary (list "--data" "/data/db") list $trial) (ternary (list "--at" $v.restore.at) list (not (empty $v.restore.at))) | toJson }}
+          env: {{- include "kite.env" (dict "root" . "more" (include "kite.backupSettings" . | fromYaml)) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" . | nindent 12 }}
+          resources: {requests: {cpu: 500m, memory: 2Gi}, limits: {memory: 2Gi}}
+          volumeMounts: {{- include "kite.backupMounts" . | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+            {{- if $trial }}
+            - {name: database, mountPath: /data}
+            {{- end }}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+        {{- include "kite.backupVolumes" . | nindent 8 }}
+        {{- if $trial }}
+        - {name: database, persistentVolumeClaim: {claimName: data-{{ $name }}-database-0}}
+        {{- end }}
+        - {{ include "kite.lake" . }}
+{{- end }}
+{{- range $what, $on := dict "cut" $v.move.from "tables" $v.move.to }}
+{{- if $on }}
+# Rendered on their own by `operate.py move`: the last moment of the old catalog, then its tables in the new one.
+---
+{{ include "kite.ownerJob" (dict "root" $ "name" $what) }}
+      {{- if eq $what "tables" }}
+      initContainers:
+      {{- else }}
+      containers:
+      {{- end }}
+        - name: {{ $what }}
+          image: {{ include "kite.image" $ }}
+          command: [/opt/python/bin/python3, -m, kite_adapters.state.backup, {{ $what }}]
+          env: {{- include "kite.env" (dict "root" $ "more" (include "kite.backupSettings" $ | fromYaml)) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" $ | nindent 12 }}
+          resources: {requests: {cpu: 500m, memory: 2Gi}, limits: {memory: 2Gi}}
+          volumeMounts: {{- include "kite.mounts" $ | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+      {{- if eq $what "tables" }}
+      containers:
+        - {{- include "kite.agree" $ | nindent 10 }}
+            - {name: data, mountPath: /var/lib/kite}
+      {{- end }}
+      volumes: {{- include "kite.volumes" $ | nindent 8 }}
+        - {{ include "kite.lake" $ }}
+{{- end }}
+{{- end }}
+{{- if $v.rotate.enabled }}
+# Rendered on its own by `operate.py rotate`: wraps the keys of people's records with the new master key.
+{{ include "kite.ownerJob" (dict "root" . "name" "rotate") }}
+      containers:
+        - name: rotate
+          image: {{ include "kite.image" . }}
+          command: [/opt/python/bin/python3, -m, kite_adapters.state.subjects, rotate]
+          env: {{- include "kite.env" (dict "root" . "more" (include "kite.ownerSettings" . | fromYaml) "owner" true) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" . | nindent 12 }}
+          resources: {requests: {cpu: 500m, memory: 1Gi}, limits: {memory: 1Gi}}
+          volumeMounts: {{- include "kite.mounts" . | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+        - {name: data, emptyDir: {sizeLimit: 1Gi}}
+{{- end }}
+{{- if $v.move.drain }}
+# Rendered on its own by `operate.py move`: Kite's workers alone, as Kite itself, until the local bus is empty.
+---
+{{ include "kite.ownerJob" (dict "root" . "name" "drain" "part" "serve") }}
+      containers:
+        - name: drain
+          image: {{ include "kite.image" . }}
+          command: [/opt/python/bin/python3, /app/drain.py]
+          env: {{- include "kite.env" (dict "root" .) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" . | nindent 12 }}
+          resources: {{- toYaml $v.serve.resources | nindent 12 }}
+          volumeMounts: {{- include "kite.mounts" . | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+            - {name: scratch, mountPath: /var/lib/kite/duckdb}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+        - {name: data, persistentVolumeClaim: {claimName: {{ include "kite.claim" . }}}}
+        - {name: scratch, emptyDir: {sizeLimit: {{ $v.storage.scratch }}}}
+{{- end }}

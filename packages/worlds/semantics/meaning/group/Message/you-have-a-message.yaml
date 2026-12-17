@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: you-have-a-message
+  namespace: group
+  title: You have a message
+  description: Asks the person to sign in to read a message, and says nothing else. It goes in place of one that would
+    give health or money away when the address is all that stands in the way.
+  owners:
+  - steward.billing
+  labels:
+    kite.dev/classes: personal
+    kite.dev/contact: neutral
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.billing
+    at: '2026-12-17T00:00:00Z'
+spec:
+  topics:
+  - health/new-message
+  assumptions:
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - email
+  - mail
+  sender:
+    line: group
+    team: member-services
+  purpose: operations.member-admin
+  languages:
+  - en
+  - es
+  sender_learns: withheld

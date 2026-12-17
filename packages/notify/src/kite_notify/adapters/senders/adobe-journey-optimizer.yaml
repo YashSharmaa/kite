@@ -1,0 +1,30 @@
+# Adobe Journey Optimizer. Its suppression list would stop every message to an address, which is more than is asked, so
+# a campaign is bound to an audience of Adobe Experience Platform that leaves out profiles whose map `kite.held` has
+# "out" for it. Each audience has an entry of its own. `dataflow` is a streaming connection with Data Prep that takes
+# partial updates and maps `person` and `held`. Adobe's documentation does not say whether entries that an update leaves
+# out stay; where they do not, the look at the profile shortly before a message goes finds the missing hold.
+# https://experienceleague.adobe.com/en/docs/experience-platform/data-prep/upserts
+verified: none
+sign_in:
+  path: /ims/token/v3
+  form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}", scope: "{scope}"}
+headers: {x-api-key: "{client_id}", x-gw-ims-org-id: "{organisation}", x-sandbox-name: "{sandbox}"}
+acts:
+  remove: &update
+    method: POST
+    path: "/collection/{connection}"
+    body:
+      header: {flowId: "{dataflow}", imsOrgId: "{organisation}", datasetId: "{dataset}", operations: {data: merge}}
+      body: {person: "{person}", held: {"{list}": out}}
+  restore:
+    <<: *update
+    body:
+      header: {flowId: "{dataflow}", imsOrgId: "{organisation}", datasetId: "{dataset}", operations: {data: merge}}
+      body: {person: "{person}", held: {"{list}": in}}
+check:
+  method: GET
+  path: /data/core/ups/access/entities
+  params: {schema.name: _xdm.context.profile, entityId: "{person}", entityIdNS: "{namespace}", fields: kite.held}
+  find: "{person}.entity.kite.held.{list}"
+  gone: [out]
+  there: ["None", in]

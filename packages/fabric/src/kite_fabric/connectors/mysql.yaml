@@ -1,0 +1,116 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mysql
+  namespace: connectors
+  title: MySQL
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Oracle
+  category: database
+  driver: adbc
+  driver_options:
+    driver: mysql
+    install: run `dbc install mysql` (ADBC Driver Foundry, Apache-2.0) or put its driver manifest on ADBC_DRIVER_PATH
+    auth:
+      # `host` may be a socket, written (/path/to/mysql.sock); `tls` is true, or false on a socket only
+      password: {uri: "mysql://{user}:{password}@{host}/?tls={tls}"}
+      token: {uri: "mysql://{user}@{host}/?tls=true", mysql.auth.oidc.token: "{token}"}
+    session:
+      - SET SESSION TRANSACTION READ ONLY
+      # literals are written for these rules
+      - SET SESSION sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO'
+      - SET SESSION time_zone = '+00:00'
+    timeout: SET SESSION max_execution_time = {ms}
+    types:
+      tinyint: int8
+      smallint: int16
+      mediumint: int32
+      int: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      double: double
+      char: string
+      varchar: string
+      tinytext: string
+      text: string
+      mediumtext: string
+      longtext: string
+      date: date32[day]
+      datetime: timestamp[us]
+      timestamp: timestamp[us, tz=UTC]
+  dialect: mysql
+  ports: [3306]
+  auth:
+    - method: password
+      options: [host, tls, user]
+      secrets: [password]
+    - method: token
+      options: [host, user]
+      secrets: [token]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # DOUBLE stays here: MySQL reads the text 'nan' as zero
+    exact: [arithmetic, date, decimal, integer, text_equality, text_like, text_order, timestamp, timestamptz]
+  introspection:
+    tables: |
+      SELECT table_schema AS namespace, table_name AS name, table_rows AS `rows`, data_length AS bytes,
+             update_time AS updated_at, CASE WHEN table_type = 'VIEW' THEN NULL ELSE table_comment END AS comment,
+             CASE WHEN table_type LIKE '%VIEW' THEN 'view' ELSE 'table' END AS kind
+      FROM information_schema.tables
+      WHERE table_schema NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys')
+      ORDER BY 1, 2
+    # utf8mb4_0900_bin is the only collation that tells all texts apart: the others ignore case or trailing spaces
+    columns: |
+      SELECT column_name AS name,
+             CONCAT(column_type, CASE WHEN collation_name <> 'utf8mb4_0900_bin' THEN CONCAT(' collate ', collation_name)
+                                      ELSE '' END) AS type,
+             is_nullable = 'YES' AS nullable, column_comment AS comment
+      FROM information_schema.columns
+      WHERE table_schema = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    keys: |
+      SELECT u.constraint_name AS `key`, u.column_name AS `column`, u.constraint_name = 'PRIMARY' AS is_primary, 1 AS enforced,
+             u.referenced_table_schema AS target_namespace, u.referenced_table_name AS target_name,
+             u.referenced_column_name AS target_column
+      FROM information_schema.key_column_usage u
+      WHERE u.table_schema = :namespace AND u.table_name = :table
+      ORDER BY u.constraint_name <> 'PRIMARY', u.constraint_name, u.ordinal_position
+    # empty without the privilege SHOW VIEW
+    definition: |
+      SELECT NULLIF(view_definition, '') AS definition FROM information_schema.views
+      WHERE table_schema = :namespace AND table_name = :table
+    bases: |
+      SELECT table_schema AS namespace, table_name AS name FROM information_schema.view_table_usage
+      WHERE view_schema = :namespace AND view_name = :table
+    # totals per normalised statement, with the time of its last run; the server does not keep who ran it
+    history: |
+      SELECT digest AS id, digest_text AS text, NULL AS principal, last_seen AS started_at,
+             avg_timer_wait / 1000000000 AS duration_ms, sum_rows_sent AS `rows`, NULL AS bytes
+      FROM performance_schema.events_statements_summary_by_digest
+      WHERE last_seen >= CAST(:since AS DATETIME(6))
+    # rights to read, at every level that gives them; `mysql.user` can take single databases out of a global right
+    grants: |
+      SELECT CONCAT(g.user, '@', g.host) AS principal, 'user' AS principal_kind, 'SELECT' AS privilege,
+             t.table_schema AS namespace, t.table_name AS name, g.column_name AS `column`
+      FROM information_schema.tables t JOIN (
+        SELECT user, host, '%' AS db, NULL AS table_name, NULL AS column_name, user_attributes AS attributes
+        FROM mysql.user WHERE select_priv = 'Y' AND user NOT LIKE 'mysql.%'
+        UNION ALL SELECT user, host, db, NULL, NULL, NULL FROM mysql.db WHERE select_priv = 'Y'
+        UNION ALL SELECT user, host, REPLACE(REPLACE(db, '_', '\\_'), '%', '\\%'), table_name, NULL, NULL
+        FROM mysql.tables_priv WHERE FIND_IN_SET('Select', table_priv)
+        UNION ALL SELECT user, host, REPLACE(REPLACE(db, '_', '\\_'), '%', '\\%'), table_name, column_name, NULL
+        FROM mysql.columns_priv WHERE FIND_IN_SET('Select', column_priv)
+      ) g ON t.table_schema LIKE g.db AND (g.table_name IS NULL OR g.table_name = t.table_name)
+         AND NOT COALESCE(JSON_CONTAINS(JSON_EXTRACT(g.attributes, '$.Restrictions[*].Database'),
+                                        JSON_QUOTE(t.table_schema)), 0)
+      WHERE t.table_schema NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys')
+    # MySQL has no row or column policies; what a view hides is in the definition of the view
+    policies: SELECT NULL AS principal, '' AS namespace, '' AS name, NULL AS `column`, 'row' AS kind, '' AS expression WHERE FALSE
+    privileges:
+      - SELECT on each database to read
+      - SELECT on performance_schema.* for the query history
+      - SELECT on mysql.user, mysql.db, mysql.tables_priv and mysql.columns_priv for the grants
+  limits: {concurrency: 8}
+  terms: {reference: "https://www.mysql.com/about/legal/licensing/oem/"}

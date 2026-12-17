@@ -1,0 +1,78 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: pathology-report
+  namespace: health
+  description: 'A pathology report on a tissue sample, in versions: a later version may amend receptor results. Whether the
+    treating clinician has discussed it with the patient is part of the record.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:PathologyReport
+  properties:
+  - name: accessionNumber
+    type: String
+    iri: qh:accessionNumber
+  - name: collectedDate
+    type: Date
+    iri: qh:collectedDate
+  - name: reportedTime
+    type: DateTime
+    iri: qh:reportedTime
+  - name: version
+    type: Integer
+    iri: qh:version
+  - name: reportStatus
+    type: String
+    iri: qh:reportStatus
+    annotations:
+      kite.dev/dated: true
+  - name: malignant
+    type: Boolean
+    iri: qh:malignant
+  - name: histology
+    type: String
+    iri: qh:histology
+  - name: specimen
+    type: String
+    iri: qh:specimen
+  - name: estrogenReceptor
+    type: receptor-status
+    iri: qh:estrogenReceptor
+  - name: progesteroneReceptor
+    type: receptor-status
+    iri: qh:progesteroneReceptor
+  - name: her2Status
+    type: receptor-status
+    iri: qh:her2Status
+  - name: diagnosisCode
+    type: String
+    iri: qh:diagnosisCode
+  - name: reportUri
+    type: String
+    iri: qh:reportUri
+  - name: discussedAt
+    type: DateTime
+    iri: qh:discussedAt
+    annotations:
+      kite.dev/dated: true
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: pathologyReports
+  - name: evidenceFor
+    iri: qh:evidenceFor
+    roles:
+    - concept: condition
+    multiplicity: ManyToMany
+    inverse: evidence

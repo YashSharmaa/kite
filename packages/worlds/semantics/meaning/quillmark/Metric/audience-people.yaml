@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: audience-people
+  namespace: quillmark
+  title: People in retargeting audiences
+  owners:
+  - steward.marketing
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.marketing
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508
+spec:
+  name: audience_people
+  display_name: People in retargeting audiences
+  description: How many people who agreed to marketing.advertising are in each audience that compliance approved and that
+    is sent to an advertising network.
+  expression: AGG(memberships.people)
+  datatype: Integer
+  spec:
+    publisher: Quillmark Group Marketing
+    measure: audience-people
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508
+    cites:
+    - '45 CFR 164.508(a)(3): marketing with health information needs written authorization'
+    - 'an audience built from an illness rule, or a look-alike of one, is never approved for marketing'

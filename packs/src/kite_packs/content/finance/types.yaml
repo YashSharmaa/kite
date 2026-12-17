@@ -1,0 +1,75 @@
+kind: ValueType
+metadata: {name: billstatus, namespace: shared, title: State of a supplier invoice, annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/also:
+      open: [received, new, unpaid, outstanding, pending, approved]
+      paid: [settled, closed, cleared]
+      blocked: [on hold, held, disputed]
+      cancelled: [canceled, void, voided, reversed]
+  extends: [String]
+  constraints:
+    - {type: rule, semantics: check, require: 'value IN (''open'', ''paid'', ''blocked'', ''cancelled'')'}
+---
+kind: EntityType
+metadata: {name: supplierinvoice, namespace: shared, title: Supplier invoice, description: What we owe a supplier for goods or services., annotations: {kite.dev/from: schema-org fibo iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso:
+      - {'@id': 'https://spec.edmcouncil.org/fibo/ontology/FND/ProductsAndServices/PaymentsAndSchedules/PaymentObligation'}
+  title_property: number
+  properties:
+    - {name: number, type: String}
+    - {name: invoiceDate, type: Date}
+    - {name: receivedDate, type: Date}
+    - {name: dueDate, type: Date}
+    - {name: approvedDate, type: Date}
+    - {name: paidDate, type: Date, description: 'The day we paid, empty while it is open'}
+    - {name: amount, type: Decimal, annotations: {kite.dev/money: true, kite.dev/same-as: {amount: 'base:purchaseorder/amount', through: order}}}
+    - {name: openAmount, type: Decimal, description: What we still owe, annotations: {kite.dev/money: true}}
+    - {name: discountAmount, type: Decimal, description: What we saved by paying early, annotations: {kite.dev/money: true}}
+    - {name: lateFee, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: difference, type: Decimal, description: 'By how much it differs from the order, empty while nobody has compared them'}
+    - {name: currency, type: String}
+    - {name: status, type: billstatus}
+  relationships:
+    - {name: supplier, roles: [{concept: organization}], multiplicity: ManyToOne, title: Whom we owe}
+    - {name: order, roles: [{concept: purchaseorder}], multiplicity: ManyToOne, title: The order it belongs to}
+---
+kind: EntityType
+metadata: {name: ledgerentry, namespace: shared, title: Entry in the books, description: One line of a posting in the general ledger., annotations: {kite.dev/from: fibo iso-4217}}
+spec:
+  annotations: {kite.dev/holds: [financial], kite.dev/about: things}
+  properties:
+    - {name: documentNumber, type: String, description: The number of the entry that the line belongs to}
+    - {name: company, type: String, description: The company whose books they are}
+    - {name: postingDate, type: Date, description: The day for which it counts}
+    - {name: entryDate, type: Date, description: The day somebody entered it}
+    - {name: account, type: String}
+    - {name: costCenter, type: String}
+    - {name: amount, type: Decimal, description: Without a sign, annotations: {kite.dev/money: true}}
+    - {name: signedAmount, type: Decimal, description: 'Debit above zero, credit below', annotations: {kite.dev/money: true}}
+    - {name: fiscalYear, type: Integer}
+    - {name: fiscalPeriod, type: Integer}
+    - {name: documentType, type: String}
+    - {name: reversed, type: Boolean, description: Whether it was taken back}
+    - {name: intercompany, type: Boolean, description: Whether it is between companies of our own}
+    - {name: currency, type: String}
+---
+kind: EntityType
+metadata: {name: subscription, namespace: shared, title: Subscription, description: What a customer has agreed to pay for again and again., annotations: {kite.dev/from: schema-org iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Offer'}]
+  properties:
+    - {name: annualValue, type: Decimal, description: What it brings in a year, annotations: {kite.dev/money: true}}
+    - {name: startDate, type: Date}
+    - {name: endDate, type: Date}
+    - {name: product, type: String}
+    - {name: region, type: String}
+  relationships:
+    - {name: customer, roles: [{concept: organization}], multiplicity: ManyToOne, title: Who subscribes}

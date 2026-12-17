@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: denial
+  namespace: um
+  description: In utilization management a denial is a decision against a prior authorization.
+  owners:
+  - steward.um
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: denial
+  kind: synonym
+  language: en
+  denotes:
+  - https://quillmark.example/health/concepts#denied-authorization
+  - https://quillmark.example/health#decision

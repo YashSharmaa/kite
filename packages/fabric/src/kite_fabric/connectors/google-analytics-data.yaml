@@ -1,0 +1,77 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: google-analytics-data
+  namespace: connectors
+  title: Google Analytics 4 reports
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Google
+  category: saas
+  driver: rest
+  auth:
+    - {method: key_pair, options: [client_email, property, since], secrets: [private_key]}
+  driver_options:
+    base_url: https://analyticsdata.googleapis.com
+    sign_in:
+      key_pair:
+        url: https://oauth2.googleapis.com/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims:
+            iss: "{client_email}"
+            scope: https://www.googleapis.com/auth/analytics.readonly
+            aud: https://oauth2.googleapis.com/token
+    ping: /v1beta/properties/{property}/metadata
+    problem: $.metadata.dataLossFromOtherRow  # rows were folded into "(other)"
+  endpoints:
+    - &report
+      name: daily  # Google leaves out rows about few people and models people without consent: compare with the export
+      path: /v1beta/properties/{property}:runReport
+      method: POST
+      body:
+        dateRanges: [{startDate: "{from}", endDate: "{to}"}]
+        dimensions: [{name: date}, {name: sessionDefaultChannelGroup}]
+        metrics: [{name: activeUsers}, {name: sessions}, {name: engagedSessions}, {name: eventCount}, {name: totalRevenue}]
+        limit: "{limit}"
+        offset: 0
+      records: $.rows?
+      fields:
+        - {name: day, path: "$.dimensionValues[0].value", type: "date32[day]"}
+        - {name: channel, path: "$.dimensionValues[1].value"}
+        - {name: active_users, path: "$.metricValues[0].value", type: int64}
+        - {name: sessions, path: "$.metricValues[1].value", type: int64}
+        - {name: engaged_sessions, path: "$.metricValues[2].value", type: int64}
+        - {name: events, path: "$.metricValues[3].value", type: int64}
+        - {name: revenue, path: "$.metricValues[4].value", type: double}
+      key: [day, channel]
+      cursor: day
+      settle_s: 86400
+      windows: {field: day, span: 30, restates: 3}
+      pagination: offset
+      next_param: body.offset
+      page_size: 100000
+    - <<: *report
+      name: events
+      body:
+        dateRanges: [{startDate: "{from}", endDate: "{to}"}]
+        dimensions: [{name: date}, {name: eventName}]
+        metrics: [{name: eventCount}, {name: totalUsers}, {name: eventValue}]
+        limit: "{limit}"
+        offset: 0
+      fields:
+        - {name: day, path: "$.dimensionValues[0].value", type: "date32[day]"}
+        - {name: event, path: "$.dimensionValues[1].value"}
+        - {name: count, path: "$.metricValues[0].value", type: int64}
+        - {name: users, path: "$.metricValues[1].value", type: int64}
+        - {name: value, path: "$.metricValues[2].value", type: double}
+      key: [day, event]
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [date, text_equality]
+  introspection:
+    privileges: [Viewer on the property for the service account]
+  limits: {requests_per_second: 5, concurrency: 4}
+  terms: {reference: "https://developers.google.com/terms"}

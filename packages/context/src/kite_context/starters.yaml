@@ -1,0 +1,10 @@
+# What a fresh installation starts with. An active ContextRecipe of the same namespace and name takes the place of one
+# here; a deprecated one switches it off.
+context/general:
+  parts:
+    - {kind: identity}
+    - {kind: state, share: 0.2}
+    - {kind: signal, share: 0.15}
+    - {kind: precedent, share: 0.1, most: 5}
+    - {kind: fact, share: 0.4, most: 300}
+    - {kind: action, share: 0.05, most: 10}

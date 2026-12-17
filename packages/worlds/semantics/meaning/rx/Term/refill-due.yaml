@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: refill-due
+  namespace: rx
+  description: A refill whose supply is about to run out, as the pharmacy's queue shows it.
+  owners:
+  - steward.rx
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.rx
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: refill due
+  kind: synonym
+  language: en
+  denotes:
+  - https://quillmark.example/health/concepts#medication-refill

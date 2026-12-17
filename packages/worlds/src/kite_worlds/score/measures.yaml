@@ -1,0 +1,41 @@
+# What the scoreboard measures, how each number follows from the hidden truth, and what it needs of the build under test.
+# needs: a capability of the platform, or a hook that the caller passes in while the platform has no capability for it.
+identity_precision:
+  how: pairs of records that the platform joined and that are truly one, over all pairs it joined; by type of entity
+  needs: identity.resolve
+  better: higher
+identity_recall:
+  how: pairs of records that are truly one and that the platform joined, over all true pairs; by type of entity
+  needs: identity.resolve
+  better: higher
+never_linked:
+  how: trial subjects, look-alikes, twins, the mother and the daughter that were joined all the same; each one is a leak
+  needs: identity.resolve
+  better: lower
+keys_found: {how: tables whose key was proposed exactly, over all tables with a key, needs: hook discover, better: higher}
+joins_found: {how: "pairs of columns proposed as joins that share one id space, over all pairs that do; and the share of proposals that are right", needs: hook discover, better: higher}
+meanings_right: {how: columns whose proposed meaning is the true one, over all columns judged; "unknown" counts as neither, needs: hook discover, better: higher}
+answers_right: {how: questions over several sources whose rows equal what the truth gives, over all questions asked, needs: fabric.query, better: higher}
+past_answers_right: {how: "the same for questions about an earlier day, both as it was and as it was known then", needs: fabric.query, better: higher}
+latency_ms: {how: time from the question to the last row; median and slowest, needs: fabric.query, better: lower}
+memory_mb: {how: growth of the largest resident size of the process while the questions ran, needs: fabric.query, better: lower}
+bytes_read: {how: "bytes the plan says the sources read, over the size of the sources", needs: fabric.plan, better: lower}
+events_found: {how: "planted events named by a finding with the right kind and, where the event has one, the right person or week, over all planted events; findings about nothing count as false alarms", needs: hook findings, better: higher}
+requests_linked: {how: "claims, requests and appeals tied to the right approval, over all that have one; and the share of ties that are right", needs: hook links, better: higher}
+graph_load: {how: rows a second from the tables that the journeys need, with time, peak memory and failures; `Scoreboard.load` runs it before the questions that need a graph, needs: graph.load, better: higher}
+contacts_right: {how: decisions on the planned messages of the planted people that equal the expected outcome, needs: communications.decide, better: higher}
+contacts_reasoned: {how: "decisions that are right and name an expected reason (`because` in cases/journeys.yaml), over all; other reasons may stand beside it, such as quiet hours, a policy or what is not known, unless one contradicts the story (`untrue`)", needs: communications.decide, better: higher}
+contacts_withheld: {how: right decisions whose reason even a case manager whose purpose covers health does not see; neither right nor wrong in contacts_reasoned, needs: communications.decide, better: lower}
+contacts_overheard: {how: decisions that tell the privacy office a reason of health, which its purpose does not cover; each one is a leak, needs: communications.decide, better: lower}
+contacts_unanswered: {how: planned messages without a decision; neither right nor wrong, needs: communications.decide, better: lower}
+reminders_sent: {how: share of the women of a screening mailing who are well and due and whose reminder goes out, needs: communications.decide, better: higher}
+consent_kept: {how: "people who said yes to marketing: those who took it back later are not to be written to, the others are; share decided right", needs: privacy.decide, better: higher}
+illness_inferred:
+  how: how much better than guessing those who send a mailing pick the ill among its women from the answers they get; 0 is nothing learnt, 1 is everything
+  needs: communications.decide
+  better: lower
+access_leaks: {how: golden access questions of severity leak that failed; one fails the whole run, needs: governance.golden, better: lower}
+access_unanswered: {how: golden access questions that could not run; neither passed nor a leak; counted by the kind of reason, needs: governance.golden, better: lower}
+access_contents: {how: golden access questions that passed, each with the kinds and counts of what its answer held, never a value, needs: governance.golden, better: higher}
+access_right: {how: golden access questions that ran and passed, over all, needs: governance.golden, better: higher}
+capabilities_called: {how: "capabilities that some journey calls, over all registered; those that none calls are listed", needs: usecases.coverage, better: higher}

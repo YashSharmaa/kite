@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: audience
+  namespace: health
+  description: A marketing segment. It is health data when its name or rule reveals a condition.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Audience
+  properties:
+  - name: name
+    type: String
+    iri: qh:name
+  - name: definition
+    type: String
+    iri: qh:definition
+  - name: destination
+    type: String
+    iri: qh:destination
+  - name: lookAlike
+    type: Boolean
+    iri: qh:lookAlike
+  - name: size
+    type: Integer
+    iri: qh:size
+  - name: approved
+    type: Boolean
+    iri: qh:approved
+  relationships: []
+  title_property: name

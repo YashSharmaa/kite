@@ -1,0 +1,119 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: sharepoint
+  namespace: connectors
+  title: Microsoft SharePoint
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: documents
+  driver: documents
+  auth:
+    - {method: entra_id, options: [site, tenant_id, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [site, tenant_id, client_id, certificate_thumbprint], secrets: [private_key]}
+  driver_options:
+    base_url: https://graph.microsoft.com/v1.0
+    sign_in:
+      entra_id:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: https://graph.microsoft.com/.default
+      key_pair:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          scope: https://graph.microsoft.com/.default
+        assertion:
+          into: client_assertion
+          algorithm: PS256
+          headers: {"x5t#S256": "{certificate_thumbprint}"}
+          claims:
+            iss: "{client_id}"
+            sub: "{client_id}"
+            aud: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+    ping: /sites/{site}
+    language: odata
+    feed:
+      walk:
+        - site  # ids of sites, separated by spaces
+        - name: drives
+          path: /sites/{site}/drives
+          records: $.value
+          fields:
+            - {name: drive, path: $.id}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+      uri: https://graph.microsoft.com/v1.0/drives/{drive}/items/{id}
+      skip: {folder: ".*"}
+      contents:
+        "*": {path: "/drives/{drive}/items/{id}/content"}
+      readers:
+        endpoint:
+          name: permissions
+          path: /drives/{drive}/items/{id}/permissions
+          # links that open for anyone, or for the whole organization, name nobody and so let nobody in here
+          records: "$.value[*].grantedToV2?|$.value[*].grantedToIdentitiesV2?[*]"
+          fields:
+            - {name: user, path: $.user.id}
+            - {name: group, path: $.group.id}
+            - {name: site_group, path: $.siteGroup.loginName}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+        principals:
+          - {principal: "user:{user}"}
+          - {principal: "group:{group}"}
+          - {principal: "site-group:{site_group}"}
+      directory:
+        people:
+          name: users
+          path: /users
+          params: {$filter: "{where}", $select: "id,mail"}
+          records: $.value
+          fields:
+            - {name: id}
+            - {name: email, path: $.mail, ask: [mail]}
+        groups:
+          name: groups
+          path: /users/{id}/transitiveMemberOf/microsoft.graph.group
+          params: {$select: id}
+          records: $.value
+          fields:
+            - {name: id}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+  endpoints:
+    - name: files
+      path: /drives/{drive}/root/delta
+      records: $.value
+      fields:
+        - {name: id}
+        - {name: title, path: $.name}
+        - {name: mime, path: $.file.mimeType}
+        - {name: size, type: int64}
+        - {name: folder}
+        - {name: author, path: $.lastModifiedBy.user.displayName}
+        - {name: modified_at, path: $.lastModifiedDateTime, type: "timestamp[us, tz=UTC]"}
+      changes:
+        headers: {Prefer: "deltashowremovedasdeleted, deltatraversepermissiongaps, deltashowsharingchanges"}
+        next: "$['@odata.nextLink']"
+        deleted: $.deleted
+        resume: "$['@odata.deltaLink']"
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - User.ReadBasic.All and GroupMember.Read.All, to know who is asking
+      - Sites.Selected with read on each site
+      - Sites.FullControl.All, where the feed has to show changes that only concern permissions
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms:
+    storage: consent  # copies only as far as a scenario of the customer needs them, and deleted when the source deletes
+    reference: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use

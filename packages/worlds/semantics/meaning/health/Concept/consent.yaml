@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: consent
+  namespace: health
+  title: consent
+  description: What a person allowed the group to do with her data or to send her, for which purpose and on which channel.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: contact
+  pref_label:
+    en: consent
+    es: consentimiento
+  alt_labels:
+  - text: permission
+    language: en
+  - text: patient authorization
+    language: en
+  - text: agreement to be contacted
+    language: en
+  - text: permiso
+    language: es
+  - text: autorización del paciente
+    language: es
+  definition: What a person allowed the group to do with her data or to send her, for which purpose and on which channel.
+  denotes: https://quillmark.example/health#Consent
+  iri: https://quillmark.example/health/concepts#consent

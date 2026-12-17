@@ -1,0 +1,59 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-r0321-v1-3
+  namespace: um
+  title: QMP-R0321 version 1, paragraph 3
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicare
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-r0321-v1.pdf
+spec:
+  policy:
+    code: QMP-R0321
+    version: '1'
+  paragraph:
+    document: contracts:policies/qmp-r0321-v1.pdf
+    locator: '3'
+    sha256: sha256:a16ca8d9b50949fda6ce9a2b86f127c4bbc60d9e6a5dfe2ffa2c74118173a527
+    text: 3. Evidence. The request holds a final tissue report and the stage of the illness, not older than 90 days.
+  effective:
+    from: '2023-01-01'
+    to: '2025-02-26'
+  logic:
+    library: |
+      library QMPR0321v1P3 version '1'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "LOINC": 'http://loinc.org'
+      code "Pathology report": '22637-3' from "LOINC" display 'Pathology report final diagnosis Narrative'
+      code "Stage group": '21908-9' from "LOINC" display 'Stage group.clinical Cancer'
+      parameter "Request Date" Date
+      context Patient
+      define "Window": Interval["Request Date" - 90 days, "Request Date"]
+      define "Final tissue report":
+        exists ([DiagnosticReport: "Pathology report"] R where R.status = 'final' and date from R.issued during "Window")
+      define "Stage":
+        exists ([Observation: "Stage group"] O
+          where O.status in {'final', 'amended'} and date from O.issued during "Window")
+      define "Met": "Final tissue report" and "Stage"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-r0321|1
+  evidence:
+  - link_id: tissue-report
+    code: http://loinc.org|22637-3
+  - link_id: stage
+    code: http://loinc.org|21908-9
+  unmet: The request lacks a final tissue report or the stage of the illness from the last 90 days.
+  status: draft

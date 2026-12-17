@@ -1,0 +1,40 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: checkup-congratulations
+  namespace: plans
+  title: Congratulations, your check-up is complete
+  description: The wellness team's Marketo email after a completed check-up.
+  owners:
+  - steward.wellness
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.wellness
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: CHK-DONE
+spec:
+  topics:
+  - health/check-up
+  assumptions:
+  - health/no-malignant-finding
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - email
+  sender:
+    line: plans
+    team: wellness
+    system: marketing
+  purpose: marketing
+  languages:
+  - en
+  schedule:
+    from: '2026-12-17T11:00:00Z'
+    to: '2026-12-17T12:00:00Z'
+  sender_learns: withheld

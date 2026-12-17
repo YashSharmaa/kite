@@ -1,0 +1,95 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: edifact
+  namespace: connectors
+  title: UN/EDIFACT
+  description: "Orders, order answers, shipping notices and invoices between companies: ORDERS, ORDRSP, DESADV and INVOIC."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: UNECE
+  category: documents
+  driver: files
+  driver_options:
+    format: edifact
+    suffixes: [edi, edifact, txt, dat]
+    loops:
+      ORDERS:
+        line: {start: LIN}
+        summary: {start: UNS}
+      ORDRSP:
+        line: {start: LIN}
+        summary: {start: UNS}
+      DESADV:
+        line: {start: LIN}
+        summary: {start: UNS}
+      INVOIC:
+        line: {start: LIN}
+        summary: {start: UNS}
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # path: the kinds of message a table comes from. "/" begins at the message, "@name" at the loop of that name
+  endpoints:
+    # type: 220 order, 231 order answer, 351 shipping notice, 380 invoice, 381 credit note
+    - name: document
+      path: "ORDERS|ORDRSP|DESADV|INVOIC"
+      records: "$"
+      key: [sender, reference, message]
+      cursor: issued_at
+      fields:
+        - {name: reference, path: "/.UNB[0].reference"}
+        - {name: message, path: /.reference}
+        - {name: sender, path: "/.UNB[0].sender"}
+        - {name: recipient, path: "/.UNB[0].recipient"}
+        - {name: type, path: "$.BGM[0].1.1|$.BGM[0].1"}
+        - {name: number, path: "$.BGM[0].2.1|$.BGM[0].2"}
+        - {name: function, path: "$.BGM[0].3"}
+        - {name: issued_at, type: "timestamp[us, tz=UTC]", path: "$['DTM:137'][0].1.2"}
+        - {name: wanted_at, type: "timestamp[us, tz=UTC]", path: "$['DTM:2'][0].1.2|$['DTM:64'][0].1.2"}
+        - {name: shipped_at, type: "timestamp[us, tz=UTC]", path: "$['DTM:11'][0].1.2"}
+        - {name: order_number, path: "$['RFF:ON'][0].1.2"}
+        - {name: buyer, path: "$['NAD:BY'][0].2.1|$['NAD:BY'][0].2"}
+        - {name: supplier, path: "$['NAD:SU'][0].2.1|$['NAD:SU'][0].2"}
+        - {name: ship_to, path: "$['NAD:DP'][0].2.1|$['NAD:DP'][0].2"}
+        - {name: currency, path: "$.CUX[0].1.2"}
+        - {name: total, type: "decimal128(38, 2)", path: "$.summary[0]['MOA:86'][0].1.2|$.summary[0]['MOA:77'][0].1.2|$.summary[0]['MOA:9'][0].1.2"}
+        - {name: tax, type: "decimal128(38, 2)", path: "$.summary[0]['MOA:124'][0].1.2|$.summary[0]['MOA:176'][0].1.2"}
+    - name: line
+      path: "ORDERS|ORDRSP|DESADV|INVOIC"
+      records: "$.line[*]"
+      key: [sender, reference, message, place]
+      fields:
+        - {name: reference, path: "/.UNB[0].reference"}
+        - {name: message, path: /.reference}
+        - {name: sender, path: "/.UNB[0].sender"}
+        - {name: recipient, path: "/.UNB[0].recipient"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: number, path: "/.BGM[0].2.1|/.BGM[0].2"}
+        - {name: line, path: "$.LIN[0].1"}
+        - {name: action, path: "$.LIN[0].2"}
+        - {name: item, path: "$.LIN[0].3.1|$.LIN[0].3"}
+        - {name: supplier_item, path: "$['PIA:5'][0].2.1|$['PIA:1'][0].2.1"}
+        - {name: text, path: "$.IMD[0].3.4"}
+        - {name: ordered, type: "decimal128(38, 4)", path: "$['QTY:21'][0].1.2"}
+        - {name: confirmed, type: "decimal128(38, 4)", path: "$['QTY:113'][0].1.2|$['QTY:12'][0].1.2"}
+        - {name: invoiced, type: "decimal128(38, 4)", path: "$['QTY:47'][0].1.2"}
+        - {name: unit, path: "$['QTY:21'][0].1.3|$['QTY:12'][0].1.3|$['QTY:47'][0].1.3"}
+        - {name: price, type: "decimal128(38, 5)", path: "$['PRI:AAA'][0].1.2|$['PRI:AAB'][0].1.2"}
+        - {name: amount, type: "decimal128(38, 2)", path: "$['MOA:203'][0].1.2"}
+        - {name: wanted_at, type: "timestamp[us, tz=UTC]", path: "$['DTM:2'][0].1.2"}
+        - {name: order_number, path: "$['RFF:ON'][0].1.2"}
+  terms: {reference: "https://unece.org/trade/uncefact/introducing-unedifact"}

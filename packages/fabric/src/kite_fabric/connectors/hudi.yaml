@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: hudi
+  namespace: connectors
+  title: Apache Hudi
+  description: The Hudi tables below one folder. A commit that deletes rows ends a change series, since Hudi does not name them.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Apache
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: hudi
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix or gs://bucket/prefix
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url], secrets: [aws_access_key_id, aws_secret_access_key]}
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - the right to list and read the files below the folder
+  terms: {reference: "https://www.apache.org/licenses/LICENSE-2.0"}

@@ -1,0 +1,962 @@
+apiVersion: kite.dev/v1
+kind: UseCase
+metadata:
+  name: breast-cancer-care
+  namespace: oncology
+  owners:
+  - oncology-programme-lead
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: oncology-programme-lead
+    at: '2026-12-17T00:00:00Z'
+spec:
+  title: Breast cancer care
+  summary: 'One condition across every business of the group: screening, a new diagnosis and its signals, authorization, drugs,
+    cost, side effects, trials and survivorship, with the lines that must never be crossed. The centrepiece: a pathology result
+    arrives for a new patient, and within minutes the group knows who she is, what is true when, what each audience may see,
+    and which planned contacts must change.'
+  domain: oncology
+  owners:
+  - oncology-programme-lead
+  - privacy-officer
+  audience:
+  - claims-analyst
+  - data-steward
+  - emergency-clinician
+  - genetic-counsellor
+  - marketing-analyst
+  - medical-director
+  - member-engagement
+  - member-services
+  - nurse-navigator
+  - oncologist
+  - oncology-case-manager
+  - privacy-officer
+  - quality-analyst
+  - research-coordinator
+  - siu-investigator
+  - social-worker
+  - specialty-pharmacist
+  - um-nurse
+  stage: building
+  questions:
+  - text: What share of our women were screened for breast cancer, as NCQA, the Star Ratings and outreach each count it?
+    answer: metric
+    capability: metrics.compare
+    metrics:
+    - kind: Metric
+      namespace: quality
+      name: bcs-e-total
+    - kind: Metric
+      namespace: quality
+      name: bcs-e-stars-52-74
+    - kind: Metric
+      namespace: outreach
+      name: screened-this-year
+    entities:
+    - https://quillmark.example/health#CareGap
+    - https://quillmark.example/health#Member
+    - https://quillmark.example/health#ClaimLine
+    example: &id001
+      model: breast-screening
+      namespace: quality
+      metrics:
+      - bcs_e_total
+      - bcs_e_stars_52_74
+      - screened_this_year
+  - text: How long do our patients wait from diagnosis to first treatment, as the registry and the breast surgeons measure
+      it?
+    answer: metric
+    capability: metrics.compare
+    metrics:
+    - kind: Metric
+      namespace: registry
+      name: time-to-surgery-coc-60
+    - kind: Metric
+      namespace: care
+      name: time-to-treatment-from-biopsy-60
+    entities:
+    - https://quillmark.example/health#Condition
+    - https://quillmark.example/health#Treatment
+    - https://quillmark.example/health#Encounter
+    example: &id008
+      model: breast-cancer-timeliness
+      namespace: care
+      metrics:
+      - time_to_surgery_coc_60
+      - time_to_treatment_from_biopsy_60
+  - text: How long does a member wait from her first cancer claim to her first treatment?
+    answer: metric
+    capability: metrics.query
+    metrics:
+    - kind: Metric
+      namespace: plans
+      name: time-to-treatment-claims
+    - kind: Metric
+      namespace: plans
+      name: time-to-treatment-claims-median
+    entities:
+    - https://quillmark.example/health#Condition
+    - https://quillmark.example/health#Member
+    example:
+      model: oncology-claims
+      namespace: plans
+      metrics:
+      - time_to_treatment_claims
+      - time_to_treatment_claims_median
+  - text: How fast do we decide standard prior authorizations, as we publish it and as reviewers work it?
+    answer: metric
+    capability: metrics.compare
+    metrics:
+    - kind: Metric
+      namespace: um
+      name: pa-turnaround-public
+    - kind: Metric
+      namespace: um
+      name: pa-turnaround-operations
+    entities:
+    - https://quillmark.example/health#Authorization
+    example: &id006
+      model: prior-authorization
+      namespace: um
+      metrics:
+      - pa_turnaround_public
+      - pa_turnaround_operations
+      dimensions:
+      - cases.line_of_business
+  - text: What do we publish for CMS about prior authorization this year?
+    answer: metric
+    capability: metrics.query
+    metrics:
+    - kind: Metric
+      namespace: um
+      name: pa-items-requiring-authorization
+    - kind: Metric
+      namespace: um
+      name: pa-standard-approved-pct
+    - kind: Metric
+      namespace: um
+      name: pa-standard-denied-pct
+    - kind: Metric
+      namespace: um
+      name: pa-standard-approved-after-appeal-pct
+    - kind: Metric
+      namespace: um
+      name: pa-extended-approved-pct
+    - kind: Metric
+      namespace: um
+      name: pa-expedited-approved-pct
+    - kind: Metric
+      namespace: um
+      name: pa-expedited-denied-pct
+    - kind: Metric
+      namespace: um
+      name: pa-standard-days-average
+    - kind: Metric
+      namespace: um
+      name: pa-standard-days-median
+    - kind: Metric
+      namespace: um
+      name: pa-expedited-hours-average
+    - kind: Metric
+      namespace: um
+      name: pa-expedited-hours-median
+    entities:
+    - https://quillmark.example/health#Authorization
+    - https://quillmark.example/health#Appeal
+    - https://quillmark.example/health#AuthorizationRule
+    example:
+      model: prior-authorization
+      namespace: um
+      metrics:
+      - pa_standard_approved_pct
+      - pa_standard_denied_pct
+      - pa_standard_approved_after_appeal_pct
+      - pa_extended_approved_pct
+      - pa_expedited_approved_pct
+      - pa_expedited_denied_pct
+      - pa_standard_days_average
+      - pa_standard_days_median
+      - pa_expedited_hours_average
+      - pa_expedited_hours_median
+  - text: What did each employer's plan pay in claims, without anyone being recognisable?
+    answer: metric
+    capability: metrics.query
+    metrics:
+    - kind: Metric
+      namespace: employer
+      name: plan-cost-by-group
+    - kind: Metric
+      namespace: employer
+      name: claimants-by-group
+    entities:
+    - https://quillmark.example/health#Claim
+    - https://quillmark.example/health#Employer
+    example: &id007
+      model: plan-cost
+      namespace: employer
+      metrics:
+      - paid
+      - claimants
+      dimensions:
+      - groups.name
+      - claims.claim_type
+      grain: quarter
+  - text: Who is this new patient across our systems?
+    answer: lookup
+    capability: identity.lookup
+    entities:
+    - https://quillmark.example/health#Person
+    - https://quillmark.example/health#Member
+    - https://quillmark.example/health#Patient
+    - https://quillmark.example/health#Consumer
+    example:
+      records:
+      - source: care_warehouse
+        id: CARE_PROD.CORE.DIM_PATIENT/QM254261300
+      - source: ehr_east
+        id: EASTCHART.dbo.PATIENT/QM027511365
+      - source: lab_results
+        id: lis.results.lab_patient/QM520280364
+      - source: plans_edw
+        id: EDW_PROD.CORE.DIM_MEMBER/QM011463808
+      - source: rx_claims
+        id: rx_prod.adjudication.cardholder/QM015953653
+      - source: aep
+        id: aep_prod.profile.unified_profile_snapshot/QM511537631
+      - source: master_data
+        id: MDM.GOLD.PARTY_PERSON/QM011040089
+  - text: What does her nurse navigator need to know now, on one page?
+    answer: lookup
+    capability: context.assemble
+    entities:
+    - https://quillmark.example/health#Condition
+    - https://quillmark.example/health#PathologyReport
+    - https://quillmark.example/health#Authorization
+    - https://quillmark.example/health#CarePlan
+    example: &id002
+      task: Prepare the nurse navigator's first call after a new breast cancer diagnosis
+      seeds: &id005
+      - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+      - plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+      purpose: care.coordination
+      budget: 4000
+  - text: Which planned messages does her new diagnosis make wrong, in every business?
+    answer: list
+    capability: semantic.assumptions_touched
+    entities:
+    - https://quillmark.example/health#PathologyReport
+    - https://quillmark.example/health#Condition
+    example: &id003
+      changed: &id004
+      - entity_type: https://quillmark.example/health#PathologyReport
+        properties:
+        - https://quillmark.example/health#malignant
+      - entity_type: https://quillmark.example/health#Condition
+        properties:
+        - https://quillmark.example/health#status
+  - text: What may we contact her about, and on which channel?
+    answer: lookup
+    capability: privacy.consent
+    entities:
+    - https://quillmark.example/health#Consent
+    - https://quillmark.example/health#Person
+    example:
+      person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+  - text: Which signals are raised for her now?
+    answer: signal
+    capability: signals.current
+    entities:
+    - https://quillmark.example/health#Person
+    example:
+      node: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+      raised: true
+  - text: Under which code and how many units is her HER2 therapy billed on the day of service?
+    answer: lookup
+    capability: semantic.translate
+    entities:
+    - https://quillmark.example/health#Drug
+    example:
+      system: http://hl7.org/fhir/sid/ndc
+      code: 99943-0310-01
+      target: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+      'on': '2026-12-22'
+      quantity: '1'
+  - text: Do the lines that must never be crossed still hold?
+    answer: list
+    capability: governance.golden
+    example:
+      namespace: flagship
+  sources:
+  - source: plans_edw
+    include:
+    - EDW_PROD.CORE.*
+    - EDW_PROD.MART_CLINICAL.ONCOLOGY_EPISODE
+    purpose: members, claims and oncology episodes
+  - source: quality_measures
+    include:
+    - QualityDW.measure.*
+    purpose: quality measure results and screening imaging
+  - source: um_review
+    include:
+    - UMReview.*
+    purpose: prior authorization requests, cases, events, policies and letters
+  - source: appeals
+    include:
+    - appeals.grievance.x_appeal_case
+    purpose: appeals against denied authorizations
+  - source: employer_portal
+    include:
+    - portal.public.cost_report
+    purpose: what employers are shown
+  - source: care_warehouse
+    include:
+    - CARE_PROD.CORE.*
+    purpose: episodes, treatments, visits and imaging of the clinics
+  - source: ehr_east
+    include:
+    - EASTCHART.dbo.ORDR_LINE
+    purpose: orders, including stopped medicines
+  - source: ehr_west
+    include:
+    - WestEHR.dbo.CancerStaging
+    purpose: staging in the western clinics
+  - source: imaging
+    include:
+    - RIS.RAD.EXAM
+    purpose: mammograms and their follow-up
+  - source: lab_results
+    include:
+    - lis.results.pathology_case
+    - lis.genetics.genetic_order
+    purpose: pathology and genetic results
+  - source: care_mgmt
+    include:
+    - caremgmt.dbo.careplan
+    purpose: navigation and care management cases
+  - source: rx_claims
+    include:
+    - rx_prod.adjudication.pharmacy_claim
+    - rx_prod.reference.drug_master
+    purpose: fills and drugs
+  - source: specialty_pharmacy
+    include:
+    - SPRX.SPRX_OWNER.TEXT_QUEUE
+    purpose: planned refill texts
+  - source: hsa_core
+    include:
+    - HSAPRD.ACCT.ACCT_MSTR
+    - HSAPRD.ACCT.CUST_MSG
+    purpose: health accounts and the bank's messages
+  - source: master_data
+    include:
+    - MDM.GOLD.PARTY_PERSON
+    purpose: the group's master person records
+  - source: aep
+    include:
+    - aep_prod.profile.*
+    - aep_prod.segmentation.*
+    - aep_prod.journeys.journey_message
+    purpose: consumer profiles, consents, audiences and planned journey messages
+  - source: member_app
+    include:
+    - member_app.public.portal_notification
+    purpose: planned portal notifications, such as a new result
+  - source: mail_house
+    include:
+    - main.letter_order
+    - main.authorization_letter
+    purpose: printed letters and their schedule
+  - source: consent_portal
+    include:
+    - consent.public.consent_record
+    purpose: consents and withdrawals
+  - source: marketing
+    include:
+    - marketo.rest.activity_email
+    purpose: planned and sent marketing emails
+  - source: call_centre
+    include:
+    - ContactCentre.export.OutboundCall
+    purpose: planned survey and service calls
+  - source: trial_registry
+    include:
+    - trials.public.*
+    purpose: trials and screening for them
+  entities:
+  - https://quillmark.example/health#Person
+  - https://quillmark.example/health#Member
+  - https://quillmark.example/health#Patient
+  - https://quillmark.example/health#Consumer
+  - https://quillmark.example/health#Condition
+  - https://quillmark.example/health#PathologyReport
+  - https://quillmark.example/health#ImagingStudy
+  - https://quillmark.example/health#Authorization
+  - https://quillmark.example/health#AuthorizationRequest
+  - https://quillmark.example/health#Claim
+  - https://quillmark.example/health#Dispense
+  - https://quillmark.example/health#Consent
+  - https://quillmark.example/health#Contact
+  - https://quillmark.example/health#Audience
+  - https://quillmark.example/health#CareGap
+  - https://quillmark.example/health#CarePlan
+  - https://quillmark.example/health#GeneticTest
+  - https://quillmark.example/health#Trial
+  metrics:
+  - kind: Metric
+    namespace: quality
+    name: bcs-e-total
+  - kind: Metric
+    namespace: quality
+    name: bcs-e-stars-52-74
+  - kind: Metric
+    namespace: outreach
+    name: screened-this-year
+  - kind: Metric
+    namespace: registry
+    name: time-to-surgery-coc-60
+  - kind: Metric
+    namespace: care
+    name: time-to-treatment-from-biopsy-60
+  - kind: Metric
+    namespace: plans
+    name: time-to-treatment-claims
+  - kind: Metric
+    namespace: um
+    name: pa-turnaround-public
+  - kind: Metric
+    namespace: um
+    name: pa-turnaround-operations
+  - kind: Metric
+    namespace: employer
+    name: plan-cost-by-group
+  journeys:
+  - name: 'Screening due or overdue: outreach by the channel she agreed to'
+    audience:
+    - member-engagement
+    - quality-analyst
+    - marketing-analyst
+    steps:
+    - title: See who is due, as each team counts it
+      capability: metrics.compare
+      suggested: *id001
+      done_when: screening compiles
+    - title: Check her consent and channel
+      capability: privacy.consent
+      suggested:
+        person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: Check the reminder may go out for this purpose
+      capability: privacy.decide
+      suggested:
+        purpose: operations.care-management
+        use: contact
+        people:
+        - plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        channel: email
+    - title: Decide before each reminder
+      capability: communications.decide
+      suggested:
+        contact:
+          id: mammogram-reminder-alvarez-reed
+          person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          message: plans/mammogram-reminder
+          channel: email
+          at: '2026-12-17T09:00:00Z'
+          system: aep
+    - title: Check that held reminders were recalled from Adobe
+      capability: communications.recalls
+      suggested: {}
+      optional: true
+  - name: Abnormal mammogram without follow-up
+    audience:
+    - nurse-navigator
+    - oncology-case-manager
+    steps:
+    - title: Find abnormal results with no follow-up
+      capability: signals.current
+      suggested:
+        node: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        raised: true
+    - title: See the diagnostic path these patients took
+      capability: process.map
+      suggested:
+        object_types:
+        - ImagingStudy
+        - PathologyReport
+        - Encounter
+    - title: Look for earlier decisions to defer follow-up
+      capability: decisions.precedents
+      suggested:
+        concerns:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        question: defer follow-up imaging after an abnormal mammogram
+      optional: true
+  - name: New diagnosis (centrepiece)
+    audience:
+    - nurse-navigator
+    - oncology-case-manager
+    - privacy-officer
+    steps:
+    - title: Find who she is across every system
+      capability: identity.lookup
+      suggested:
+        records:
+        - source: care_warehouse
+          id: CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        - source: ehr_east
+          id: EASTCHART.dbo.PATIENT/QM027511365
+        - source: lab_results
+          id: lis.results.lab_patient/QM520280364
+        - source: plans_edw
+          id: EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        - source: rx_claims
+          id: rx_prod.adjudication.cardholder/QM015953653
+        - source: aep
+          id: aep_prod.profile.unified_profile_snapshot/QM511537631
+        - source: master_data
+          id: MDM.GOLD.PARTY_PERSON/QM011040089
+      done_when: identity ready
+    - title: Show why the records were joined, and where proof is missing
+      capability: identity.explain
+      suggested:
+        records:
+        - source: care_warehouse
+          id: CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        - source: lab_results
+          id: lis.results.lab_patient/QM520280364
+    - title: Put her facts in time
+      capability: graph.facts
+      suggested:
+        subjects:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        predicates:
+        - https://quillmark.example/health#stage
+        - https://quillmark.example/health#her2Status
+        - https://quillmark.example/health#estrogenReceptor
+    - title: Check consent and purpose before anything else
+      capability: privacy.consent
+      suggested:
+        person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: See the signals that matter now
+      capability: signals.current
+      suggested:
+        node: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        raised: true
+    - title: Assemble one page for her nurse navigator
+      capability: context.assemble
+      suggested: *id002
+    - title: Find every planned message her diagnosis makes wrong
+      capability: semantic.assumptions_touched
+      suggested: *id003
+    - title: Decide again every contact planned for her
+      capability: communications.changed
+      suggested:
+        people:
+        - plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        facts: *id004
+    - title: See one plan of who contacts her, when and how
+      capability: communications.plan
+      suggested:
+        person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: Keep the navigator's page live
+      capability: context.watch
+      suggested:
+        task: Prepare the nurse navigator's first call after a new breast cancer diagnosis
+        seeds: *id005
+        holder: nurse-navigator
+  - name: Hereditary risk and genetic test; relatives
+    audience:
+    - genetic-counsellor
+    - nurse-navigator
+    - privacy-officer
+    steps:
+    - title: See her genetic test and its consent
+      capability: graph.facts
+      suggested:
+        subjects:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        predicates:
+        - https://quillmark.example/health#gene
+        - https://quillmark.example/health#result
+        - https://quillmark.example/health#consented
+    - title: Check research and sharing consent
+      capability: privacy.consent
+      suggested:
+        person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: Prove genetic results never reach coverage or price
+      capability: governance.golden
+      suggested:
+        namespace: flagship
+  - name: Authorisation of treatment, delays and appeals
+    audience:
+    - um-nurse
+    - medical-director
+    - nurse-navigator
+    steps:
+    - title: Read the policy version in force on the request date
+      capability: semantic.criteria
+      suggested:
+        policy_code: breast-her2-directed-therapy
+        'on': '2026-12-15'
+    - title: Translate the drug to its billing code and units on the day of service
+      capability: semantic.translate
+      suggested:
+        system: http://hl7.org/fhir/sid/ndc
+        code: 99943-0310-01
+        target: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+        'on': '2026-12-22'
+        quantity: '1'
+    - title: See where requests wait
+      capability: process.bottlenecks
+      suggested:
+        object_types:
+        - Authorization
+    - title: Compare the public and the working turnaround
+      capability: metrics.compare
+      suggested: *id006
+      done_when: turnaround compiles
+    - title: Find precedent for an exception
+      capability: decisions.precedents
+      suggested:
+        concerns:
+        - plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        question: approve HER2-directed therapy without repeat staging
+      optional: true
+  - name: Specialty drug, oral therapy for years, missed refills, shortage
+    audience:
+    - specialty-pharmacist
+    - nurse-navigator
+    steps:
+    - title: Find which fills are endocrine therapy
+      capability: semantic.translate
+      suggested:
+        system: http://hl7.org/fhir/sid/ndc
+        code: 99492-0280-01
+        target: https://quillmark.example/health/value-sets
+        'on': '2026-12-10'
+    - title: See missed refills and shortages
+      capability: signals.current
+      suggested:
+        node: rx_claims:rx_prod.adjudication.cardholder/QM015953653
+        raised: true
+    - title: Decide the refill text
+      capability: communications.decide
+      suggested:
+        contact:
+          id: refill-text-alvarez-reed
+          person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          message: rx/refill-text
+          channel: text_message
+          at: '2026-12-17T10:00:00Z'
+          system: specialty_pharmacy
+  - name: 'Cost: deductible reset in January, out-of-network, help with payment'
+    audience:
+    - oncology-case-manager
+    - member-services
+    steps:
+    - title: Check what the bank may say to her
+      capability: privacy.decide
+      suggested:
+        purpose: marketing
+        use: contact
+        people:
+        - hsa_core:HSAPRD.ACCT.CUST_MSTR/QM851237813
+        channel: email
+    - title: Decide the health account email
+      capability: communications.decide
+      suggested:
+        contact:
+          id: hsa-invest-email-alvarez-reed
+          person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          message: bank/hsa-invest-email
+          channel: email
+          at: '2026-12-18T08:30:00Z'
+          system: hsa_core
+    - title: Show employers totals only
+      capability: metrics.query
+      suggested: *id007
+  - name: Side effects, emergency visit, home monitoring
+    audience:
+    - emergency-clinician
+    - nurse-navigator
+    steps:
+    - title: See fast signals from home readings
+      capability: signals.current
+      suggested:
+        node: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        raised: true
+    - title: Open her record in an emergency, recorded and reviewed
+      capability: governance.emergency_request
+      suggested:
+        reason: febrile patient on chemotherapy in the emergency department at night
+        scope:
+          entity:
+            type: Kite::Patient
+            id: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+    - title: Assemble the emergency summary
+      capability: context.assemble
+      suggested:
+        task: 'Emergency summary: active chemotherapy, port, neutropenia risk, allergies'
+        seeds: *id005
+        purpose: care.provisioned-emergency
+        budget: 4000
+  - name: Distance, transport, work and family needs
+    audience:
+    - nurse-navigator
+    - social-worker
+    steps:
+    - title: See how far she lives from care
+      capability: graph.facts
+      suggested:
+        subjects:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        predicates:
+        - https://quillmark.example/health#driveMinutes
+    - title: Share only the minimum with the transport partner
+      capability: privacy.decide
+      suggested:
+        purpose: care.coordination
+        use: export
+        people:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        channel: phone
+    - title: Assemble her needs for the navigator
+      capability: context.assemble
+      suggested:
+        task: Transport, work and family needs around treatment
+        seeds: *id005
+        purpose: care.coordination
+        budget: 4000
+  - name: Matching to a clinical trial
+    audience:
+    - research-coordinator
+    - oncologist
+    steps:
+    - title: See trial screening and its consent
+      capability: graph.facts
+      suggested:
+        subjects:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        predicates:
+        - https://quillmark.example/health#eligible
+        - https://quillmark.example/health#researchConsent
+    - title: Check research consent before any identified match
+      capability: privacy.consent
+      suggested:
+        person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: Find earlier decisions on trial referral
+      capability: decisions.precedents
+      suggested:
+        concerns:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        question: refer to a trial outside the travel limit
+      optional: true
+  - name: 'After treatment: years of check-ups, possible recurrence'
+    audience:
+    - nurse-navigator
+    - oncologist
+    steps:
+    - title: See what was known a year ago
+      capability: graph.facts
+      suggested:
+        subjects:
+        - care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        predicates:
+        - https://quillmark.example/health#status
+        - https://quillmark.example/health#recurrenceDate
+        as_of:
+          valid: '2025-12-17T00:00:00Z'
+    - title: Watch for signs of recurrence
+      capability: signals.current
+      suggested:
+        node: care_warehouse:CARE_PROD.CORE.DIM_PATIENT/QM254261300
+        raised: true
+    - title: Decide the survivorship check-up message
+      capability: communications.decide
+      suggested:
+        contact:
+          id: checkup-congratulations-alvarez-reed
+          person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          message: plans/checkup-congratulations
+          channel: email
+          at: '2026-12-17T11:00:00Z'
+          system: marketing
+  - name: Change of insurer or plan in the middle of treatment
+    audience:
+    - oncology-case-manager
+    - um-nurse
+    steps:
+    - title: Follow her ids across the plan change
+      capability: identity.history
+      suggested:
+        entity_id: '{{entity_id}}'
+    - title: Check continuity of the approved course
+      capability: process.check
+      suggested:
+        process: plans/prior-authorization
+        activity: Continue approved treatment
+        objects:
+        - type: Authorization
+          id: um_review:UMReview.review.AuthCase/A00003165555891
+    - title: Keep the approval's facts watched
+      capability: context.watch
+      suggested:
+        task: Approval of the treatment course across the January plan change
+        seeds:
+        - plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        holder: um-nurse
+  - name: Clinic and network quality; the health group's own measures
+    audience:
+    - quality-analyst
+    - medical-director
+    steps:
+    - title: Compare the screening rates side by side
+      capability: metrics.compare
+      suggested: *id001
+    - title: Compare time to treatment side by side
+      capability: metrics.compare
+      suggested: *id008
+      done_when: timeliness compiles
+    - title: Check decision times for unequal treatment
+      capability: metrics.fairness
+      suggested:
+        model: prior-authorization
+        namespace: um
+        outcome: cases.information_requested
+        kind: rate
+        group_by: cases.line_of_business
+        stratify_by:
+        - cases.urgent
+    - title: Export the quality measures to the BI tool
+      capability: transpile.export
+      suggested:
+        format: ossie
+        namespace: quality
+  - name: Fraudulent or duplicate claims around costly drugs
+    audience:
+    - siu-investigator
+    - claims-analyst
+    steps:
+    - title: See the claim graph around a costly drug
+      capability: graph.context
+      suggested:
+        seeds:
+        - entity: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: See which signals the claims raised
+      capability: signals.current
+      suggested:
+        node: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+        raised: true
+    - title: Explain the signal that raised it
+      capability: signals.explain
+      suggested:
+        signal: '{{signal}}'
+        subject: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+    - title: See where the claims process deviates
+      capability: process.deviations
+      suggested:
+        process: plans/claims
+  - name: A man with breast cancer, a patient who withdraws consent, a patient who dies, two records wrongly merged and separated
+    audience:
+    - data-steward
+    - privacy-officer
+    - nurse-navigator
+    steps:
+    - title: Review records the matcher could not decide
+      capability: identity.reviews
+      suggested:
+        entity_type: https://quillmark.example/health#Person
+    - title: Separate two records wrongly merged
+      capability: identity.unmerge
+      suggested:
+        entity_id: '{{entity_id}}'
+        records:
+        - source: lab_results
+          id: lis.results.lab_patient/QM520280364
+        reason: mother and daughter at one address
+        preview: true
+    - title: Record a consent withdrawal
+      capability: privacy.record_consent
+      suggested:
+        statements:
+        - person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          purpose: marketing
+          channel: email
+          choice: withdrawn
+          at: '2026-12-16T10:00:00Z'
+          method: web-form
+          source: consent_portal
+          evidence:
+            system: consent_portal
+            uri: consent_portal:withdrawal/1
+        idempotency_key: flagship-withdrawal-1
+    - title: Decide contacts after a death
+      capability: communications.decide
+      suggested:
+        contact:
+          id: survey-call-alvarez-reed
+          person: plans_edw:EDW_PROD.CORE.DIM_MEMBER/QM011463808
+          message: group/survey-call
+          channel: phone
+          at: '2026-12-17T18:30:00Z'
+          system: call_centre
+    - title: Prove every line still holds
+      capability: governance.golden
+      suggested:
+        namespace: flagship
+  ready_when:
+  - name: plans warehouse connected
+    kind: source_connected
+    target: plans_edw
+  - name: care warehouse connected
+    kind: source_connected
+    target: care_warehouse
+  - name: prior authorization connected
+    kind: source_connected
+    target: um_review
+  - name: consents connected
+    kind: source_connected
+    target: consent_portal
+  - name: plans warehouse bound
+    kind: bindings_active
+    target: plans_edw.EDW_PROD.CORE.*
+    threshold: 0.5
+  - name: care warehouse bound
+    kind: bindings_active
+    target: care_warehouse.CARE_PROD.CORE.*
+    threshold: 0.5
+  - name: people matched
+    kind: identity_quality
+    target: https://quillmark.example/health#Person
+    threshold: 0.95
+  - name: lab fresh
+    kind: freshness
+    target: lab_results
+    threshold: 900.0
+  - name: screening compiles
+    kind: metric_compiles
+    target: Metric/quality/bcs-e-total
+  - name: timeliness compiles
+    kind: metric_compiles
+    target: Metric/registry/time-to-surgery-coc-60
+  - name: turnaround compiles
+    kind: metric_compiles
+    target: Metric/um/pa-turnaround-public
+  - name: employer totals compile
+    kind: metric_compiles
+    target: Metric/employer/plan-cost-by-group
+  - name: screening answers
+    kind: question_answers
+    target: '0'
+  - name: identity ready
+    kind: question_answers
+    target: '6'
+  - name: privacy officer signed off
+    kind: approved
+    target: privacy-officer
+  - name: oncology lead signed off
+    kind: approved
+    target: oncology-programme-lead

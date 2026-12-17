@@ -1,0 +1,86 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: individual-premium
+  namespace: quillmark
+  owners:
+  - steward.actuarial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.actuarial
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/section-147.102
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-146/subpart-B/section-146.122
+spec:
+  description: 'The individual-market premium as the actuaries price it. A premium varies only by age, tobacco use, rating
+    area and family size (45 CFR 147.102) and by plan design; nothing else is an input, and genetic information never is
+    (45 CFR 146.122). The coverage file holds no tobacco answer, so tobacco is not used.'
+  datasets:
+  - name: coverage_months
+    binding: EntityBinding/quillmark/actuarial-act-reserving-member-month
+    entity_type: https://quillmark.example/health#Coverage
+    description: One row per coverage and benefit year with the premium charged and the rating factors behind it.
+    filter: line_of_business = 'individual'
+    person: coverage_id
+    person_records: {source: actuarial, namespace: [act, reserving], name: member_month}
+    fields:
+    - name: coverage_id
+      expression: coverage_id
+      description: The coverage of one person, which the file holds instead of the member; only counted.
+    - name: plan_id
+      expression: plan_id
+    - name: benefit_year
+      expression: benefit_year
+    - name: age_band
+      expression: CASE WHEN member_birth_date > DATE '2005-01-01' THEN 'under 21' WHEN member_birth_date > DATE '1985-01-01'
+        THEN '21-40' WHEN member_birth_date > DATE '1965-01-01' THEN '41-60' ELSE '61-64' END
+      description: Age at the start of the 2026 benefit year, in the bands of the federal default age curve.
+    - name: rating_area
+      expression: state_of_issue
+    - name: family_size
+      expression: coverage_tier
+    - name: premium_amount
+      expression: premium_amount
+    - name: months_covered
+      expression: months_covered
+    measures:
+    - name: premium
+      expression: SUM(premium_amount)
+    - name: member_months
+      expression: SUM(months_covered)
+  - name: plans
+    source: {source: actuarial, namespace: [act, pricing], name: plan_design}
+    primary_key:
+    - plan_id
+    entity_type: https://quillmark.example/health#Plan
+    about: things
+    description: Plan design that the premium follows.
+    fields:
+    - name: plan_id
+      expression: plan_id
+    - name: metal_tier
+      expression: tier
+    - name: deductible
+      expression: deductible_amount
+    - name: out_of_pocket_max
+      expression: out_of_pocket_max
+    - name: coinsurance
+      expression: coinsurance_percent
+  relationships:
+  - name: coverage_plan
+    from: coverage_months
+    to: plans
+    from_columns:
+    - plan_id
+    to_columns:
+    - plan_id
+    cardinality: ManyToOne
+    assurance: declared
+  imports:
+  - Metric/quillmark/individual-premium-pmpm

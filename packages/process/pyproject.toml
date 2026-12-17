@@ -1,0 +1,29 @@
+[project]
+name = "kite-process"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L8 object-centric process intelligence: discovery, conformance and a runtime transition guard"
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-identity", "kite-improve", "kite-kernel", "kite-kernels", "kite-privacy", "pyarrow>=26"]
+
+[project.entry-points."kite.plugins"]
+process = "kite_process.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0", "kite-adapters[blob,iceberg]", "kite-demo", "pyyaml>=6"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_process"
+
+[tool.uv.sources]
+kite-adapters = { workspace = true }
+kite-kernels = { workspace = true }
+kite-demo = { workspace = true }
+kite-identity = { workspace = true }
+kite-improve = { workspace = true }
+kite-kernel = { workspace = true }
+kite-privacy = { workspace = true }

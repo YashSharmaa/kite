@@ -1,0 +1,88 @@
+kind: UseCase
+metadata: {name: supply-chain-operations, namespace: supply-chain, title: Running the supply chain, annotations: {kite.dev/from: schema-org, kite.dev/purpose: operations.supply-chain}}
+spec:
+  title: Running the supply chain
+  summary: What those ask who buy, store and deliver.
+  domain: supply-chain
+  owners: [supply-chain-owner]
+  questions:
+    - text: How many orders do customers place each month, without those cancelled?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: orders-received}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [orders_received], grain: month}
+    - text: What are the orders of customers worth?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: orders-value}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [orders_value]}
+    - text: What is an order of a customer worth on average?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: order-average}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [order_average]}
+    - text: Do we deliver on time?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: deliveries-on-time-share}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [deliveries_on_time_share]}
+    - text: How late are late deliveries?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: deliveries-days-late}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [deliveries_days_late]}
+    - text: What are the orders worth that we place with suppliers each month, without those cancelled?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-spend}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [purchases_spend], grain: month}
+    - text: From which suppliers do we order the most, by value?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-spend}]
+      example:
+        model: supply-chain
+        namespace: supply-chain
+        metrics: [purchases_spend]
+        dimensions: [purchases.supplier]
+        order_by: [{by: purchases_spend, descending: true}]
+        limit: 10
+    - text: What do we order, by category and value?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-spend}]
+      example:
+        model: supply-chain
+        namespace: supply-chain
+        metrics: [purchases_spend]
+        dimensions: [purchases.category]
+    - text: What share of the orders that arrived came by the promised day?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-on-time-share}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [purchases_on_time_share]}
+    - text: What share of our orders to suppliers is covered by a contract?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-on-contract-share}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [purchases_on_contract_share]}
+    - text: How many days pass from an order to a supplier until the goods arrive?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: purchases-days-to-arrival}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [purchases_days_to_arrival]}
+    - text: What is our stock worth?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: stock-value}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [stock_value]}
+    - text: Which products run low?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: stock-low}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [stock_low], dimensions: [stock.product]}
+    - text: How often does stock move each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: supply-chain, name: stock-movements}]
+      example: {model: supply-chain, namespace: supply-chain, metrics: [stock_movements], grain: month}

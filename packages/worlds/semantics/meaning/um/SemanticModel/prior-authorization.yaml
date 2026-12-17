@@ -1,0 +1,208 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: prior-authorization
+  namespace: um
+  owners:
+  - steward.um
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+spec:
+  description: 'Prior authorization of medical items and services: the CMS public reporting set and the operations view, from
+    one record of each case. CMS publishes standard and expedited requests apart; the public turnaround runs from the payer''s
+    first receipt with no pause, and operations take out the time a case waited for information.'
+  datasets:
+  - name: cases
+    binding: EntityBinding/quillmark/um-review-umreview-review-authcase
+    description: One row per prior authorization case; resubmissions of a request are already merged into it.
+    person: member_id
+    person_records: {source: enrollment_hub, namespace: [ELIG, ENR], name: MEMBER}
+    fields:
+    - name: auth_id
+      expression: AuthId
+    - name: member_id
+      expression: MemberId
+      description: The member a case is about; only counted.
+    - name: received_time
+      expression: ReceivedTime
+      property: https://quillmark.example/health#receivedTime
+    - name: decided_time
+      expression: DecidedTime
+      property: https://quillmark.example/health#decidedTime
+    - name: paused_hours
+      expression: ClockPausedHours
+      property: https://quillmark.example/health#clockPausedHours
+    - name: urgent
+      expression: Urgent
+      property: https://quillmark.example/health#urgent
+    - name: decision
+      expression: Decision
+      property: https://quillmark.example/health#decision
+    - name: benefit
+      expression: Benefit
+      property: https://quillmark.example/health#benefit
+    - name: procedure_code
+      expression: ProcedureCode
+      property: https://quillmark.example/health#procedureCode
+    - name: retrospective
+      expression: Retrospective
+      property: https://quillmark.example/health#retrospective
+    - name: information_requested
+      expression: InformationRequested
+      property: https://quillmark.example/health#informationRequested
+    - name: line_of_business
+      expression: LineOfBusiness
+      property: https://quillmark.example/health#lineOfBusiness
+    - name: delegated_vendor
+      expression: DelegatedVendor
+      property: https://quillmark.example/health#delegatedVendor
+    - name: policy_code
+      expression: PolicyCode
+      property: https://quillmark.example/health#policyCode
+    - name: public_seconds
+      expression: DATE_DIFF(DecidedTime, ReceivedTime, SECOND)
+      description: Seconds from the payer's first receipt to the determination, with no pause.
+    - name: worked_seconds
+      expression: DATE_DIFF(DecidedTime, ReceivedTime, SECOND) - COALESCE(ClockPausedHours, 0) * 3600
+      description: The same interval less every hour the case was pended for information.
+    measures:
+    - name: requests
+      expression: COUNT(auth_id)
+      description: A plain count, as a case is one row, so that it adds up over groups and over people.
+    - name: timed
+      expression: COUNT(public_seconds)
+      description: Cases whose receipt and determination are both known.
+    - name: seconds_to_decision
+      expression: SUM(public_seconds)
+      description: Seconds to determination, added up over cases; an average is this over the cases timed.
+    - name: worked_seconds_total
+      expression: SUM(worked_seconds)
+      description: Seconds a reviewer worked on cases, the pended hours taken out, added up over cases.
+    - name: worked_timed
+      expression: COUNT(worked_seconds)
+      description: Cases whose worked time is known.
+    - name: public_days_median
+      expression: MEDIAN(public_seconds) / 86400.0
+    - name: public_hours_median
+      expression: MEDIAN(public_seconds) / 3600.0
+    time: decided_time
+  - name: appeals
+    binding: EntityBinding/quillmark/appeals-appeals-grievance-x-appeal-case
+    description: Appeals against denied authorizations.
+    person: member_id
+    person_records: {source: enrollment_hub, namespace: [ELIG, ENR], name: MEMBER}
+    fields:
+    - name: appeal_id
+      expression: appeal_id
+    - name: member_id
+      expression: member_id
+      description: The member who appealed; only counted.
+    - name: auth_id
+      expression: auth_id
+    - name: outcome
+      expression: outcome
+      property: https://quillmark.example/health#outcome
+    - name: level
+      expression: level
+      property: https://quillmark.example/health#level
+    measures:
+    - name: requests
+      expression: COUNT(DISTINCT auth_id)
+  - name: policies
+    source: {source: um_review, namespace: [UMReview, policy], name: MedicalPolicy}
+    primary_key:
+    - PolicyId
+    entity_type: https://quillmark.example/health#AuthorizationRule
+    about: things
+    description: Medical policies in their versions.
+    fields:
+    - name: policy_id
+      expression: PolicyId
+    - name: code
+      expression: Code
+      property: https://quillmark.example/health#code
+    - name: title
+      expression: Title
+      property: https://quillmark.example/health#title
+    - name: approval_required
+      expression: ApprovalRequired
+      property: https://quillmark.example/health#approvalRequired
+    - name: effective_date
+      expression: EffectiveDate
+      property: https://quillmark.example/health#effectiveDate
+    - name: end_date
+      expression: EndDate
+      property: https://quillmark.example/health#endDate
+    - name: line_of_business
+      expression: LineOfBusiness
+      property: https://quillmark.example/health#lineOfBusiness
+    measures:
+    - name: items
+      expression: COUNT(DISTINCT code)
+  - name: drug_codes
+    source:
+      source: kite
+      namespace:
+      - semantic
+      name: code_groups
+    description: 'HCPCS codes in the physician-administered drug value set, each for the days it is in force: the CMS reporting
+      set leaves drugs out. A case joins the one row of its code in force when it was decided, so a later map version or
+      another code system never counts a case twice.'
+    primary_key:
+    - system
+    - code
+    - valid_from
+    filter: value_set = 'physician-administered-drug' AND system = 'http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets'
+    valid:
+      from: valid_from
+      to: valid_to
+    reference: true
+    fields:
+    - name: system
+      expression: system
+    - name: code
+      expression: code
+    - name: value_set
+      expression: value_set
+    - name: valid_from
+      expression: valid_from
+    - name: valid_to
+      expression: valid_to
+  relationships:
+  - name: appeal_case
+    from: appeals
+    to: cases
+    from_columns:
+    - auth_id
+    to_columns:
+    - auth_id
+    cardinality: ManyToOne
+    assurance: declared
+  - name: case_drug_code
+    from: cases
+    to: drug_codes
+    from_columns:
+    - procedure_code
+    to_columns:
+    - code
+    cardinality: ManyToOne
+    assurance: declared
+  imports:
+  - Metric/um/pa-turnaround-public
+  - Metric/um/pa-turnaround-operations
+  - Metric/um/pa-items-requiring-authorization
+  - Metric/um/pa-standard-approved-pct
+  - Metric/um/pa-standard-denied-pct
+  - Metric/um/pa-standard-approved-after-appeal-pct
+  - Metric/um/pa-extended-approved-pct
+  - Metric/um/pa-expedited-approved-pct
+  - Metric/um/pa-expedited-denied-pct
+  - Metric/um/pa-standard-days-average
+  - Metric/um/pa-standard-days-median
+  - Metric/um/pa-expedited-hours-average
+  - Metric/um/pa-expedited-hours-median

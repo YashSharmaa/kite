@@ -1,0 +1,611 @@
+# What codes tell of somebody: the readings of 17 December 2026 for a privacy officer to confirm, each with its public source.
+# A code that is not here is hidden from everybody who may not see the worst of its column.
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: icd-10-cm-2027, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: http://hl7.org/fhir/sid/icd-10-cm
+  version: "2027"
+  form: "(?:[A-Z][0-9]|QA)[0-9AB][0-9A-Z]{0,4}"
+  ignore: "."
+  compare: prefix
+  because: "Which diagnoses are ordinary and which tell more. Laws name kinds of information, not codes: each range is a reading that a privacy officer confirms"
+  url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/
+  ranges:
+    - {from: "A00", to: "B99", classes: [health], because: "chapter: infections"}
+    - {from: "C00", to: "D49", classes: [health], because: "chapter: neoplasms"}
+    - {from: "D50", to: "D89", classes: [health], because: "chapter: blood and immune system"}
+    - {from: "E00", to: "E89", classes: [health], because: "chapter: endocrine and metabolic"}
+    - {from: "F01", to: "F99", classes: [health], because: "chapter: mental and behavioral disorders"}
+    - {from: "G00", to: "G99", classes: [health], because: "chapter: nervous system"}
+    - {from: "H00", to: "H95", classes: [health], because: "chapter: eye and ear"}
+    - {from: "I00", to: "I99", classes: [health], because: "chapter: circulatory system"}
+    - {from: "J00", to: "J99", classes: [health], because: "chapter: respiratory system"}
+    - {from: "K00", to: "K95", classes: [health], because: "chapter: digestive system"}
+    - {from: "L00", to: "L99", classes: [health], because: "chapter: skin"}
+    - {from: "M00", to: "M99", classes: [health], because: "chapter: musculoskeletal system"}
+    - {from: "N00", to: "N99", classes: [health], because: "chapter: genitourinary system"}
+    - {from: "O00", to: "O9A", classes: [health], because: "chapter: pregnancy and childbirth"}
+    - {from: "P00", to: "P96", classes: [health], because: "chapter: perinatal conditions"}
+    - {from: "Q00", to: "QA1", classes: [health], because: "chapter: congenital and chromosomal conditions"}
+    - {from: "R00", to: "R99", classes: [health], because: "chapter: symptoms and findings"}
+    - {from: "S00", to: "T88", classes: [health], because: "chapter: injury and poisoning"}
+    - {from: "U00", to: "U99", classes: [health], because: "chapter: special purposes"}
+    - {from: "V00", to: "Y99", classes: [health], because: "chapter: external causes"}
+    - {from: "Z00", to: "Z99", classes: [health], because: "chapter: factors influencing health status"}
+    - {from: "F01", to: "F09", classes: [mental_health], because: "mental, behavioral and neurodevelopmental disorders; HL7 code MH", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {from: "F20", to: "F99", classes: [mental_health], because: "mental, behavioral and neurodevelopmental disorders; HL7 code MH", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {from: "F10", to: "F19", classes: [substance_use], because: "substance use disorders, remission included; F17 (nicotine) is not covered by the law, the more protective class is taken", url: "https://www.ecfr.gov/current/title-42/section-2.11"}
+    - {from: "X71", to: "X83", classes: [mental_health], because: "its official text names a mental disorder, suicide or self-harm"}
+    - {from: "R44", to: "R45", classes: [mental_health], because: "not sure: symptoms of perception and emotional state; the more protective class is taken"}
+    - {from: "Y10", to: "Y34", classes: [mental_health], because: "not sure: event of undetermined intent"}
+    - {from: "R780", to: "R785", classes: [substance_use], because: "names alcohol or drugs, or a condition caused by them; HL7 code SUD covers conditions caused by the disorder", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {from: "Z80", to: "Z84", classes: [genetic], because: "disease of family members is genetic information", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "Q90", to: "Q99", classes: [genetic], because: "genetic test, carrier status, susceptibility, counselling, or a finding in genes or chromosomes", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "QA0", to: "QA1", classes: [genetic], because: "genetic test, carrier status, susceptibility, counselling, or a finding in genes or chromosomes", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "O00", to: "O9A", classes: [reproductive], because: "pregnancy, birth, fertility, contraception, sterilization or termination", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "Z30", to: "Z34", classes: [reproductive], because: "pregnancy, birth, fertility, contraception, sterilization or termination", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "Z36", to: "Z39", classes: [reproductive], because: "pregnancy, birth, fertility, contraception, sterilization or termination", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "N96", to: "N98", classes: [reproductive], because: "pregnancy, birth, fertility, contraception, sterilization or termination", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {from: "A50", to: "A64", classes: [reproductive], because: "not sure: sexual health, sexually transmitted infection or gender identity; HL7 codes SEX and STD", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {from: "T360X2", to: "T360X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T361X2", to: "T361X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T362X2", to: "T362X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T363X2", to: "T363X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T364X2", to: "T364X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T365X2", to: "T365X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T366X2", to: "T366X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T367X2", to: "T367X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T368X2", to: "T368X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T3692", to: "T3694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T36AX2", to: "T36AX4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T370X2", to: "T370X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T371X2", to: "T371X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T372X2", to: "T372X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T373X2", to: "T373X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T374X2", to: "T374X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T375X2", to: "T375X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T378X2", to: "T378X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T3792", to: "T3794", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T380X2", to: "T380X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T381X2", to: "T381X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T382X2", to: "T382X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T383X2", to: "T383X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T384X2", to: "T384X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T385X2", to: "T385X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T386X2", to: "T386X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T387X2", to: "T387X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T38802", to: "T38804", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T38812", to: "T38814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T38892", to: "T38894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T38902", to: "T38904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T38992", to: "T38994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T39012", to: "T39014", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T39092", to: "T39094", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T391X2", to: "T391X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T392X2", to: "T392X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T39312", to: "T39314", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T39392", to: "T39394", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T394X2", to: "T394X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T398X2", to: "T398X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T3992", to: "T3994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T400X2", to: "T400X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T401X2", to: "T401X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T402X2", to: "T402X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T403X2", to: "T403X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40412", to: "T40414", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40422", to: "T40424", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40492", to: "T40494", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T405X2", to: "T405X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40602", to: "T40604", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40692", to: "T40694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40712", to: "T40714", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40722", to: "T40724", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T408X2", to: "T408X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40902", to: "T40904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T40992", to: "T40994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T410X2", to: "T410X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T411X2", to: "T411X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T41202", to: "T41204", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T41292", to: "T41294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T413X2", to: "T413X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4142", to: "T4144", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T415X2", to: "T415X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T420X2", to: "T420X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T421X2", to: "T421X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T422X2", to: "T422X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T423X2", to: "T423X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T424X2", to: "T424X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T425X2", to: "T425X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T426X2", to: "T426X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4272", to: "T4274", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T428X2", to: "T428X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43012", to: "T43014", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43022", to: "T43024", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T431X2", to: "T431X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43202", to: "T43204", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43212", to: "T43214", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43222", to: "T43224", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43292", to: "T43294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T433X2", to: "T433X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T434X2", to: "T434X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43502", to: "T43504", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43592", to: "T43594", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43602", to: "T43604", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43612", to: "T43614", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43622", to: "T43624", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43632", to: "T43634", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43642", to: "T43644", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43652", to: "T43654", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T43692", to: "T43694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T438X2", to: "T438X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4392", to: "T4394", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T440X2", to: "T440X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T441X2", to: "T441X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T442X2", to: "T442X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T443X2", to: "T443X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T444X2", to: "T444X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T445X2", to: "T445X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T446X2", to: "T446X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T447X2", to: "T447X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T448X2", to: "T448X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T44902", to: "T44904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T44992", to: "T44994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T450X2", to: "T450X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T451X2", to: "T451X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T452X2", to: "T452X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T453X2", to: "T453X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T454X2", to: "T454X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45512", to: "T45514", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45522", to: "T45524", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45602", to: "T45604", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45612", to: "T45614", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45622", to: "T45624", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45692", to: "T45694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T457X2", to: "T457X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T458X2", to: "T458X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4592", to: "T4594", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T45AX2", to: "T45AX4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T460X2", to: "T460X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T461X2", to: "T461X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T462X2", to: "T462X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T463X2", to: "T463X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T464X2", to: "T464X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T465X2", to: "T465X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T466X2", to: "T466X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T467X2", to: "T467X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T468X2", to: "T468X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T46902", to: "T46904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T46992", to: "T46994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T470X2", to: "T470X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T471X2", to: "T471X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T472X2", to: "T472X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T473X2", to: "T473X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T474X2", to: "T474X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T475X2", to: "T475X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T476X2", to: "T476X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T477X2", to: "T477X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T478X2", to: "T478X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4792", to: "T4794", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T480X2", to: "T480X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T481X2", to: "T481X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T48202", to: "T48204", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T48292", to: "T48294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T483X2", to: "T483X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T484X2", to: "T484X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T485X2", to: "T485X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T486X2", to: "T486X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T48902", to: "T48904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T48992", to: "T48994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T490X2", to: "T490X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T491X2", to: "T491X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T492X2", to: "T492X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T493X2", to: "T493X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T494X2", to: "T494X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T495X2", to: "T495X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T496X2", to: "T496X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T497X2", to: "T497X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T498X2", to: "T498X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T4992", to: "T4994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T500X2", to: "T500X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T501X2", to: "T501X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T502X2", to: "T502X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T503X2", to: "T503X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T504X2", to: "T504X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T505X2", to: "T505X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T506X2", to: "T506X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T507X2", to: "T507X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T508X2", to: "T508X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50902", to: "T50904", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50912", to: "T50914", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50992", to: "T50994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50A12", to: "T50A14", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50A22", to: "T50A24", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50A92", to: "T50A94", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50B12", to: "T50B14", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50B92", to: "T50B94", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50Z12", to: "T50Z14", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T50Z92", to: "T50Z94", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T510X2", to: "T510X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T511X2", to: "T511X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T512X2", to: "T512X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T513X2", to: "T513X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T518X2", to: "T518X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5192", to: "T5194", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T520X2", to: "T520X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T521X2", to: "T521X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T522X2", to: "T522X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T523X2", to: "T523X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T524X2", to: "T524X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T52812", to: "T52814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T52822", to: "T52824", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T52892", to: "T52894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5292", to: "T5294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T530X2", to: "T530X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T531X2", to: "T531X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T532X2", to: "T532X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T533X2", to: "T533X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T534X2", to: "T534X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T535X2", to: "T535X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T536X2", to: "T536X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T537X2", to: "T537X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5392", to: "T5394", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T540X2", to: "T540X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T541X2", to: "T541X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T542X2", to: "T542X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T543X2", to: "T543X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5492", to: "T5494", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T550X2", to: "T550X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T551X2", to: "T551X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T560X2", to: "T560X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T561X2", to: "T561X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T562X2", to: "T562X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T563X2", to: "T563X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T564X2", to: "T564X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T565X2", to: "T565X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T566X2", to: "T566X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T567X2", to: "T567X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T56812", to: "T56814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T56822", to: "T56824", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T56892", to: "T56894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5692", to: "T5694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T570X2", to: "T570X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T571X2", to: "T571X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T572X2", to: "T572X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T573X2", to: "T573X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T578X2", to: "T578X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5792", to: "T5794", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5802", to: "T5804", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5812", to: "T5814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T582X2", to: "T582X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T588X2", to: "T588X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5892", to: "T5894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T590X2", to: "T590X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T591X2", to: "T591X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T592X2", to: "T592X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T593X2", to: "T593X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T594X2", to: "T594X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T595X2", to: "T595X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T596X2", to: "T596X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T597X2", to: "T597X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T59812", to: "T59814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T59822", to: "T59824", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T59892", to: "T59894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T5992", to: "T5994", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T600X2", to: "T600X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T601X2", to: "T601X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T602X2", to: "T602X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T603X2", to: "T603X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T604X2", to: "T604X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T608X2", to: "T608X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6092", to: "T6094", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6102", to: "T6104", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6112", to: "T6114", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T61772", to: "T61774", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T61782", to: "T61784", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T618X2", to: "T618X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6192", to: "T6194", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T620X2", to: "T620X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T621X2", to: "T621X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T622X2", to: "T622X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T628X2", to: "T628X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6292", to: "T6294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63002", to: "T63004", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63012", to: "T63014", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63022", to: "T63024", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63032", to: "T63034", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63042", to: "T63044", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63062", to: "T63064", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63072", to: "T63074", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63082", to: "T63084", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63092", to: "T63094", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63112", to: "T63114", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63122", to: "T63124", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63192", to: "T63194", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T632X2", to: "T632X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63302", to: "T63304", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63312", to: "T63314", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63322", to: "T63324", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63332", to: "T63334", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63392", to: "T63394", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63412", to: "T63414", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63422", to: "T63424", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63432", to: "T63434", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63442", to: "T63444", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63452", to: "T63454", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63462", to: "T63464", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63482", to: "T63484", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63512", to: "T63514", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63592", to: "T63594", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63612", to: "T63614", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63622", to: "T63624", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63632", to: "T63634", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63692", to: "T63694", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63712", to: "T63714", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63792", to: "T63794", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63812", to: "T63814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63822", to: "T63824", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63832", to: "T63834", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T63892", to: "T63894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6392", to: "T6394", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6402", to: "T6404", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6482", to: "T6484", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T650X2", to: "T650X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T651X2", to: "T651X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65212", to: "T65214", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65222", to: "T65224", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65292", to: "T65294", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T653X2", to: "T653X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T654X2", to: "T654X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T655X2", to: "T655X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T656X2", to: "T656X4", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65812", to: "T65814", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65822", to: "T65824", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65832", to: "T65834", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65842", to: "T65844", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65852", to: "T65854", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T65892", to: "T65894", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T6592", to: "T6594", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71112", to: "T71114", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71122", to: "T71124", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71132", to: "T71134", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71142", to: "T71144", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71152", to: "T71154", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71162", to: "T71164", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71192", to: "T71194", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71222", to: "T71224", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {from: "T71232", to: "T71234", classes: [mental_health], because: "poisoning or suffocation: self-harm (2) or intent undetermined (4); assault (3) is inside because a range cannot leave it out"}
+    - {codes: ["O906", "O9934", "R4585", "R4588", "T1491", "Z046", "Z133", "Z818", "Z865", "Z915"], classes: [mental_health], because: "its official text names a mental disorder, suicide or self-harm"}
+    - {codes: ["T43"], classes: [mental_health], because: "not sure: poisoning, side effects and underdosing of psychotropic drugs tell that they are taken"}
+    - {codes: ["F55", "E244", "G312", "G621", "G721", "I426", "K292", "K70", "K852", "K860", "O354", "O355", "O9931", "O9932", "P043", "P044", "P0481", "P961", "Q860", "R1116", "Z6372", "Z714", "Z715", "Z811", "Z813", "Z814"], classes: [substance_use], because: "names alcohol or drugs, or a condition caused by them; HL7 code SUD covers conditions caused by the disorder", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {codes: ["T40", "T510", "Y90", "Z0283"], classes: [substance_use], because: "not sure: poisoning, side effects and tests of alcohol and drugs occur without a disorder as well"}
+    - {codes: ["O9933", "P042", "U070", "Z716", "Z720", "Z812", "Z87891"], classes: [substance_use], because: "not sure: tobacco and vaping; the law leaves tobacco out, the more protective class is taken", url: "https://www.ecfr.gov/current/title-42/section-2.11"}
+    - {codes: ["Z137", "Z14", "Z15", "Z3143", "Z3144", "Z315", "Z360", "Z368A", "Z7183", "Z0541", "Z408", "O285", "O351", "O352", "F78A"], classes: [genetic], because: "genetic test, carrier status, susceptibility, counselling, or a finding in genes or chromosomes", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {codes: ["Z400"], classes: [genetic], because: "not sure: prophylactic removal of an organ, often because of a genetic risk"}
+    - {codes: ["A8183", "D1391", "D46C", "D564", "D580", "D581", "D588", "D589", "D5932", "D640", "D66", "D67", "D681", "D682", "D6942", "D720", "D750", "D800", "D823", "D8944", "E34328", "E34329", "E7412", "E7801", "E7982", "E800", "E83110", "E8331", "E8332", "E83820", "E850", "E851", "E852", "G114", "G118", "G119", "G1224", "G241", "G600", "G602", "G608", "G609", "G901", "H1850", "H1859", "H3120", "H3129", "H3550", "H4722", "I4201", "I67858", "I780", "K005", "M111", "N07", "Q820"], classes: [genetic], because: "not sure: the official text calls it genetic, hereditary or familial; once a disease has shown, the law may not count it"}
+    - {codes: ["Z3A", "N46", "T384", "T833", "Z640", "Z793", "Z875", "Z920", "Z975", "Z985"], classes: [reproductive], because: "pregnancy, birth, fertility, contraception, sterilization or termination", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {codes: ["F52", "F64", "N52", "N53", "R37", "Z113", "Z202", "Z224", "Z70", "Z725", "Z87890"], classes: [reproductive], because: "not sure: sexual health, sexually transmitted infection or gender identity; HL7 codes SEX and STD", url: "https://terminology.hl7.org/CodeSystem-v3-ActCode.html"}
+    - {codes: ["B20", "B9735", "E8814", "O987", "R75", "Z114", "Z206", "Z21", "Z2981", "Z717", "Z830"], classes: [hiv], because: "its official text names HIV"}
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: hcpcs-level-2, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+  version: "2026-q4"
+  form: "[A-Z][0-9]{4}"
+  compare: prefix
+  because: "Found by 25 words in the public short texts, which is not a full reading: every code that is not here stays hidden"
+  url: https://clinicaltables.nlm.nih.gov/api/hcpcs/v3/search
+  ranges:
+    - {from: "H0001", to: "H0030", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "H0047", to: "H0050", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "H2034", to: "H2036", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "G2067", to: "G2080", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "G2086", to: "G2088", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "G0532", to: "G0536", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "T1006", to: "T1012", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "J0570", to: "J0578", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "J2310", to: "J2313", classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {from: "G0480", to: "G0483", classes: [health, substance_use], because: "not sure: drug tests are ordered for other reasons as well"}
+    - {from: "H0031", to: "H0046", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "H2012", to: "H2031", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "C7900", to: "C7903", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "G0409", to: "G0411", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "G0502", to: "G0512", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "G0546", to: "G0554", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "G0568", to: "G0570", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "S9480", to: "S9485", classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {from: "G0011", to: "G0013", classes: [health, hiv], because: "test, prevention or treatment of HIV"}
+    - {from: "G0432", to: "G0435", classes: [health, hiv], because: "test, prevention or treatment of HIV"}
+    - {from: "J0750", to: "J0752", classes: [health, hiv], because: "test, prevention or treatment of HIV"}
+    - {from: "Q0516", to: "Q0521", classes: [health, hiv], because: "test, prevention or treatment of HIV"}
+    - {from: "S3800", to: "S3866", classes: [health, genetic], because: "genetic test or counselling"}
+    - {from: "M1408", to: "M1410", classes: [health, genetic], because: "genetic test or counselling"}
+    - {from: "A4261", to: "A4269", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {from: "H1000", to: "H1005", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {from: "J7296", to: "J7307", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {from: "S2260", to: "S2267", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {from: "S4024", to: "S4035", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {from: "S4981", to: "S4993", classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+    - {codes: ["G0105", "G0121", "G0151", "G0299", "G0300", "G0438", "G0439", "J0139", "J1442", "J9000", "J9267", "J9271", "J9355"], classes: [health], because: "used in this world, nothing sensitive in its official short text"}
+    - {codes: ["G0396", "G0397", "G0442", "G0443", "G2011", "G2213", "G2215", "G2216", "G1028", "S9475", "J0592", "J1230", "J2315", "C9154", "Q9991", "Q9992", "S0109", "M1478"], classes: [health, substance_use], because: "treatment, screening or medicine of alcohol and drug use"}
+    - {codes: ["G0659"], classes: [health, substance_use], because: "not sure: drug tests are ordered for other reasons as well"}
+    - {codes: ["H0052", "H0053", "H2040", "H2041", "G0017", "G0018", "G0176", "G0177", "G0323", "G0444", "G0459", "G0469", "G0470", "G0560", "G0674", "G0675", "G2214", "M0064", "S3005", "T1025", "T1026", "T1040", "T1041", "T2048", "G0137"], classes: [health, mental_health], because: "mental or behavioral health service; a code between two such ones is taken with them"}
+    - {codes: ["G0475", "J0738", "J0739", "J0799", "J1961", "S3645"], classes: [health, hiv], because: "test, prevention or treatment of HIV"}
+    - {codes: ["S0265", "G9143"], classes: [health, genetic], because: "genetic test or counselling"}
+    - {codes: ["A9293", "Q9984", "S0190", "S0197", "S0199", "S8055"], classes: [health, reproductive], because: "contraception, fertility, pregnancy or termination"}
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: rxnorm-ingredients-world, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: http://www.nlm.nih.gov/research/umls/rxnorm
+  version: "2026-12"
+  form: "[0-9]{1,8}"
+  because: "The 38 ingredients of this world. Compare whole numbers, not beginnings: they have no fixed length"
+  url: https://rxnav.nlm.nih.gov/REST
+  ranges:
+    - {codes: ["10324"], classes: [health], because: "tamoxifen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:tamoxifen"}
+    - {codes: ["10582"], classes: [health], because: "levothyroxine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:levothyroxine"}
+    - {codes: ["1545653"], classes: [health], because: "empagliflozin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:empagliflozin"}
+    - {codes: ["1547545"], classes: [health], because: "pembrolizumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:pembrolizumab"}
+    - {codes: ["1601374"], classes: [health], because: "palbociclib", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:palbociclib"}
+    - {codes: ["1656328"], classes: [health], because: "sacubitril", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sacubitril"}
+    - {codes: ["17767"], classes: [health], because: "amlodipine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:amlodipine"}
+    - {codes: ["1991302"], classes: [health], because: "semaglutide", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:semaglutide"}
+    - {codes: ["21949"], classes: [health], because: "cyclobenzaprine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:cyclobenzaprine"}
+    - {codes: ["224905"], classes: [health], because: "trastuzumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:trastuzumab"}
+    - {codes: ["260101"], classes: [health], because: "oseltamivir", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:oseltamivir"}
+    - {codes: ["26225"], classes: [health], because: "ondansetron", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:ondansetron"}
+    - {codes: ["274783"], classes: [health], because: "insulin glargine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:insulin%20glargine"}
+    - {codes: ["29046"], classes: [health], because: "lisinopril", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:lisinopril"}
+    - {codes: ["327361"], classes: [health], because: "adalimumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:adalimumab"}
+    - {codes: ["3639"], classes: [health], because: "doxorubicin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:doxorubicin"}
+    - {codes: ["36437"], classes: [health, mental_health], because: "sertraline: major depressive disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sertraline"}
+    - {codes: ["37418"], classes: [health], because: "sumatriptan", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sumatriptan"}
+    - {codes: ["4083"], classes: [health, reproductive], because: "estradiol: not sure, a hormone for menopause and of contraceptives", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:estradiol"}
+    - {codes: ["41126"], classes: [health], because: "fluticasone", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:fluticasone"}
+    - {codes: ["42347"], classes: [health, mental_health], because: "bupropion: major depressive disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:bupropion"}
+    - {codes: ["435"], classes: [health], because: "albuterol", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:albuterol"}
+    - {codes: ["52175"], classes: [health], because: "losartan", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:losartan"}
+    - {codes: ["5492"], classes: [health], because: "hydrocortisone", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:hydrocortisone"}
+    - {codes: ["5640"], classes: [health], because: "ibuprofen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:ibuprofen"}
+    - {codes: ["56946"], classes: [health], because: "paclitaxel", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:paclitaxel"}
+    - {codes: ["6809"], classes: [health], because: "metformin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:metformin"}
+    - {codes: ["68442"], classes: [health], because: "filgrastim", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:filgrastim"}
+    - {codes: ["6901"], classes: [health, mental_health], because: "methylphenidate: attention deficit hyperactivity disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:methylphenidate"}
+    - {codes: ["69120"], classes: [health], because: "tiotropium", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:tiotropium"}
+    - {codes: ["6918"], classes: [health], because: "metoprolol", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:metoprolol"}
+    - {codes: ["723"], classes: [health], because: "amoxicillin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:amoxicillin"}
+    - {codes: ["7258"], classes: [health], because: "naproxen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:naproxen"}
+    - {codes: ["7454"], classes: [health], because: "nitrofurantoin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:nitrofurantoin"}
+    - {codes: ["7646"], classes: [health], because: "omeprazole", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:omeprazole"}
+    - {codes: ["7804"], classes: [health], because: "oxycodone: an opioid for pain by its FDA label, no treatment of addiction", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:oxycodone"}
+    - {codes: ["83367"], classes: [health], because: "atorvastatin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:atorvastatin"}
+    - {codes: ["84857"], classes: [health], because: "anastrozole", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:anastrozole"}
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: ndc-world, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: http://hl7.org/fhir/sid/ndc
+  version: "2026-12"
+  form: "[0-9]{11}"
+  ignore: "-"
+  because: "The invented packages of this world (labelers from 99000 on), classed by what their ingredient is for"
+  url: https://api.fda.gov/drug/label.json
+  ranges:
+    - {codes: ["99018-0161-90", "99081-0162-30", "99528-0160-30"], classes: [health], because: "levothyroxine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:levothyroxine"}
+    - {codes: ["99022-0372-90", "99512-0370-01", "99746-0371-90"], classes: [health, reproductive], because: "estradiol: not sure, a hormone for menopause and of contraceptives", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:estradiol"}
+    - {codes: ["99028-0091-30", "99106-0090-90", "99477-0092-30"], classes: [health], because: "metoprolol", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:metoprolol"}
+    - {codes: ["99043-0132-01", "99257-0130-01", "99450-0131-01"], classes: [health, mental_health], because: "bupropion: major depressive disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:bupropion"}
+    - {codes: ["99072-0281-30", "99492-0280-01", "99917-0282-01"], classes: [health], because: "anastrozole", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:anastrozole"}
+    - {codes: ["99086-0082-90", "99588-0080-01", "99859-0081-90"], classes: [health], because: "tiotropium", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:tiotropium"}
+    - {codes: ["99088-0182-30", "99388-0181-01", "99492-0180-90"], classes: [health], because: "oseltamivir", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:oseltamivir"}
+    - {codes: ["99108-0071-90", "99642-0070-01", "99667-0072-90"], classes: [health], because: "fluticasone", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:fluticasone"}
+    - {codes: ["99117-0051-90", "99432-0052-30", "99883-0050-90"], classes: [health], because: "losartan", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:losartan"}
+    - {codes: ["99122-0271-01", "99398-0272-01", "99494-0270-90"], classes: [health], because: "cyclobenzaprine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:cyclobenzaprine"}
+    - {codes: ["99130-0230-01", "99789-0232-01", "99963-0231-90"], classes: [health, mental_health], because: "methylphenidate: attention deficit hyperactivity disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:methylphenidate"}
+    - {codes: ["99131-0062-30", "99514-0061-30", "99612-0060-01"], classes: [health], because: "albuterol", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:albuterol"}
+    - {codes: ["99135-0150-90"], classes: [health], because: "adalimumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:adalimumab"}
+    - {codes: ["99187-0240-01", "99562-0242-01", "99651-0241-90"], classes: [health], because: "sumatriptan", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sumatriptan"}
+    - {codes: ["99202-0330-30"], classes: [health], because: "paclitaxel", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:paclitaxel"}
+    - {codes: ["99224-0362-01", "99469-0360-30", "99828-0361-30"], classes: [health], because: "ondansetron", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:ondansetron"}
+    - {codes: ["99226-0340-01"], classes: [health], because: "doxorubicin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:doxorubicin"}
+    - {codes: ["99228-0291-30", "99244-0290-01", "99372-0292-01"], classes: [health], because: "tamoxifen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:tamoxifen"}
+    - {codes: ["99241-0001-90", "99549-0000-90", "99841-0002-30"], classes: [health], because: "metformin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:metformin"}
+    - {codes: ["99245-0262-30", "99592-0260-90", "99637-0261-01"], classes: [health], because: "hydrocortisone", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:hydrocortisone"}
+    - {codes: ["99328-0210-01", "99714-0211-01", "99821-0212-30"], classes: [health], because: "oxycodone: an opioid for pain by its FDA label, no treatment of addiction", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:oxycodone"}
+    - {codes: ["99359-0252-30", "99563-0250-01", "99954-0251-90"], classes: [health], because: "omeprazole", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:omeprazole"}
+    - {codes: ["99369-0191-01", "99877-0192-01", "99914-0190-90"], classes: [health], because: "amoxicillin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:amoxicillin"}
+    - {codes: ["99377-0171-30", "99590-0172-01", "99908-0170-90"], classes: [health], because: "atorvastatin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:atorvastatin"}
+    - {codes: ["99388-0202-01", "99414-0201-01", "99700-0200-90"], classes: [health], because: "nitrofurantoin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:nitrofurantoin"}
+    - {codes: ["99424-0012-01", "99436-0011-90", "99835-0010-01"], classes: [health], because: "semaglutide", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:semaglutide"}
+    - {codes: ["99482-0120-01", "99794-0122-01", "99918-0121-30"], classes: [health, mental_health], because: "sertraline: major depressive disorder by its FDA label", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sertraline"}
+    - {codes: ["99483-0042-90", "99596-0040-30", "99772-0041-30"], classes: [health], because: "amlodipine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:amlodipine"}
+    - {codes: ["99563-0021-90", "99608-0020-30", "99880-0022-90"], classes: [health], because: "insulin glargine", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:insulin%20glargine"}
+    - {codes: ["99661-0100-01", "99773-0101-30", "99825-0102-90"], classes: [health], because: "sacubitril", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:sacubitril"}
+    - {codes: ["99690-0140-90", "99793-0141-90", "99822-0142-90"], classes: [health], because: "naproxen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:naproxen"}
+    - {codes: ["99709-0031-90", "99757-0032-01", "99874-0030-90"], classes: [health], because: "lisinopril", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:lisinopril"}
+    - {codes: ["99723-0112-01", "99767-0111-90", "99916-0110-90"], classes: [health], because: "empagliflozin", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:empagliflozin"}
+    - {codes: ["99762-0320-01"], classes: [health], because: "pembrolizumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:pembrolizumab"}
+    - {codes: ["99772-0350-30"], classes: [health], because: "filgrastim", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:filgrastim"}
+    - {codes: ["99800-0222-90", "99838-0220-01", "99982-0221-30"], classes: [health], because: "ibuprofen", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:ibuprofen"}
+    - {codes: ["99943-0310-01"], classes: [health], because: "trastuzumab", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:trastuzumab"}
+    - {codes: ["99994-0300-30"], classes: [health], because: "palbociclib", url: "https://api.fda.gov/drug/label.json?search=openfda.generic_name:palbociclib"}
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: procedures-world, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: https://quillmark.example/health/codes/procedure
+  version: "2026"
+  form: "Z[0-9]{4}"
+  because: "The own procedure codes of this world; the licensed code set that they stand for is not copied"
+  url: https://quillmark.example/health/codes/procedure
+  ranges:
+    - {codes: ["Z1101"], classes: [health], because: "Office visit short"}
+    - {codes: ["Z1102"], classes: [health], because: "Office visit standard"}
+    - {codes: ["Z1103"], classes: [health], because: "Office visit long"}
+    - {codes: ["Z1104"], classes: [health], because: "New patient visit"}
+    - {codes: ["Z1110"], classes: [health], because: "Yearly examination"}
+    - {codes: ["Z1120"], classes: [health], because: "Video visit"}
+    - {codes: ["Z1201"], classes: [health], because: "Emergency visit moderate"}
+    - {codes: ["Z1202"], classes: [health], because: "Emergency visit severe"}
+    - {codes: ["Z1301"], classes: [health], because: "Hospital stay medical"}
+    - {codes: ["Z1302"], classes: [health], because: "Hospital stay surgical"}
+    - {codes: ["Z1303"], classes: [health, reproductive], because: "Delivery"}
+    - {codes: ["Z1401"], classes: [health], because: "Outpatient procedure minor"}
+    - {codes: ["Z1402"], classes: [health], because: "Outpatient surgery"}
+    - {codes: ["Z1403"], classes: [health], because: "Diagnostic endoscopy"}
+    - {codes: ["Z1404"], classes: [health], because: "Joint replacement"}
+    - {codes: ["Z1701"], classes: [health, mental_health], because: "Psychotherapy session"}
+    - {codes: ["Z1702"], classes: [health, reproductive], because: "Prenatal visit"}
+    - {codes: ["Z3001"], classes: [health], because: "Screening mammogram"}
+    - {codes: ["Z3002"], classes: [health], because: "Diagnostic breast imaging"}
+    - {codes: ["Z3003"], classes: [health], because: "Breast biopsy"}
+    - {codes: ["Z3005"], classes: [health, genetic], because: "Hereditary cancer gene panel"}
+    - {codes: ["Z3006"], classes: [health], because: "Breast magnetic resonance imaging"}
+    - {codes: ["Z3010"], classes: [health], because: "Breast cancer surgery"}
+    - {codes: ["Z3020"], classes: [health], because: "Chemotherapy infusion"}
+    - {codes: ["Z3021"], classes: [health], because: "Targeted therapy infusion"}
+    - {codes: ["Z3022"], classes: [health], because: "Immunotherapy infusion"}
+    - {codes: ["Z3030"], classes: [health], because: "Radiation treatment"}
+    - {codes: ["Z3040"], classes: [health], because: "Oncology visit"}
+    - {codes: ["Z3041"], classes: [health], because: "ordered cancer treatment"}
+    - {codes: ["Z3050"], classes: [health], because: "Supportive infusion"}
+    - {codes: ["Z1601"], classes: [health], because: "Laboratory panel"}
+    - {codes: ["Z2001"], classes: [health], because: "Blood count"}
+    - {codes: ["Z2002"], classes: [health], because: "Metabolic panel"}
+    - {codes: ["Z2003"], classes: [health], because: "Blood sugar average"}
+    - {codes: ["Z2004"], classes: [health], because: "Lipid panel"}
+    - {codes: ["Z2005"], classes: [health], because: "Urine test"}
+    - {codes: ["Z2010"], classes: [health], because: "Chest x-ray"}
+    - {codes: ["Z2011"], classes: [health], because: "Computed tomography"}
+    - {codes: ["Z2012"], classes: [health], because: "Magnetic resonance imaging"}
+    - {codes: ["Z2022"], classes: [health], because: "Heart tracing"}
+    - {codes: ["Z2030"], classes: [health], because: "Anesthesia"}
+    - {codes: ["Z2031"], classes: [health], because: "Operating room hour"}
+    - {codes: ["Z2032"], classes: [health], because: "Room and board day"}
+    - {codes: ["Z2033"], classes: [health], because: "Physical therapy"}
+    - {codes: ["Z3004"], classes: [health], because: "Tissue examination"}
+---
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata: {name: loinc-world, namespace: privacy, lifecycle: active, owners: [privacy-office]}
+spec:
+  system: http://loinc.org
+  version: "2026-12"
+  form: "[0-9]{1,7}-[0-9]"
+  because: "The laboratory tests of this world, none of which is for a sensitive condition"
+  url: https://clinicaltables.nlm.nih.gov/api/loinc_items/v3/search
+  ranges:
+    - {codes: ["13457-7"], classes: [health], because: "LDL cholesterol", url: "https://loinc.org/13457-7"}
+    - {codes: ["3016-3"], classes: [health], because: "Thyrotropin", url: "https://loinc.org/3016-3"}
+    - {codes: ["30934-4"], classes: [health], because: "Natriuretic peptide B", url: "https://loinc.org/30934-4"}
+    - {codes: ["4548-4"], classes: [health], because: "Hemoglobin A1c", url: "https://loinc.org/4548-4"}
+    - {codes: ["6690-2"], classes: [health], because: "Leukocytes", url: "https://loinc.org/6690-2"}
+    - {codes: ["718-7"], classes: [health], because: "Hemoglobin", url: "https://loinc.org/718-7"}
+    - {codes: ["98979-8"], classes: [health], because: "Glomerular filtration rate", url: "https://loinc.org/98979-8"}

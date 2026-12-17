@@ -1,0 +1,93 @@
+kind: UseCase
+metadata: {name: health-plan-operations, namespace: healthcare, title: Running a health plan, annotations: {kite.dev/from: fhir cfr-422-520 cfr-422-122 cfr-164-501, kite.dev/purpose: operations.plan-performance, kite.dev/exact-purpose: operations.plan-performance.exact, kite.dev/rough: claims_received members_joined dispenses_filled complaints_filed}}
+spec:
+  title: Running a health plan
+  summary: What those ask who answer for claims, prior authorization, appeals, pharmacy and appointments.
+  domain: healthcare
+  owners: [healthcare-owner]
+  questions:
+    - text: What share of claims do we deny?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: claims-denied-share}]
+      example: {model: health-plan, namespace: healthcare, metrics: [claims_denied_share]}
+    - text: How many days does it take us to decide a claim?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: claims-days-to-decision}]
+      example: {model: health-plan, namespace: healthcare, metrics: [claims_days_to_decision]}
+    - text: Do we pay claims within 30 days?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: claims-paid-in-30-days}]
+      example: {model: health-plan, namespace: healthcare, metrics: [claims_paid_in_30_days]}
+    - text: What share of prior authorizations do we approve?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: authorizations-approved-share}]
+      example: {model: health-plan, namespace: healthcare, metrics: [authorizations_approved_share]}
+    - text: How long do people wait for a prior authorization?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: authorization-average-days}]
+      example: {model: health-plan, namespace: healthcare, metrics: [authorization_average_days]}
+    - text: How often does an appeal change our decision?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: appeals-overturned-share}]
+      example: {model: health-plan, namespace: healthcare, metrics: [appeals_overturned_share]}
+    - text: How many prescriptions are filled each month, without those returned or refused?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: dispenses-filled}]
+      example: {model: health-plan, namespace: healthcare, metrics: [dispenses_filled], grain: month}
+    - text: What share of prescriptions is filled with a generic medicine?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: generic-share}]
+      example: {model: health-plan, namespace: healthcare, metrics: [generic_share]}
+    - text: How many patients do not come to their appointment?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: no-show-share}]
+      example: {model: health-plan, namespace: healthcare, metrics: [no_show_share]}
+    - text: How many days do patients stay in hospital?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: days-in-hospital}]
+      example: {model: health-plan, namespace: healthcare, metrics: [days_in_hospital]}
+    - text: How many people joined us each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: members-joined}]
+      example: {model: health-plan, namespace: healthcare, metrics: [members_joined], grain: month}
+    - text: How many claims reach us each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: claims-received}]
+      example: {model: health-plan, namespace: healthcare, metrics: [claims_received], grain: month}
+    - text: How many complaints do we get each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: complaints-filed}]
+      example: {model: health-plan, namespace: healthcare, metrics: [complaints_filed], grain: month}
+    - text: How long do patients wait in the waiting room?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: waiting-minutes}]
+      example: {model: health-plan, namespace: healthcare, metrics: [waiting_minutes]}
+    - text: How fast do we decide urgent requests?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: urgent-authorization-hours}]
+      example: {model: health-plan, namespace: healthcare, metrics: [urgent_authorization_hours]}
+    - text: How much did we pay for claims each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: claims-paid}]
+      example: {model: health-plan-money, namespace: healthcare, metrics: [claims_paid], grain: month}
+    - text: What do we spend on medicines each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: healthcare, name: drug-spend}]
+      example: {model: health-plan-money, namespace: healthcare, metrics: [drug_spend], grain: month}

@@ -1,0 +1,41 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: hsa-invest-email
+  namespace: bank
+  title: Put your balance to work
+  description: 'The bank''s email inviting a health savings account holder to invest the balance. The bank learns nothing
+    when it is held: no status, no gap it can read.'
+  owners:
+  - steward.account-marketing
+  labels:
+    kite.dev/classes: personal,financial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.account-marketing
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: HSA-INVEST
+spec:
+  topics:
+  - health/account-investment
+  assumptions:
+  - health/no-open-cancer-episode
+  - health/person-alive
+  audience: https://quillmark.example/health#Person
+  channels:
+  - email
+  sender:
+    line: bank
+    team: bank-marketing
+    system: hsa_core
+  purpose: marketing
+  languages:
+  - en
+  schedule:
+    from: '2026-12-18T08:30:00Z'
+    to: '2026-12-18T09:30:00Z'
+  sender_learns: nothing

@@ -1,0 +1,23 @@
+[project]
+name = "kite-fabric"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L0 federated fabric: every enterprise source, read in place with pushdown"
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-kernel", "pyarrow>=26", "pyyaml>=6", "sqlglot[c]>=30.40,<30.41"]
+
+[project.entry-points."kite.plugins"]
+fabric = "kite_fabric.plugin"
+
+[dependency-groups]
+dev = ["adbc-driver-postgresql>=1.13", "adbc-driver-manager>=1.13", "duckdb>=2.0"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_fabric"
+
+[tool.uv.sources]
+kite-kernel = { workspace = true }

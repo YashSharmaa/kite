@@ -1,0 +1,440 @@
+# Sources of the insurance line. `of`: the relation a table shows; `cols`: `*` is every attribute plus the id of every
+# role, `role(a b)` adds attributes of a role, `-a` leaves one out; `more` and `about`: how many further attributes of the relation and of
+# the person it has, as far as there are so many; `audit`, `event`: columns that say how the row got here.
+line: plans
+sources:
+  claims_core_a:
+    title: Claims platform A, the system of record since the merger
+    product: Db2
+    kind: database
+    style: mainframe
+    docs: 0.1
+    lag: 1
+    authority: 0.9
+    flaws: {newborn: 0.5, null: 0.03, typo: 0.004, dup: 0.002, stale: 0.2}
+    ids: {auth: um_review, person: card, provider: plan_prov, org: plan_org, plan: plan, coverage: elig}
+    views: 14
+    summaries: 5
+    databases:
+      CLMPRD:
+        CLMA:
+          CLM_HDR: {of: claim, where: "(t.sys = 'A' OR t.dual) AND t.received_on >= DATE '2025-04-01'", cols: "* claim_family_id person(birth_date sex zip) rendering(npi specialty) billing(tax_id name)", more: 428}
+          CLM_HDR_V1: {of: claim, where: "t.sys = 'A' AND t.received_on < DATE '2025-04-01'", cols: "* -coverage_id -authorization_id person(birth_date sex) billing(tax_id)", more: 240}
+          CLM_LN: {of: claim_line, where: "t.sys = 'A' OR t.dual", cols: "*", more: 84}
+          CLM_PMT: {of: payment, cols: "* payee(name tax_id)", more: 28}
+          CLM_APL_XREF: {of: appeal, cols: "id claim_id filed_date level"}
+        MBRA:
+          MBR_MSTR: {of: member, cols: "* person(id ssn first_name middle_name last_name birth_date sex address_line1 city state zip phone)", more: 260}
+          MBR_CVRG: {of: coverage, cols: "*", audit: 5}
+        PRVA:
+          PROV_MSTR: {of: provider, where: "t.contracted", cols: "*", more: 36}
+          PROV_GRP: {of: org, where: "t.kind = 'provider_group'", cols: "id name legal_name tax_id npi address_line1 city state zip phone start_date end_date"}
+        REFA:
+          PLN_BNFT: {of: plan, cols: "*", more: 24}
+      CLMRPT:
+        RPT:
+          RPT_CLM_LAG: {of: claim, where: "(t.sys = 'A' OR t.dual) AND t.received_on >= DATE '2026-01-01'", cols: "id received_date adjudicated_date paid_date status line_of_business paid_amount"}
+  claims_core_b:
+    title: Claims platform B of the acquired insurer, read only since the merger
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.05
+    lag: 1
+    authority: 0.6
+    flaws: {no_birth: 0.006, null: 0.06, typo: 0.012, dup: 0.006, stale: 0.4}
+    ids: {auth: um_review, plan: plan}
+    views: 10
+    summaries: 4
+    databases:
+      BCLM:
+        BCS_OWNER:
+          TB_CLAIM: {of: claim, where: "t.sys = 'B'", cols: "* claim_family_id person(first_name last_name birth_date sex) rendering(npi)", more: 296}
+          TB_CLAIM_DTL: {of: claim_line, where: "t.sys = 'B'", cols: "*", more: 60}
+          TB_INSURED: {of: member, where: "t.was_b", cols: "* person(id ssn first_name last_name birth_date sex address_line1 city state zip phone email)", more: 124}
+          TB_PRACTITIONER: {of: provider, where: "t.was_b", cols: "id npi first_name last_name specialty address_line1 city state zip phone", more: 16}
+          TB_PRACTICE: {of: org, where: "t.kind = 'provider_group' AND t.was_b", cols: "id name tax_id address_line1 city state zip phone"}
+        MIGR:
+          MIG_CLAIM_MAP: {of: claim, where: "t.dual", cols: "id received_date status paid_amount"}
+  enrollment_hub:
+    title: Eligibility and enrolment
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.3
+    lag: 0
+    authority: 0.95
+    flaws: {null: 0.02, typo: 0.002, dup: 0.001, stale: 0.1}
+    ids: {person: card, org: plan_org, plan: plan, coverage: elig}
+    views: 14
+    summaries: 4
+    databases:
+      ELIG:
+        ENR:
+          ENROLLMENT_SPAN: {of: coverage, cols: "* subscriber(last_name)", audit: 6, more: 20}
+          MEMBER: {of: member, cols: "* person(id ssn first_name middle_name last_name name_suffix birth_date sex language ethnicity death_date address_line1 city state zip phone email confirmed_address_line1 confirmed_address_date)", more: 140}
+          DEPENDENT: {of: member, where: "t.relationship <> 'self'", cols: "relationship effective_date person(id first_name last_name birth_date sex) subscriber(id)", more: 24}
+          EMPLOYER_GROUP: {of: org, where: "t.kind = 'employer'", cols: "*", more: 32}
+          PLAN_YEAR: {of: plan, cols: "*"}
+        COB:
+          OTHER_COVERAGE: {of: coverage, where: "chance(t.cvid, 'cob') < 0.06", cols: "id effective_date termination_date person(id)", more: 28}
+  group_billing:
+    title: Employer accounts and premium billing
+    product: SQL Server
+    kind: database
+    style: camel
+    docs: 0.25
+    lag: 1
+    authority: 0.85
+    flaws: {null: 0.02, typo: 0.003, dup: 0.001, stale: 0.2}
+    ids: {org: plan_org}
+    views: 12
+    summaries: 5
+    databases:
+      GroupBilling:
+        dbo:
+          EmployerAccount: {of: org, where: "t.kind = 'employer'", cols: "*", more: 44}
+          PremiumInvoice: {of: premium, cols: "* group(name)", more: 36}
+          Broker: {of: org, where: "t.kind = 'broker'", cols: "id name tax_id address_line1 city state zip phone domain"}
+        reporting:
+          EmployerCostSummary: {of: employer_report, cols: "* group(name)"}
+  employer_portal:
+    title: Employer reporting portal
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.5
+    lag: 5
+    authority: 0.6
+    flaws: {null: 0.01, dup: 0.0, stale: 0.2}
+    ids: {org: plan_org}
+    views: 8
+    summaries: 2
+    databases:
+      portal:
+        public:
+          employer: {of: org, where: "t.kind = 'employer'", cols: "id name domain industry employee_count city state"}
+          cost_report: {of: employer_report, cols: "*"}
+          invoice_view: {of: premium, where: "t.billed_on >= DATE '2025-12-01'", cols: "id billed_date due_date covered_lives billed_amount paid_amount group(id)"}
+  edi_gateway:
+    title: Electronic data interchange gateway, files as received
+    product: Parquet files
+    kind: lakehouse
+    style: snake
+    connector: parquet
+    docs: 0.1
+    lag: 0
+    authority: 0.5
+    flaws: {null: 0.02, typo: 0.01, dup: 0.015, stale: 0.3}
+    ids: {person: card, plan: plan, drug: rx_drug}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          edi_837_claim: {of: claim, where: "t.received_on >= DATE '2025-10-01'", cols: "* person(first_name last_name birth_date sex) rendering(npi) billing(npi tax_id name)", event: 12, more: 80}
+          edi_837_line: {of: claim_line, where: "t.received_on >= DATE '2025-10-01'", cols: "*", event: 6}
+          edi_834_enrollment: {of: coverage, cols: "* person(ssn first_name last_name birth_date sex address_line1 city state zip)", event: 12}
+          edi_835_remittance: {of: payment, cols: "* payee(tax_id npi name)", event: 12}
+          edi_278_request: {of: pa_request, where: "t.channel = 'edi_278'", cols: "* person(first_name last_name birth_date) requesting(npi)", event: 12}
+          edi_270_inquiry: {of: call, where: "t.reason = 'benefits'", cols: "id start_time person(id)", event: 14}
+  provider_network:
+    title: Provider contracting and credentialing
+    product: SQL Server
+    kind: database
+    style: camel
+    docs: 0.3
+    lag: 2
+    authority: 0.85
+    flaws: {null: 0.04, typo: 0.004, dup: 0.004, stale: 0.2}
+    ids: {org: plan_org, provider: plan_prov}
+    views: 12
+    summaries: 3
+    databases:
+      Network:
+        cred:
+          Practitioner: {of: provider, where: "t.contracted", cols: "*", more: 60}
+          PractitionerLocation: {of: provider, where: "t.contracted", cols: "id accepting_patients facility(id name address_line1 city state zip phone)"}
+          SanctionCheck: {of: provider, where: "t.sanctioned_on IS NOT NULL", cols: "id npi sanction_date first_name last_name"}
+        contracting:
+          ProviderGroup: {of: org, where: "t.kind = 'provider_group'", cols: "*", more: 28}
+          ProviderContract: {of: contract, where: "t.kind = 'provider'", cols: "* party(name tax_id)", more: 20}
+          GoldCardExemption: {of: exemption, cols: "* group(name)"}
+  provider_directory:
+    title: Public provider directory
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.6
+    lag: 21
+    authority: 0.5
+    flaws: {null: 0.08, typo: 0.01, dup: 0.06, stale: 0.55}
+    views: 10
+    summaries: 2
+    databases:
+      directory:
+        public:
+          provider: {of: provider, where: "t.contracted", cols: "* -sanction_date group(name)", more: 28}
+          practice: {of: org, where: "t.kind = 'provider_group'", cols: "id name npi address_line1 city state zip phone domain"}
+          location: {of: facility, cols: "*", more: 20}
+          network_participation: {of: contract, where: "t.kind = 'provider'", cols: "effective_date expiry_date party(id name)"}
+  um_review:
+    title: Utilisation management and prior authorization
+    product: SQL Server
+    kind: database
+    style: camel
+    docs: 0.35
+    lag: 0
+    authority: 0.9
+    flaws: {null: 0.04, typo: 0.006, dup: 0.004, stale: 0.2}
+    ids: {person: card, provider: plan_prov, org: plan_org, drug: rx_drug, employee: hr}
+    views: 14
+    summaries: 5
+    databases:
+      UMReview:
+        intake:
+          AuthRequest: {of: pa_request, cols: "* person(id first_name last_name birth_date) requesting(npi last_name) drug(ndc) documentation_complete assigned_reviewer_id", more: 48}
+        review:
+          AuthCase: {of: auth, cols: "* person(birth_date state language) requesting(npi specialty)", more: 60}
+          AuthEvent: {of: pa_event, cols: "*", audit: 6}
+          Letter: {of: message, where: "t.auid IS NOT NULL", cols: "*"}
+        policy:
+          MedicalPolicy: {of: policy, where: "t.owner = 'plans'", cols: "* drug(name ndc)"}
+          GoldCard: {of: exemption, cols: "*"}
+  um_vendor_files:
+    title: Files of the delegated oncology review vendor
+    product: Parquet files
+    kind: lakehouse
+    style: snake
+    connector: parquet
+    docs: 0.2
+    lag: 3
+    authority: 0.6
+    flaws: {null: 0.06, typo: 0.02, dup: 0.02, stale: 0.4}
+    views: 0
+    summaries: 0
+    ids: {drug: rx_drug}
+    databases:
+      "":
+        main:
+          onc_case_daily: {of: vendor_case, cols: "* person(first_name last_name birth_date sex) requesting(npi first_name last_name)", more: 20}
+          onc_policy_versions: {of: policy, where: "t.owner = 'vendor'", cols: "*"}
+  fax_archive:
+    title: Faxed requests as received
+    product: SharePoint
+    kind: documents
+    style: snake
+    connector: folder
+    docs: 0
+    lag: 0
+    authority: 0.6
+    documents: [authorization request]
+  appeals:
+    title: Appeals and grievances
+    product: ServiceNow
+    kind: saas
+    style: lower
+    docs: 0.3
+    lag: 1
+    authority: 0.8
+    flaws: {null: 0.05, typo: 0.006, dup: 0.003, stale: 0.3}
+    ids: {auth: um_review, claim: claims_core_a, person: card}
+    views: 8
+    summaries: 3
+    databases:
+      appeals:
+        grievance:
+          x_appeal_case: {of: appeal, cols: "* person(id first_name last_name birth_date state) group(name)", more: 80}
+          x_grievance: {of: call, where: "t.reason = 'complaint'", cols: "id start_time resolved person(id first_name last_name)", more: 44}
+  member_crm:
+    erases: values
+    title: Member and sales relationship management
+    product: Salesforce
+    kind: saas
+    style: salesforce
+    docs: 0.4
+    lag: 1
+    authority: 0.7
+    flaws: {no_email: 0.03, no_birth: 0.01, null: 0.12, typo: 0.01, dup: 0.02, stale: 0.35}
+    ids: {}
+    views: 6
+    summaries: 2
+    databases:
+      salesforce:
+        crm:
+          Contact: {of: member, cols: "active person(id first_name last_name birth_date email phone address_line1 city state zip language member_number) group(id)", more: 200}
+          Account: {of: org, where: "t.kind IN ('employer', 'broker')", cols: "id name industry domain phone address_line1 city state zip employee_count parent_id", more: 120}
+          Case: {of: call, where: "t.on_date >= DATE '2025-06-01'", cols: "id start_time reason channel resolved person(id)", more: 80}
+          Opportunity: {of: opportunity, where: "t.unit = 'insurance'", cols: "*", more: 48}
+          Campaign: {of: campaign, cols: "*", more: 24}
+  member_app:
+    erases: values
+    title: Member website and app backend
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.4
+    lag: 0
+    authority: 0.85
+    flaws: {null: 0.1, typo: 0.008, dup: 0.01, stale: 0.15}
+    views: 8
+    summaries: 3
+    ids: {auth: um_review}
+    databases:
+      member_app:
+        public:
+          app_user: {of: member, where: "t.registered", cols: "first_effective_date active person(id first_name last_name birth_date email phone zip language app_confirmed_phone app_confirmed_phone_date)", about: 28}
+          inbox_message: {of: message, where: "t.channel = 'app'", cols: "*"}
+          user_session: {of: session, where: "t.signed_in", cols: "id start_time device browser page_count ip_address person(id)", event: 10}
+          portal_notification: {of: contact, where: "t.tool = 'portal'", cols: "* reply_text"}
+          care_reminder: {of: gap, where: "NOT t.met", cols: "measure_code measured_date person(id)"}
+  medicare_ops:
+    title: Medicare operations and risk adjustment
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.25
+    lag: 3
+    authority: 0.8
+    flaws: {null: 0.03, typo: 0.003, dup: 0.002, stale: 0.2}
+    ids: {person: card, plan: plan, coverage: elig}
+    views: 12
+    summaries: 4
+    databases:
+      MCROPS:
+        MCR:
+          BENEFICIARY: {of: member, where: "t.lob = 'medicare'", cols: "* person(id ssn first_name last_name birth_date sex death_date address_line1 city state zip)", more: 180}
+          RISK_SCORE: {of: risk, where: "t.lob = 'medicare'", cols: "*", more: 40}
+          PREMIUM_SPAN: {of: coverage, where: "t.lob = 'medicare'", cols: "*"}
+        RAPS:
+          RISK_SUBMISSION: {of: claim, where: "t.lob = 'medicare' AND t.status = 'paid'", cols: "id service_from_date diagnosis_code1 diagnosis_code2 diagnosis_code3 person(id) rendering(npi)", audit: 5}
+  medicaid_ops:
+    title: Medicaid state programmes
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.2
+    lag: 4
+    authority: 0.7
+    flaws: {null: 0.08, typo: 0.01, dup: 0.008, stale: 0.45}
+    ids: {person: card, plan: plan, coverage: elig}
+    views: 10
+    summaries: 3
+    databases:
+      medicaid:
+        shared:
+          recipient: {of: member, where: "t.lob = 'medicaid'", cols: "* person(id ssn first_name last_name birth_date sex ethnicity language address_line1 city state zip phone)", more: 120}
+          redetermination: {of: coverage, where: "t.lob = 'medicaid' AND t.valid_to IS NOT NULL", cols: "id effective_date termination_date termination_reason person(id)"}
+        oh: {encounter_submission: &state {of: claim, where: "t.lob = 'medicaid' AND t.state = 'OH'", cols: "id service_from_date diagnosis_code1 setting paid_amount person(id) rendering(npi)", audit: 4}}
+        tx: {encounter_submission: {<<: *state, where: "t.lob = 'medicaid' AND t.state = 'TX'"}}
+        fl: {encounter_submission: {<<: *state, where: "t.lob = 'medicaid' AND t.state = 'FL'"}}
+        az: {encounter_submission: {<<: *state, where: "t.lob = 'medicaid' AND t.state = 'AZ'"}}
+        mi: {encounter_submission: {<<: *state, where: "t.lob = 'medicaid' AND t.state = 'MI'"}}
+        wa: {encounter_submission: {<<: *state, where: "t.lob = 'medicaid' AND t.state = 'WA'"}}
+  special_investigations:
+    title: Fraud investigations
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.2
+    lag: 7
+    authority: 0.7
+    flaws: {null: 0.05, typo: 0.005, dup: 0.004, stale: 0.3}
+    ids: {person: card, provider: plan_prov, claim: claims_core_a, org: plan_org}
+    views: 8
+    summaries: 3
+    databases:
+      siu:
+        cases:
+          provider_profile: {of: provider, where: "t.contracted", cols: "id npi first_name last_name specialty state sanction_date", more: 24}
+          claim_sample: {of: claim, where: "t.received_on >= DATE '2025-01-01' AND chance(t.cid, 'siu') < 0.05", cols: "id service_from_date billed_amount paid_amount diagnosis_code1 status rendering(id) person(id)", more: 48}
+          controlled_fill: {of: fill, where: "drug.controlled", cols: "id fill_date quantity days_supply person(id) prescriber(id) pharmacy(id) drug(ndc name)"}
+  quality_measures:
+    title: Quality measures of the plans
+    product: Azure Synapse
+    kind: warehouse
+    style: camel
+    docs: 0.45
+    lag: 10
+    authority: 0.85
+    flaws: {null: 0.02, dup: 0.001, stale: 0.2}
+    ids: {person: card, plan: plan}
+    views: 18
+    summaries: 8
+    databases:
+      QualityDW:
+        measure:
+          MemberMeasure: {of: gap, cols: "* person(birth_date sex state)", more: 24, loads: "MeasureYear = 2026"}
+          RiskSummary: {of: risk, cols: "*"}
+          ScreeningImaging: {of: imaging, key: person.id imaging.study_date, where: "t.purpose = 'screening' AND t.insured", cols: "study_date result_category follow_up_done_date person(id birth_date)"}
+  actuarial:
+    title: Actuarial warehouse
+    product: Redshift
+    kind: warehouse
+    style: snake
+    docs: 0.2
+    lag: 14
+    authority: 0.6
+    flaws: {null: 0.01, dup: 0.0, stale: 0.2}
+    ids: {person: card, plan: plan, org: plan_org, claim: claims_core_a}
+    views: 20
+    summaries: 14
+    databases:
+      act:
+        reserving:
+          claim_triangle_base: {of: claim, where: "t.status <> 'void'", cols: "id service_from_date paid_date line_of_business setting allowed_amount paid_amount group(id) plan(id)", more: 12}
+          member_month: {of: coverage, cols: "id effective_date termination_date line_of_business premium_amount person(birth_date sex state) group(id) plan(id)", more: 48}
+        pricing:
+          group_experience: {of: premium, cols: "* group(name industry employee_count funding_type state)"}
+          plan_design: {of: plan, cols: "*"}
+  plans_edw:
+    title: Enterprise warehouse of the plans
+    product: Snowflake
+    kind: warehouse
+    style: warehouse
+    docs: 0.35
+    lag: 2
+    authority: 0.65
+    flaws: {null: 0.02, typo: 0.0, dup: 0.001, stale: 0.15}
+    ids: {auth: um_review, plan: plan}
+    views: 70
+    summaries: 34
+    databases:
+      EDW_PROD:
+        CORE:
+          DIM_MEMBER: {of: member, cols: "* person(id ssn first_name last_name birth_date sex ethnicity language address_line1 city state zip phone email death_date) group(name) plan(name)", more: 412, audit: 8}
+          DIM_PROVIDER: {of: provider, where: "t.contracted", cols: "* group(name tax_id)", more: 48, audit: 8}
+          DIM_GROUP: {of: org, where: "t.kind = 'employer'", cols: "*", more: 40, audit: 8}
+          DIM_PLAN: {of: plan, cols: "*", audit: 4}
+          DIM_DRUG: {of: drug, cols: "* maker(name)", audit: 4}
+          FCT_CLAIM: {of: claim, where: "t.status <> 'void'", cols: "* claim_family_id person(sex state zip birth_date) rendering(npi specialty state) billing(name tax_id) group(name) plan(name line_of_business)", more: 380, audit: 8}
+          FCT_CLAIM_LINE: {of: claim_line, cols: "*", more: 68, audit: 4}
+          FCT_PREMIUM: {of: premium, cols: "*", more: 20}
+          FCT_AUTHORIZATION: {of: auth, cols: "*", more: 28}
+          FCT_MEMBER_COVERAGE: {of: coverage, cols: "*", audit: 6}
+        MART_CLINICAL:
+          ONCOLOGY_EPISODE: {of: episode, key: person.id episode.diagnosis_date, where: "t.insured", cols: "diagnosis_date subtype treatment_start_date status person(id)"}
+          CARE_GAP: {of: gap, cols: "*"}
+  plans_lake:
+    title: Lakehouse of the plans
+    product: Databricks
+    kind: lakehouse
+    style: snake
+    docs: 0.3
+    lag: 1
+    authority: 0.55
+    flaws: {null: 0.02, typo: 0.0, dup: 0.004, stale: 0.15}
+    ids: {auth: um_review, person: card, plan: plan, provider: plan_prov, org: plan_org, claim: claims_core_a, coverage: elig}
+    views: 44
+    summaries: 24
+    databases:
+      plans_prod:
+        silver:
+          claim: {of: claim, cols: "* person(birth_date sex state) rendering(npi specialty)", more: 220, audit: 8}
+          claim_line: {of: claim_line, cols: "*", more: 40, audit: 4}
+          member: {of: member, cols: "* person(id first_name last_name birth_date sex address_line1 city state zip phone email language)", more: 120, audit: 8}
+          authorization: {of: auth, cols: "*", audit: 4}
+          call: {of: call, cols: "*"}
+        gold:
+          member_360: {of: member, cols: "* person(id first_name last_name birth_date sex state zip risk_score chronic_condition_count)", more: 360}
+          high_cost_claim: {of: claim, where: "t.paid > 10000", cols: "*", more: 80}

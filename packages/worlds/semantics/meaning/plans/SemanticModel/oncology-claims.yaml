@@ -1,0 +1,114 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: oncology-claims
+  namespace: plans
+  owners:
+  - steward.plans
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.plans
+    at: '2026-12-17T00:00:00Z'
+spec:
+  description: Oncology episodes the insurer derives from claims and pharmacy fills, for care management and pharmacy benefits.
+  datasets:
+  - name: onc_episodes
+    binding: EntityBinding/quillmark/plans-edw-edw-prod-mart-clinical-oncology-episode
+    description: Breast cancer episodes from the plans' clinical mart, one per member and first diagnosis claim.
+    fields:
+    - name: member_id
+      expression: MEMBER_ID
+    - name: diagnosis_date
+      expression: DIAGNOSIS_DATE
+      property: https://quillmark.example/health#firstDiagnosisClaimDate
+      description: The first medical claim with a breast cancer diagnosis (ICD-10-CM C50).
+    - name: treatment_start_date
+      expression: TREATMENT_START_DATE
+      property: https://quillmark.example/health#treatmentStartDate
+      description: The first of surgery, chemotherapy or radiation claims and pharmacy fills of tamoxifen or an aromatase
+        inhibitor.
+    - name: subtype
+      expression: SUBTYPE
+      property: https://quillmark.example/health#subtype
+    - name: status
+      expression: STATUS
+      property: https://quillmark.example/health#status
+    measures:
+    - name: episodes
+      expression: COUNT(*)
+    - name: median_days
+      expression: MEDIAN(DATEDIFF(treatment_start_date, diagnosis_date))
+    primary_key:
+    - member_id
+    - diagnosis_date
+    time: diagnosis_date
+    person: member_id
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+  - name: members
+    binding: EntityBinding/quillmark/plans-edw-edw-prod-core-dim-member
+    description: Members, for slicing by line of business.
+    fields:
+    - name: member_id
+      expression: MEMBER_ID
+    - name: line_of_business
+      expression: LINE_OF_BUSINESS
+      property: https://quillmark.example/health#lineOfBusiness
+    measures: []
+    entity_type: https://quillmark.example/health#Member
+    person: member_id
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+  - name: enrolment
+    source: "SELECT e.MEMBER_ID, e.DIAGNOSIS_DATE, MAX(CASE WHEN i.ISLAND_FROM <= ADD_MONTHS(e.DIAGNOSIS_DATE, -12) AND i.ISLAND_TO\
+      \ >= ADD_MONTHS(e.DIAGNOSIS_DATE, 6) THEN 1 ELSE 0 END) AS CONTINUOUS\nFROM plans_edw.EDW_PROD.MART_CLINICAL.ONCOLOGY_EPISODE\
+      \ AS e\nLEFT JOIN (\n  SELECT MEMBER_ID, MIN(EFFECTIVE_DATE) AS ISLAND_FROM, MAX(TERM_TO) AS ISLAND_TO\n  FROM (\n \
+      \   SELECT MEMBER_ID, EFFECTIVE_DATE, TERM_TO, SUM(STARTS) OVER (PARTITION BY MEMBER_ID ORDER BY EFFECTIVE_DATE, TERM_TO\
+      \ ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ISLAND\n    FROM (\n      SELECT MEMBER_ID, EFFECTIVE_DATE, COALESCE(TERM_DATE,\
+      \ DATE '9999-12-31') AS TERM_TO,\n        CASE WHEN EFFECTIVE_DATE <= MAX(COALESCE(TERM_DATE, DATE '9999-12-31')) OVER\
+      \ (PARTITION BY MEMBER_ID ORDER BY EFFECTIVE_DATE, COALESCE(TERM_DATE, DATE '9999-12-31') ROWS BETWEEN UNBOUNDED PRECEDING\
+      \ AND 1 PRECEDING) THEN 0 ELSE 1 END AS STARTS\n      FROM plans_edw.EDW_PROD.CORE.FCT_MEMBER_COVERAGE\n    ) AS spans\n\
+      \  ) AS numbered\n  GROUP BY MEMBER_ID, ISLAND\n) AS i ON i.MEMBER_ID = e.MEMBER_ID\nGROUP BY e.MEMBER_ID, e.DIAGNOSIS_DATE\n"
+    description: For each episode, whether the member was covered without a break from 12 months before the first diagnosis
+      claim to 6 months after it. Coverage spans of the warehouse are merged where one starts on or before the day another
+      ends ([effective, term) with an open term as open), and the episode counts when one merged span holds the whole window.
+    primary_key:
+    - member_id
+    - diagnosis_date
+    entity_type: https://quillmark.example/health#Condition
+    fields:
+    - name: member_id
+      expression: MEMBER_ID
+    - name: diagnosis_date
+      expression: DIAGNOSIS_DATE
+    - name: continuous
+      expression: CONTINUOUS = 1
+      description: Covered without a break from 12 months before to 6 months after the first diagnosis claim.
+    person: member_id
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+  relationships:
+  - name: episode_member
+    from: onc_episodes
+    to: members
+    from_columns:
+    - member_id
+    to_columns:
+    - member_id
+    cardinality: ManyToOne
+    assurance: enforced
+  - name: episode_enrolment
+    from: onc_episodes
+    to: enrolment
+    from_columns:
+    - member_id
+    - diagnosis_date
+    to_columns:
+    - member_id
+    - diagnosis_date
+    cardinality: ManyToOne
+    assurance: enforced
+    description: The enrolment query groups by the episode's key, so each episode has one row.
+  imports:
+  - Metric/plans/time-to-treatment-claims
+  - Metric/plans/time-to-treatment-claims-median

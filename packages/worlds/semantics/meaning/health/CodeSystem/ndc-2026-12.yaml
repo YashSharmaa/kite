@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: CodeSystem
+metadata:
+  name: ndc-2026-12
+  namespace: health
+  description: National Drug Codes keyed on the 12-digit 6-4-2 form that is phased in from 7 March 2033; the 11-digit 5-4-2
+    form of HIPAA transactions and the 10-digit labels are read into it and written back from it.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.federalregister.gov/documents/full_text/text/2026/03/05/2026-04368.txt
+spec:
+  name: National Drug Code
+  uri: http://hl7.org/fhir/sid/ndc
+  version: '2026-12-17'
+  effective:
+    from: '2026-12-17'
+  licence: shipped
+  layout:
+    canonical:
+    - 6
+    - 4
+    - 2
+    accepted:
+    - - 5
+      - 4
+      - 2
+    - - 4
+      - 4
+      - 2
+    - - 5
+      - 3
+      - 2
+    - - 5
+      - 4
+      - 1
+    derived:
+    - - 5
+      - 4
+      - 2

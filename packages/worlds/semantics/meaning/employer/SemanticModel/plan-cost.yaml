@@ -1,0 +1,157 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: plan-cost
+  namespace: employer
+  owners:
+  - steward.employer-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.employer-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+    - system: web
+      uri: https://resdac.org/node/1506
+spec:
+  description: 'What an employer''s group health plan paid in claims, as summary health information for premium bids and plan
+    changes. Paid claims only. An employer sees totals only: each number is computed per claimant and published by the
+    privacy layer over groups of at least 11 people, with noise fixed by who is in a group, so that two answers that differ
+    by a few people give nothing away about them. The claimant field says whom a row is about so totals can count people;
+    a group of one is never shown and a filter that pins one claimant is refused. Diagnosis codes carry genetic information
+    (genetic susceptibility, family history), so a breakdown by diagnosis never reaches a plan sponsor.'
+  datasets:
+  - name: claims
+    binding: EntityBinding/quillmark/plans-edw-edw-prod-core-fct-claim
+    description: Paid medical claims with the employer group that sponsors the member's plan. The claimant is counted, never
+      shown; the group decides whose totals a row is in.
+    filter: STATUS = 'PAID'
+    person: claimant
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+    fields:
+    - name: group_id
+      expression: CAST(GROUP_ID AS VARCHAR)
+      description: The employer group whose plan paid the claim, as text, so that a row policy compares it with the sponsor's
+        group in every warehouse.
+    - name: claimant
+      expression: MEMBER_ID
+      description: The member a claim is for; only counted.
+    - name: paid_amount
+      expression: PAID_AMOUNT
+      property: https://quillmark.example/health#paidAmount
+      currency: USD
+    - name: service_from_date
+      expression: SERVICE_FROM_DATE
+      property: https://quillmark.example/health#serviceFromDate
+    - name: claim_type
+      expression: CLAIM_TYPE
+      property: https://quillmark.example/health#claimType
+    - name: status
+      expression: STATUS
+      property: https://quillmark.example/health#status
+    - name: line_of_business
+      expression: LINE_OF_BUSINESS
+      property: https://quillmark.example/health#lineOfBusiness
+    - name: diagnosis_category
+      expression: CASE WHEN DIAGNOSIS_CODE1 IS NULL THEN 'unknown' WHEN DIAGNOSIS_CODE1 < 'C' THEN 'infectious and parasitic'
+        WHEN DIAGNOSIS_CODE1 < 'D5' THEN 'neoplasms' WHEN DIAGNOSIS_CODE1 < 'E' THEN 'blood and immune' WHEN DIAGNOSIS_CODE1
+        < 'F' THEN 'endocrine and metabolic' WHEN DIAGNOSIS_CODE1 < 'G' THEN 'mental and behavioural' WHEN DIAGNOSIS_CODE1 <
+        'H' THEN 'nervous system' WHEN DIAGNOSIS_CODE1 < 'H6' THEN 'eye' WHEN DIAGNOSIS_CODE1 < 'I' THEN 'ear' WHEN DIAGNOSIS_CODE1
+        < 'J' THEN 'circulatory' WHEN DIAGNOSIS_CODE1 < 'K' THEN 'respiratory' WHEN DIAGNOSIS_CODE1 < 'L' THEN 'digestive' WHEN
+        DIAGNOSIS_CODE1 < 'M' THEN 'skin' WHEN DIAGNOSIS_CODE1 < 'N' THEN 'musculoskeletal' WHEN DIAGNOSIS_CODE1 < 'O' THEN 'genitourinary'
+        WHEN DIAGNOSIS_CODE1 < 'P' THEN 'pregnancy' WHEN DIAGNOSIS_CODE1 < 'Q' THEN 'perinatal' WHEN DIAGNOSIS_CODE1 < 'R' THEN
+        'congenital' WHEN DIAGNOSIS_CODE1 < 'S' THEN 'symptoms and findings' WHEN DIAGNOSIS_CODE1 < 'U' THEN 'injury and poisoning'
+        WHEN DIAGNOSIS_CODE1 < 'V' THEN 'special purposes' WHEN DIAGNOSIS_CODE1 < 'Z' THEN 'external causes' ELSE 'health status
+        and services' END
+      description: The ICD-10-CM chapter of the principal diagnosis (chapter ranges of the CDC tabular list, https://www.cdc.gov/nchs/icd/icd-10-cm/files.html).
+    - name: rendering_specialty
+      expression: RENDERING_SPECIALTY
+      description: The specialty of the clinician who rendered the service, as the claim states it; it holds no diagnosis.
+    - name: service_family
+      expression: CASE WHEN RENDERING_SPECIALTY IN ('MEDICAL_ONCOLOGY', 'RADIATION_ONCOLOGY', 'BREAST_SURGERY') THEN 'oncology'
+        WHEN RENDERING_SPECIALTY = 'PSYCHIATRY' THEN 'behavioural health' WHEN RENDERING_SPECIALTY IN ('FAMILY_MEDICINE', 'INTERNAL_MEDICINE')
+        THEN 'primary care' WHEN RENDERING_SPECIALTY = 'OBSTETRICS' THEN 'maternity' WHEN RENDERING_SPECIALTY = 'RADIOLOGY'
+        THEN 'imaging' WHEN RENDERING_SPECIALTY IN ('GENERAL_SURGERY', 'ORTHOPEDICS') THEN 'surgery and orthopaedics' ELSE
+        'other specialty care' END
+      description: The family of services a claim belongs to, by the rendering specialty alone, so that it holds no diagnosis
+        and no genetic information.
+    measures:
+    - name: paid
+      expression: SUM(paid_amount)
+    - name: claimants
+      expression: COUNT(DISTINCT claimant)
+      description: The people behind a cell, which decides whether it may be shown.
+    time: service_from_date
+  - name: members
+    source: >-
+      SELECT MEMBER_ID, GROUP_ID, BENEFIT_CLASS, CASE WHEN BIRTH_DATE <= ADD_MONTHS(CURRENT_DATE, -720) THEN '60+'
+      WHEN BIRTH_DATE <= ADD_MONTHS(CURRENT_DATE, -540) THEN '45-59' WHEN BIRTH_DATE <= ADD_MONTHS(CURRENT_DATE, -360)
+      THEN '30-44' WHEN BIRTH_DATE <= ADD_MONTHS(CURRENT_DATE, -216) THEN '18-29' ELSE 'under 18' END AS AGE_BAND
+      FROM plans_edw.EDW_PROD.CORE.DIM_MEMBER
+    primary_key:
+    - MEMBER_ID
+    entity_type: https://quillmark.example/health#Member
+    description: The member behind each claim, only as coarse bands.
+    person: claimant
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+    fields:
+    - name: claimant
+      expression: MEMBER_ID
+      description: The member herself, the claimant of her claims; only counted.
+    - name: group_id
+      expression: CAST(GROUP_ID AS VARCHAR)
+      description: The employer group whose plan covers the member.
+    - name: benefit_class
+      expression: BENEFIT_CLASS
+      property: https://quillmark.example/health#benefitClass
+      description: The employer's class of coverage (salaried, hourly, retiree, executive). The plan holds no department.
+    - name: age_band
+      expression: AGE_BAND
+      description: Age band on the day the query runs, in the warehouse's own date; computed in the source, so that a filter
+        by it computes nothing on a row.
+  - name: groups
+    source: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_GROUP}
+    primary_key:
+    - ORG_ID
+    entity_type: https://quillmark.example/health#Employer
+    about: things
+    description: Employer groups, which are organisations, not people; a sponsor sees its own.
+    fields:
+    - name: group_id
+      expression: CAST(ORG_ID AS VARCHAR)
+      description: The group itself.
+    - name: name
+      expression: NAME
+      property: https://quillmark.example/health#name
+    - name: funding_type
+      expression: FUNDING_TYPE
+      property: https://quillmark.example/health#fundingType
+    - name: industry
+      expression: INDUSTRY
+      property: https://quillmark.example/health#industry
+  relationships:
+  - name: claim_member
+    from: claims
+    to: members
+    from_columns:
+    - MEMBER_ID
+    to_columns:
+    - MEMBER_ID
+    cardinality: ManyToOne
+    assurance: enforced
+  - name: claim_group
+    from: claims
+    to: groups
+    from_columns:
+    - group_id
+    to_columns:
+    - group_id
+    cardinality: ManyToOne
+    assurance: enforced
+  imports:
+  - Metric/employer/plan-cost-by-group
+  - Metric/employer/claimants-by-group

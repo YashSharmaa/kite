@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: appointment
+  namespace: health
+  description: A reminder or change of a booked visit.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+  title: Appointment
+spec:
+  broader:
+  - health-communication
+  about:
+  - https://quillmark.example/health#Encounter

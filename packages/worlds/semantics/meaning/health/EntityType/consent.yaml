@@ -1,0 +1,45 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: consent
+  namespace: health
+  description: A person's yes or no for one purpose and channel, dated; the strictest valid answer wins.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Consent
+  properties:
+  - name: purpose
+    type: String
+    iri: qh:purpose
+  - name: channel
+    type: String
+    iri: qh:channel
+  - name: granted
+    type: Boolean
+    iri: qh:granted
+    annotations:
+      kite.dev/dated: true
+  - name: decisionDate
+    type: Date
+    iri: qh:decisionDate
+  - name: expiryDate
+    type: Date
+    iri: qh:expiryDate
+  - name: captureMethod
+    type: String
+    iri: qh:captureMethod
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: consents

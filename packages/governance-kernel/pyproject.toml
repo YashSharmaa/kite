@@ -1,0 +1,19 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "kite-policy"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Kite policy kernel: Cedar authorization, validation and type-aware partial evaluation"
+requires-python = ">=3.14,<3.15"
+authors = [{ name = "Yash Sharma" }]
+
+[tool.maturin]
+module-name = "kite_policy"
+strip = true
+include = [{ path = "kite_policy.pyi", format = "sdist" }]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.toml" }, { file = "Cargo.lock" }, { file = "kite_policy.pyi" }, { file = "src/**/*.rs" }]

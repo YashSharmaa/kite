@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-pathology
+  namespace: health
+  title: breast pathology report
+  description: 'The pathologist''s report on breast tissue: whether it is malignant, its type, grade and receptors.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: breast pathology report
+    es: informe de patología de mama
+  alt_labels:
+  - text: pathology report
+    language: en
+  - text: biopsy result
+    language: en
+  - text: resultado de la biopsia
+    language: es
+  definition: 'The pathologist''s report on breast tissue: whether it is malignant, its type, grade and receptors.'
+  related:
+  - breast-biopsy
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-pathology
+  denotes: https://quillmark.example/health#PathologyReport
+  iri: https://quillmark.example/health/concepts#breast-pathology

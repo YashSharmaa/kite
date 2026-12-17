@@ -1,0 +1,83 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: meta-ads
+  namespace: connectors
+  title: Meta Ads
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Meta
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, options: [account, since], secrets: [token]}  # account: such as "act_1 act_2"
+  driver_options:
+    base_url: https://graph.facebook.com/v27.0
+    sign_in:
+      token: {}
+    ping: /me?fields=id
+    throttled: '"code":\s*(4|17|32|613|8000\d)\b'
+  endpoints:
+    - &campaigns
+      name: campaigns
+      walk: [account]
+      path: /{account}/campaigns
+      params:
+        fields: "{columns}"
+        limit: "{limit}"
+        effective_status: '["ACTIVE","PAUSED","ARCHIVED","DELETED","IN_PROCESS","WITH_ISSUES"]'  # otherwise some are left out
+      records: $.data
+      fields:
+        - {name: account, path: $._in.account, ask: [account_id]}
+        - {name: id}
+        - {name: name}
+        - {name: objective}
+        - {name: status, path: $.effective_status, ask: [effective_status]}
+        - {name: created_at, path: $.created_time, ask: [created_time], type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.updated_time, ask: [updated_time], type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: cursor
+      next: $.paging.cursors.after
+      next_param: after
+      more: $.paging.next
+    - {<<: *campaigns, name: ad_sets, path: "/{account}/adsets", fields: &children [
+        {name: account, path: $._in.account, ask: [account_id]}, {name: id}, {name: campaign_id}, {name: name},
+        {name: status, path: $.effective_status, ask: [effective_status]},
+        {name: updated_at, path: $.updated_time, ask: [updated_time], type: "timestamp[us, tz=UTC]"}]}
+    - {<<: *campaigns, name: ads, path: "/{account}/ads", fields: *children}
+    - <<: *campaigns
+      name: ad_daily
+      path: /{account}/insights
+      params:
+        level: ad
+        time_increment: 1
+        time_range: '{"since":"{from}","until":"{to}"}'
+        fields: "{columns}"
+        limit: "{limit}"
+      fields:
+        - {name: account, path: $._in.account, ask: [account_id]}
+        - {name: day, path: $.date_start, ask: [date_start], type: "date32[day]"}
+        - {name: campaign_id}
+        - {name: ad_set_id, path: $.adset_id, ask: [adset_id]}
+        - {name: ad_id}
+        - {name: currency, path: $.account_currency, ask: [account_currency]}
+        - {name: impressions, type: int64}
+        - {name: clicks, type: int64}
+        - {name: reach, type: int64}
+        - {name: spend, type: "decimal128(38, 4)"}
+        - {name: actions}
+      key: [ad_id, day]
+      cursor: day
+      settle_s: 86400
+      windows: {field: day, span: 7, restates: 28}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [date, text_equality, timestamptz]
+  introspection:
+    privileges: [ads_read on each account for a system user of the business]
+  limits: {requests_per_second: 2, concurrency: 2}
+  terms:
+    programme: app review for advanced access, unless the app only reads accounts of its own business
+    reference: https://developers.facebook.com/terms

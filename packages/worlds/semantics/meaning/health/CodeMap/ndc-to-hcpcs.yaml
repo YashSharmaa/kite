@@ -1,0 +1,51 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: ndc-to-hcpcs
+  namespace: health
+  description: 'Package to billing code for physician-administered oncology drugs: a quantity of packages times the billable
+    units per package gives the units billed, resolved on the date of service. Many packages bill under one code. The rows
+    for these packages are the same in every quarterly crosswalk since January 2024.'
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.cms.gov/medicare/payment/part-b-drugs/asp-pricing-files
+spec:
+  source:
+    uri: http://hl7.org/fhir/sid/ndc
+  target:
+    uri: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+  version: 2024-01
+  effective:
+    from: '2024-01-01'
+  groups:
+  - elements:
+    - code: 99943-0310-01
+      targets:
+      - code: J9355
+        relationship: source-is-narrower-than-target
+        units:
+          per_package: 42
+          package_size: 1
+    - code: 99762-0320-01
+      targets:
+      - code: J9271
+        relationship: source-is-narrower-than-target
+        units:
+          per_package: 200
+          package_size: 1
+    - code: 99226-0340-01
+      targets:
+      - code: J9000
+        relationship: source-is-narrower-than-target
+        units:
+          per_package: 5
+          package_size: 1

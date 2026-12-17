@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: consumer
+  namespace: health
+  description: 'A person as marketing and the websites know them: a visitor profile, possibly signed in.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Consumer
+  properties:
+  - name: marketingAllowed
+    type: Boolean
+    iri: qh:marketingAllowed
+    annotations:
+      kite.dev/dated: true
+  - name: sharingAllowed
+    type: Boolean
+    iri: qh:sharingAllowed
+    annotations:
+      kite.dev/dated: true
+  - name: preferredChannel
+    type: String
+    iri: qh:preferredChannel
+  - name: preferredLanguage
+    type: String
+    iri: qh:preferredLanguage
+  - name: hashedEmail
+    type: String
+    iri: qh:hashedEmail
+  - name: lastPageSection
+    type: String
+    iri: qh:lastPageSection
+  relationships:
+  - name: roleOf
+    iri: qh:roleOf
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: asConsumer

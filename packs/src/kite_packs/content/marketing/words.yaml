@@ -1,0 +1,172 @@
+kind: Lexicon
+metadata: {name: marketing, namespace: lexicons, title: Words of marketing, annotations: {kite.dev/from: schema-org}}
+spec:
+  short: {cmpgn: campaign, msg: message, unsub: unsubscribed, pct: percent, optin: opt in, opty: opportunity}
+  things:
+    - {type: Outreach, words: [campaign contact, journey message, campaign send, email send, sent message, email message, text message, message send, outreach, campaign member]}
+    - {type: Consent, words: [consent, consent record, consent preference, contact preference, marketing consent, opt in]}
+    - {type: Opportunity, words: [sale opportunity, pipeline]}
+---
+kind: Purpose
+metadata: {name: analytics.marketing, namespace: privacy, title: Seeing how our messages do, annotations: {kite.dev/from: dpv}}
+spec:
+  dpv: https://w3id.org/dpv#ServiceUsageAnalytics
+  grounds:
+    - {basis: legitimate_interest, covers: [personal], objection: true}
+    - {basis: contract, covers: [financial]}
+  treats: {personal: token, financial: allow}
+  children: guardian
+---
+kind: Term
+metadata: {name: ctr, namespace: marketing, title: CTR, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: CTR
+  kind: acronym
+  expansion: 'click-through rate: how many followed a link'
+  denotes: ['base:outreach/clicked']
+---
+kind: Term
+metadata: {name: opt-in, namespace: marketing, title: opt-in, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: opt-in
+  kind: synonym
+  expansion: saying yes to messages
+  denotes: ['base:consent/granted']
+---
+kind: Term
+metadata: {name: opt-out, namespace: marketing, title: opt-out, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: opt-out
+  kind: synonym
+  expansion: saying no to messages
+  denotes: ['base:outreach/unsubscribed']
+---
+kind: Term
+metadata: {name: blast, namespace: marketing, title: blast, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: blast
+  kind: slang
+  expansion: a message to very many people at once
+  denotes: ['base:campaign']
+---
+kind: Term
+metadata: {name: drip, namespace: marketing, title: drip campaign, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: drip campaign
+  kind: slang
+  expansion: several messages, one after the other
+  denotes: ['base:campaign']
+---
+kind: Term
+metadata: {name: funnel, namespace: marketing, title: funnel, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: funnel
+  kind: slang
+  expansion: the way from a first contact to a sale
+  denotes: ['base:opportunity']
+---
+kind: Term
+metadata: {name: bounce, namespace: marketing, title: bounce, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: bounce
+  kind: synonym
+  expansion: a message that did not arrive
+  denotes: ['base:outreach/status']
+---
+kind: Term
+metadata: {name: lead, namespace: marketing, title: lead, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: lead
+  kind: synonym
+  expansion: somebody who may become a customer
+  denotes: ['base:person']
+---
+kind: Taxonomy
+metadata: {name: channels, namespace: marketing, title: Channels, description: 'The ways in which we reach people. Consent is given for a channel, so each has its own place here.', annotations: {kite.dev/from: schema-org}}
+spec:
+  facet: channels
+  classifies: ['base:outreach', 'base:campaign', 'base:consent']
+---
+kind: Concept
+metadata: {name: written-channels, namespace: marketing, title: Written, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Written}
+  definition: What people read
+---
+kind: Concept
+metadata: {name: email-channel, namespace: marketing, title: Email, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Email}
+  alt_labels: [{text: e-mail}, {text: mail}]
+  definition: A message to a mailbox
+  broader: [written-channels]
+---
+kind: Concept
+metadata: {name: sms-channel, namespace: marketing, title: Text message, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Text message}
+  alt_labels: [{text: SMS}, {text: text}]
+  definition: A message to a phone number
+  broader: [written-channels]
+---
+kind: Concept
+metadata: {name: letter-channel, namespace: marketing, title: Letter, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Letter}
+  alt_labels: [{text: post}, {text: direct mail}]
+  definition: A letter on paper
+  broader: [written-channels]
+---
+kind: Concept
+metadata: {name: app-channel, namespace: marketing, title: Message in the app, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Message in the app}
+  alt_labels: [{text: push}, {text: in-app}]
+  definition: A note in our own app
+  broader: [written-channels]
+---
+kind: Concept
+metadata: {name: spoken-channels, namespace: marketing, title: Spoken, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Spoken}
+  definition: What people hear
+---
+kind: Concept
+metadata: {name: phone-channel, namespace: marketing, title: Phone call, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Phone call}
+  alt_labels: [{text: call}, {text: phone}]
+  definition: Somebody calls
+  broader: [spoken-channels]
+---
+kind: Concept
+metadata: {name: shown-channels, namespace: marketing, title: Shown, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Shown}
+  definition: What people see while they do something else
+---
+kind: Concept
+metadata: {name: web-channel, namespace: marketing, title: Website, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Website}
+  alt_labels: [{text: web}, {text: site}]
+  definition: Our own pages
+  broader: [shown-channels]
+---
+kind: Concept
+metadata: {name: ads-channel, namespace: marketing, title: Advertising, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: channels
+  pref_label: {en: Advertising}
+  alt_labels: [{text: paid media}, {text: display}]
+  definition: What we pay others to show
+  broader: [shown-channels]

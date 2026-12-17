@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-m0311-v3-1
+  namespace: um
+  title: QMP-M0311 version 3, paragraph 1
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: commercial
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-m0311-v3.pdf
+spec:
+  policy:
+    code: QMP-M0311
+    version: '3'
+  paragraph:
+    document: contracts:policies/qmp-m0311-v3.pdf
+    locator: '1'
+    sha256: sha256:bb2df236f3851345ce6a9d039b50d1ba6c5af1c2c5edb4e38cd7b9314ddfb4d9
+    text: 1. Scope. This policy covers trastuzumab.
+  effective:
+    from: '2026-11-16'
+  logic:
+    library: |
+      library QMPM0311v3P1 version '3'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "trastuzumab": '99943-0310-01' from "NDC" display 'trastuzumab'
+      parameter "Requested" Code
+      context Unfiltered
+      define "Met": "Requested" ~ "trastuzumab"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-m0311|3
+  unmet: The request is not for trastuzumab; another policy decides it.
+  status: draft

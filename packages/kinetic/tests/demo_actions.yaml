@@ -1,0 +1,60 @@
+apiVersion: kite.dev/v1
+kind: ActionType
+metadata:
+  name: waive-late-fee
+  namespace: demo
+  title: Waive a late fee
+  description: Takes the late fee off an open invoice, once for each invoice.
+  lifecycle: active
+  owners: [finance-ops]
+spec:
+  "on": https://kite.dev/demo#Invoice
+  parameters:
+    invoice: {type: string, description: Number of the invoice, pattern: "^INV[0-9]+$"}
+  preconditions:
+    - name: same_invoice
+      when: facts.object.id.endsWith('/' + params.invoice)
+      otherwise: the number belongs to another invoice
+    - name: is_open
+      when: live.waive.PAID_DATE == null
+      otherwise: the invoice is paid already
+    - name: has_fee
+      when: live.waive.LATE_FEE > 0.0
+      otherwise: there is no late fee
+  operations:
+    - name: waive
+      system: erp
+      record: invoice
+      key: BELNR
+      id: params.invoice
+      set: {LATE_FEE: "0.0"}
+      facts: {LATE_FEE: "https://kite.dev/demo#lateFee"}
+  model: demo/receivables
+  effects:
+    - {variable: waived, change: shift, value: live.waive.LATE_FEE, steps: 1}
+  intent: params.invoice
+  approval:
+    - {tier: 1, roles: [finance-lead]}
+---
+apiVersion: kite.dev/v1
+kind: CausalModel
+metadata:
+  name: receivables
+  namespace: demo
+  title: What waived fees cost
+  lifecycle: active
+  owners: [finance-ops]
+spec:
+  step: day
+  horizon: 7
+  variables:
+    waived: {base: 0, unit: USD}
+    margin: {base: 0, unit: USD}
+  mechanisms:
+    - source: waived
+      target: margin
+      via: https://kite.dev/demo#billedTo
+      gain: -1
+      evidence: recorded
+  outcomes:
+    - {variable: margin, role: margin, better: higher}

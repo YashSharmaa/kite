@@ -1,0 +1,40 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: message
+  namespace: health
+  description: A letter or app message the group sent, such as an authorization decision or a request for information.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Message
+  properties:
+  - name: template
+    type: String
+    iri: qh:template
+  - name: channel
+    type: String
+    iri: qh:channel
+  - name: sentTime
+    type: DateTime
+    iri: qh:sentTime
+  relationships:
+  - name: recipient
+    iri: qh:recipient
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: letters
+  - name: authorization
+    iri: qh:authorization
+    roles:
+    - concept: authorization
+    multiplicity: ManyToOne
+    inverse: letters

@@ -1,0 +1,54 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-m0301-v2-5
+  namespace: um
+  title: QMP-M0301 version 2, paragraph 5
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: commercial
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-m0301-v2.pdf
+spec:
+  policy:
+    code: QMP-M0301
+    version: '2'
+  paragraph:
+    document: contracts:policies/qmp-m0301-v2.pdf
+    locator: '5'
+    sha256: sha256:6fd854c72de587125e84485c6da406cd80db782ff55bce9e163303a504a54b32
+    text: 5. Time. A decision is made within 168 hours, within 72 hours when urgent. The time stands still while we wait for
+      information we asked for.
+  effective:
+    from: '2025-01-14'
+    to: '2026-11-16'
+  logic:
+    library: |
+      library QMPM0301v2P5 version '2'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      parameter "Received" DateTime
+      parameter "Decided" DateTime
+      parameter "Urgent" Boolean
+      parameter "Hours waiting for information asked for" Decimal
+      context Unfiltered
+      define "Allowed hours": if Coalesce("Urgent", false) then 72 else 168
+      define "Hours taken":
+        (difference in minutes between "Received" and "Decided") / 60.0
+          - Coalesce("Hours waiting for information asked for", 0.0)
+      define "Met": "Hours taken" <= "Allowed hours"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-m0301|2
+  unmet: The decision took longer than 168 hours, or 72 hours for an urgent request, not counting the time spent waiting for
+    information asked for.
+  status: draft

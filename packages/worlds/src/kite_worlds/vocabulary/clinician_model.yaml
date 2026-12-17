@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: MatchModel
+metadata:
+  name: clinician
+  namespace: quillmark
+  title: Clinicians
+  description: The national number decides; a name with the same specialty is a question for a steward.
+  lifecycle: active
+spec:
+  entity_type: https://quillmark.example/health#Clinician
+  prior: 0.0005
+  features:
+    - name: npi
+      comparator: identifier
+      vetoes: true
+      levels:
+        - {name: exact, m: 0.96, u: 0.0000001}
+        - {name: near, m: 0.02, u: 0.0001}
+        - {name: else, m: 0.02, u: 0.9998999}
+    - name: first_name
+      comparator: person_name
+      levels:
+        - {name: exact, m: 0.85, u: 0.01}
+        - {name: variant, m: 0.08, u: 0.005}
+        - {name: else, m: 0.07, u: 0.985}
+    - name: last_name
+      comparator: person_name
+      term_frequency: true
+      levels:
+        - {name: exact, m: 0.92, u: 0.001}
+        - {name: else, m: 0.08, u: 0.999}
+    - {name: phone, comparator: phone}
+    - name: specialty
+      comparator: category
+      levels:
+        - {name: exact, m: 0.6, u: 0.07}
+        - {name: else, m: 0.4, u: 0.93}

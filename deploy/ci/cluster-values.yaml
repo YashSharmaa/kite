@@ -1,0 +1,52 @@
+# The installation that ci/cluster.py makes; it adds the image, the certificates and the keys of the two who approve.
+url: https://kite.example.com
+tenant: main
+privacy: {region: eu}
+telemetry: {exporter: none}
+signIn: {issuer: "https://login.example.com", audience: "api://kite", jwksUrl: "http://sign-in.kite-ci-beside:8000/keys"}
+repository: {remote: "https://git.kite-ci-beside:3000/kite/brain.git", username: kite, token: GIT_TOKEN, approvals: 2}
+keys: {audit: KEY_AUDIT, privacy: KEY_PRIVACY, identity: KEY_IDENTITY, approvals: [KEY_APPROVALS], sources: [KEY_SOURCES], calls: [KEY_SOURCES], links: KEY_LINKS}
+secrets:
+  env:
+    - {name: KEY_AUDIT, secret: kite, key: audit}
+    - {name: KEY_PRIVACY, secret: kite, key: privacy}
+    - {name: KEY_IDENTITY, secret: kite, key: identity}
+    - {name: KEY_APPROVALS, secret: kite, key: approvals}
+    - {name: KEY_SOURCES, secret: kite, key: sources}
+    - {name: KEY_LINKS, secret: kite, key: links}
+    - {name: DATABASE_PASSWORD, secret: kite, key: database}
+    - {name: GIT_TOKEN, secret: kite, key: git}
+    - {name: STORE_KEY, secret: kite, key: store}
+    - {name: KITE_SOURCE_CRM, secret: kite, key: source}
+  ownerEnv: [{name: OWNER_PASSWORD, secret: kite, key: owner}]
+database:
+  hosts: ["database.kite-ci-beside:5432"]
+  password: DATABASE_PASSWORD
+  maxConnections: 200
+  owner: {user: kite_owner, password: OWNER_PASSWORD}
+objects: &store
+  store: s3
+  url: s3://data
+  options: {endpoint: "http://objects.kite-ci-beside:8333", region: us-east-1}
+  secrets: {access_key_id: STORE_KEY, secret_access_key: STORE_KEY}
+audit: {<<: *store, url: "s3://audit", protected: false}
+backup: {enabled: false}
+bus: {kind: local}
+tables: {catalog: sqlite}
+settings:
+  fabric: {sources: {crm: {connector: postgres, auth: password, secrets: {uri: KITE_SOURCE_CRM}}}}
+  blob: {allow_http: true}
+  audit: {allow_http: true}
+  auth:
+    providers:
+      idp: {kind: oidc, issuer: "https://login.example.com", jwks_url: "http://sign-in.kite-ci-beside:8000/keys", audience: ["api://kite"], tenant: main}
+network:
+  trustedProxies: [10.0.0.0/8]
+  egress:
+    git: {ports: [3000]}
+    objects: {ports: [8333]}
+    audit-store: {ports: [8333]}
+    sign-in: {ports: [8000]}
+    models: {enabled: false}
+    sources: {ports: [5432]}
+    messages: {enabled: false}

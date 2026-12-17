@@ -1,0 +1,81 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: audience-activations
+  namespace: quillmark
+  owners:
+  - privacy-office
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.privacy
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule
+    - system: web
+      uri: https://experienceleague.adobe.com/en/docs/experience-platform/destinations/home
+spec:
+  description: 'What the experience platform sent to outside destinations, by audience and day, for the privacy office''s
+    disclosure audits: which audiences went where, when, and whether compliance approved them. Its rows are audience-days,
+    never people: whom an activation was about stays in the platform.'
+  datasets:
+  - name: activations
+    source: >-
+      SELECT a.segmentId, CAST(a.enteredDate AS DATE) AS sentOn, COUNT(*) AS activations
+      FROM aep.aep_prod.segmentation.destination_activation AS a GROUP BY a.segmentId, CAST(a.enteredDate AS DATE)
+    entity_type: https://quillmark.example/health#Audience
+    about: things
+    primary_key:
+    - segmentId
+    - sentOn
+    description: One row per audience and day on which the platform sent it to its destination, with how many profiles went.
+    fields:
+    - name: audience_id
+      expression: segmentId
+    - name: sent_on
+      expression: sentOn
+    - name: activations
+      expression: activations
+    measures:
+    - name: sent
+      expression: SUM(activations)
+      description: Profiles sent, counted once a day per audience.
+    - name: days_sent
+      expression: COUNT(*)
+    time: sent_on
+  - name: audiences
+    source: {source: aep, namespace: [aep_prod, segmentation], name: segment_definition}
+    primary_key:
+    - segmentId
+    entity_type: https://quillmark.example/health#Audience
+    about: things
+    description: Every audience of the platform, approved or not, with its destination.
+    fields:
+    - name: audience_id
+      expression: segmentId
+    - name: name
+      expression: name
+      property: https://quillmark.example/health#name
+    - name: destination
+      expression: destination
+      property: https://quillmark.example/health#destination
+    - name: approved
+      expression: approved
+      property: https://quillmark.example/health#approved
+    - name: look_alike
+      expression: lookAlike
+  relationships:
+  - name: activation_audience
+    from: activations
+    to: audiences
+    from_columns:
+    - segmentId
+    to_columns:
+    - segmentId
+    cardinality: ManyToOne
+    assurance: declared
+  imports:
+  - Metric/quillmark/audience-days-sent

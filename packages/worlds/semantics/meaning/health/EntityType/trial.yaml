@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: trial
+  namespace: health
+  description: A clinical trial with its eligibility rules.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Trial
+  properties:
+  - name: registryNumber
+    type: String
+    iri: qh:registryNumber
+  - name: title
+    type: String
+    iri: qh:title
+  - name: phase
+    type: String
+    iri: qh:phase
+  - name: subtype
+    type: String
+    iri: qh:subtype
+  - name: status
+    type: String
+    iri: qh:status
+  relationships: []
+  title_property: title

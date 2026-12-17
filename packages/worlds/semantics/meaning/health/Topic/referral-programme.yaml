@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: referral-programme
+  namespace: health
+  description: An invitation to recommend the group to friends and family.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+  title: Referral programme
+spec:
+  broader:
+  - health-communication
+  about:
+  - https://quillmark.example/health#Campaign

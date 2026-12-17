@@ -1,0 +1,89 @@
+{{/* Where the pods of one part may go. */}}
+{{- define "kite.wayOut" -}}
+{{- $ := .root }}{{ $v := .root.Values }}{{ $part := ternary "worker" .part (eq .part "loader") }}
+{{- $facts := .root.Files.Get "facts.yaml" | fromYaml }}{{ $on := include "kite.egressOn" .root | fromYaml }}{{ $ways := include "kite.ways" .root | fromYaml }}
+policyTypes: [Egress]
+egress:
+  {{- range $facts.egress }}
+  {{- $from := .from }}
+  {{- $here := has $part $from }}
+  {{- if and (eq $part "serve") (ne $v.mode "scaled") }}{{ $here = or $here (has "worker" $from) (has "backup" $from) }}{{ end }}
+  {{- $own := index $v.network.egress .name | default dict }}
+  {{- $enabled := index $on .name }}
+  {{- if hasKey $own "enabled" }}{{ $enabled = $own.enabled }}{{ end }}
+  {{- if and $here $enabled }}
+  # {{ .name }}: {{ .reason }}
+  - ports:
+      {{- range index $ways .name "ports" }}
+      - {protocol: TCP, port: {{ . }}}
+      {{- end }}
+      {{- if eq .name "dns" }}
+      - {protocol: UDP, port: 53}
+      {{- end }}
+    {{- if $own.to }}
+    to: {{- toYaml $own.to | nindent 6 }}
+    {{- else if eq .name "sources" }}
+    to: {{- include "kite.sourcePeers" $ | nindent 6 }}
+    {{- else if and (eq .name "database") $v.database.trial.enabled }}
+    to: [{podSelector: {matchLabels: {app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: database}}}]
+    {{- end }}
+  {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- if .Values.network.policies }}
+{{- $v := .Values }}
+{{- $name := include "kite.name" . }}
+{{- $facts := .Files.Get "facts.yaml" | fromYaml }}
+{{- if $v.network.strict }}
+{{- with include "kite.open" . }}{{ fail (printf "network.strict: say in network.egress.<name>.to where these are, or switch them off: %s" .) }}{{ end }}
+{{- if not $v.network.ingressFrom }}{{ fail "network.strict: network.ingressFrom is empty" }}{{ end }}
+{{- end }}
+# Nothing gets in or out of a pod of this release but what the policies after this one name.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "kite.selector" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-people
+  labels: {{- include "kite.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "kite.selector" . | nindent 6 }}
+      app.kubernetes.io/component: serve
+  policyTypes: [Ingress]
+  {{- if $v.database.trial.enabled }}
+  ingress: []                    # nobody signs in to a trial; a port-forward needs no rule
+  {{- else }}
+  ingress:
+    - ports: [{protocol: TCP, port: {{ $facts.ports.http.number }}}]
+      {{- with $v.network.ingressFrom }}
+      from: {{- toYaml . | nindent 8 }}
+      {{- end }}
+  {{- end }}
+{{- $parts := list "serve" }}
+{{- if not $v.database.trial.enabled }}{{ $parts = concat $parts (list "prepare" "check") }}{{ end }}
+{{- if eq $v.mode "scaled" }}{{ $parts = append $parts "worker" }}{{ if $v.loader.people }}{{ $parts = append $parts "loader" }}{{ end }}{{ end }}
+{{- if and $v.backup.enabled (or (eq $v.mode "scaled") (ne $v.backup.store "local")) }}{{ $parts = append $parts "backup" }}{{ end }}
+{{- range $part := $parts }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "kite.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $part }}
+  {{- include "kite.wayOut" (dict "root" $ "part" $part) | nindent 2 }}
+{{- end }}
+{{- end }}

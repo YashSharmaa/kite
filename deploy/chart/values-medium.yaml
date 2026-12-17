@@ -1,0 +1,18 @@
+# Several departments: copies of every part in all zones, upgrades without downtime.
+mode: scaled
+storage: {size: 50Gi, scratch: 50Gi}
+settings: {duckdb: {memory_limit: 4GB, threads: 4, max_spill: 40GB}, mesh: {max_in_flight: 64, limit_concurrency: 512}}
+serve:
+  replicas: 3
+  resources:
+    requests: {cpu: "2", memory: 12Gi}
+    limits: {memory: 12Gi}
+  autoscaling: {enabled: true, max: 8}
+worker:                        # DuckDB takes its limit twice, for sources and for what Kite computes; a piece of a load 1.25 GB
+  settings: {duckdb: {memory_limit: 2GB}, graph: {load_at_once: 2}}
+  replicas: 2
+  resources:
+    requests: {cpu: "2", memory: 8Gi}
+    limits: {memory: 8Gi}
+  autoscaling: {enabled: true, max: 12}
+backup: {enabled: true}

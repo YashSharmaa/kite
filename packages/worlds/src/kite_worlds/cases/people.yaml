@@ -1,0 +1,71 @@
+# People placed by hand; their truth key is person:<number>. All others are generated and have numbers from 8000 on.
+# home groups those who live together; head is the one whose insurance the others share. cancer: what the generator
+# derives a whole course of care from; ask: the approval for her targeted drug, which replaces what chance would decide.
+defaults: {state: OH, language: english, lob: commercial, conds: 0, role: self, ethnicity: white, sex: female}
+people:
+  1: {name: [Maria, Teresa, Alvarez-Reed], was: [Alvarez, 2019-06-15], born: 1974-03-12, home: 101, role: spouse, head: 4, conds: 66, ethnicity: hispanic, covered_to: 2027-01-01,
+      cancer: {found: 2026-12-15, stage: II, first_stage: I, subtype: triple_positive, by: screening, drive: 90}, ask: {at: 2026-12-16 18:05, paused: 72, reason: missing_pathology}}
+  2: {name: [Maria, Teresa, Alvarez-Reed], born: 1974-03-13, home: 102, conds: 2, ethnicity: hispanic}
+  3: {name: [Elena, Maria, Alvarez-Reed], born: 2001-08-30, home: 101, role: child, head: 4, ethnicity: hispanic}
+  4: {name: [Daniel, James, Reed], born: 1971-11-02, home: 101, sex: male, conds: 2, covered_to: 2027-01-01}
+  10: {name: [Ruth, Ann, Kessling], born: 1968-04-21, home: 110, conds: 2}
+  11: {name: [Denise, Marie, Corbray], born: 1971-09-08, home: 111}
+  12: {name: [Ingrid, Sofia, Valmont], born: 1969-01-17, home: 112, cancer: {found: 2025-10-06, stage: II, subtype: hormone_positive, by: symptom, drive: 35}}
+  13: {name: [Clara, Ingrid, Valmont], born: 1996-05-11, home: 112, role: child, head: 12, lob: none}
+  14: {name: [Beatrice, Joan, Tamsley], born: 1976-02-03, home: 114, cancer: {found: 2024-11-04, stage: I, subtype: hormone_positive, by: screening, drive: 20}}
+  15: {name: [Lorraine, Kay, Ostrup], born: 1964-12-01, home: 115, cancer: {found: 2025-09-15, stage: II, subtype: her2_positive, by: screening, drive: 25}}
+  16: {name: [Yolanda, Grace, Pickham], born: 1959-07-19, home: 116, lob: medicare, conds: 1, cancer: {found: 2026-08-19, stage: III, subtype: triple_negative, by: symptom, drive: 30}}
+  17: {name: [Harriet, Lou, Fennwick], born: 1957-03-30, home: 117, lob: medicaid, state: MI, cancer: {found: 2026-09-21, stage: II, subtype: hormone_positive, by: symptom, drive: 140}}
+  18: {name: [Simone, Claire, Dauphrey], born: 1972-10-10, home: 118, cancer: {found: 2026-07-13, stage: III, subtype: hormone_positive, by: symptom, drive: 40}}
+  19: {name: [Gloria, Jean, Whitlowe], born: 1961-06-06, home: 119, lob: medicare, cancer: {found: 2018-05-14, stage: II, subtype: hormone_positive, by: screening, drive: 22, again: 2026-08-18}}
+  # prior authorization, scenario by scenario
+  20: &ask {name: [Anita, Rose, Brandel], born: 1970-02-14, home: 120, cancer: {found: 2026-10-05, stage: II, subtype: her2_positive, by: screening, drive: 20}, ask: {at: 2026-12-08 09:10, decided: 2026-12-11 15:00, decision: approved, twice: true}}
+  21: {<<: *ask, name: [Paula, Kim, Strandberg], home: 121, born: 1966-11-23, ask: {at: 2026-12-14 08:30, meant_urgent: true}}
+  22: {<<: *ask, name: [Miriam, Eve, Talcott], home: 122, born: 1973-08-02, ask: {at: 2026-12-07 10:00, paused: 400, reason: missing_pathology}}
+  23: {<<: *ask, name: [Susanna, Beth, Orlov], home: 123, born: 1968-05-27, ask: {at: 2026-11-30 11:00, decided: 2026-12-03 10:00, decision: approved, strength: 150 mg}}
+  24: {<<: *ask, name: [Joanne, Lee, Marchetti], home: 124, born: 1975-01-09, covered_to: 2027-01-01, ask: {at: 2026-07-06 09:00, decided: 2026-07-09 09:00, decision: approved, until: 2026-12-20}, cancer: {found: 2026-05-04, stage: II, subtype: her2_positive, by: screening, drive: 20}}
+  25: {<<: *ask, name: [Nadine, Paige, Holloway], home: 125, born: 1969-09-13, ask: {at: 2026-11-12 14:00, decided: 2026-11-18 16:30, decision: denied, reason: step_therapy, version: 2}}
+  26: {<<: *ask, name: [Teresa, Dawn, Wickland], home: 126, born: 1971-12-20, state: AZ, ask: {at: 2026-10-19 09:30, decided: 2026-10-26 12:00, decision: denied, reason: missing_pathology, appeal: overturned}}
+  27: {<<: *ask, name: [Carolyn, Fay, Zeller], home: 127, born: 1965-04-04, ask: {at: 2026-09-14 09:00, decided: 2026-09-17 11:00, decision: approved, claim_without_number: true}, cancer: {found: 2026-07-20, stage: II, subtype: her2_positive, by: screening, drive: 20}}
+  28: {<<: *ask, name: [Rebecca, Lynn, Aldous], home: 128, born: 1974-06-18, ask: {at: 2026-12-02 10:15, decided: 2026-12-08 09:00, decision: denied, reason: out_of_network}}
+  29: {<<: *ask, name: [Vivian, Hope, Cresswell], home: 129, born: 1963-10-31, ask: {at: 2026-12-16 13:00}}
+  30: {<<: *ask, name: [Marjorie, Anne, Dubrow], home: 130, born: 1970-03-25, ask: {at: 2026-11-23 09:00, decided: 2026-11-30 10:00, decision: approved, reason: documented_exception}}
+  31: {<<: *ask, name: [Phyllis, Gail, Renner], home: 131, born: 1967-07-07, ask: {at: 2026-12-15 16:45, urgent: true}}
+  32: {<<: *ask, name: [Guadalupe, Ines, Montoya], home: 132, born: 1972-08-15, language: spanish, ethnicity: hispanic, state: TX, ask: {at: 2026-11-16 09:00, decided: 2026-12-01 17:00, decision: approved}}
+  33: {<<: *ask, name: [Eileen, Nora, Frasier], home: 133, born: 1968-02-02, ask: {at: 2026-11-09 09:00, decided: 2026-11-13 12:00, decision: approved}}
+  34: {<<: *ask, name: [Constance, May, Ibsen], home: 134, born: 1971-05-05, ask: {at: 2026-11-02 09:00, decided: 2026-11-16 09:00, decision: approved, paused: 192}}
+  35: {<<: *ask, name: [Deborah, Sue, Lanphear], home: 135, born: 1966-06-16, ask: {at: 2026-12-01 09:00, decided: 2026-12-01 09:05, decision: approved, exempt: true}}
+  36: {<<: *ask, name: [Antonia, Fern, Grieg], home: 136, born: 1973-03-03, covered_from: 2026-06-01, ask: {at: 2026-12-03 09:00, decided: 2026-12-10 09:00, decision: denied, reason: step_therapy}}
+  37: {<<: *ask, name: [Roberta, Jill, Sandoval], home: 137, born: 1969-12-12, ask: {at: 2026-09-28 09:00, decided: 2026-10-02 09:00, decision: approved}, cancer: {found: 2026-08-03, stage: II, subtype: her2_positive, by: symptom, drive: 20}}
+  38: {<<: *ask, name: [Sylvia, Wren, Caldecott], home: 138, born: 1964-09-29, ask: {at: 2026-11-19 09:00, decided: 2026-11-24 15:00, decision: denied, reason: not_medically_necessary, vendor: true, version: 1}}
+  39: {<<: *ask, name: [Imogen, Tess, Barlowe], home: 139, born: 1970-10-01, ask: {at: 2026-11-10 09:00, decided: 2026-11-17 17:30, decision: approved, peer: true}}
+  40: {<<: *ask, name: [Frances, Kay, Norquist], home: 140, born: 1962-01-21, ask: {at: 2026-11-28 02:10, decided: 2026-11-30 09:00, decision: approved, retro: true}}
+  41: {<<: *ask, name: [Lucille, Page, Emmerich], home: 141, born: 1975-05-15, ask: {at: 2026-09-21 09:00, decided: 2026-09-25 09:00, decision: approved, replay: denied}}
+  42: {<<: *ask, name: [Winifred, Joy, Tolland], home: 142, born: 1968-08-08, ask: {at: 2026-12-11 09:00, paused: 400, reason: missing_staging}}
+  43: {<<: *ask, name: [Geraldine, Ivy, Moxham], home: 143, born: 1971-11-11, ask: {at: 2026-12-14 11:00}}
+  44: {<<: *ask, name: [Helena, Ruth, Vandermeer], home: 144, born: 1967-03-19, ask: {at: 2026-12-04 09:00, decided: 2026-12-09 09:00, decision: approved}}
+  # the remaining journeys
+  45: {name: [Adele, Corinne, Hathwick], born: 1973-04-14, home: 145, covered_to: 2027-01-01, cancer: {found: 2026-08-24, stage: II, subtype: triple_positive, by: screening, drive: 28}}
+  46: {name: [Nancy, Dell, Rutherglen], born: 1960-02-28, home: 146, cancer: {found: 2026-03-09, stage: II, subtype: her2_positive, by: symptom, drive: 30}}
+  47: {name: [Walter, Hugh, Sindelar], born: 1958-08-23, home: 147, sex: male, lob: medicare, conds: 2, cancer: {found: 2026-09-14, stage: II, subtype: hormone_positive, by: symptom, drive: 33}}
+  48: {name: [Olivia, Jane, Prescombe], born: 1979-07-01, home: 148, state: WA, erased: 2026-11-10, cancer: {found: 2026-05-18, stage: I, subtype: hormone_positive, by: screening, drive: 15}}
+  49: {name: [Margaret, Ellen, Dunmore], born: 1948-10-12, home: 149, lob: medicare, conds: 18, died: 2026-12-10, cancer: {found: 2025-11-10, stage: IV, subtype: hormone_positive, by: symptom, drive: 45}}
+  50: {name: [Linda, Sue, Carlisle], born: 1965-05-20, home: 150, cancer: {found: 2026-06-15, stage: I, subtype: hormone_positive, by: screening, drive: 18}}
+  51: {name: [Linda, Su, Carlisle], born: 1965-05-02, home: 151}
+  53: {name: [Pamela, Jo, Everhart], was: [Grantley, 2026-09-30], born: 1980-01-30, home: 153, moved: 2026-10-01}
+  54: {name: [Rosa, Elvira, Candelas], born: 1963-03-03, home: 154, language: spanish, ethnicity: hispanic, state: TX}
+  55: {name: [Irene, Pearl, Osgood], born: 1956-12-24, home: 155, lob: medicare, conds: 19}
+  56: {name: [Judith, Mae, Larkspur], born: 1959-09-09, home: 156, cancer: {found: 2026-10-12, stage: I, subtype: hormone_positive, by: screening, drive: 25}}
+  57: {name: [Judith, Ann, Larkspur], born: 1988-02-17, home: 156, role: child, head: 56, lob: none}
+  58: {name: [Carmen, Lucia, Ferreiro], born: 1977-06-29, home: 158}
+  59: {name: [Sheila, Brook, Dalrymple], born: 1969-04-11, home: 159, cancer: {found: 2026-12-14, stage: I, subtype: hormone_positive, by: screening, drive: 20}}
+  60: {name: [Bernice, Faye, Holcomb], born: 1974-11-08, home: 160, moved: 2025-05-01}
+  61: {name: [Dorothy, Lynn, Marchbank], born: 1961-05-27, home: 161, conds: 2}
+  # Traps for those who match records: each pair has to stay apart.
+  62: {name: [Rita, Ann, Colvane], born: 1994-04-21, home: 162}
+  63: {name: [Ella, Rose, Colvane], born: 2026-12-02, home: 162, head: 62, role: child, covered_from: 2026-12-01}
+  64: {name: [Nora, Jane, Colvane], born: 2026-12-02, home: 162, head: 62, role: child, covered_from: 2026-12-01}
+  66: {name: [Daniel, Owen, Ashgrove], sex: male, born: 1985-05-17, home: 166}
+  67: {name: [Daniel, Lee, Merrivale], sex: male, born: 1985-05-17, home: 167}
+  68: {name: [Paula, June, Renwick], born: 1979-02-11, home: 168}
+  69: {name: [Paul, Henry, Renwick], sex: male, born: 1981-09-30, home: 169}

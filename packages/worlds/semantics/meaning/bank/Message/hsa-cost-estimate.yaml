@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: hsa-cost-estimate
+  namespace: bank
+  title: Your account and the months ahead
+  description: The bank's email with the balance and an estimate of what the account may have to cover in the coming months.
+    It makes no offer.
+  owners:
+  - steward.account-marketing
+  labels:
+    kite.dev/classes: personal,financial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.account-marketing
+    at: '2026-12-17T00:00:00Z'
+spec:
+  topics:
+  - health/cost-estimate
+  assumptions:
+  - health/person-alive
+  audience: https://quillmark.example/health#Person
+  channels:
+  - email
+  sender:
+    line: bank
+    team: account-services
+    system: hsa_core
+  purpose: payment
+  languages:
+  - en
+  - es
+  sender_learns: withheld

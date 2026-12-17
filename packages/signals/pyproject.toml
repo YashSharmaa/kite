@@ -1,0 +1,28 @@
+[project]
+name = "kite-signals"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L6 signal plane: decaying, explainable signals on the nodes and edges of the graph"
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-graph", "kite-identity", "kite-kernel", "kite-kernels", "kite-privacy", "httpx2>=2.18", "pyarrow>=26", "pyyaml>=6.0"]
+
+[project.entry-points."kite.plugins"]
+signals = "kite_signals.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0", "kite-runtime"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_signals"
+
+[tool.uv.sources]
+kite-kernels = { workspace = true }
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-kernel = { workspace = true }
+kite-privacy = { workspace = true }
+kite-runtime = { workspace = true }

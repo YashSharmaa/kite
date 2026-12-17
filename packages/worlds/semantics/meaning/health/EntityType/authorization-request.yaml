@@ -1,0 +1,74 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: authorization-request
+  namespace: health
+  description: 'A request for prior authorization as it arrived: portal, fax, electronic 278 or phone. One case may have several
+    requests.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:AuthorizationRequest
+  properties:
+  - name: referenceNumber
+    type: String
+    iri: qh:referenceNumber
+  - name: receivedTime
+    type: DateTime
+    iri: qh:receivedTime
+  - name: intakeChannel
+    type: String
+    iri: qh:intakeChannel
+  - name: urgentRequested
+    type: Boolean
+    iri: qh:urgentRequested
+  - name: procedureCode
+    type: String
+    iri: qh:procedureCode
+  - name: diagnosisCode
+    type: String
+    iri: qh:diagnosisCode
+  - name: documentUri
+    type: String
+    iri: qh:documentUri
+  - name: status
+    type: String
+    iri: qh:status
+  - name: documentationComplete
+    type: Boolean
+    iri: qh:documentationComplete
+    annotations:
+      kite.dev/dated: true
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: authorizationRequests
+  - name: drug
+    iri: qh:drug
+    roles:
+    - concept: drug
+    multiplicity: ManyToOne
+    inverse: requestedIn
+  - name: assignedTo
+    iri: qh:assignedTo
+    description: The reviewer the request is assigned to, a worker in the group's HR system.
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: assignedRequests
+  - name: partOf
+    iri: qh:partOf
+    roles:
+    - concept: authorization
+    multiplicity: ManyToOne
+    inverse: requests

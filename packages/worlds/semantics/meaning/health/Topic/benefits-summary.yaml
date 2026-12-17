@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: benefits-summary
+  namespace: health
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+  title: Benefits summary
+spec:
+  broader:
+  - coverage-and-authorization
+  about:
+  - https://quillmark.example/health#Coverage
+  - https://quillmark.example/health#Plan

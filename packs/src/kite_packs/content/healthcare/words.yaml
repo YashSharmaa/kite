@@ -1,0 +1,450 @@
+kind: Lexicon
+metadata: {name: healthcare, namespace: lexicons, title: Words of health plans and care, annotations: {kite.dev/from: fhir}}
+spec:
+  short:
+    svc: service
+    rcvd: received
+    recd: received
+    adjd: adjudicated
+    pd: paid
+    alwd: allowed
+    allwd: allowed
+    blld: billed
+    dcsn: decision
+    dcd: decided
+    rsn: reason
+    lob: line of business
+    disp: dispense
+    sply: supply
+    los: length of stay
+    trm: termination
+    cvrg: coverage
+    visit: visit
+  things:
+    - {type: Dispense, words: [pharmacy claim, drug claim, pharmacy fill, medication dispense, prescription claim]}
+    - {type: Appeal, words: [appeal case, appeal request, appeal decision]}
+    - {type: Grievance, words: [grievance case, member complaint]}
+    - {type: Authorization, words: [authorization case, prior authorization request]}
+    - {type: Encounter, words: [inpatient stay, office visit]}
+---
+kind: Term
+metadata: {name: prior-authorization, namespace: healthcare, title: prior authorization, description: Asking the plan to approve care before it is given. Without it the plan may not pay., annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  text: prior authorization
+  kind: synonym
+  denotes: ['base:authorization']
+---
+kind: Term
+metadata: {name: pa, namespace: healthcare, title: PA, description: Short for prior authorization., annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  text: PA
+  kind: acronym
+  expansion: prior authorization
+  denotes: ['base:authorization']
+---
+kind: Term
+metadata: {name: um, namespace: healthcare, title: UM, description: The work of deciding whether care is needed before or while it is given., annotations: {kite.dev/from: cfr-422-566}}
+spec:
+  text: UM
+  kind: acronym
+  expansion: utilization management
+  denotes: ['base:authorization']
+---
+kind: Term
+metadata: {name: medical-necessity, namespace: healthcare, title: medical necessity, description: Whether care is needed for the patient's condition. Only a clinician with the right knowledge may say that it is not., annotations: {kite.dev/from: cfr-422-566}}
+spec:
+  text: medical necessity
+  kind: synonym
+  denotes: ['base:authorization/decision']
+---
+kind: Term
+metadata: {name: expedited, namespace: healthcare, title: expedited, description: 'Asked for as urgent, because waiting could harm the patient. Medicare Advantage allows 72 hours for the decision. Read in the public rule on 2026-12-17; let your lawyer confirm it.', annotations: {kite.dev/from: cfr-422-568}}
+spec:
+  text: expedited
+  kind: synonym
+  denotes: ['base:authorization/urgent']
+---
+kind: Term
+metadata: {name: clean-claim, namespace: healthcare, title: clean claim, description: A claim that can be decided without asking for anything more. The time to pay it starts when it arrives., annotations: {kite.dev/from: cfr-422-520}}
+spec:
+  text: clean claim
+  kind: synonym
+  denotes: ['base:claim']
+---
+kind: Term
+metadata: {name: adjudication, namespace: healthcare, title: adjudication, description: 'Deciding a claim: what is covered, at which price, and who pays which part.', annotations: {kite.dev/from: fhir}}
+spec:
+  text: adjudication
+  kind: synonym
+  denotes: ['base:claim/adjudicatedDate']
+---
+kind: Term
+metadata: {name: allowed-amount, namespace: healthcare, title: allowed amount, description: The price that the plan recognises for a service. It is often lower than what was billed., annotations: {kite.dev/from: fhir}}
+spec:
+  text: allowed amount
+  kind: synonym
+  denotes: ['base:claim/allowedAmount']
+---
+kind: Term
+metadata: {name: eob, namespace: healthcare, title: EOB, description: The letter that tells a member how a claim was decided. It is not a bill., annotations: {kite.dev/from: fhir}}
+spec:
+  text: EOB
+  kind: acronym
+  expansion: explanation of benefits
+  denotes: ['base:claim']
+---
+kind: Term
+metadata: {name: denial, namespace: healthcare, title: denial, description: The plan refuses to pay or to approve. Whoever is refused can appeal., annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  text: denial
+  kind: synonym
+  denotes: ['base:claim/status', 'base:authorization/decision']
+---
+kind: Term
+metadata: {name: appeal, namespace: healthcare, title: appeal, description: 'Asking that a decision on coverage is looked at again, by somebody who did not make it.', annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  text: appeal
+  kind: synonym
+  denotes: ['base:appeal']
+---
+kind: Term
+metadata: {name: reconsideration, namespace: healthcare, title: reconsideration, description: The first level of an appeal in Medicare Advantage., annotations: {kite.dev/from: cfr-422-590}}
+spec:
+  text: reconsideration
+  kind: synonym
+  denotes: ['base:appeal/level']
+---
+kind: Term
+metadata: {name: grievance, namespace: healthcare, title: grievance, description: 'A complaint about anything but a decision on coverage, such as waiting, rudeness or wrong information.', annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  text: grievance
+  kind: synonym
+  denotes: ['base:grievance']
+---
+kind: Term
+metadata: {name: cost-sharing, namespace: healthcare, title: cost sharing, description: 'The part of the cost that members pay themselves: deductible, copayment and coinsurance. The premium is not part of it.', annotations: {kite.dev/from: cfr-155-20}}
+spec:
+  text: cost sharing
+  kind: synonym
+  denotes: ['base:coverage']
+---
+kind: Term
+metadata: {name: deductible, namespace: healthcare, title: deductible, description: What a member pays in a year before the plan begins to pay., annotations: {kite.dev/from: cfr-155-20}}
+spec:
+  text: deductible
+  kind: synonym
+  denotes: ['base:coverage']
+---
+kind: Term
+metadata: {name: copay, namespace: healthcare, title: copay, description: A fixed amount that a member pays for a visit or a medicine., annotations: {kite.dev/from: cfr-422-2}}
+spec:
+  text: copay
+  kind: slang
+  expansion: copayment
+  denotes: ['base:dispense/copayAmount']
+---
+kind: Term
+metadata: {name: coinsurance, namespace: healthcare, title: coinsurance, description: 'A fixed share of the cost, in percent, that a member pays.', annotations: {kite.dev/from: cfr-422-2}}
+spec:
+  text: coinsurance
+  kind: synonym
+  denotes: ['base:coverage']
+---
+kind: Term
+metadata: {name: premium, namespace: healthcare, title: premium, description: 'What is paid every month to be insured, whether care is needed or not.', annotations: {kite.dev/from: cfr-155-20}}
+spec:
+  text: premium
+  kind: synonym
+  denotes: ['base:coverage/premiumAmount']
+---
+kind: Term
+metadata: {name: network, namespace: healthcare, title: network, description: 'The clinicians, hospitals and pharmacies that have a contract with the plan.', annotations: {kite.dev/from: cfr-422-2}}
+spec:
+  text: network
+  kind: synonym
+  denotes: ['base:clinician']
+---
+kind: Term
+metadata: {name: lob, namespace: healthcare, title: LOB, description: 'A kind of insurance that the plan runs, such as Medicare Advantage or insurance through employers.', annotations: {kite.dev/from: fhir}}
+spec:
+  text: LOB
+  kind: acronym
+  expansion: line of business
+  denotes: ['base:claim/lineOfBusiness', 'base:coverage/lineOfBusiness']
+---
+kind: Term
+metadata: {name: pmpm, namespace: healthcare, title: PMPM, description: 'A cost divided by the members and the months they were insured, so that plans of different size can be compared.', annotations: {kite.dev/from: fhir}}
+spec:
+  text: PMPM
+  kind: acronym
+  expansion: per member per month
+  denotes: ['base:coverage']
+---
+kind: Term
+metadata: {name: formulary, namespace: healthcare, title: formulary, description: The list of medicines that a plan covers., annotations: {kite.dev/from: cfr-423-4}}
+spec:
+  text: formulary
+  kind: synonym
+  denotes: ['base:drug']
+---
+kind: Term
+metadata: {name: generic, namespace: healthcare, title: generic, description: 'A medicine with the same active substance as one that is sold under a brand, approved as equal to it.', annotations: {kite.dev/from: cfr-423-4}}
+spec:
+  text: generic
+  kind: synonym
+  expansion: generic medicine
+  denotes: ['base:drug/brand']
+---
+kind: Term
+metadata: {name: fill, namespace: healthcare, title: fill, description: A pharmacy hands out a medicine once. A prescription with refills has several., annotations: {kite.dev/from: fhir}}
+spec:
+  text: fill
+  kind: slang
+  denotes: ['base:dispense']
+---
+kind: Term
+metadata: {name: days-supply, namespace: healthcare, title: days supply, description: For how many days the medicine that was handed out lasts., annotations: {kite.dev/from: fhir}}
+spec:
+  text: days supply
+  kind: synonym
+  denotes: ['base:dispense/daysSupply']
+---
+kind: Term
+metadata: {name: rx, namespace: healthcare, title: Rx, description: Short for prescription., annotations: {kite.dev/from: fhir}}
+spec:
+  text: Rx
+  kind: abbreviation
+  expansion: prescription
+  denotes: ['base:prescription']
+---
+kind: Term
+metadata: {name: script, namespace: healthcare, title: script, description: What clinics and pharmacies often say for a prescription., annotations: {kite.dev/from: fhir}}
+spec:
+  text: script
+  kind: slang
+  expansion: prescription
+  denotes: ['base:prescription']
+---
+kind: Term
+metadata: {name: npi, namespace: healthcare, title: NPI, description: The number by which every clinician and every clinic in the United States is known., annotations: {kite.dev/from: fhir}}
+spec:
+  text: NPI
+  kind: acronym
+  expansion: national provider identifier
+  denotes: ['base:clinician/providerNumber']
+---
+kind: Term
+metadata: {name: los, namespace: healthcare, title: LOS, description: Nights from admission to discharge., annotations: {kite.dev/from: fhir}}
+spec:
+  text: LOS
+  kind: acronym
+  expansion: length of stay
+  denotes: ['base:encounter/dischargeDate']
+---
+kind: Term
+metadata: {name: inpatient, namespace: healthcare, title: inpatient, description: Admitted to a hospital for at least one night., annotations: {kite.dev/from: fhir}}
+spec:
+  text: inpatient
+  kind: synonym
+  denotes: ['base:encounter/setting']
+---
+kind: Term
+metadata: {name: no-show, namespace: healthcare, title: no-show, description: A patient who did not come and did not cancel., annotations: {kite.dev/from: fhir}}
+spec:
+  text: no-show
+  kind: slang
+  denotes: ['base:appointment/attendance']
+---
+kind: Term
+metadata: {name: phi, namespace: healthcare, title: PHI, description: 'Anything about health, care or its payment that can be tied to a person.', annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  text: PHI
+  kind: acronym
+  expansion: protected health information
+  denotes: ['base:person']
+---
+kind: Taxonomy
+metadata: {name: care-settings, namespace: healthcare, title: Where care is given, description: 'Visits are compared within one of these, since a night in hospital and a call by video have little in common.', annotations: {kite.dev/from: fhir}}
+spec:
+  facet: care-settings
+  classifies: ['base:encounter']
+---
+kind: Concept
+metadata: {name: in-hospital, namespace: healthcare, title: In hospital, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: In hospital}
+  alt_labels: [{text: inpatient}, {text: admitted}]
+  definition: The patient stays for at least one night
+---
+kind: Concept
+metadata: {name: intensive-care, namespace: healthcare, title: Intensive care, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: Intensive care}
+  alt_labels: [{text: ICU}]
+  definition: Watched and treated around the clock
+  broader: [in-hospital]
+---
+kind: Concept
+metadata: {name: not-admitted, namespace: healthcare, title: Without a night in hospital, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: Without a night in hospital}
+  alt_labels: [{text: outpatient}, {text: ambulatory}]
+  definition: The patient goes home the same day
+---
+kind: Concept
+metadata: {name: office-visit, namespace: healthcare, title: In an office or clinic, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: In an office or clinic}
+  alt_labels: [{text: office}, {text: clinic}]
+  definition: A visit by appointment
+  broader: [not-admitted]
+---
+kind: Concept
+metadata: {name: emergency-visit, namespace: healthcare, title: Emergency department, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: Emergency department}
+  alt_labels: [{text: ER}, {text: ED}, {text: emergency room}]
+  definition: Care that cannot wait
+  broader: [not-admitted]
+---
+kind: Concept
+metadata: {name: virtual-visit, namespace: healthcare, title: By video or phone, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: By video or phone}
+  alt_labels: [{text: telehealth}, {text: virtual}]
+  definition: Patient and clinician are in different places
+  broader: [not-admitted]
+---
+kind: Concept
+metadata: {name: home-visit, namespace: healthcare, title: At home, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: At home}
+  alt_labels: [{text: home health}]
+  definition: Somebody comes to the patient
+---
+kind: Concept
+metadata: {name: long-term-care, namespace: healthcare, title: Nursing home, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: care-settings
+  pref_label: {en: Nursing home}
+  alt_labels: [{text: skilled nursing facility}, {text: SNF}]
+  definition: The patient lives there or recovers there
+---
+kind: Taxonomy
+metadata: {name: lines-of-business, namespace: healthcare, title: Lines of business, description: 'The kinds of insurance that a plan runs. Claims, requests and prices are compared within one of them.', annotations: {kite.dev/from: fhir}}
+spec:
+  facet: lines-of-business
+  classifies: ['base:coverage', 'base:claim']
+---
+kind: Concept
+metadata: {name: private-coverage, namespace: healthcare, title: Private, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Private}
+  alt_labels: [{text: commercial}]
+  definition: Insurance that employers or people buy
+---
+kind: Concept
+metadata: {name: employer-coverage, namespace: healthcare, title: Through an employer, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Through an employer}
+  alt_labels: [{text: group}, {text: ASO}, {text: fully insured}]
+  definition: What an employer offers to its people
+  broader: [private-coverage]
+---
+kind: Concept
+metadata: {name: individual-coverage, namespace: healthcare, title: Bought by oneself, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Bought by oneself}
+  alt_labels: [{text: exchange}, {text: marketplace}]
+  definition: What people buy for themselves
+  broader: [private-coverage]
+---
+kind: Concept
+metadata: {name: public-coverage, namespace: healthcare, title: Public, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Public}
+  alt_labels: [{text: government}]
+  definition: Insurance that the state pays for
+---
+kind: Concept
+metadata: {name: medicare-coverage, namespace: healthcare, title: Medicare, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Medicare}
+  alt_labels: [{text: MA}, {text: Medicare Advantage}]
+  definition: For people of 65 and older and some others
+  broader: [public-coverage]
+---
+kind: Concept
+metadata: {name: medicaid-coverage, namespace: healthcare, title: Medicaid, annotations: {kite.dev/from: fhir}}
+spec:
+  scheme: lines-of-business
+  pref_label: {en: Medicaid}
+  alt_labels: [{text: state plan}]
+  definition: For people with low income
+  broader: [public-coverage]
+---
+kind: CodeSystem
+metadata: {name: icd-10-cm, namespace: healthcare, title: ICD-10-CM, annotations: {kite.dev/from: icd-10-cm}}
+spec:
+  name: ICD-10-CM
+  uri: http://hl7.org/fhir/sid/icd-10-cm
+  version: '2027'
+  effective: {from: '2026-10-01'}
+  licence: customer-licensed
+---
+kind: CodeSystem
+metadata: {name: loinc, namespace: healthcare, title: LOINC, annotations: {kite.dev/from: loinc}}
+spec:
+  name: LOINC
+  uri: http://loinc.org
+  version: current
+  effective: {from: '2026-01-01'}
+  licence: customer-licensed
+---
+kind: CodeSystem
+metadata: {name: rxnorm, namespace: healthcare, title: RxNorm, annotations: {kite.dev/from: rxnorm}}
+spec:
+  name: RxNorm
+  uri: http://www.nlm.nih.gov/research/umls/rxnorm
+  version: current
+  effective: {from: '2026-01-01'}
+  licence: customer-licensed
+---
+kind: CodeSystem
+metadata: {name: snomed-ct, namespace: healthcare, title: SNOMED CT, annotations: {kite.dev/from: fhir}}
+spec:
+  name: SNOMED CT
+  uri: http://snomed.info/sct
+  version: current
+  effective: {from: '2026-01-01'}
+  licence: customer-licensed
+---
+kind: CodeSystem
+metadata: {name: cpt, namespace: healthcare, title: CPT, annotations: {kite.dev/from: fhir}}
+spec:
+  name: CPT
+  uri: http://www.ama-assn.org/go/cpt
+  version: '2026'
+  effective: {from: '2026-01-01'}
+  licence: customer-licensed
+---
+kind: CodeSystem
+metadata: {name: ndc, namespace: healthcare, title: National Drug Code, annotations: {kite.dev/from: fhir}}
+spec:
+  name: National Drug Code
+  uri: http://hl7.org/fhir/sid/ndc
+  version: current
+  effective: {from: '2026-01-01'}
+  licence: customer-licensed

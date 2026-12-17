@@ -1,0 +1,62 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: bcs-e-total
+  namespace: quality
+  title: Breast cancer screening, HEDIS BCS-E Total
+  owners:
+  - steward.quality
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.quality
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://wpcdn.ncqa.org/www-prod/wp-content/uploads/01.-BCS-E.pdf
+    - system: web
+      uri: https://www.ncqa.org/blog/updates-to-breast-cancer-screening-age-range-for-hedis-my-2025/
+    - system: web
+      uri: https://wpcdn.ncqa.org/www-prod/13.-Notification-of-Changes-Memo.pdf
+    - system: web
+      uri: https://wpcdn.ncqa.org/www-prod/wp-content/uploads/2026-HPR-List-of-Required-Performance-Measures_November-2025-Update.pdf
+    - system: web
+      uri: https://ecqi.healthit.gov/ecqm/ec/2026/cms0125v14
+spec:
+  name: bcs_e_total
+  display_name: Breast cancer screening, HEDIS BCS-E Total
+  description: 'Members aged 42 to 74 on 31 December 2025 who are eligible for BCS-E and not excluded, with one or more mammograms
+    from 1 October 2023 to 31 December 2025 from any ECDS source: measurement year 2025, the latest final rate on 17 December
+    2026. Eligibility (female by administrative gender, sex assigned at birth or sex parameter for clinical use; enrolment
+    from 1 October 2023 to 31 December 2025 with at most one gap of 45 days a year) and exclusions (hospice, death, bilateral
+    mastectomy or both breasts absent, palliative care, frailty with advanced illness at 66 or older) come from the measure
+    engine. Strata 42-51 and 52-74 come from the same run.'
+  expression: met / NULLIF(denominator, 0)
+  inputs:
+  - metric: member_measures.members
+    alias: met
+    filter: member_measures.met
+  - metric: member_measures.members
+    alias: denominator
+  filter: member_measures.measure_code = 'QM-MAM' AND member_measures.measure_year = 2025 AND member_measures.eligible AND
+    NOT member_measures.excluded AND member_measures.birth_date >= DATE '1951-01-01' AND member_measures.birth_date < DATE
+    '1984-01-01'
+  datatype: Decimal
+  spec:
+    publisher: NCQA
+    measure: BCS-E
+    publication: HEDIS MY2025 Volume 2
+    version: MY2025 Volume 2 Technical Update (2025-03-31)
+    measurement_year: 2025
+    stratum: Total
+    url: https://wpcdn.ncqa.org/www-prod/wp-content/uploads/01.-BCS-E.pdf
+    cites:
+    - NCQA Health Plan Ratings use the BCS-E Total rate
+    - age range 40-74 from the MY2025 Volume 2 Technical Update (2025-03-31); logic ages 42-74 at the end of the period
+    - eCQM CMS125v14 initial population women 42-74
+    unconfirmed:
+    - codes of the Mammography Value Set (licensed, not read)
+    - Medicaid one-year participation period
+    program_year: 2026 Health Plan Ratings

@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: new-message
+  namespace: health
+  title: New message
+  description: That there is something to read after signing in, and nothing about what it is.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  broader: []
+  about: []

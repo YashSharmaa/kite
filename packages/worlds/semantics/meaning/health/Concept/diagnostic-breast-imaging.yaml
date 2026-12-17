@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: diagnostic-breast-imaging
+  namespace: health
+  title: diagnostic breast imaging
+  description: Imaging of the breast to look at a symptom or at a finding of an earlier test.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: diagnostic breast imaging
+    es: imagen diagnóstica de mama
+  alt_labels:
+  - text: diagnostic mammogram
+    language: en
+  - text: diagnostic mammography
+    language: en
+  - text: mamografía diagnóstica
+    language: es
+  definition: Imaging of the breast to look at a symptom or at a finding of an earlier test.
+  related:
+  - mammogram
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#diagnostic-breast-imaging
+  denotes: https://quillmark.example/health#ImagingStudy
+  iri: https://quillmark.example/health/concepts#diagnostic-breast-imaging

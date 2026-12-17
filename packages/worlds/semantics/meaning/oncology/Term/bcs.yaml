@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: bcs
+  namespace: oncology
+  description: Breast-conserving surgery, as breast surgeons and tumour boards write it. The same letters are breast cancer
+    screening in quality measures, so a question that says BCS is asked back.
+  owners:
+  - steward.oncology
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.oncology
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: BCS
+  kind: acronym
+  language: en
+  expansion: breast-conserving surgery
+  denotes:
+  - https://quillmark.example/health/concepts#breast-cancer-surgery

@@ -1,0 +1,40 @@
+# Kite inside the data platform a customer already has: what its public documentation says, read on 2026-12-17, and what
+# would have to change. Nothing of this is built.
+databricks_apps:
+  verdict: Possible for one department once Kite keeps no file of its own; not a place for the whole company
+  source: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/
+  offers:
+    - "Python under uv, so 3.14 can be chosen; 2, 4 or 12 processors with 6, 12 or 48 GB; the port in DATABRICKS_APP_PORT"
+    - 1 to 5 instances, set by hand; requests of one user go to the same instance as far as possible
+    - Lakebase (PostgreSQL), secrets, volumes, SQL warehouses, model serving and Genie as resources of the app
+    - A service principal of its own, and the token of the user in x-forwarded-access-token
+  fits: [the state in Lakebase, models from model serving, "Unity Catalog's Iceberg catalog, with its permissions"]
+  has_to_change:
+    - The documentation names no way to bring a container image, so Kite would arrive as wheels, the Rust ones included
+    - "[postgres].auth needs a kind for Lakebase, whose password is a short-lived token of the service principal"
+    - No event bus is offered; Kafka outside, or a bus in PostgreSQL
+    - The Git repository and the keys of people's records have to move from files into PostgreSQL
+    - Sign-in has to accept the forwarded identity; agents outside need OAuth tokens of the workspace
+    - Workers run in the web process, so a suspended or restarted app pauses signals
+  unknown: [limits of request time and size, whether outgoing connections can be restricted per app]
+snowflake_container_services:
+  verdict: The better fit of the two, since the same image runs there; Snowflake Postgres is missing on Google Cloud
+  source: https://docs.snowflake.com/en/developer-guide/snowpark-container-services/overview
+  offers:
+    - Any OCI image, for amd64 and arm64 machines alike; long-running services and jobs; readiness and liveness probes
+    - Volumes of a block device, which one instance has for itself, with snapshots; stages as volumes; secrets as files
+    - Upgrades one instance after the other; a service with block storage has a fixed number of instances
+    - Public endpoints over HTTP for users of the same account, with their name in Sf-Context-Current-User
+    - Snowflake Postgres 16 to 19 on AWS and Azure
+  fits: [the image as it is, one copy with a block volume as in mode single, "`prepare` and `check` as job services"]
+  has_to_change:
+    - A service specification and a setup script in place of the chart, made from the same facts
+    - Sign-in has to accept Sf-Context-Current-User, which is no signed token, so only behind Snowflake's own ingress
+    - External access integrations from the egress list of facts.yaml; nothing leaves without one
+    - Object storage is a customer's bucket over external access, or an adapter for internal stages
+    - No event bus is offered; Kafka over external access, or a bus in PostgreSQL
+    - Agents reach the endpoint only with tokens of Snowflake users of that account
+    - For a native app, the manifest with the rights it asks for, and the provider's security review
+  unknown: [whether a read-only root file system can be asked for, how a container reaches Snowflake Postgres privately]
+both:
+  first_step: The Git repository, the keys of people's records and the notifications in PostgreSQL, and a bus in PostgreSQL for small installations; that also lets the ordinary small installation run as several copies

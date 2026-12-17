@@ -1,0 +1,45 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: webhook
+  namespace: connectors
+  title: Signed webhooks
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Any sender
+  category: stream
+  driver: stream
+  receives: true
+  driver_options:
+    kind: webhook
+    reads: >-
+      Others call Kite, which asks nothing of them. A delivery is accepted once Kite's bus holds it, and refused when
+      its signature is wrong, when it is older than five minutes or when it cannot be read.
+    defaults: {signing: standard, topics: events}
+    sign_in: {token: {}}
+    settings:
+      signatures:
+        standard:  # standardwebhooks.com
+          header: webhook-signature
+          signed: "{id}.{timestamp}.{body}"
+          part: "v1,{signature}"
+          separator: " "
+          encoding: base64
+          secret_prefix: whsec_
+          timestamp: webhook-timestamp
+          id: webhook-id
+        github: {header: x-hub-signature-256, part: "sha256={signature}", id: x-github-delivery, type: x-github-event}
+        stripe: {header: stripe-signature, signed: "{timestamp}.{body}", part: "v1={signature}", timestamp: "t="}
+        slack:
+          header: x-slack-signature
+          signed: "v0:{timestamp}:{body}"
+          part: "v0={signature}"
+          timestamp: x-slack-request-timestamp
+        shopify: {header: x-shopify-hmac-sha256, encoding: base64, id: x-shopify-webhook-id, type: x-shopify-topic}
+        plain: {header: x-signature}  # the HMAC of the body, in hexadecimal digits
+  ports: []
+  auth:
+    - {method: token, secrets: [secret]}  # a second secret, previous_secret, is accepted while they change
+  introspection:
+    privileges: [the sender needs the address of the webhook and the shared secret]

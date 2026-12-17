@@ -1,0 +1,22 @@
+subject: "{% if notices|length > 1 %}{{ notices|length }} avisos: {{ title }}{% else %}{{ title }}{% endif %}"
+short: "{{ title }}. {% if limited %}{{ limited }} {% endif %}Ábralo en Kite: {{ open }}"
+text: |
+  {{ title }}
+  {% for n in notices[:20] %}
+  - {{ n.line }} ({{ n.when }})
+  {%- endfor %}
+  {% if notices|length > 20 %}
+  y {{ notices|length - 20 }} más
+  {% endif %}
+  {% if limited %}{{ limited }}
+  {% endif %}Abrir en Kite: {{ open }}
+  {% for b in buttons %}{{ b.label }}: {{ b.url }}
+  {% endfor %}
+  Inicie sesión antes de ver o hacer nada. Los enlaces valen hasta {{ until }}.
+html: |
+  <p><strong>{{ title }}</strong></p>
+  <ul>{% for n in notices[:20] %}<li>{{ n.line }} <small>{{ n.when }}</small></li>{% endfor %}</ul>
+  {% if notices|length > 20 %}<p>y {{ notices|length - 20 }} más</p>{% endif %}
+  {% if limited %}<p>{{ limited }}</p>{% endif %}
+  <p><a href="{{ open }}">Abrir en Kite</a>{% for b in buttons %} &middot; <a href="{{ b.url }}">{{ b.label }}</a>{% endfor %}</p>
+  <p><small>Inicie sesión antes de ver o hacer nada. Los enlaces valen hasta {{ until }}.</small></p>

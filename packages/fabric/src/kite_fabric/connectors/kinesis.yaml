@@ -1,0 +1,31 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: kinesis
+  namespace: connectors
+  title: Amazon Kinesis Data Streams
+  lifecycle: active
+  labels: {kite.dev/verified: emulator}
+spec:
+  vendor: Amazon Web Services
+  category: stream
+  driver: stream
+  driver_options:
+    kind: kinesis
+    reads: >-
+      Keeps its positions in Kite and writes nothing at AWS. All readers of a shard share five calls and 2 MB a second;
+      Kite makes one call a second for each shard.
+    sign_in:
+      workload_identity: {}  # the role of the machine, the pod or the profile; the option role_arn assumes another
+      key_pair: {aws_access_key_id: "{access_key_id}", aws_secret_access_key: "{secret_access_key}"}
+    registry: {basic: null}
+  reaches: ["kinesis.{region}.amazonaws.com"]
+  auth:
+    - {method: workload_identity, options: [region]}
+    - {method: key_pair, options: [region, access_key_id], secrets: [secret_access_key]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges: ["kinesis:ListStreams, ListShards, GetShardIterator and GetRecords"]
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

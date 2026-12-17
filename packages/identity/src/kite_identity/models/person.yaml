@@ -1,0 +1,134 @@
+apiVersion: kite.dev/v1
+kind: MatchModel
+metadata:
+  name: person
+  title: People
+  description: >-
+    Starting weights for people. Merging two people shows the facts of one to those who ask about the other, which is
+    far worse than missing a match. So a merge rests on something that only one person has: a number that an issuer
+    gave them, or their whole name with the birth date and one more thing that agrees. Families share a surname, an
+    address, a phone number and an employer, and many people share a name; whoever knows no more than that gets a
+    question to answer. People known only through their company have no birth date: there the whole name, the same
+    resolved employer and an address that nobody with another name uses are enough. First names or birth dates that clearly differ leave it to a steward too, however much else
+    agrees. Numbers such as a member id are worth mapping: without them, sources that hold only a name and a birth date
+    cannot be joined. The employer is the golden id of the organization.
+  lifecycle: active
+spec:
+  entity_type: Person
+  people: true
+  prior: 0.0001
+  bridges: backed
+  blocking: [identifier, rare_token]
+  rests_on:
+    - [first_name, last_name, birth_date, email]
+    - [first_name, last_name, birth_date, phone]
+    - [first_name, last_name, birth_date, employer]
+    - [member_id, first_name, birth_date]
+    - [customer_id, first_name, birth_date]
+    - [employee_id, first_name, birth_date]
+    - [visitor_id, own_email]  # a device is shared at home, as an address there may be
+    - [visitor_id, own_phone]
+    - [first_name, birth_date, email, phone]
+    - [first_name, last_name, own_address]
+  features:
+    - name: first_name
+      comparator: person_name
+      levels:
+        - {name: exact, m: 0.85, u: 0.01}
+        - {name: variant, m: 0.07, u: 0.005}
+        # A typing error, or a twin: the names of brothers and sisters are often alike. Only a person can tell.
+        - {name: close, threshold: 0.92, m: 0.03, u: 0.03, refuses: true}
+        - {name: contains, m: 0.02, u: 0.02}
+        - {name: initial, m: 0.02, u: 0.07}
+        - {name: sounds_alike, m: 0.005, u: 0.005, refuses: true}  # written alike in Latin letters only
+        - {name: other_generation, m: 0.0001, u: 0.001, refuses: true}
+        - {name: else, m: 0.003, u: 0.905, refuses: true}
+    - name: last_name
+      comparator: person_name
+      term_frequency: true
+      levels:
+        - {name: exact, m: 0.9, u: 0.001}
+        - {name: close, threshold: 0.92, m: 0.04, u: 0.001}
+        - {name: contains, m: 0.02, u: 0.002}
+        - {name: sounds_alike, m: 0.005, u: 0.005, refuses: true}
+        - {name: other_generation, m: 0.0001, u: 0.001, refuses: true}  # senior and junior
+        # Names change, so a different one speaks against a match but does not refuse it.
+        - {name: else, m: 0.04, u: 0.996}
+    - name: birth_date
+      comparator: date
+      common: {names: 20, share: 0.0003}  # ten times as often as the birthdays of a century
+      levels:
+        - {name: exact, m: 0.97, u: 0.0003}
+        # A typing error, or a namesake born close by: worth nothing either way.
+        - {name: near, m: 0.01, u: 0.01}
+        - {name: same_year, m: 0.0005, u: 0.02, refuses: true}
+        - {name: else, m: 0.004, u: 0.9697, refuses: true}
+    - name: email
+      comparator: email
+      common: {names: 10}
+      group: contact
+      levels:
+        - {name: exact, m: 0.7, u: 0.00002}
+        # Two addresses at one domain belong to two colleagues far more often than to one person with an alias.
+        - {name: same_domain, m: 0.004, u: 0.6}
+        - {name: else, m: 0.296, u: 0.3999}
+    - name: phone
+      comparator: phone
+      common: {names: 10}
+      group: contact
+      levels:
+        - {name: exact, m: 0.6, u: 0.0005}
+        - {name: ending, m: 0.1, u: 0.0005}
+        - {name: else, m: 0.3, u: 0.999}
+    - name: employer
+      comparator: category
+      levels:
+        - {name: exact, m: 0.9, u: 0.002}
+        - {name: else, m: 0.1, u: 0.998}
+    - name: own_address  # an address at work that all data use with one full name only
+      comparator: category
+      own: {address: email, among: [first_name, last_name], at: employer}
+      levels:  # the address and the employer weigh on their own
+        - {name: exact, m: 0.5, u: 0.49}
+        - {name: else, m: 0.5, u: 0.51}
+    - name: own_email  # an address that all data use with one full name only
+      comparator: category
+      own: {address: email, among: [first_name, last_name]}
+      levels:
+        - {name: exact, m: 0.5, u: 0.49}
+        - {name: else, m: 0.5, u: 0.51}
+    - name: own_phone
+      comparator: category
+      own: {address: phone, among: [first_name, last_name]}
+      levels:
+        - {name: exact, m: 0.5, u: 0.49}
+        - {name: else, m: 0.5, u: 0.51}
+    - name: title
+      comparator: text
+      levels:
+        - {name: exact, m: 0.5, u: 0.1}
+        - {name: else, m: 0.5, u: 0.9}
+    - name: member_id
+      comparator: identifier
+      common: {names: 5}
+      levels:
+        - {name: exact, m: 0.9, u: 0.000001}
+        - {name: else, m: 0.1, u: 0.999999}
+    - name: customer_id
+      comparator: identifier
+      common: {names: 5}
+      levels:
+        - {name: exact, m: 0.9, u: 0.000001}
+        - {name: else, m: 0.1, u: 0.999999}
+    - name: employee_id
+      comparator: identifier
+      common: {names: 5}
+      levels:
+        - {name: exact, m: 0.9, u: 0.000001}
+        - {name: else, m: 0.1, u: 0.999999}
+    - name: visitor_id
+      comparator: identifier
+      common: {names: 5}
+      levels:
+        - {name: exact, m: 0.9, u: 0.000001}
+        - {name: else, m: 0.1, u: 0.999999}

@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-m0321-v3-1
+  namespace: um
+  title: QMP-M0321 version 3, paragraph 1
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: commercial
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-m0321-v3.pdf
+spec:
+  policy:
+    code: QMP-M0321
+    version: '3'
+  paragraph:
+    document: contracts:policies/qmp-m0321-v3.pdf
+    locator: '1'
+    sha256: sha256:e15c3ab1d7f6cdaaff204eb1b196d7c8987377357b0628f22c7110e23ff99eb5
+    text: 1. Scope. This policy covers pembrolizumab.
+  effective:
+    from: '2026-11-16'
+  logic:
+    library: |
+      library QMPM0321v3P1 version '3'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "pembrolizumab": '99762-0320-01' from "NDC" display 'pembrolizumab'
+      parameter "Requested" Code
+      context Unfiltered
+      define "Met": "Requested" ~ "pembrolizumab"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-m0321|3
+  unmet: The request is not for pembrolizumab; another policy decides it.
+  status: draft

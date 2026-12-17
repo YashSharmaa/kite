@@ -1,0 +1,20 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: health-communication
+  namespace: health
+  description: Everything the group says to a person about their health, cover or money.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  broader: []
+  about: []

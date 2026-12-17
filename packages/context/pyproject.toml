@@ -1,0 +1,50 @@
+[project]
+name = "kite-context"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "What somebody needs to know for one task: cited, cut to their rights, repeatable, and watched for changes"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "cryptography>=51",
+    "kite-fabric",
+    "kite-governance",
+    "kite-graph",
+    "kite-identity",
+    "kite-improve",
+    "kite-kernel",
+    "kite-privacy",
+    "kite-process",
+    "kite-semantic",
+    "kite-signals",
+    "pyarrow>=26",
+    "pyyaml>=6.0.5",
+    "snowballstemmer>=3.2.1,<4",
+]
+
+[project.entry-points."kite.plugins"]
+context = "kite_context.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0", "kite-adapters[blob,duckdb,iceberg,irstore]", "kite-demo", "kite-runtime"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_context"
+
+[tool.uv.sources]
+kite-adapters = { workspace = true }
+kite-demo = { workspace = true }
+kite-fabric = { workspace = true }
+kite-governance = { workspace = true }
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-improve = { workspace = true }
+kite-kernel = { workspace = true }
+kite-semantic = { workspace = true }
+kite-privacy = { workspace = true }
+kite-process = { workspace = true }
+kite-runtime = { workspace = true }
+kite-signals = { workspace = true }

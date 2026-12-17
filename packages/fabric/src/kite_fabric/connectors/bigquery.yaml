@@ -1,0 +1,142 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: bigquery
+  namespace: connectors
+  title: BigQuery
+  description: One region of a Google Cloud project.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Google
+  category: warehouse
+  driver: adbc
+  driver_options:
+    driver: bigquery
+    install: run `dbc install bigquery` (ADBC Driver Foundry, Apache-2.0) or put its driver manifest on ADBC_DRIVER_PATH
+    options:
+      bigquery.project_id: "{project}"
+      bigquery.location: "{region}"
+      bigquery.auth.quota_project: "{quota_project}"
+      bigquery.impersonate.target_principal: "{service_account}"
+      bigquery.user_agent: kite
+    auth:
+      # the credentials of the workload: a configuration of workload identity federation, or an attached service account
+      workload_identity: {bigquery.auth_type: app_default_credentials}
+      key_pair: {bigquery.auth_type: json_credential_string, bigquery.auth.credentials: "{credentials}"}
+      oauth_user:
+        bigquery.auth_type: user_authentication
+        bigquery.auth.client_id: "{client_id}"
+        bigquery.auth.client_secret: "{client_secret}"
+        bigquery.auth.refresh_token: "{refresh_token}"
+    statement:
+      bigquery.query.job_timeout: "{ms}"
+      bigquery.query.max_bytes_billed: "{max_bytes_billed}"  # a query that would cost more fails without a charge
+    types:
+      bool: bool
+      int64: int64
+      numeric: decimal128(38, 9)
+      numeric(p): decimal128({p}, 0)
+      numeric(p,s): decimal128({p}, {s})
+      float64: double
+      string: string
+      date: date32[day]
+      datetime: timestamp[us]
+      timestamp: timestamp[us, tz=UTC]
+  dialect: bigquery
+  reaches: ["bigquery.googleapis.com"]
+  auth:
+    - method: workload_identity
+      options: [max_bytes_billed, project, region]
+    - method: key_pair
+      options: [max_bytes_billed, project, region]
+      secrets: [credentials]
+    - method: oauth_user
+      options: [client_id, max_bytes_billed, project, region]
+      secrets: [client_secret, refresh_token]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # FLOAT64 stays here: in BigQuery NaN differs from itself. NUMERIC rounds products to nine digits
+    exact: [boolean, date, date_trunc, decimal, integer, text_equality, timestamp, timestamptz]
+    max_in_list: 10000
+  introspection:
+    tables: |
+      SELECT t.table_catalog AS catalog, t.table_schema AS namespace, t.table_name AS name, s.total_rows AS `rows`,
+             s.total_logical_bytes AS bytes, s.storage_last_modified_time AS updated_at,
+             CASE t.table_type WHEN 'VIEW' THEN 'view' WHEN 'MATERIALIZED VIEW' THEN 'materialized_view'
+                               WHEN 'EXTERNAL' THEN 'external_table' ELSE 'table' END AS kind
+      FROM `{project}`.`region-{region}`.INFORMATION_SCHEMA.TABLES AS t
+      LEFT JOIN `{project}`.`region-{region}`.INFORMATION_SCHEMA.TABLE_STORAGE AS s
+        ON s.table_schema = t.table_schema AND s.table_name = t.table_name AND NOT s.deleted
+      ORDER BY 2, 3
+    columns: |
+      SELECT column_name AS name,
+             IF(COALESCE(collation_name, 'NULL') IN ('', 'NULL'), data_type, CONCAT(data_type, ' collate ', collation_name)) AS type,
+             is_nullable = 'YES' AS nullable
+      FROM `{project}`.`region-{region}`.INFORMATION_SCHEMA.COLUMNS
+      WHERE table_schema = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    # only a dataset lists its constraints, so its name becomes part of the query
+    keys: |
+      SELECT k.constraint_name AS key, k.column_name AS `column`, c.constraint_type = 'PRIMARY KEY' AS is_primary, FALSE AS enforced,
+             u.table_catalog AS target_catalog, u.table_schema AS target_namespace, u.table_name AS target_name,
+             t.column_name AS target_column
+      FROM `{project}`.`{namespace}`.INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS k
+      JOIN `{project}`.`{namespace}`.INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS c ON c.constraint_name = k.constraint_name
+      LEFT JOIN (SELECT DISTINCT constraint_name, table_catalog, table_schema, table_name
+                 FROM `{project}`.`{namespace}`.INFORMATION_SCHEMA.CONSTRAINT_COLUMN_USAGE) AS u
+        ON u.constraint_name = k.constraint_name AND c.constraint_type = 'FOREIGN KEY'
+      LEFT JOIN `{project}`.`{namespace}`.INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS t
+        ON t.table_schema = u.table_schema AND t.table_name = u.table_name AND t.position_in_unique_constraint IS NULL
+       AND t.ordinal_position = k.position_in_unique_constraint
+      WHERE k.table_name = :table
+      ORDER BY k.constraint_name, k.ordinal_position
+    definition: |
+      SELECT view_definition AS definition FROM `{project}`.`region-{region}`.INFORMATION_SCHEMA.VIEWS
+      WHERE table_schema = :namespace AND table_name = :table
+    # kept for 180 days
+    history: |
+      SELECT job_id AS id, query AS text, user_email AS principal, start_time AS started_at,
+             TIMESTAMP_DIFF(end_time, start_time, MILLISECOND) AS duration_ms, CAST(NULL AS INT64) AS `rows`,
+             total_bytes_processed AS bytes
+      FROM `{project}`.`region-{region}`.INFORMATION_SCHEMA.JOBS
+      WHERE job_type = 'QUERY' AND creation_time >= TIMESTAMP(:since, 'UTC')
+    # Neither grants nor policies: SQL shows the grants of one dataset or table at a time and without inherited ones, and
+    # row access policies only through the REST API. BigQuery itself applies them to every query of the principal.
+    privileges:
+      - roles/bigquery.jobUser on the project, and roles/bigquery.dataViewer on the datasets to read
+      - roles/bigquery.readSessionUser to read results through the Storage API
+      - roles/bigquery.metadataViewer on the project for the sizes of tables
+      - roles/bigquery.resourceViewer on the project for the query history
+  limits: {concurrency: 8}
+  access:
+    approver: a project IAM admin
+    minutes: 5
+    forms:
+      project: '[a-z][a-z0-9-]{4,28}[a-z0-9]'
+    steps:
+      - right: sign_in
+        why: A service account of its own for Kite, which may run queries that your project pays for
+        language: shell
+        script: |
+          gcloud iam service-accounts create kite-reader --project={project}
+          gcloud projects add-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.jobUser
+          gcloud projects add-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.readSessionUser
+        revoke: gcloud iam service-accounts delete kite-reader@{project}.iam.gserviceaccount.com --project={project}
+      - right: catalogue
+        why: Names, columns and sizes of tables and views. No rows
+        language: shell
+        script: gcloud projects add-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.metadataViewer
+        revoke: gcloud projects remove-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.metadataViewer
+      - right: rows
+        each: table
+        why: The rows of the tables that the question needs, and of no other
+        script: GRANT `roles/bigquery.dataViewer` ON TABLE `{project}.{schema}.{table}` TO "serviceAccount:kite-reader@{project}.iam.gserviceaccount.com";
+        revoke: REVOKE `roles/bigquery.dataViewer` ON TABLE `{project}.{schema}.{table}` FROM "serviceAccount:kite-reader@{project}.iam.gserviceaccount.com";
+      - right: history
+        optional: true
+        why: How people query the tables shows which ones count and how they belong together
+        language: shell
+        script: gcloud projects add-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.resourceViewer
+        revoke: gcloud projects remove-iam-policy-binding {project} --member=serviceAccount:kite-reader@{project}.iam.gserviceaccount.com --role=roles/bigquery.resourceViewer
+  terms: {reference: "https://cloud.google.com/terms/service-terms"}

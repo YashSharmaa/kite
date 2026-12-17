@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: care-gap
+  namespace: health
+  description: A quality measure a member is due for in a measurement year, open until met.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:CareGap
+  properties:
+  - name: measure
+    type: String
+    iri: qh:measure
+  - name: measureYear
+    type: Integer
+    iri: qh:measureYear
+  - name: eligible
+    type: Boolean
+    iri: qh:eligible
+  - name: met
+    type: Boolean
+    iri: qh:met
+    annotations:
+      kite.dev/dated: true
+  - name: excluded
+    type: Boolean
+    iri: qh:excluded
+  - name: dueDate
+    type: Date
+    iri: qh:dueDate
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: careGaps

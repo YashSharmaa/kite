@@ -1,0 +1,1 @@
+"""Kite-owned lakehouse tables."""

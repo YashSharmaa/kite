@@ -1,0 +1,21 @@
+"""Cloud identity helpers shared by LLM adapters: Azure Entra ID token providers (keyless auth)."""
+
+from collections.abc import Callable
+
+from kite_kernel import ConfigError, ProviderConfig
+
+
+def need(value: str | None, field: str, settings: ProviderConfig) -> str:
+    """A setting the chosen platform cannot work without."""
+    if not value:
+        raise ConfigError(f"{settings.adapter} on {settings.platform} needs `{field}` in its [llm.providers] entry")
+    return value
+
+
+def azure_token_provider(settings: ProviderConfig) -> Callable[[], str]:
+    from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+
+    from kite_adapters.secrets.trust import azure_transport
+
+    credential = DefaultAzureCredential(transport=azure_transport(settings.ca_bundle, settings.proxy))
+    return get_bearer_token_provider(credential, settings.token_scope)

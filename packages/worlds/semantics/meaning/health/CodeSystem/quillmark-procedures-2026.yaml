@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: CodeSystem
+metadata:
+  name: quillmark-procedures-2026
+  namespace: health
+  description: The group's own procedure codes, which its systems bill where a licensed procedure code set would stand. They
+    carry no licensed descriptor text.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+spec:
+  name: Quillmark procedure codes
+  uri: https://quillmark.example/health/codes/procedure
+  version: '2026'
+  effective:
+    from: '2024-01-01'
+  licence: shipped

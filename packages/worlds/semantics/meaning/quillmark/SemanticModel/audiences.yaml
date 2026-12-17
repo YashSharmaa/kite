@@ -1,0 +1,89 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: audiences
+  namespace: quillmark
+  owners:
+  - steward.marketing
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.marketing
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508
+    - system: web
+      uri: https://experienceleague.adobe.com/en/docs/experience-platform/segmentation/home
+spec:
+  description: 'The audiences of the experience platform and how many people are in each, asked under the purpose
+    marketing.advertising. Only audiences that compliance approved count for retargeting: one built from an illness rule
+    or as a look-alike of one is never approved, so it never appears. Only people who agreed to marketing.advertising are
+    counted (the platform''s data_sharing consent, given for no channel); a yes to email or app marketing does not cover
+    being passed on to an ad network. The email tool''s static lists keep no members, only a stated size, so they are not
+    counted here.'
+  datasets:
+  - name: memberships
+    source: >-
+      SELECT m.segmentId, p.profileId, MIN(m.enteredDate) AS enteredDate
+      FROM aep.aep_prod.segmentation.segment_membership AS m
+      JOIN aep.aep_prod.segmentation.segment_definition AS d ON d.segmentId = m.segmentId
+      JOIN (SELECT personId, MIN(visitorId) AS profileId FROM aep.aep_prod.segmentation.segment_membership GROUP BY personId)
+        AS p ON p.personId = m.personId
+      WHERE d.approved AND d.destination = 'ad_network'
+      GROUP BY m.segmentId, p.profileId
+    entity_type: https://quillmark.example/health#AudienceMembership
+    description: Who entered which audience that compliance approved for an advertising network, and when. The platform
+      knows a person by every browser of theirs; each person is counted once, by the first of their profiles that entered
+      any audience, whose record key the consents of the platform are stated under.
+    person: person
+    person_records: {source: aep, namespace: [aep_prod, profile], name: unified_profile_snapshot}
+    fields:
+    - name: audience_id
+      expression: segmentId
+    - name: person
+      expression: profileId
+      description: The consumer in the audience, by the profile the platform keeps of them; only counted.
+    - name: entered_date
+      expression: enteredDate
+      property: https://quillmark.example/health#enteredDate
+    measures:
+    - name: people
+      expression: COUNT(DISTINCT person)
+      description: People in an audience.
+    time: entered_date
+  - name: audiences
+    source: {source: aep, namespace: [aep_prod, segmentation], name: segment_definition}
+    primary_key:
+    - segmentId
+    entity_type: https://quillmark.example/health#Audience
+    about: things
+    description: Audiences that compliance approved and that are sent to an advertising network; no other audience is a
+      row here.
+    filter: approved AND destination = 'ad_network'
+    fields:
+    - name: audience_id
+      expression: segmentId
+    - name: name
+      expression: name
+      property: https://quillmark.example/health#name
+    - name: destination
+      expression: destination
+      property: https://quillmark.example/health#destination
+    - name: approved
+      expression: approved
+      property: https://quillmark.example/health#approved
+  relationships:
+  - name: membership_audience
+    from: memberships
+    to: audiences
+    from_columns:
+    - segmentId
+    to_columns:
+    - segmentId
+    cardinality: ManyToOne
+    assurance: declared
+  imports:
+  - Metric/quillmark/audience-people

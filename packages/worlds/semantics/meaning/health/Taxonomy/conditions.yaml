@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Taxonomy
+metadata:
+  name: conditions
+  namespace: health
+  title: Conditions
+  description: Diseases, findings and risks a person can have, as clinicians and the plan name them.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  facet: conditions
+  classifies:
+  - https://quillmark.example/health#Condition
+  languages:
+  - en
+  - es
+  iri: https://quillmark.example/health/concepts/conditions

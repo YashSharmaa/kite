@@ -1,0 +1,31 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: employee
+  namespace: health
+  description: A person who works for the group, such as a nurse navigator or a reviewer.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Employee
+  properties:
+  - name: department
+    type: String
+    iri: qh:department
+  - name: jobTitle
+    type: String
+    iri: qh:jobTitle
+  relationships:
+  - name: roleOf
+    iri: qh:roleOf
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: asEmployee

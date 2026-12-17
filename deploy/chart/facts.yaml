@@ -1,0 +1,313 @@
+# Facts about a running installation: the source of the architecture and security pages, and of this chart. The network
+# policies, the ports, the keys and the rule about copies are made from this file; deploy/tests compares the rest of the
+# chart and the OpenTofu modules with it.
+version: 1
+
+components:
+  serve:
+    does: Answers people and agents over REST, GraphQL, MCP and A2A
+    command: kite serve
+    ports: [http]
+    stores_locally: temporary files only
+    scaling: {unit: pod, by: "processor use, and the requests in hand where the cluster offers the metric kite_mesh_in_flight", smallest: 1}
+    on_failure: "A pod that does not reach the database gets no calls until it does (/readyz), for nothing is answered without an entry in the audit log; the others take over. The event bus and the objects are reported there too, and as the metric kite.health.dependency, but take no pod away: a call that needs one of them fails with its name"
+  worker:
+    does: Folds events into signals, finishes interrupted actions, answers privacy requests, sends alerts
+    command: kite work
+    ports: [health]
+    stores_locally: temporary files only
+    scaling: {unit: pod, by: "processor use, or a metric of your monitoring", smallest: 1, largest: partitions of the topics}
+    on_failure: The event bus gives its partitions to the other workers; an event is acknowledged only once it is stored. An unfinished action is taken up again when its lease ends.
+  prepare:
+    does: Creates the database roles and tables and the topics before every installation and upgrade, then ends
+    command: python /app/prepare.py
+    ports: []
+    stores_locally: nothing
+    scaling: {unit: one job per upgrade}
+    on_failure: The upgrade stops before any pod is replaced; the version that runs is not touched.
+  check:
+    does: Writes two entries and a checkpoint after each, as Kite itself, and tries to delete one
+    command: python /app/prepare.py audit --protected
+    ports: []
+    stores_locally: nothing
+    scaling: {unit: one job per upgrade}
+    on_failure: The installation counts as failed, so that an audit log without evidence is never overlooked.
+  backup:
+    does: Copies the objects every few seconds and, where Kite keeps the database, all that it writes and a full copy a day; a job every 15 minutes fails and raises an alert when the last moment is too old
+    command: "python -m kite_adapters.state.backup follow (--objects where a cloud keeps the database)"
+    ports: []
+    stores_locally: files on their way
+    scaling: {unit: one pod}
+    on_failure: It goes on by itself after a failover or an interruption. While it is down, the database keeps what was not copied, up to max_slot_wal_keep_size; beyond that a new full copy is made.
+
+ports:
+  http: {number: 8080, protocol: HTTP, from: [ingress, monitoring], encryption: TLS ends at the customer's ingress or gateway; inside the cluster plain unless a service mesh encrypts it, sign_in: OpenID Connect access token on every path but the health check and the discovery documents}
+  health: {number: 8081, protocol: HTTP, from: [kubelet], encryption: none, sign_in: none; it tells the state of the workers only}
+
+# Every connection that leaves a pod. `name` is also the key of network.egress in the values.
+egress:
+  - name: dns
+    from: [serve, worker, prepare, backup, check]
+    to: The cluster's own name service
+    ports: [53]
+    reason: Names of the services below
+    data: host names
+    encryption: none, inside the cluster
+  - name: database
+    from: [serve, worker, prepare, backup, check]
+    to: The customer's PostgreSQL
+    ports: [5432]
+    reason: Identity ledger, process guards, actions, approvals, durable runs
+    data: names and identifiers of people and things, decisions
+    encryption: TLS with a checked certificate and host name; refused without it in production
+  - name: objects
+    from: [serve, worker, prepare, backup]
+    to: The customer's object storage
+    ports: [443]
+    reason: Journals, snapshots, documents and tables
+    data: everything Kite derives from the sources
+    encryption: TLS
+  - name: audit-store
+    from: [serve, worker, check]
+    to: A bucket of its own with a retention policy
+    ports: [443]
+    reason: Signed checkpoints that prove the audit log was not rolled back or rewritten
+    data: sizes, hashes and signatures; no personal data
+    encryption: TLS
+  - name: backup-store
+    from: [prepare, backup]
+    to: The bucket for backups, best in another account or region
+    ports: [443]
+    reason: Copies of the objects and the database, and the way back
+    data: everything Kite keeps
+    encryption: TLS
+  - name: bus
+    from: [serve, worker, prepare, backup]
+    to: The customer's Kafka-compatible event bus
+    ports: [9092, 9093, 9096, 9098]
+    reason: Incoming events, raised signals, actions
+    data: business events
+    encryption: TLS with SASL
+  - name: git
+    from: [serve, worker, check]
+    to: The customer's Git server, with repository.remote
+    ports: [443]
+    reason: Definitions of ontology, metrics and policies, read and proposed
+    data: definitions, no personal data
+    encryption: TLS
+  - name: catalog
+    from: [serve, worker, prepare, backup]
+    to: The Iceberg REST catalog
+    ports: [443]
+    reason: Finds and commits tables
+    data: names of tables and columns, locations
+    encryption: TLS
+  - name: vault
+    from: [serve, worker, prepare, backup, check]
+    to: The customer's key vault
+    ports: [443]
+    reason: Passwords and keys, read by reference
+    data: secrets, from the vault only
+    encryption: TLS
+  - name: cloud-identity
+    from: [serve, worker, prepare, backup, check]
+    to: The token service of the cloud
+    ports: [80, 443]
+    reason: Short-lived tokens instead of stored passwords
+    data: the identity of the workload
+    encryption: TLS; the metadata address of a node is plain and never leaves the node
+  - name: sign-in
+    from: [serve]
+    to: The customer's identity provider
+    ports: [443]
+    reason: Public keys that access tokens are checked with
+    data: none
+    encryption: TLS
+  - name: models
+    from: [serve, worker]
+    to: The model server or provider that the customer names
+    ports: [443, 8000]
+    reason: Proposals and the routing of questions
+    data: what a prompt contains, cut to what the caller may see
+    encryption: TLS, unless the server runs in the same cluster
+  - name: telemetry
+    from: [serve, worker, prepare, backup]
+    to: The customer's OpenTelemetry collector
+    ports: [4318, 443]
+    reason: Traces, metrics, logs and audit events
+    data: names, times and identifiers; texts of prompts only when [telemetry].capture_content is on
+    encryption: TLS, unless the collector runs in the same cluster
+  - name: sources
+    from: [serve, worker]
+    to: The customer's databases, warehouses and applications
+    ports: [443, 1433, 1521, 3306, 5432, 5439]
+    reason: Reading what Kite connects, and writing back what was approved
+    never: [0.0.0.0/8, 169.254.0.0/16, 168.63.129.16/32, 100.100.100.200/32, 192.0.0.192/32, "224.0.0.0/3", "::/128", "fe80::/10", "fd00:ec2::/32", "fd20:ce::254/128", "ff00::/8"]   # what serves a node
+    data: business data
+    encryption: as the source offers it; TLS for every hosted one
+  - name: messages
+    from: [serve, worker]
+    to: The customer's mail and chat services
+    ports: [443, 465, 587]
+    reason: Alerts and approval requests
+    data: what the alert rule lets out
+    encryption: TLS
+  - name: feeds
+    from: [serve, worker]
+    to: Public feeds that the customer chose, such as weather or recalls
+    ports: [443]
+    reason: What happened outside the company, for signals that ask for it. Off until network.egress.feeds says so
+    data: nothing goes out but the address of the feed
+    encryption: TLS
+
+# What is kept, and where. `shared: false` means that the code keeps it in one process or one file: such an installation
+# runs as one copy, and the chart refuses more, with the words of `because`, until the entry says otherwise.
+state:
+  - {name: identity-ledger, holds: golden ids and their evidence, kept_in: database, personal: true, shared: true}
+  - {name: process-guards, holds: guarded steps and overrides, kept_in: database, personal: true, shared: true}
+  - {name: actions, holds: actions on other systems and their approvals, kept_in: database, personal: true, shared: true}
+  - {name: runs, holds: leases of work in progress, kept_in: database, personal: false, shared: true}
+  - {name: objects, holds: "journals, graph snapshots, documents", kept_in: objects, personal: true, shared: true}
+  - {name: tables, holds: facts and beliefs, kept_in: objects, personal: true, shared: true, note: needs an Iceberg REST catalog for more than one copy}
+  - {name: events, holds: "events, signals", kept_in: bus, personal: true, shared: true}
+  - {name: repository, holds: "ontology, metrics, policies, use cases", kept_in: "the customer's Git server", personal: false, shared: true, note: "each pod keeps a copy of its own. Changes of policies, purposes and retention count only when the people in repository.signers have signed them with git. Only a trial keeps the repository on its volume"}
+  - {name: audit-log, holds: every decision with its proof, kept_in: database, personal: true, shared: true, note: "append-only for Kite's own role; each entry carries a signed tree head"}
+  - {name: audit-checkpoints, holds: signed heads of the audit log, kept_in: audit-store, personal: false, shared: true, note: "one object for each checkpoint, created and never replaced; in a bucket of its own with a retention policy; a copy of Kite that finds the database behind or different refuses to serve and raises an alert"}
+  - {name: emergency-grants, holds: break-glass grants, kept_in: database, personal: true, shared: true}
+  - {name: directory, holds: "people and groups as the identity provider last named them, and credentials already used once", kept_in: database, personal: true, shared: true}
+  - {name: subject-keys, holds: "one secret for each tenant, from which the keys of all its records follow, and what is left of it after every erasure, wrapped with the master key", kept_in: database, personal: true, shared: true}
+  - {name: erased-names, holds: keyed names of destroyed keys, kept_in: audit-store, personal: true, shared: true, note: "under erased/: never expires and is never deleted or replaced, so that no restore brings an erased person back"}
+  - {name: notifications, holds: "alerts, planned contacts and their delivery", kept_in: database, personal: true, shared: true}
+  - {name: watches, holds: "what a context or approval relied on, to tell its holder when that changes", kept_in: database, personal: true, shared: true}
+  - {name: agent-tasks, holds: "tasks of agents over A2A, limits of public entry points", kept_in: database, personal: true, shared: true}
+
+keys:                          # each is a reference to a secret in the customer's vault, never a value
+  audit: {setting: governance.signing_key_env, what: Ed25519 seed that signs the audit log, form: 32 bytes in base64, rotation: "the new key signs from then on; name the old one in audit.earlier_keys_env, so that what it signed still counts"}
+  privacy: {setting: privacy.master_key, what: "wraps the keys of people's records; stays in the key service of the cloud", form: "a key that may only wrap and unwrap, or 32 bytes in base64", rotation: "make a new key, name the old one in keys.privacyEarlier, run operate.py rotate, then destroy the old one: after that nothing in use needs it. Do destroy it: an old backup together with the master key of its time gives every key that was not destroyed when it was made, also of people who came later"}
+  identity: {setting: identity.id_secrets, what: makes golden ids impossible to guess, form: 32 characters or more, rotation: never; it belongs in the backups}
+  approvals: {setting: semantic.approval_keys, what: seals what people approved, form: 32 bytes or more, rotation: add the new key first and keep the old one}
+  sources: {setting: fabric.added.approval_keys, what: seals approvals of sources that people add on a screen, form: 32 bytes or more, rotation: add the new key first and keep the old one}
+  calls: {setting: mesh.mcp_state_keys, what: seals what an MCP client brings back with its next call, so that any pod can go on, form: 32 bytes or more, rotation: add the new key first and keep the old one}
+  links: {setting: notify.signing_key, what: signs the links in messages, form: 32 bytes or more, rotation: open links stop working}
+
+encryption:
+  at_rest: {database: by the service, objects: by the service with the customer's key where the module creates it, bus: by the service, volume: by the storage class, personal_records: each person's records also under a key of their own}
+  in_transit: "TLS to every service outside the cluster. Plain between the ingress and Kite, unless a service mesh encrypts it. On Azure Container Apps the share that holds the data of the pod, the local event bus included, is mounted over NFS without encryption, so use Kubernetes there for data about people"
+
+identities:
+  people: {from: the customer's identity provider over OpenID Connect, roles: from a claim of the token, never_stored: passwords}
+  agents: {from: the same provider, delegation: the token names the agent and the person it acts for}
+  serve: {kind: workload identity of the cloud, may: "read and write the data bucket; create and read in the audit bucket, never delete or replace there; read the secrets that `kite check` lists for the process serve; wrap and unwrap with the master key of privacy, and nothing else in the key service; sign in to the database as a member of kite_app"}
+  worker: {kind: "a workload identity of its own in medium and large", may: "what serve may, without the keys of agent sessions and the tokens of SCIM. All workers share it, since each of them reads the same secrets. Azure gives rights to single secrets only, so name those of your sources in source_secrets"}
+  prepare: {kind: a workload identity of its own, may: "change the tables, and bring objects back from a backup; it is used for the length of a job. In the small installation without Kubernetes it is not apart: there the application also holds the rights of this job and of the backup, the owner of the database included"}
+  backup: {kind: a workload identity of its own, may: "read the data bucket, write the backup bucket, send one alert to the event bus; in the database a role of its own that reads no table, and may copy the whole only where Kite keeps the database"}
+  git_server: {kind: a token or key of Kite on the customer's Git server, may: "push to proposals/*, kite/* and refs/kite/*, and to the default branch for definitions that need no approval. Protect refs/kite/trusted there from everybody but Kite: it names the last approved state and only goes forward. A change of policy is undone by a new signed commit, never by moving the branch back"}
+  operator: {kind: a person named in the signed record, may: accept a deliberate restore of the audit log}
+
+trust_boundaries:
+  # A business unit is normally no tenant: units share one tenant and one graph, walled by policy. A tenant is for legal
+  # separation. One installation is one region.
+  # Tenants inside one installation are kept apart by Kite itself and by row rules of the database; its identity reaches
+  # all of them. Where the law wants a wall between two companies, install Kite once for each, with its own identity,
+  # buckets, database and master key: each run of our modules makes all of that.
+  - {between: [browser or agent, ingress], crossed_by: [http], checked: "TLS, then the access token, its audience and its scopes"}
+  - {between: [ingress, serve], crossed_by: [http], checked: "network policy; every capability is authorised again by policy"}
+  - {between: [cluster, managed services], crossed_by: [database, objects, audit-store, bus, vault, catalog], checked: workload identity or a secret from the vault; private addresses where the module creates them}
+  - {between: [cluster, customer systems], crossed_by: [sources, messages], checked: credentials of each source from the vault; reading is enforced by the source as well}
+  - {between: [cluster, model provider], crossed_by: [models], checked: only providers the customer lists; texts are cut to the caller's permissions first}
+  - {between: [serve, file parser], crossed_by: [], checked: "a process without network, files or environment, limited in time and memory"}
+
+containers:
+  user: "65532, or any other that the platform picks"
+  file_system: read-only, with one volume for data and one in memory for temporary files
+  privileges: none; all capabilities dropped, no privilege escalation, the default seccomp profile
+  contents: no shell and no package manager
+
+recovery:                      # targets of the defaults, not measurements; see `not_verified`
+  point: {database: "5 minutes (the point-in-time restore of the cloud service), or 10 seconds where Kite copies it", objects: "10 seconds (backup.everySeconds) and as long as one listing of the store takes, about 10 seconds for every 100,000 objects on S3; heartbeats are in no copy", tables: "with the objects: the files of each Iceberg table of Kite at the same moment, never behind the ledger", repository: "1 minute, by way of the objects; the last 20 copies stay, and a repository that lacks what the last one holds is never copied over them", audit-log: "with the database; what was rolled back is noticed up to the last checkpoint, which is 60 seconds or 1000 entries old, and has to be accepted by a named person"}
+  kept: every moment for a day, then one an hour, for backup.keepDays
+  not_in_any_backup: [the secrets behind keys]
+  erased: "What was sealed with a person's key can be read in no copy once the key is destroyed, and no restore brings the key back. What was not sealed, such as documents and files, stays in copies made before the erasure until they are older than backup.keepDays (35 days), and then for 30 days more where the bucket keeps old versions, as our modules make it. In a bucket of your own, set a rule that removes old versions."
+  watched: "every 15 minutes a job fails, and raises an alert, when the last copy is late, when copies are older than they may be because the identity may not delete them, or when the definitions are not copied. The pod that makes the copies raises an alert too when this job has not run for an hour, and the job fails when that pod is silent. Kite tells the people who have a rule for alerts of the kind audit; without a rule nobody is told. If the whole cluster stands still, only a monitor outside of it can tell: watch the last success of the job backup-status"
+  steps: ["stop every copy of Kite", "operate.py restore: the objects, Kite's Iceberg tables, and the database where Kite keeps it", "where a cloud keeps the database: its own restore to the moment that the first step prints", "operate.py upgrade --restored <why>: tables of the database, then a check that every entry of the ledger has exactly its claims, which refuses to start Kite otherwise, then pods, then the signed record of the restore and a check of the whole audit log"]
+  time: {pod: under 1 minute, zone: under 2 minutes with the database's standby in another zone, region: "not covered by our modules on AWS and Google: data, backups and master key are in one region. On Azure only with second_region_copies. Elsewhere put backup.url into another region, and use a master key that both regions have"}
+
+
+costs:                         # in US dollars a month, idle, list prices of 2026-12-17 in US regions; from costs.toml
+  azure: {small: 251, medium: 2376, large: 8559, drivers: [machines, Event Hubs]}
+  aws: {small: 358, medium: 2215, large: 7619, drivers: [machines, database and event bus, private endpoints]}
+  gcp: {small: 187, medium: 1198, large: 5461, drivers: [pods, database]}
+  not_counted: "objects (about 23 dollars a TB, kept twice), listings for backups (up to about 120 on S3), traffic, logs, models, support; on Azure the Iceberg catalog of medium and large"
+  open: "Event Hubs Standard, at about 110 instead of 750 dollars, does not carry medium on Azure: it allows 10 topics, and Kite uses more (chart/files/derived.json). It also allows 1 MB and 1,000 events a second for each unit, and 20 groups of readers for each topic, of which every serve pod makes two that stay for a while. Not tried"
+
+measured:                      # not a promise: one virtual machine on a Mac with 6 processors and 26 GB, 2026-12-17, with
+                               # PostgreSQL, object store, event bus and catalog beside Kite
+  load: "56 tables, 8.6 million rows, 4.5 million of them about people, in 18 min 38 s with one load worker of 11 GiB, which was killed once on the way. Matching the people took 11 of these minutes. The worker had 8.2 GB at its peak"
+  answers: "the facts of a person, 40 to 85 of them, over REST: 0.65 s in the median of 20 people, 5.3 s at the highest, just after the start. Ten askers at once on two pods: 4.1 s in the median, 12 s at the highest"
+  stores: "PostgreSQL 9.1 GB. For 195 million claims and 20 million links: tables 5.0 GB, logs and proofs 2.2 GB. Backups of all that 14 GB, with two full copies of the database"
+  restore: "after a loss in the middle of a load: objects and tables 54 s, the database 84 s, comparing both and starting 171 s"
+
+limits:
+  people: "matching takes 1.6 GB for each million records about people that a load brings together, measured on one machine. Medium takes about 5 million so, large about 21; for more, loader.people stands up a pod of the size that it needs. A load that does not fit is refused before it begins"
+  git_server: "Kite goes on for repository.goOnHours (24) with the definitions it read last while the Git server does not answer, and a new pod starts from the copy in the bucket of the objects"
+  connections: "database.connections for each pod (10), of which one tenant takes at most half, and up to 15 more for A2A tasks and shared limits; the chart adds up all pods and refuses more than database.maxConnections"
+  standing_still: "a pod that stops in the middle of a transaction holds up others for database.idleSeconds (10), then the database ends it"
+  requests: "a pod of serve has 32, 64 or 192 requests in hand (small, medium, large) and answers more with 503 and a time to come back; one that ends takes no new ones for 10 s and has 25 s for those in hand. The numbers follow the processors and are not measured"
+  agents: "any pod answers any MCP or A2A call; a client that listens for events opens its stream again when its pod is replaced"
+
+upgrades:
+  order: [prepare, then worker and serve together]
+  compatibility: A migration states the oldest version of the code that works with it. One that would stop the pods that run now is refused before anything is changed; operate.py upgrade --downtime stops them first, and after it only the new version works
+  downtime: none with more than one copy; the time of one start with one copy
+
+settings_required:             # an installation does not start without them
+  - {value: privacy.region, why: "some legal grounds hold in some regions only; without it they allow nothing"}
+  - {value: url, why: links and the checks of the host name}
+  - {value: signIn, why: nobody reaches an installation without signing in}
+  - {value: database.hosts, why: the state and the audit log that every copy shares}
+  - {value: audit.url, why: evidence outside the reach of those who administer the database}
+
+clouds:                        # what each module creates for which part; "none" means that the customer brings it
+  azure:
+    master-key: [azurerm_key_vault_key]
+    kubernetes: [azurerm_kubernetes_cluster]
+    containers: [azurerm_container_app_environment, azurerm_container_app]
+    database: [azurerm_postgresql_flexible_server]
+    objects: [azurerm_storage_account]
+    bus: [azurerm_eventhub_namespace]
+    audit-store: [azurerm_storage_container_immutability_policy]
+    vault: [azurerm_key_vault]
+    identities: [azurerm_user_assigned_identity]
+    network: [azurerm_virtual_network, azurerm_private_endpoint]
+  aws:
+    master-key: [aws_kms_key]
+    kubernetes: [aws_eks_cluster]
+    containers: [aws_ecs_cluster, aws_ecs_service]
+    database: [aws_rds_cluster]
+    objects: [aws_s3_bucket]
+    bus: [aws_msk_cluster]
+    audit-store: [aws_s3_bucket_object_lock_configuration]
+    vault: [aws_secretsmanager_secret]
+    identities: [aws_iam_role]
+    network: [aws_vpc, aws_vpc_endpoint]
+  gcp:
+    master-key: [google_kms_crypto_key]
+    kubernetes: [google_container_cluster]
+    containers: []             # Autopilot bills by the pod already; Cloud Run cannot give Kite a disk it may write to
+    database: [google_sql_database_instance]
+    objects: [google_storage_bucket]
+    bus: [google_managed_kafka_cluster]
+    audit-store: [google_storage_bucket]
+    vault: [google_secret_manager_secret]
+    identities: [google_service_account]
+    network: [google_compute_network, google_service_networking_connection]
+
+not_verified:                  # plainly: what nobody has seen working yet
+  - {what: The retention policy of the audit bucket on real clouds, why: "two checkpoints arrived and none could be deleted with a role that may only create, read and list, and in a bucket with object lock, on an S3 server for tests; on real clouds `check` proves it at the first installation"}
+  - {what: Any module against a real cloud account, why: no account was used; names of sizes and versions and limits of a subscription show at the first apply}
+  - {what: Signing in to a database or an event bus with a cloud's identity, why: it needs the cloud}
+  - {what: The recovery point and time, why: they are targets of the managed services; only the restore of the objects and the repository was run}
+  - {what: Addresses of the proxies in Azure Container Apps, why: "taken from its documentation; if they are others, all callers share one limit"}
+  - {what: A Git server reached by ssh, why: "the image with the client is built and scanned, but no such server was used"}
+  - {what: Autoscaling, why: "by processor use, which needs the metrics server of the cluster; valid for Kubernetes but not put under load"}
+  - {what: OpenShift, why: the chart leaves the user and group to the platform and ran as another user; no OpenShift cluster was used}

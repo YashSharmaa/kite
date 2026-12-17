@@ -1,0 +1,23 @@
+[package]
+name = "kite-seal"
+description = "AES-SIV over whole columns, and the hashes of the claims ledger"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-siv.workspace = true
+arrow-array.workspace = true
+arrow-schema.workspace = true
+base64.workspace = true
+hmac.workspace = true
+rayon.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

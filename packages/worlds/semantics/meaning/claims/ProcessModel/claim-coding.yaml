@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: ProcessModel
+metadata:
+  name: claim-coding
+  namespace: claims
+  title: From a claim received to a claim coded, with the hand-over of protected codes
+  description: >-
+    How the clinics' coders and the plans' claims staff code a claim. A claim whose principal code is substance use,
+    reproductive health or HIV is not shown under payment.claims; a protected-claims coder takes it over under
+    payment.protected-claims and codes it. The coder who could not see it is told only that such claims are not shown,
+    whether or not there are any.
+  owners: [steward.claims]
+  lifecycle: active
+  provenance:
+    method: authored
+    by: {kind: human, id: steward.claims}
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-2
+spec:
+  holds: [health, substance_use, reproductive, hiv]
+  objects:
+    claim:
+      initial: received
+      final: [submitted]
+      transitions:
+        - {activity: Claim received, from: received, to: coding}
+        - {activity: Coded, from: coding, to: coded}
+        - {activity: Taken over for protected codes, from: coding, to: protected coding}
+        - {activity: Coded by a protected-claims coder, from: protected coding, to: coded}
+        - {activity: Submitted, from: coded, to: submitted}

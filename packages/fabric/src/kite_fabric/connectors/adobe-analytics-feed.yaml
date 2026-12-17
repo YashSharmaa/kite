@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: adobe-analytics-feed
+  namespace: connectors
+  title: Adobe Analytics data feed
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Adobe
+  category: lakehouse
+  driver: deliveries
+  driver_options:
+    manifest: "*.txt"  # arrives last
+    section: "^(?:Lookup|Data)-File: (?P<name>.+)\\r?\\nMD5-Digest: (?P<md5>\\w+)\\r?\\nFile-Size: \\d+(?:\\r?\\nRecord-Count: (?P<records>\\d+))?"
+    table: hits
+    data: ["*hit_data.tsv", "??-*.tsv"]
+    header: column_headers.tsv
+    lookups: [browser.tsv, browser_type.tsv, color_depth.tsv, connection_type.tsv, country.tsv, event.tsv,
+              javascript_version.tsv, languages.tsv, operating_systems.tsv, plugins.tsv, referrer_type.tsv, resolution.tsv,
+              search_engines.tsv]
+    counted: counted  # reports of Adobe count only these: not excluded, and not from data sources
+    counts: {exclude_hit: ["0"]}
+    excludes: {hit_source: ["5", "7", "8", "9"]}
+    types:
+      hit_time_gmt: timestamp[us, tz=UTC]
+      cust_hit_time_gmt: timestamp[us, tz=UTC]
+      post_cust_hit_time_gmt: timestamp[us, tz=UTC]
+      visit_start_time_gmt: timestamp[us, tz=UTC]
+      first_hit_time_gmt: timestamp[us, tz=UTC]
+      exclude_hit: int64
+      hit_source: int64
+      visit_num: int64
+      visit_page_num: int64
+      duplicate_purchase: int64
+  auth:
+    # url: the folder or bucket that the feed is delivered to; other options go to its store
+    - {method: none, options: [url]}
+    - {method: key_pair, options: [url, aws_access_key_id, aws_region], secrets: [aws_secret_access_key]}
+    - {method: token, options: [url], secrets: [azure_storage_sas_key]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [boolean, date, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the columns exclude_hit and hit_source in the feed, and lookup files in every delivery
+      - read and list on the folder or bucket
+  terms: {reference: "https://www.adobe.com/legal/developer-terms.html"}

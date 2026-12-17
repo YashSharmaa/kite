@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: postgres-changes
+  namespace: connectors
+  title: PostgreSQL changes
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: PostgreSQL
+  category: stream
+  driver: stream
+  driver_options:
+    kind: postgres
+    reads: >-
+      Makes one logical replication slot for each publication it reads, named kite_<source>_<publication>. The server
+      keeps its log until the slot has read it, so a source that is given up has to be released; the server setting
+      max_slot_wal_keep_size limits what can pile up. Connects to the primary, not through a transaction pooler.
+    defaults: {port: "5432", sslmode: verify-full, ssl_ca: "", ssl_certificate: "", ssl_key: ""}
+    sign_in:
+      password: {dsn: "{uri}"}
+      none: &address
+        dsn: "postgresql://?sslmode={sslmode}[[&sslrootcert={ssl_ca}]][[&sslcert={ssl_certificate}]][[&sslkey={ssl_key}]]"
+        host: "{host}"
+        port: "{port}"
+        database: "{database}"
+        user: "{user}"
+      mtls: *address
+      token: {<<: *address, password: "{token}"}  # short-lived tokens of Amazon RDS and Google Cloud
+      entra_id: {<<: *address, token: {azure_scope: "https://ossrdbms-aad.database.windows.net/.default"}}
+  ports: [5432]
+  auth:
+    - {method: password, secrets: [uri]}
+    - {method: token, options: [database, host, user], secrets: [token]}
+    - {method: entra_id, options: [database, host, user]}
+    - {method: mtls, options: [database, host, ssl_certificate, ssl_key, user]}
+    - {method: none, options: [database, host, user]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the server setting wal_level = logical
+      - the attribute REPLICATION, or rds_replication on Amazon RDS, and SELECT on the tables
+      - CREATE PUBLICATION <name> FOR TABLE ..., by the owner of the tables
+      - ALTER TABLE ... REPLICA IDENTITY FULL, where the row before a change is wanted as a whole
+  limits: {concurrency: 1}
+  terms: {reference: "https://www.postgresql.org/about/licence/"}

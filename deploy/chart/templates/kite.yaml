@@ -1,0 +1,201 @@
+{{- include "kite.check" . -}}
+{{- $v := .Values -}}
+{{- $name := include "kite.name" . -}}
+{{- $scaled := eq $v.mode "scaled" -}}
+{{- $parts := ternary (list "serve" "worker") (list "serve") $scaled }}
+{{- if and $scaled $v.loader.people }}{{ $parts = append $parts "loader" }}{{ end }}
+{{- range $part := $parts }}
+{{- $works := ne $part "serve" }}
+{{- $own := index $v $part }}
+{{- $only := list }}
+{{- if eq $part "loader" }}{{/* 1.6 GB for each million records about people that are matched together, and DuckDB beside it */}}
+{{- $memory := printf "%dGi" (int (ceil (addf (mulf $v.loader.people 1.6) 2.7))) }}
+{{- $own = dict "replicas" 1 "resources" (dict "requests" (dict "cpu" $v.loader.cpu "memory" $memory) "limits" (dict "memory" $memory)) }}
+{{- $only = list "--only" "graph-loads" }}
+{{- end }}
+{{- $more := dict }}
+{{- if $scaled }}
+{{- $loader := gt (float64 $v.loader.people) 0.0 }}
+{{- $loads := ternary (eq $part "loader") (eq $part "worker") $loader }}
+{{- $more = dict "mesh" (dict "run_workers" false) "graph" (dict "loads_here" $loads) }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $part }}
+spec:
+  {{- if not $scaled }}
+  replicas: 1
+  strategy: {type: Recreate}   # the volume and its files serve one process
+  {{- else }}
+  {{- if not (include "kite.autoscaled" (dict "root" $ "part" $part)) }}
+  replicas: {{ $own.replicas }}
+  {{- end }}
+  {{- if eq $part "loader" }}
+  strategy: {type: Recreate}   # there is seldom room for two, nobody waits for it, and others take over its pieces
+  {{- else }}
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 25%}}
+  {{- end }}
+  {{- end }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels: {{- include "kite.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $part }}
+  template:
+    metadata:
+      labels: {{- include "kite.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $part }}
+        {{- with $v.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      serviceAccountName: {{ include "kite.account" $ }}{{ if $works }}-worker{{ end }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 60
+      securityContext: {{- include "kite.podSecurity" $ | nindent 8 }}
+      {{- include "kite.placement" $ | nindent 6 }}
+      {{- if $scaled }}
+      topologySpreadConstraints:
+        {{- range $key := list "topology.kubernetes.io/zone" "kubernetes.io/hostname" }}
+        - maxSkew: 1
+          topologyKey: {{ $key }}
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: {matchLabels: {app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: {{ $part }}}}
+        {{- end }}
+      {{- end }}
+      {{- $agree := and $v.restore.reason (not $scaled) }}
+      {{- if or $v.firstPolicy $v.database.trial.enabled $agree }}
+      initContainers:
+        {{- if $v.database.trial.enabled }}
+        - {{- include "kite.database" $ | nindent 10 }}
+        {{- end }}
+        {{- if $agree }}
+        - {{- include "kite.agree" $ | nindent 10 }}
+            - {name: data, mountPath: /var/lib/kite}
+        {{- end }}
+        {{- if $v.firstPolicy }}
+        - name: policy
+          image: {{ include "kite.image" $ }}
+          imagePullPolicy: {{ $v.image.pullPolicy }}
+          command: [/opt/python/bin/python3, /app/prepare.py, policy]
+          env: {{- include "kite.env" (dict "root" $ "more" $more "part" $part) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" $ | nindent 12 }}
+          resources: {requests: {cpu: 100m, memory: 1Gi}, limits: {memory: 1Gi}}
+          volumeMounts: {{- include "kite.mounts" $ | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+            - {name: scratch, mountPath: /var/lib/kite/duckdb}
+        {{- end }}
+        {{- if $v.database.trial.enabled }}
+        - {{- include "kite.checkContainer" $ | nindent 10 }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: kite
+          image: {{ include "kite.image" $ }}
+          imagePullPolicy: {{ $v.image.pullPolicy }}
+          args: {{ ternary (concat (list "work" "--health-host" "0.0.0.0" "--health-port" "8081") $only) (list "serve" "--host" "0.0.0.0" "--port" "8080") $works | toJson }}
+          env: {{- include "kite.env" (dict "root" $ "more" $more "part" $part) | nindent 12 }}
+          ports:
+            - {name: http, containerPort: {{ ternary 8081 8080 $works }}}
+          startupProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 3, failureThreshold: 60}
+          readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 5, timeoutSeconds: 5}   # database, bus, objects
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 20, timeoutSeconds: 10, failureThreshold: 6}
+          lifecycle: {preStop: {sleep: {seconds: {{ ternary 10 1 $scaled }}}}}  # load balancers need a moment to notice
+          securityContext: {{- include "kite.containerSecurity" $ | nindent 12 }}
+          resources: {{- toYaml $own.resources | nindent 12 }}
+          volumeMounts: {{- include "kite.mounts" $ | nindent 12 }}
+            - {name: data, mountPath: /var/lib/kite}
+            - {name: scratch, mountPath: /var/lib/kite/duckdb}
+            {{- if $v.trust.knownHosts }}
+            - {name: file-servers, mountPath: /etc/ssh/ssh_known_hosts, subPath: known_hosts, readOnly: true}
+            {{- end }}
+        {{- if and $v.backup.enabled (not $scaled) }}
+        {{- include "kite.backupContainers" $ | nindent 8 }}
+        {{- end }}
+      volumes: {{- include "kite.volumes" (dict "csiClass" (ternary $v.secrets.workerCsiClass "" $works) "Values" $v "Release" $.Release "Chart" $.Chart) | nindent 8 }}
+        {{- if not $scaled }}{{ include "kite.backupVolumes" $ | nindent 8 }}{{ end }}
+        - {{ include "kite.data" $ }}
+        - {name: scratch, emptyDir: {sizeLimit: {{ $v.storage.scratch }}}}
+        {{- if $v.trust.knownHosts }}
+        - {name: file-servers, configMap: {name: {{ $name }}-file-servers}}
+        {{- end }}
+{{- if $scaled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}-{{ $part }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels: {{- include "kite.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $part }}
+{{- end }}
+{{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "kite.selector" . | nindent 4 }}
+    app.kubernetes.io/component: serve
+  ports:
+    - {name: http, port: 80, targetPort: http, appProtocol: http}
+{{- if not (or $v.storage.existingClaim (and $scaled $v.repository.remote)) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}   # outlives `helm uninstall`
+spec:
+  accessModes: [{{ ternary "ReadWriteMany" "ReadWriteOnce" $scaled }}]
+  {{- with $v.storage.className }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources: {requests: {storage: {{ $v.storage.size }}}}
+{{- end }}
+{{- if $v.ingress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  {{- with $v.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- $host := get (urlParse $v.url) "host" }}
+  {{- with $v.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with $v.ingress.tlsSecret }}
+  tls: [{hosts: [{{ $host }}], secretName: {{ . }}}]
+  {{- end }}
+  rules:
+    - host: {{ $host }}
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: {{ $name }}, port: {name: http}}}}
+{{- end }}
+{{- if $v.route.enabled }}
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+spec:
+  host: {{ get (urlParse $v.url) "host" }}
+  to: {kind: Service, name: {{ $name }}}
+  port: {targetPort: http}
+  tls: {termination: edge, insecureEdgeTerminationPolicy: Redirect}
+{{- end }}

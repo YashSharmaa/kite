@@ -1,0 +1,58 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: amplitude
+  namespace: connectors
+  title: Amplitude
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Amplitude
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, options: [host, since], secrets: [api_key, secret_key]}  # host: amplitude.com or analytics.eu.amplitude.com
+  driver_options:
+    base_url: https://{host}
+    sign_in:
+      token: {basic: "{api_key}:{secret_key}", headers: {Authorization: "Basic {basic}"}}
+    ping: /api/2/events/list
+  endpoints:
+    - name: events
+      path: /api/2/export
+      params: {start: "{from}", end: "{to}"}
+      format: zip
+      nothing: [404]  # hours without events have no files
+      fields:
+        - {name: id, path: "$.uuid|$['$insert_id']"}
+        - {name: event, path: $.event_type}
+        - {name: at, path: $.event_time, type: "timestamp[us, tz=UTC]"}
+        - {name: uploaded_at, path: $.server_upload_time, type: "timestamp[us, tz=UTC]"}
+        - {name: user_id}
+        - {name: device_id}
+        - {name: amplitude_id, type: int64}
+        - {name: session_id, type: int64}
+        - {name: platform}
+        - {name: country}
+        - {name: city}
+        - {name: event_properties}
+        - {name: user_properties}
+        - {name: groups}
+      key: [id]
+      cursor: uploaded_at  # a late event belongs to the hour in which it arrived
+      settle_s: 10800
+      windows: {field: uploaded_at, unit: hour, span: 24, form: "%Y%m%dT%H"}
+      limits: {requests_per_second: 0.1, concurrency: 1}
+    - name: cohorts
+      path: /api/3/cohorts
+      records: $.cohorts
+      fields: [{name: id}, {name: name}, {name: description}, {name: size, type: int64},
+               {name: computed_at, path: $.lastComputed, type: "timestamp[us, tz=UTC]"}]
+      key: [id]
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [the API key and the secret key of the project]
+  limits: {requests_per_second: 1, concurrency: 1}
+  terms: {reference: "https://amplitude.com/terms"}

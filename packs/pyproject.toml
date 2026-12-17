@@ -1,0 +1,43 @@
+[project]
+name = "kite-packs"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Starter packs: what an industry or a function needs to begin, as documents that become the customer's own"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "kite-fabric",
+    "kite-graph",
+    "kite-kernel",
+    "kite-metrics",
+    "kite-onboarding",
+    "kite-privacy",
+    "kite-semantic",
+    "kite-transpile",
+    "kite-usecases",
+    "packaging>=26",
+    "pyarrow>=26",
+    "pydantic>=2.13",
+    "pyyaml>=6",
+    "sqlglot[c]>=30.40,<30.41",
+]
+
+[project.entry-points."kite.plugins"]
+packs = "kite_packs.plugin"
+
+[tool.uv.sources]
+kite-fabric = { workspace = true }
+kite-graph = { workspace = true }
+kite-kernel = { workspace = true }
+kite-metrics = { workspace = true }
+kite-onboarding = { workspace = true }
+kite-privacy = { workspace = true }
+kite-semantic = { workspace = true }
+kite-transpile = { workspace = true }
+kite-usecases = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_packs"

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "kite-kernels"
+description = "Rust kernels for Kite: bi-temporal graph snapshots and budgeted subgraph retrieval"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+requires-python = ">=3.14,<3.15"
+authors = [{ name = "Yash Sharma" }]
+
+[dependency-groups]
+dev = ["pyarrow>=25", "pytest>=9"]
+
+[tool.maturin]
+manifest-path = "crates/python/Cargo.toml"
+module-name = "kite_kernels"
+strip = true
+include = [{ path = "kite_kernels.pyi", format = "sdist" }]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.*" }, { file = "kite_kernels.pyi" }, { file = "crates/**/*.{rs,toml}" }]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

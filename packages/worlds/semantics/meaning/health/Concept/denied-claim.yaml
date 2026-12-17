@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: denied-claim
+  namespace: health
+  title: denied claim
+  description: A claim the plan decided not to pay.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: coverage
+  pref_label:
+    en: denied claim
+    es: reclamo denegado
+  alt_labels:
+  - text: claim denial
+    language: en
+  - text: rejected claim
+    language: en
+  - text: unpaid claim
+    language: en
+  - text: reclamación rechazada
+    language: es
+  definition: A claim the plan decided not to pay.
+  broader:
+  - claim
+  denotes: https://quillmark.example/health#Claim
+  iri: https://quillmark.example/health/concepts#denied-claim

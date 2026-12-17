@@ -1,0 +1,16 @@
+# The form in which a dialler, a mail house or a tool of one's own can offer this, where no product decides it.
+verified: emulator
+headers: {Authorization: "Bearer {token}"}
+acts:
+  remove: {method: DELETE, path: "/lists/{list}/people/{person}"}
+  restore: {method: PUT, path: "/lists/{list}/people/{person}"}
+  replace: {method: PATCH, path: "/contacts/{contact}", body: {at: "{at}", channel: "{channel}", language: "{language}", message: "{message}"}}
+  pause: {method: POST, path: "/lists/{list}/pause"}
+  resume: {method: POST, path: "/lists/{list}/resume"}
+check:
+  method: GET
+  path: "/lists/{list}/people/{person}"
+  find: status
+  gone: [absent]
+  there: [waiting]
+  sent: [sent]

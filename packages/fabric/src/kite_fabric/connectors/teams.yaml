@@ -1,0 +1,125 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: teams
+  namespace: connectors
+  title: Microsoft Teams channels
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: documents
+  driver: documents
+  auth:
+    - {method: entra_id, options: [team, tenant_id, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [team, tenant_id, client_id, certificate_thumbprint], secrets: [private_key]}
+  driver_options:
+    base_url: https://graph.microsoft.com/v1.0
+    sign_in:
+      entra_id:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: https://graph.microsoft.com/.default
+      key_pair:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          scope: https://graph.microsoft.com/.default
+        assertion:
+          into: client_assertion
+          algorithm: PS256
+          headers: {"x5t#S256": "{certificate_thumbprint}"}
+          claims:
+            iss: "{client_id}"
+            sub: "{client_id}"
+            aud: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+    ping: /teams/{team}/channels?$select=id
+    language: odata
+    feed:
+      uri: https://graph.microsoft.com/v1.0/teams/{team}/channels/{channel}/messages/{id}
+      walk:
+        - team  # ids of teams, separated by spaces
+        - name: channels
+          path: /teams/{team}/channels
+          records: $.value
+          fields:
+            - {name: channel, path: $.id}
+            - {name: channel_name, path: $.displayName}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+      skip: {kind: "(?!message$).*"}
+      mimes: {text: text/plain, html: text/html}
+      newest_first: true
+      replies_when: "$.replies[0]"
+      replies:
+        name: replies
+        path: /teams/{team}/channels/{channel}/messages/{id}/replies
+        params: {$top: "{limit}"}
+        records: $.value
+        pagination: next_url
+        next: "$['@odata.nextLink']"
+        page_size: 50
+      readers:
+        endpoint:
+          name: members
+          path: /teams/{team}/channels/{channel}/members
+          records: $.value
+          fields:
+            - {name: user, path: $.userId}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+        principals:
+          - {principal: "user:{user}"}
+      directory:
+        people:
+          name: users
+          path: /users
+          params: {$filter: "{where}", $select: "id,mail"}
+          records: $.value
+          fields:
+            - {name: id}
+            - {name: email, path: $.mail, ask: [mail]}
+        groups:
+          name: groups
+          path: /users/{id}/transitiveMemberOf/microsoft.graph.group
+          params: {$select: id}
+          records: $.value
+          fields:
+            - {name: id}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+  endpoints:
+    - name: messages
+      path: /teams/{team}/channels/{channel}/messages
+      params: {$top: "{limit}", $expand: replies}
+      records: $.value
+      fields:
+        - {name: id}
+        - {name: thread, path: "$.replyToId|$.id"}
+        - {name: kind, path: $.messageType}
+        - {name: title, path: $.subject}
+        - {name: mime, path: $.body.contentType}
+        - {name: text, path: $.body.content}
+        - {name: author, path: $.from.user.displayName}
+        - {name: modified_at, path: "$.lastModifiedDateTime|$.createdDateTime", type: "timestamp[us, tz=UTC]"}
+        - {name: deleted, path: $.deletedDateTime}
+      cursor: modified_at
+      pagination: next_url
+      next: "$['@odata.nextLink']"
+      page_size: 50
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - User.ReadBasic.All and GroupMember.Read.All, to know who is asking
+      - ChannelMessage.Read.Group, ChannelSettings.Read.Group and ChannelMember.Read.Group in each team
+  limits: {requests_per_second: 4, concurrency: 2}
+  terms:
+    storage: consent  # copies only as far as a scenario of the customer needs them, and deleted when the source deletes
+    reference: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use

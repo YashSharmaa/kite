@@ -1,0 +1,97 @@
+{{- with .Values.database.trial }}
+{{- if .enabled }}
+{{- $name := printf "%s-database" (include "kite.name" $) }}
+{{- $secret := printf "%s-trial" (include "kite.name" $) }}
+{{- $old := (lookup "v1" "Secret" $.Release.Namespace $secret).data | default dict }}
+# A small PostgreSQL for trials: one pod, no standby, no backup.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $secret }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}   # the volumes outlive `helm uninstall`, and need these passwords
+data:
+  password: {{ $old.password | default (randAlphaNum 32 | b64enc) }}
+  backup-password: {{ index $old "backup-password" | default (randAlphaNum 32 | b64enc) }}
+  audit-key: {{ index $old "audit-key" | default (randBytes 32 | b64enc) }}
+  privacy-key: {{ index $old "privacy-key" | default (randBytes 32 | b64enc) }}
+  owner-password: {{ index $old "owner-password" | default (randAlphaNum 32 | b64enc) }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  selector: {{- include "kite.selector" $ | nindent 4 }}
+    app.kubernetes.io/component: database
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels: {{- include "kite.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels: {{- include "kite.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: database
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "kite.podSecurity" $ | nindent 8 }}
+      {{- include "kite.placement" $ | nindent 6 }}
+      initContainers:
+        - name: create
+          image: {{ include "kite.databaseImage" $ }}
+          command: [/bin/sh, -c, "[ -s /data/db/PG_VERSION ] || { initdb -D /data/db -U kite_owner -A scram-sha-256 --pwfile=/mnt/trial/owner-password -E UTF8 --locale=C.UTF-8 && printf 'host all all all scram-sha-256\nhost replication all all scram-sha-256\n' >> /data/db/pg_hba.conf && echo 'CREATE DATABASE kite' | postgres --single -D /data/db postgres; }"]
+          securityContext: {{- include "kite.containerSecurity" $ | nindent 12 }}
+          resources: {requests: {cpu: 100m, memory: 256Mi}, limits: {memory: 256Mi}}
+          volumeMounts: &mounts
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            - {name: trial, mountPath: /mnt/trial, readOnly: true}
+      containers:
+        - name: postgres
+          image: {{ include "kite.databaseImage" $ }}
+          command: [postgres, -D, /data/db, -c, listen_addresses=*, -c, unix_socket_directories=/tmp, -c, max_slot_wal_keep_size=1GB]
+          ports: [{containerPort: 5432}]
+          readinessProbe: {exec: {command: [pg_isready, -h, 127.0.0.1, -U, kite_owner]}, periodSeconds: 3}
+          securityContext: {{- include "kite.containerSecurity" $ | nindent 12 }}
+          resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {memory: 512Mi}}
+          volumeMounts: *mounts
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 1Gi}}
+        - {name: trial, secret: {secretName: {{ $secret }}, defaultMode: 0440}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with $.Values.storage.className }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources: {requests: {storage: {{ .size }}}}
+{{- if $.Values.network.policies }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels: {{- include "kite.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: database
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{protocol: TCP, port: 5432}]
+      from: [{podSelector: {matchLabels: {app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: serve}}}]
+{{- end }}
+{{- end }}
+{{- end }}

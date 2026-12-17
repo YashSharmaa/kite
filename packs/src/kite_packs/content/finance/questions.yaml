@@ -1,0 +1,93 @@
+kind: UseCase
+metadata: {name: finance-operations, namespace: finance, title: Running finance, annotations: {kite.dev/from: fibo, kite.dev/purpose: operations.finance}}
+spec:
+  title: Running finance
+  summary: What those ask who look after receivables, payables, the books and recurring revenue.
+  domain: finance
+  owners: [finance-owner]
+  questions:
+    - text: How much do customers owe us?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-open}]
+      example: {model: finance, namespace: finance, metrics: [receivables_open]}
+    - text: What did we bill customers each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-billed}]
+      example: {model: finance, namespace: finance, metrics: [receivables_billed], grain: month}
+    - text: Do customers pay on time?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-on-time-share}]
+      example: {model: finance, namespace: finance, metrics: [receivables_on_time_share]}
+    - text: When customers pay late, how many days late are they?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-days-late}]
+      example: {model: finance, namespace: finance, metrics: [receivables_days_late]}
+    - text: What have we charged for paying late?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-late-fees}]
+      example: {model: finance, namespace: finance, metrics: [receivables_late_fees]}
+    - text: Which customers owe us the most?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: receivables-open}]
+      example:
+        model: finance
+        namespace: finance
+        metrics: [receivables_open]
+        dimensions: [receivables.customer]
+        order_by: [{by: receivables_open, descending: true}]
+        limit: 10
+    - text: How much do we owe suppliers?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: payables-open}]
+      example: {model: finance, namespace: finance, metrics: [payables_open]}
+    - text: Do we pay suppliers on time?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: payables-on-time-share}]
+      example: {model: finance, namespace: finance, metrics: [payables_on_time_share]}
+    - text: How many days pass from the date of a supplier invoice to our payment?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: payables-days-to-pay}]
+      example: {model: finance, namespace: finance, metrics: [payables_days_to_pay]}
+    - text: Do invoices from suppliers agree with what we ordered?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: payables-matched-share}]
+      example: {model: finance, namespace: finance, metrics: [payables_matched_share]}
+    - text: What did paying early save us?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: payables-discounts}]
+      example: {model: finance, namespace: finance, metrics: [payables_discounts]}
+    - text: How many entries do we post each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: ledger-entries}]
+      example: {model: finance, namespace: finance, metrics: [ledger_entries], grain: month}
+    - text: How often do we have to reverse an entry?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: ledger-reversed-share}]
+      example: {model: finance, namespace: finance, metrics: [ledger_reversed_share]}
+    - text: What do the subscriptions that run today bring in a year?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: recurring-revenue}]
+      example: {model: finance, namespace: finance, metrics: [recurring_revenue]}
+    - text: In which region do the subscriptions that run today bring the most?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: finance, name: recurring-revenue}]
+      example:
+        model: finance
+        namespace: finance
+        metrics: [recurring_revenue]
+        dimensions: [subscriptions.region]

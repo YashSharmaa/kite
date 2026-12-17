@@ -1,0 +1,38 @@
+{{- $name := include "kite.name" . }}
+Kite {{ .Chart.AppVersion }} is starting in {{ .Release.Namespace }}:
+
+    kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ $name }}-serve
+{{- if .Values.database.trial.enabled }}
+    kubectl -n {{ .Release.Namespace }} port-forward service/{{ $name }} 8080:80
+
+Then open http://localhost:8080, or http://localhost:8080/v1/docs for the API. This is a trial: nobody has to sign in, so no ingress may lead to it, and the
+database has no backup.
+{{- else }}
+
+It answers at {{ .Values.url }}.
+{{- if .Release.IsInstall }}
+
+The first day, in this order:
+ 1. Sign in as somebody whose token has steward in the claim {{ .Values.signIn.rolesClaim }}. Stewards add sources and definitions. Anybody
+    without a role is let in and refused everything.
+ 2. Nobody reads facts about people yet, stewards neither. Who may, and for what, says a policy of your own on the
+    default branch of {{ .Values.repository.remote }},
+    which gives a role four rights: read (to ask), source.read and table.read (where a fact comes from) and fact.read.
+    Where one is missing, the answer is empty and says so only as withheld. It is signed by {{ .Values.repository.approvals }} of: {{ range $i, $who := .Values.repository.signers }}{{ if $i }}, {{ end }}{{ $who.name }}{{ end }}.
+ 3. {{ if .Values.telemetry.endpoint }}Metrics go to {{ .Values.telemetry.endpoint }}. Load chart/files/alerts.yaml there.{{ else }}No metrics go anywhere (telemetry.exporter: none): nobody is told when something stands still.{{ end }}
+ 4. {{ if dig "notify" "channels" dict .Values.settings }}Kite reaches people over: {{ dig "notify" "channels" dict .Values.settings | keys | sortAlpha | join ", " }}.{{ else }}Kite cannot reach anybody: name a way in settings.notify.channels, such as email. Until then /healthz says
+    degraded as soon as there is something to tell.{{ end }}
+ 5. {{ if .Values.backup.enabled }}`python deploy/operate.py backup --namespace {{ .Release.Namespace }}` shows the first backup within the hour.{{ else }}There are no backups (backup.enabled: false).{{ end }}
+{{- end }}
+{{- end }}
+{{- if .Values.network.policies }}
+{{- with include "kite.open" . }}
+
+These destinations may be reached at any address, on the ports of facts.yaml: {{ . }}.
+Name their addresses in network.egress.<name>.to, or switch off what you do not use.
+{{- end }}
+{{- end }}
+{{- if and (eq .Values.mode "scaled") .Values.acceptSingleCopyState }}
+
+Accepted: every copy keeps its own {{ join ", " .Values.acceptSingleCopyState }}, and loses it when it ends.
+{{- end }}

@@ -1,0 +1,28 @@
+apiVersion: kite.dev/v1
+kind: ContactPolicy
+metadata:
+  name: estimate-instead-of-an-offer
+  namespace: bank
+  title: No investment offer during cancer care; a cost estimate instead
+  description: While an account holder is in the work-up or treatment of a cancer, the bank sends her no offer to invest
+    her balance. The estimate of what the account may have to cover goes instead, without saying why.
+  owners:
+  - steward.account-marketing
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.account-marketing
+    at: '2026-12-17T00:00:00Z'
+spec:
+  topics:
+  - health/account-investment
+  unless:
+  - health/no-open-cancer-episode
+  then: hold
+  instead: hsa-cost-estimate
+  rank: 70
+  because: this is no time to sell; what her care may cost helps her more

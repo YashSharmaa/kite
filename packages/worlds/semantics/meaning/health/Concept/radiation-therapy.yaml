@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: radiation-therapy
+  namespace: health
+  title: radiation therapy
+  description: Treatment of a cancer with high-energy radiation.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: radiation therapy
+    es: radioterapia
+  alt_labels:
+  - text: radiotherapy
+    language: en
+  - text: radiation treatment
+    language: en
+  - text: tratamiento con radiación
+    language: es
+  definition: Treatment of a cancer with high-energy radiation.
+  broader:
+  - cancer-treatment
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#radiation-therapy
+  - relation: closeMatch
+    concept: https://quillmark.example/health/value-sets#radiation-therapy-encounter
+  denotes: https://quillmark.example/health#Treatment
+  iri: https://quillmark.example/health/concepts#radiation-therapy

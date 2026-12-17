@@ -1,0 +1,112 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: dynamics365
+  namespace: connectors
+  title: Microsoft Dynamics 365 (Dataverse)
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: saas
+  driver: rest
+  auth:
+    - {method: entra_id, options: [organization, tenant_id, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [organization, tenant_id, client_id, certificate_thumbprint], secrets: [private_key]}
+  driver_options:
+    base_url: https://{organization}/api/data/v9.2  # organization: such as contoso.crm.dynamics.com
+    sign_in:
+      entra_id:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: https://{organization}/.default
+      key_pair: &certificate
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          scope: https://{organization}/.default
+        assertion:
+          into: client_assertion
+          algorithm: PS256
+          headers: {"x5t#S256": "{certificate_thumbprint}"}
+          claims:
+            iss: "{client_id}"
+            sub: "{client_id}"
+            aud: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+    headers: {Accept: application/json, OData-MaxVersion: "4.0", OData-Version: "4.0"}
+    language: odata
+    ping: /WhoAmI
+    tables:
+      name: EntityDefinitions
+      path: /EntityDefinitions
+      params: {$select: "LogicalName,EntitySetName,PrimaryIdAttribute,SchemaName"}
+      records: $.value
+      fields:
+        - {name: name, path: $.EntitySetName}
+        - {name: logical, path: $.LogicalName}
+        - {name: key, path: $.PrimaryIdAttribute}
+        - {name: comment, path: $.SchemaName}
+      pagination: next_url
+      next: "$['@odata.nextLink']"
+    columns:
+      name: Attributes
+      path: /EntityDefinitions(LogicalName='{logical}')/Attributes
+      params: {$select: "LogicalName,AttributeType", $filter: "IsValidForRead eq true and AttributeOf eq null"}
+      records: $.value
+      fields:
+        - {name: name, path: $.LogicalName}
+        - {name: type, path: $.AttributeType}
+      pagination: next_url
+      next: "$['@odata.nextLink']"
+    types:
+      "*": null
+      String: string
+      Memo: string
+      Boolean: bool
+      Integer: int64
+      BigInt: int64
+      Picklist: int64
+      State: int64
+      Status: int64
+      Double: double
+      Decimal: decimal128(38, 10)
+      Money: decimal128(38, 4)
+      DateTime: timestamp[us, tz=UTC]
+      Uniqueidentifier: {literal: guid}
+      Lookup: &lookup {name: "_{name}_value", literal: guid}
+      Customer: *lookup
+      Owner: *lookup
+  endpoints:
+    - name: "*"
+      path: /{table}
+      params: {$select: "{columns}", $filter: "{where}", $orderby: "{key} asc"}
+      headers: {Prefer: odata.maxpagesize=1000}
+      records: $.value
+      key: ["{key}"]
+      pagination: next_url
+      next: "$['@odata.nextLink']"
+      page_size: 1000
+      changes:
+        params: {$select: "{columns}"}
+        headers: {Prefer: "odata.track-changes,odata.maxpagesize=1000"}
+        records: $.value?
+        deleted: $.reason
+        deleted_key: $.id
+        resume: "$['@odata.deltaLink']"
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, decimal, float, integer, text_equality, timestamptz]
+    max_in_list: 100
+  introspection:
+    privileges:
+      - an application user whose role reads the tables in use at organization level
+      - change tracking switched on for tables that are read as a series
+  limits: {requests_per_second: 15, concurrency: 8}
+  terms:
+    storage: consent
+    reference: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use

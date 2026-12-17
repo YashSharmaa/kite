@@ -1,0 +1,65 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: segment-profiles
+  namespace: connectors
+  title: Segment Profile API
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Twilio
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, options: [host, space], secrets: [access_secret]}  # host: profiles.segment.com or profiles.euw1.segment.com
+  driver_options:
+    base_url: https://{host}/v1/spaces/{space}
+    sign_in:
+      token: {basic: "{access_secret}:", headers: {Authorization: "Basic {basic}"}}
+    ping: /collections/users/profiles?limit=1
+  endpoints:
+    - &profile
+      name: traits  # one person, by any identifier, such as user_id:42 or email:ann@example.com
+      path: /collections/users/profiles/{identifier}/traits
+      params: {limit: "{limit}"}
+      records: $
+      fields:
+        - {name: identifier, path: $._in.identifier}
+        - {name: traits, path: $.traits}
+      requires: [identifier]
+      nothing: [404]
+      pagination: cursor
+      next: $.cursor.next
+      next_param: next
+      more: $.cursor.has_more
+      page_size: 200
+    - <<: *profile
+      name: identifiers
+      path: /collections/users/profiles/{identifier}/external_ids
+      records: $.data
+      fields:
+        - {name: identifier, path: $._in.identifier}
+        - {name: kind, path: $.type}
+        - {name: value, path: $.id}
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+      page_size: 100
+    - <<: *profile
+      name: events
+      path: /collections/users/profiles/{identifier}/events
+      records: $.data
+      fields:
+        - {name: identifier, path: $._in.identifier}
+        - {name: id, path: $.message_id}
+        - {name: event}
+        - {name: type}
+        - {name: at, path: $.timestamp, type: "timestamp[us, tz=UTC]"}
+        - {name: properties}
+        - {name: context}
+      page_size: 100
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [a Profile API access token of the space]
+  limits: {requests_per_second: 50, concurrency: 4}
+  terms: {reference: "https://www.twilio.com/en-us/legal/tos"}

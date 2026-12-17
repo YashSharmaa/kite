@@ -1,0 +1,118 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: oracle
+  namespace: connectors
+  title: Oracle Database
+  description: One pluggable database, 19c or later. Its ADBC driver is still a beta.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Oracle
+  category: database
+  driver: adbc
+  driver_options:
+    driver: oracle
+    install: >-
+      run `dbc install oracle --pre` for 0.8.0-beta.1 or later (Oracle and ADBC Driver Foundry, UPL-1.0 or Apache-2.0). Earlier
+      versions carry a commercial licence
+    options: {oracle.query.unbounded_number_type: string}  # every digit of a NUMBER without a precision
+    auth:
+      password: {uri: "oracle://{user}:{password}@{host}/{service}"}
+    session:
+      - ALTER SESSION SET TIME_ZONE = 'UTC'
+      - ALTER SESSION SET NLS_COMP = BINARY NLS_SORT = BINARY NLS_NUMERIC_CHARACTERS = '.,'
+    ping: SELECT 1 FROM DUAL
+    types:
+      number(p,s): decimal128({p}, {s})
+      number: decimal128(38, 18)  # without a precision; a value that does not fit fails the read
+      binary_double: double
+      varchar2: string
+      nvarchar2: string
+      char: string
+      nchar: string
+      date: timestamp[us]  # it holds a time of day
+      timestamp: timestamp[us]
+      timestamp with local time zone: timestamp[us, tz=UTC]
+    reads: {char: "RTRIM({column})", nchar: "RTRIM({column})", number: "CAST({column} AS NUMBER(38, 18))"}
+    compares: [char, nchar, number]
+  dialect: oracle
+  ports: [1521, 2484]
+  auth:
+    - method: password
+      options: [host, service, user]
+      secrets: [password]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # the character set of the database decides the order of text, and NUMBER the results of arithmetic
+    exact: [decimal, integer, text_equality, timestamp]
+  introspection:
+    tables: |
+      SELECT c.owner AS "namespace", c.table_name AS "name", CAST(t.num_rows AS NUMBER(18,0)) AS "rows",
+             CAST(t.num_rows * t.avg_row_len AS NUMBER(18,0)) AS "bytes", c.comments AS "comment",
+             CASE WHEN m.mview_name IS NOT NULL THEN 'materialized_view' WHEN c.table_type = 'VIEW' THEN 'view'
+                  WHEN t.external = 'YES' THEN 'external_table' ELSE 'table' END AS "kind",
+             CAST((SYSDATE - m.last_refresh_date) * 86400 AS BINARY_DOUBLE) AS "delay_s"
+      FROM all_tab_comments c JOIN all_users u ON u.username = c.owner AND u.oracle_maintained = 'N'
+      LEFT JOIN all_tables t ON t.owner = c.owner AND t.table_name = c.table_name
+      LEFT JOIN all_mviews m ON m.owner = c.owner AND m.mview_name = c.table_name
+      ORDER BY 1, 2
+    # DuckDB keeps microseconds, so a finer column is not compared at the source; nor is text with a collation of its own
+    columns: |
+      SELECT c.column_name AS "name",
+             CASE WHEN c.data_type = 'NUMBER' AND c.data_precision IS NOT NULL
+                  THEN 'NUMBER(' || c.data_precision || ',' || c.data_scale || ')'
+                  WHEN c.data_type LIKE 'TIMESTAMP%' AND c.data_scale > 6 THEN c.data_type || ' nanoseconds'
+                  WHEN c.collation NOT IN ('USING_NLS_COMP', 'BINARY') THEN c.data_type || ' collate ' || c.collation
+                  ELSE c.data_type END AS "type",
+             CAST(CASE c.nullable WHEN 'Y' THEN 1 ELSE 0 END AS NUMBER(1,0)) AS "nullable", m.comments AS "comment"
+      FROM all_tab_columns c
+      LEFT JOIN all_col_comments m ON m.owner = c.owner AND m.table_name = c.table_name AND m.column_name = c.column_name
+      WHERE c.owner = :namespace AND c.table_name = :table
+      ORDER BY c.column_id
+    keys: |
+      SELECT k.constraint_name AS "key", c.column_name AS "column",
+             CAST(CASE k.constraint_type WHEN 'P' THEN 1 ELSE 0 END AS NUMBER(1,0)) AS "is_primary",
+             CAST(CASE WHEN k.status = 'ENABLED' AND k.validated = 'VALIDATED' THEN 1 ELSE 0 END AS NUMBER(1,0)) AS "enforced",
+             t.owner AS "target_namespace", t.table_name AS "target_name", t.column_name AS "target_column"
+      FROM all_constraints k JOIN all_cons_columns c ON c.owner = k.owner AND c.constraint_name = k.constraint_name
+      LEFT JOIN all_cons_columns t ON t.owner = k.r_owner AND t.constraint_name = k.r_constraint_name AND t.position = c.position
+      WHERE k.constraint_type IN ('P', 'U', 'R') AND k.owner = :namespace AND k.table_name = :table
+      ORDER BY "is_primary" DESC, k.constraint_name, c.position
+    # the first 4000 characters
+    definition: SELECT text_vc AS "definition" FROM all_views WHERE owner = :namespace AND view_name = :table
+    bases: |
+      SELECT DISTINCT referenced_owner AS "namespace", referenced_name AS "name" FROM all_dependencies
+      WHERE type IN ('VIEW', 'MATERIALIZED VIEW') AND owner = :namespace AND name = :table
+        AND referenced_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW') AND referenced_link_name IS NULL
+        AND NOT (referenced_owner = owner AND referenced_name = name)
+    # totals per statement while it stays in the cursor cache. AWR and ASH are left alone: they need the paid Diagnostics Pack
+    history: |
+      SELECT sql_id AS "id", sql_fulltext AS "text", parsing_schema_name AS "principal", last_active_time AS "started_at",
+             CAST(elapsed_time / 1000 / GREATEST(executions, 1) AS BINARY_DOUBLE) AS "duration_ms",
+             CAST(rows_processed AS NUMBER(18,0)) AS "rows", CAST(physical_read_bytes AS NUMBER(18,0)) AS "bytes"
+      FROM v$sqlarea
+      WHERE last_active_time >= CAST(TIMESTAMP :since AS DATE)
+    # system privileges, such as SELECT ANY TABLE, read more than this shows
+    grants: |
+      SELECT p.grantee AS "principal", CASE WHEN p.grantee = 'PUBLIC' THEN 'group' WHEN r.role IS NOT NULL THEN 'role'
+                                            ELSE 'user' END AS "principal_kind",
+             p.privilege AS "privilege", p.owner AS "namespace", p.table_name AS "name", p.column_name AS "column"
+      FROM (SELECT grantee, owner, table_name, NULL AS column_name, privilege FROM dba_tab_privs WHERE type IN ('TABLE', 'VIEW')
+            UNION ALL SELECT grantee, owner, table_name, column_name, privilege FROM dba_col_privs) p
+      JOIN all_users u ON u.username = p.owner AND u.oracle_maintained = 'N'
+      LEFT JOIN dba_roles r ON r.role = p.grantee
+    # a policy is a function that writes the filter for each session, so its name is all there is to show
+    policies: |
+      SELECT NULL AS "principal", object_owner AS "namespace", object_name AS "name", NULL AS "column", 'row' AS "kind",
+             pf_owner || '.' || package || '.' || function AS "expression"
+      FROM dba_policies WHERE enable = 'YES' AND sel = 'YES'
+      UNION ALL
+      SELECT NULL, object_owner, object_name, column_name, 'mask', function_type FROM redaction_columns
+    privileges:
+      - CREATE SESSION, and READ on each table to read, which unlike SELECT does not allow SELECT ... FOR UPDATE. There are no
+        read-only sessions, so grant nothing that writes
+      - SELECT on V_$SQLAREA for the query history
+      - SELECT on DBA_TAB_PRIVS, DBA_COL_PRIVS, DBA_ROLES, DBA_POLICIES and REDACTION_COLUMNS for the grants and policies
+  limits: {concurrency: 8}
+  terms: {reference: "https://www.oracle.com/contracts/"}

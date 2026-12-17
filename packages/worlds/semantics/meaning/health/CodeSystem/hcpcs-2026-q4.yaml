@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: CodeSystem
+metadata:
+  name: hcpcs-2026-q4
+  namespace: health
+  description: HCPCS Level II, quarterly update of October 2026 (CMS public use; dental D-code descriptors excluded).
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update
+spec:
+  name: HCPCS Level II
+  uri: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+  version: 2026-10
+  effective:
+    from: '2026-10-01'
+    to: '2027-01-01'
+  licence: shipped

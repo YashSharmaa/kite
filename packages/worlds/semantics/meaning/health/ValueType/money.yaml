@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: ValueType
+metadata:
+  name: money
+  namespace: health
+  description: An amount of money in US dollars.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Money
+  extends:
+  - Decimal
+  constraints:
+  - type: rule
+    semantics: check
+    require: value >= 0
+  unit: USD

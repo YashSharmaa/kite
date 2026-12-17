@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: loinc-value-sets
+  namespace: health
+  description: Laboratory codes the side-effect journey watches during chemotherapy.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://loinc.org/kb/license/
+spec:
+  source:
+    uri: http://loinc.org
+  target:
+    uri: https://quillmark.example/health/value-sets
+    version: '2026.1'
+  version: '2026.1'
+  effective:
+    from: '2024-01-01'
+  groups:
+  - elements:
+    - code: 6690-2
+      targets:
+      - code: white-cell-count
+        relationship: source-is-narrower-than-target
+    - code: 718-7
+      targets:
+      - code: hemoglobin
+        relationship: source-is-narrower-than-target

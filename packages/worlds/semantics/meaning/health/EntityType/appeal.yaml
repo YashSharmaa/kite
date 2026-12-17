@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: appeal
+  namespace: health
+  description: An appeal against a denied authorization or claim.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Appeal
+  properties:
+  - name: filedDate
+    type: DateTime
+    iri: qh:filedDate
+  - name: resolvedDate
+    type: DateTime
+    iri: qh:resolvedDate
+  - name: outcome
+    type: String
+    iri: qh:outcome
+    annotations:
+      kite.dev/dated: true
+  - name: level
+    type: Integer
+    iri: qh:level
+  - name: expedited
+    type: Boolean
+    iri: qh:expedited
+  relationships:
+  - name: against
+    iri: qh:against
+    roles:
+    - concept: authorization
+    multiplicity: ManyToOne
+    inverse: appeals
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: appeals

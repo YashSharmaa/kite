@@ -1,0 +1,57 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: the-trade-desk
+  namespace: connectors
+  title: The Trade Desk
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: The Trade Desk
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, secrets: [token]}
+  driver_options:
+    base_url: https://desk.thetradedesk.com
+    sign_in:
+      token: {headers: {TTD-Auth: "{token}"}}
+    problem: $.errors
+    language: graphql
+    ping: /graphql?query=%7B__typename%7D
+  endpoints:
+    - &connection
+      name: advertisers
+      path: /graphql
+      method: POST
+      body:
+        query: "query ($first: Int!, $after: String) { advertisers(first: $first, after: $after) { nodes { {columns} } \
+          pageInfo { hasNextPage endCursor } } }"
+        variables: {first: "{limit}"}
+      records: $.data.advertisers.nodes
+      fields:
+        - {name: id, literal: none}
+        - {name: name, literal: none}
+      key: [id]
+      pagination: cursor
+      next: $.data.advertisers.pageInfo.endCursor
+      next_param: body.variables.after
+      more: $.data.advertisers.pageInfo.hasNextPage
+    - <<: *connection
+      name: campaigns
+      body:
+        query: "query ($first: Int!, $after: String) { campaigns(first: $first, after: $after) { nodes { {columns} } \
+          pageInfo { hasNextPage endCursor } } }"
+        variables: {first: "{limit}"}
+      records: $.data.campaigns.nodes
+      next: $.data.campaigns.pageInfo.endCursor
+      more: $.data.campaigns.pageInfo.hasNextPage
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality]
+  introspection:
+    privileges: [an API token from the Partner Portal]
+  limits: {requests_per_second: 2, concurrency: 2}
+  terms:
+    programme: API access, which The Trade Desk grants to partners
+    reference: https://partner.thetradedesk.com

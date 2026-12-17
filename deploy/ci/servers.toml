@@ -1,0 +1,126 @@
+# The servers that the tests of Kite talk to, started by `python deploy/ci.py`. Used for tests only and never shipped.
+# Every image is pinned by its digest, which is the same in your registry: KITE_MIRROR_TEST_IMAGES takes the place of the
+# names of the public ones. {port} is a free port of this machine. `beside`: shares the network of another server.
+
+[kafka]
+image = "docker.io/apache/kafka@sha256:0bc1bb2478f45b6cea78864df86acdc11e8df2c5172477819a4d12942cbe5d40"
+version = "4.1.1"
+licence = "Apache-2.0"
+memory = "1g"
+port = 9092
+environment = { KAFKA_NODE_ID = "1", KAFKA_PROCESS_ROLES = "broker,controller", KAFKA_LISTENERS = "PLAINTEXT://:9092,ITSELF://localhost:9094,CONTROLLER://localhost:9093", KAFKA_ADVERTISED_LISTENERS = "PLAINTEXT://127.0.0.1:{port},ITSELF://localhost:9094", KAFKA_INTER_BROKER_LISTENER_NAME = "ITSELF", KAFKA_CONTROLLER_LISTENER_NAMES = "CONTROLLER", KAFKA_LISTENER_SECURITY_PROTOCOL_MAP = "CONTROLLER:PLAINTEXT,ITSELF:PLAINTEXT,PLAINTEXT:PLAINTEXT", KAFKA_CONTROLLER_QUORUM_VOTERS = "1@localhost:9093", KAFKA_NUM_PARTITIONS = "4", KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR = "1", KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR = "1", KAFKA_TRANSACTION_STATE_LOG_MIN_ISR = "1", KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS = "0", KAFKA_HEAP_OPTS = "-Xmx512m" }
+ready = "Kafka Server started"
+tests = { KITE_TEST_KAFKA = "127.0.0.1:{port}" }
+
+[objects]                      # S3; takes any key
+image = "docker.io/chrislusf/seaweedfs@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168"
+version = "4.58"
+licence = "Apache-2.0"
+memory = "1g"
+port = "{port}"                # the same inside, so that the catalog beside it finds it under the same address
+also = ["{catalog}"]
+arguments = ["server", "-s3", "-dir=/data", "-s3.port={port}", "-volume.max=200", "-master.volumeSizeLimitMB=32"]
+ready = "http:/"
+buckets = ["blob", "lake"]
+tests = { KITE_TEST_S3 = "http://127.0.0.1:{port}", KITE_TEST_BLOB = '{"url": "s3://blob/tests", "allow_http": true, "options": {"endpoint": "http://127.0.0.1:{port}", "region": "us-east-1", "access_key_id": "key", "secret_access_key": "secret"}}' }
+
+[catalog-database]
+image = "docker.io/library/postgres@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1"
+version = "18.7"
+licence = "PostgreSQL"
+memory = "512m"
+beside = "objects"
+environment = { POSTGRES_PASSWORD = "tests" }
+ready = "listening on IPv4"
+
+[catalog]                      # Iceberg tables
+image = "quay.io/lakekeeper/catalog@sha256:44c71546537d905e6b0a4c4e0b754998e0f8c65b6eab0b7b3c40849082dfb628"
+version = "0.15.3"
+licence = "Apache-2.0"
+memory = "512m"
+beside = "objects"
+port_of = "{catalog}"
+first = ["migrate"]
+arguments = ["serve"]
+environment = { LAKEKEEPER__PG_DATABASE_URL_READ = "postgresql://postgres:tests@127.0.0.1:5432/postgres", LAKEKEEPER__PG_DATABASE_URL_WRITE = "postgresql://postgres:tests@127.0.0.1:5432/postgres", LAKEKEEPER__PG_ENCRYPTION_KEY = "tests", LAKEKEEPER__LISTEN_PORT = "{catalog}", LAKEKEEPER__BASE_URI = "http://127.0.0.1:{catalog}" }
+ready = "http:/health"
+tests = { KITE_TEST_ICEBERG = "http://127.0.0.1:{catalog}" }
+
+[mongodb]                      # FerretDB speaks its protocol; MongoDB itself is under the SSPL
+image = "ghcr.io/ferretdb/ferretdb-eval@sha256:1bf47a449dd65839aabfc1a535d1370c98326f8a90de20437eda0aeb30bd8dd5"
+version = "2.7.0"
+licence = "Apache-2.0"
+memory = "1g"
+port = 27017
+environment = { POSTGRES_USER = "kite", POSTGRES_PASSWORD = "tests" }
+ready = "tcp"
+tests = { KITE_TEST_MONGODB = "mongodb://kite:tests@127.0.0.1:{port}" }
+
+[cassandra]
+image = "docker.io/library/cassandra@sha256:2f273c245a9252da83fae68a926036c4ed7988c69a847c7b6e73e8f802eada31"
+version = "5.0.9"
+licence = "Apache-2.0"
+memory = "2g"
+port = 9042
+here = 9042                    # its tests know no other port
+environment = { CASSANDRA_BROADCAST_RPC_ADDRESS = "127.0.0.1", MAX_HEAP_SIZE = "768M", HEAP_NEWSIZE = "128M" }
+ready = "Startup complete"
+tests = { KITE_TEST_CASSANDRA = "127.0.0.1" }
+
+[opensearch]
+image = "docker.io/opensearchproject/opensearch@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108"
+version = "3.10.1"
+licence = "Apache-2.0"
+memory = "1500m"
+port = 9200
+environment = { "discovery.type" = "single-node", DISABLE_SECURITY_PLUGIN = "true", DISABLE_INSTALL_DEMO_CONFIG = "true", OPENSEARCH_JAVA_OPTS = "-Xms512m -Xmx512m" }
+ready = "http:/_cluster/health"
+tests = { KITE_TEST_OPENSEARCH = "http://127.0.0.1:{port}" }
+
+[valkey]                       # speaks the protocol of Redis, whose own licence is not an open one
+image = "docker.io/valkey/valkey@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91"
+version = "9.2.2"
+licence = "BSD-3-Clause"
+memory = "256m"
+port = 6379
+ready = "tcp"
+tests = { KITE_TEST_REDIS = "127.0.0.1:{port}" }
+
+[mysql]
+image = "docker.io/library/mysql@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac"
+version = "8.4.13"
+licence = "GPL-2.0-only"       # free to use; nothing of it is in Kite
+memory = "1g"
+port = 3306
+environment = { MYSQL_ALLOW_EMPTY_PASSWORD = "yes" }
+ready = "port: 3306"
+tests = { KITE_TEST_MYSQL = "127.0.0.1:{port}" }
+
+[trino]
+image = "docker.io/trinodb/trino@sha256:0d22d9d4333a49dbb3194118d9a14e6726ed90f7eb76afdfe883df90a8b6ece1"
+version = "484"
+licence = "Apache-2.0"
+memory = "3g"
+port = 8080
+ready = "SERVER STARTED"
+tests = { KITE_TEST_TRINO = "127.0.0.1:{port}" }
+
+# Programs of this machine: no image is needed, or none is free.
+
+[kinesis]                      # moto, which the development tools of Kite bring
+licence = "Apache-2.0"
+command = ["uv", "run", "--no-sync", "moto_server", "-H", "127.0.0.1", "-p", "{port}"]
+ready = "tcp"
+tests = { KITE_TEST_KINESIS = "http://127.0.0.1:{port}", KITE_TEST_DYNAMODB = "http://127.0.0.1:{port}" }
+
+[pubsub]                       # the server in Google's open client library; its own emulator is not free software
+licence = "Apache-2.0"
+command = ["go", "run", "-C", "deploy/ci/pubsub", ".", "127.0.0.1:{port}"]
+ready = "tcp"
+tests = { KITE_TEST_PUBSUB = "127.0.0.1:{port}" }
+
+[sftp]                         # OpenSSH, with a key and a folder of this run
+licence = "BSD-2-Clause"
+command = ["{sshd}", "-D", "-e", "-f", "{home}/sshd_config"]
+ready = "tcp"
+tests = { KITE_TEST_SFTP = "sftp://{user}@127.0.0.1:{port}{home}/files", KITE_TEST_SFTP_KEY = "{key}" }

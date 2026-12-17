@@ -1,0 +1,16 @@
+# To look at Kite in a cluster: one pod and a small PostgreSQL, nothing else, nobody signs in. Say whose law
+# applies: --set privacy.region=eu
+mode: single
+tenant: main
+database: {trial: {enabled: true}}
+network:
+  egress:
+    models: {enabled: false}
+    sources: {enabled: false}
+    messages: {enabled: false}
+storage: {size: 5Gi, scratch: 5Gi}
+settings: {duckdb: {memory_limit: 1GB, threads: 2, max_spill: 4GB}}
+serve:
+  resources:
+    requests: {cpu: 250m, memory: 2Gi}
+    limits: {memory: 2Gi}

@@ -1,0 +1,57 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: claim-line
+  namespace: health
+  description: One service line of a medical claim, coded as billed on the day of service.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:ClaimLine
+  properties:
+  - name: serviceDate
+    type: Date
+    iri: qh:serviceDate
+  - name: procedureCode
+    type: String
+    iri: qh:procedureCode
+  - name: diagnosisCode
+    type: String
+    iri: qh:diagnosisCode
+  - name: ndc
+    type: String
+    iri: qh:ndc
+  - name: units
+    type: Integer
+    iri: qh:units
+  - name: paidAmount
+    type: money
+    iri: qh:paidAmount
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: adjudicatedDate
+    type: Date
+    iri: qh:adjudicatedDate
+  relationships:
+  - name: claim
+    iri: qh:claim
+    roles:
+    - concept: claim
+    multiplicity: ManyToOne
+    inverse: lines
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: claimLines

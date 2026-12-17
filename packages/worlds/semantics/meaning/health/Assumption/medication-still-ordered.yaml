@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: medication-still-ordered
+  namespace: health
+  description: 'The medicine is still ordered: some order of hers for a medicine dispensed by a pharmacy is active, neither
+    completed, cancelled nor waiting for an approval. An active order for surgery, radiation or an infusion in the clinic
+    stands behind no refill.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#ClinicalOrder
+  holds: status = 'active' AND benefit = 'pharmacy'
+  via:
+  - https://quillmark.example/health#roleOf
+  - https://quillmark.example/health#orderedFor
+  quantifier: some

@@ -1,0 +1,216 @@
+# Rules with the label `always` hold whatever the repository says: whoever can write a rule could otherwise silence the
+# very alert that would show it. They also go to whoever runs Kite, on every channel there is, and a rule of one's own
+# adds to them.
+# What holds from the first day. Where the company directory has none of these teams, whoever runs Kite is told
+# ([notify].watchdog and admins). A rule of the same name in the repository takes the place of one.
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: emergency-access-used
+    namespace: governance
+    title: Somebody has broken the glass
+    owners: [privacy-office]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: emergency/emergency.grant, states: [written]}
+    tell: [{team: privacy-office}]
+    by: [email]
+    hours: any-time
+    ask: acknowledge
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: emergency-review-overdue
+    namespace: governance
+    title: Emergency access that nobody has reviewed in time
+    owners: [privacy-office]
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: emergency/review, states: [overdue]}
+    tell: [{team: privacy-office}]
+    by: [email]
+    hours: working-hours
+    at_most: {times: 1, per: 1d}
+# Use and refusal have names of their own: as two states of one thing, a refused attempt would hide the use before it.
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: emergency-account-used
+    namespace: governance
+    title: The emergency account has signed in
+    owners: [security-admins]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: signin/emergency-account-used, states: [used]}
+    tell: [{team: security-admins}]
+    by: [email, sms, teams]
+    hours: any-time
+    ask: acknowledge
+    otherwise:
+      - {after: 1m, tell: [{team: security-admins}], by: [sms, teams]}
+      - {after: 2m, tell: [{team: security-admins}], by: [teams]}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: emergency-account-refused
+    namespace: governance
+    title: Somebody tried the emergency account and was refused
+    owners: [security-admins]
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: signin/emergency-account-refused, states: [refused]}
+    tell: [{team: security-admins}]
+    by: [email]
+    hours: working-hours
+    digest: hourly
+# The copy of the audit ledger is what proves that nobody changed it, and a backup is what brings the rest back.
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: not-copied
+    namespace: operations
+    title: The backup or the copy of the audit ledger is too old
+    owners: [operators]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, states: [not-copied, definitions-not-copied, not-watched]}
+    tell: [{team: operators}]
+    by: [email, teams]
+    hours: any-time
+    ask: acknowledge
+    otherwise:
+      - {after: 30m, tell: [{team: operators}], by: [sms, teams]}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: audit-ledger-in-doubt
+    namespace: operations
+    title: The audit ledger is not the one that was signed
+    owners: [security-admins]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, states: [rolled-back, forked, foreign, retired-key]}
+    tell: [{team: security-admins}, {team: operators}]
+    by: [email, teams]
+    hours: any-time
+    ask: acknowledge
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: old-backups-kept
+    namespace: operations
+    title: Old backups were not deleted, so what was erased may still be in them
+    owners: [operators]
+    lifecycle: active
+  spec:
+    when: {kind: audit, states: [not-deleted]}
+    tell: [{team: operators}]
+    by: [email]
+    hours: working-hours
+    at_most: {times: 1, per: 1d}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: worker-trouble
+    namespace: operations
+    title: A part of Kite that works in the background has had trouble for a while
+    owners: [operators]
+    lifecycle: active
+  spec:
+    when: {kind: audit, states: [degraded, stalled, restarting], lasting: 15m}
+    tell: [{team: operators}]
+    by: [email, teams]
+    hours: working-hours
+    at_most: {times: 1, per: 1d}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: erasure-stuck
+    namespace: operations
+    title: Somebody's data should have been erased, and it does not go on
+    owners: [privacy-office]
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: privacy/erasure, states: [stuck]}
+    tell: [{team: privacy-office}, {team: data-stewards}]
+    by: [email]
+    hours: working-hours
+    ask: acknowledge
+    otherwise:
+      - {after: 1d, tell: [{team: operators}]}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: source-silent-or-refused
+    namespace: operations
+    title: Events of a source stay away, or none of them can be read
+    owners: [data-stewards]
+    lifecycle: active
+  spec:
+    when: {kind: source, states: [silent, refused]}
+    tell: [{team: data-stewards}, {team: operators}]
+    by: [email]
+    hours: working-hours
+    ask: acknowledge
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: signal-stalled
+    namespace: operations
+    title: A signal is behind, so what it says may be old
+    owners: [operators]
+    lifecycle: active
+  spec:
+    when: {kind: signal, states: [stalled], lasting: 15m}
+    tell: [{team: operators}]
+    by: [email, teams]
+    hours: working-hours
+    at_most: {times: 1, per: 1d}
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: rules-changed
+    namespace: governance
+    title: The rules of who may do what have changed
+    owners: [administrators]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: policy-bundle, states: [in-force]}
+    tell: [{team: administrators}]
+    by: [email, teams]
+    hours: any-time
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: definitions-refused
+    namespace: governance
+    title: A change of the definitions was refused
+    owners: [administrators]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, name: definitions, states: [refused]}
+    tell: [{team: administrators}]
+    by: [email, teams]
+    hours: any-time
+    ask: acknowledge
+- apiVersion: kite.dev/v1
+  kind: AlertRule
+  metadata:
+    name: worker-failed
+    namespace: operations
+    title: A part of Kite that works in the background has failed
+    owners: [operators]
+    labels: {kite.dev/always: "true"}
+    lifecycle: active
+  spec:
+    when: {kind: audit, states: [failed]}
+    tell: [{team: operators}]
+    by: [email, teams]
+    hours: any-time
+    ask: acknowledge

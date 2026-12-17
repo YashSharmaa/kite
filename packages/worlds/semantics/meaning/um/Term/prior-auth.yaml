@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: prior-auth
+  namespace: um
+  description: Prior authorization, as reviewers and offices say it.
+  owners:
+  - steward.um
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: prior auth
+  kind: abbreviation
+  language: en
+  expansion: prior authorization
+  denotes:
+  - https://quillmark.example/health/concepts#prior-authorization

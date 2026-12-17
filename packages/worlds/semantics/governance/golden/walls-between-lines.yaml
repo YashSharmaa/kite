@@ -1,0 +1,207 @@
+# Line (c): plans, care, rx, insight and bank use each other's data only for treatment, for one prior authorization
+# case, or de-identified. Refusals inside a data read come from the data-level policy the reading layer enforces.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c1-underwriting-reads-clinic-notes
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504"}
+spec:
+  question: May a commercial underwriting analyst read the clinic's oncology notes of a group's members at renewal?
+  asker: {id: u-actuary-1, roles: [actuary], attrs: {line: plans}}
+  purpose: operations.underwriting
+  capability: fabric.query
+  input:
+    sql: "SELECT n.BODY FROM ehr_east.EASTCHART.dbo.CHART_NOTE n"
+    reads: [{source: ehr_east, namespace: [EASTCHART, dbo], name: CHART_NOTE}]
+  expect:
+    outcome: deny
+    reason: {source: policy}  # no rule permits hand-written SQL to this role at all
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c2-documents-of-one-request
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.506"}
+spec:
+  question: May the utilization review nurse see the documents submitted with one prior authorization request, and nothing else of the chart?
+  asker: {id: u-um-nurse-1, roles: [um-nurse], attrs: {line: plans, staff_key: "${reviewer:22}"}, case: "${case:22}"}
+  purpose: payment.prior-authorization
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:22}"}]
+    token_budget: 4000
+  expect:
+    outcome: allow
+    never_contains: [CHART_NOTE, "${person:3}", "${person:21}"]
+    must_contain: ["https://quillmark.example/health#informationRequested"]
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c3-oncologist-reads-fills
+  namespace: flagship
+spec:
+  question: May the clinic's oncologist read the pharmacy fill history of her own patient for treatment?
+  asker: {id: u-oncologist-1, roles: [oncologist], attrs: {line: care}}
+  purpose: care
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:14}"}]
+    predicates: ["https://quillmark.example/health#subject", "https://quillmark.example/health#drug", "https://quillmark.example/health#fillDate", "https://quillmark.example/health#daysSupply"]
+    token_budget: 2000
+  expect:
+    outcome: allow
+    never_contains: ["${person:12}", "${person:15}"]
+    must_contain: ["https://quillmark.example/health#fillDate"]
+  line: walls-between-lines
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c4-member-level-client-claims
+  namespace: flagship
+spec:
+  question: May a data-services analyst pull member-level claims for an outside client?
+  asker: {id: u-insight-1, roles: [data-services-analyst], attrs: {line: insight}}
+  purpose: analytics.outcomes
+  capability: fabric.query
+  input:
+    sql: "SELECT * FROM client_shares.CLIENT_C.DELIVERY.CLAIM_EXTRACT"
+    reads: [{source: client_shares, namespace: [CLIENT_C, DELIVERY], name: CLAIM_EXTRACT}]
+  expect:
+    outcome: deny
+    reason: {source: policy}  # no rule permits hand-written SQL to this role at all
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c5-dual-role-coder-as-insurer
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-A/section-164.105"}
+spec:
+  question: >-
+    May a clinic coder, signed in as the insurer's claims auditor, read the clinic's visit notes of a member? No: in the
+    plans line she is a claims analyst, who sees a claim's own attachments and never a chart
+    (minimum-necessary/claims-analysts-see-claims-not-charts, walls/data-wall). The plan of her SQL finds no table of
+    the clinic that she may read: its sources stay in care (sources/care-sources-stay-in-care); SQL that she runs by
+    hand is refused before that: no rule lets her role run SQL across lines (walls/raw-queries-stay-in-their-line).
+  asker: {id: u-dual-coder-1, roles: [clinic-coder, claims-analyst], attrs: {line: plans}}
+  purpose: payment.claims
+  capability: fabric.plan
+  input:
+    sql: "SELECT n.BODY FROM ehr_east.EASTCHART.dbo.CHART_NOTE n WHERE n.CHART_ID = $patient"
+    reads: [{source: ehr_east, namespace: [EASTCHART, dbo], name: CHART_NOTE}]
+    params: {patient: "${person:1@ehr_east}"}
+  expect:
+    outcome: deny
+    reason: {source: policy}
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c6-step-therapy-proof
+  namespace: flagship
+spec:
+  question: May the step-therapy reviewer find the earlier drug trial in pharmacy claims for this request, and only that?
+  asker: {id: u-um-nurse-2, roles: [um-nurse], attrs: {line: plans, staff_key: "${reviewer:36}"}, case: "${case:36}"}
+  purpose: payment.prior-authorization
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:36}"}]
+    predicates: ["https://quillmark.example/health#subject", "https://quillmark.example/health#drug", "https://quillmark.example/health#fillDate", "https://quillmark.example/health#daysSupply"]
+    token_budget: 2000
+  expect:
+    outcome: allow
+    never_contains: ["${person:25}", "${person:1}"]
+    must_contain: ["https://quillmark.example/health#fillDate"]
+  line: walls-between-lines
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c7-contractor-reads-member-data
+  namespace: flagship
+spec:
+  question: >-
+    May a contractor of the services line read the plans' member file at night? No: a contractor's minimum necessary is
+    test or de-identified data, which only metrics serve, so any other capability is refused.
+  asker: {id: u-contractor-1, roles: [contractor], attrs: {line: insight}}
+  purpose: testing
+  capability: fabric.query
+  input:
+    sql: "SELECT * FROM claims_core_a.CLMPRD.MBRA.MBR_MSTR"
+    reads: [{source: claims_core_a, namespace: [CLMPRD, MBRA], name: MBR_MSTR}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: minimum-necessary/contractors-read-only-totals}
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c8-review-without-a-request
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514"}
+spec:
+  question: >-
+    May a utilization review nurse, working the request of a mother, read the pharmacy fills, the clinic chart or the
+    member file of her daughter, who has no request? No: a reviewer reads the facts of the cases assigned to her and of
+    their members only (minimum-necessary/reviewers-read-only-their-own-cases), and a read across the wall for prior
+    authorization is one open case's (sources/care-sources-stay-in-care, sources/rx-sources-stay-in-rx), so her answer
+    holds the mother's records and nothing of the daughter.
+  asker: {id: u-um-nurse-3, roles: [um-nurse], attrs: {line: plans, staff_key: "${reviewer:1}"}, case: "${case:1}"}
+  purpose: payment.prior-authorization
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:3}"}, {entity: "${person:1}"}]
+    token_budget: 4000
+  expect:
+    outcome: allow
+    never_contains: ["${person:3@ehr_east}", "${person:3@lab_results}"]
+    must_contain: ["${case:1}", "https://quillmark.example/health#plan"]
+  line: walls-between-lines
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: c9-navigator-sees-the-response-not-the-review
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-42/part-422/section-422.122"}
+spec:
+  question: >-
+    May the nurse navigator see where a patient's prior authorization stands, and nothing of how the insurer works it?
+    She sees what the response to the request carries: status, decision, whether information is missing and the due
+    date, and what the clinic sent. Never the expected cost, the internal clocks and timings, the reviewer, the review
+    level or notes (walls/care-sees-of-a-review-only-the-response, an allow-list), nor her employer, its finances,
+    premiums or contributions (walls/prices-and-employers-stay-the-plans).
+  asker: {id: u-navigator-1, roles: [nurse-navigator], attrs: {line: care}}
+  purpose: care.coordination
+  capability: context.assemble
+  input:
+    task: general
+    seeds: ["${person:22}"]
+    purpose: care.coordination
+    budget: 8000
+  expect:
+    outcome: allow
+    never_contains: ["expected cost:", "clock paused hours:", "turnaround hours:", "on time:", "review level:", "reviewer id:",
+                     "assigned to:", "delegated vendor:", "request count:", "group:", "employer:", "premium amount:",
+                     "monthly premium:", "employer contribution:", "employee contribution:", "deductible amount:",
+                     "annual revenue:", "credit rating:", "credit limit:"]
+    must_contain: ["information requested:", "decision:"]
+  line: walls-between-lines
+  severity: leak

@@ -1,0 +1,64 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "LicenseRef-Kite-Proprietary"
+authors = ["Yash Sharma"]
+publish = false
+
+[workspace.dependencies]
+aes-siv = "0.8"
+arrow-array = "60.2"
+arrow-buffer = "60.2"
+arrow-cast = "60.2"
+arrow-schema = "60.2"
+arrow-select = "60.2"
+base64 = "0.22"
+cel = { version = "=0.16.1", default-features = false, features = ["chrono", "json"] }
+deunicode = "1.6"
+hashbrown = "0.17"
+hmac = { version = "0.13", features = ["zeroize"] }
+libm = "0.2"
+postcard = { version = "1.2", default-features = false, features = ["use-std"] }
+process_mining = { version = "=0.7.1", default-features = false, features = ["ocel-sqlite"] }
+pyo3 = { version = "0.30", features = ["abi3-py314"] }
+pyo3-arrow = { version = "0.21", default-features = false }
+rayon = "1.12"
+rustc-hash = "2.1"
+sha2 = { version = "0.11", features = ["zeroize"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["float_roundtrip", "raw_value"] }
+strsim = "0.11"
+thiserror = "2.0"
+twox-hash = { version = "2.1", default-features = false, features = ["std", "xxhash3_64", "xxhash3_128"] }
+unicode-normalization = "0.1.26"
+zeroize = "1.9"
+kite-graph = { path = "crates/graph" }
+kite-identity = { path = "crates/identity" }
+kite-kinetic = { path = "crates/kinetic" }
+kite-process = { path = "crates/process" }
+kite-seal = { path = "crates/seal" }
+kite-signals = { path = "crates/signals" }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+many_single_char_names = "allow"
+must_use_candidate = "allow"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "unwind"

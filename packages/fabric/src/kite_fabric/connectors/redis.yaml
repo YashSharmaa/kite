@@ -1,0 +1,27 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: redis
+  namespace: connectors
+  title: Redis and Valkey
+  description: "Records in a key-value store: hashes and JSON, one table for each family of keys."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Redis
+  category: database
+  driver: redis
+  ports: [6379, 6380]
+  auth:
+    # options: port, db, ssl, cluster, and `patterns` for the keys of each table, such as "customer:*,order:*"
+    - {method: password, options: [host, user], secrets: [password]}
+    - {method: mtls, options: [host, ssl, ssl_certfile, ssl_keyfile]}
+    - {method: none, options: [host]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # a key is looked up at the source; every other filter is applied here, after reading the table
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the commands PING, SCAN, TYPE, HGETALL, GET and JSON.GET on the keys to read
+  terms: {reference: "https://redis.io/legal/licenses/"}

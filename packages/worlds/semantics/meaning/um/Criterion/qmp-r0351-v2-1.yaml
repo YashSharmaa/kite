@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-r0351-v2-1
+  namespace: um
+  title: QMP-R0351 version 2, paragraph 1
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicare
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-r0351-v2.pdf
+spec:
+  policy:
+    code: QMP-R0351
+    version: '2'
+  paragraph:
+    document: contracts:policies/qmp-r0351-v2.pdf
+    locator: '1'
+    sha256: sha256:dbdc3058c406ad50b504f049ba6c607fe8ec80c439d13ae505dafe18be014623
+    text: 1. Scope. This policy covers filgrastim.
+  effective:
+    from: '2025-03-29'
+  logic:
+    library: |
+      library QMPR0351v2P1 version '2'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "filgrastim": '99772-0350-30' from "NDC" display 'filgrastim'
+      parameter "Requested" Code
+      context Unfiltered
+      define "Met": "Requested" ~ "filgrastim"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-r0351|2
+  unmet: The request is not for filgrastim; another policy decides it.
+  status: draft

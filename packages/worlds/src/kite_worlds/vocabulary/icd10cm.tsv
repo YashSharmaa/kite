@@ -1,0 +1,1532 @@
+code	description	reason	condition	sex	from_age	to_age	weight
+E11.9	Type 2 diabetes mellitus without complications	chronic	diabetes	any	18	120	40.0
+E11.65	Type 2 diabetes mellitus with hyperglycemia	chronic	diabetes	any	18	120	18.0
+E11.22	Type 2 diabetes mellitus with diabetic chronic kidney disease	chronic	diabetes	any	18	120	8.0
+E11.42	Type 2 diabetes mellitus with diabetic polyneuropathy	chronic	diabetes	any	18	120	7.0
+E11.40	Type 2 diabetes mellitus with diabetic neuropathy, unspecified	chronic	diabetes	any	18	120	4.0
+E11.21	Type 2 diabetes mellitus with diabetic nephropathy	chronic	diabetes	any	18	120	3.0
+E11.51	Type 2 diabetes mellitus with diabetic peripheral angiopathy without gangrene	chronic	diabetes	any	18	120	2.0
+E11.319	Type 2 diabetes mellitus with unspecified diabetic retinopathy without macular edema	chronic	diabetes	any	18	120	3.0
+E11.00	Type 2 diabetes mellitus with hyperosmolarity without nonketotic hyperglycemic-hyperosmolar coma (NKHHC)	chronic	diabetes	any	18	120	3.178
+E11.11	Type 2 diabetes mellitus with ketoacidosis with coma	chronic	diabetes	any	18	120	1.589
+E11.3211	Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, right eye	chronic	diabetes	any	18	120	1.059
+E11.3219	Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, unspecified eye	chronic	diabetes	any	18	120	0.795
+E11.3293	Type 2 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, bilateral	chronic	diabetes	any	18	120	0.636
+E11.3312	Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, left eye	chronic	diabetes	any	18	120	0.53
+E11.3391	Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, right eye	chronic	diabetes	any	18	120	0.454
+E11.3399	Type 2 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, unspecified eye	chronic	diabetes	any	18	120	0.397
+E11.3413	Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, bilateral	chronic	diabetes	any	18	120	0.353
+E11.3492	Type 2 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, left eye	chronic	diabetes	any	18	120	0.318
+E11.3511	Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, right eye	chronic	diabetes	any	18	120	0.289
+E11.3519	Type 2 diabetes mellitus with proliferative diabetic retinopathy with macular edema, unspecified eye	chronic	diabetes	any	18	120	0.265
+E11.3523	Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, bilateral	chronic	diabetes	any	18	120	0.244
+E11.3532	Type 2 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, left eye	chronic	diabetes	any	18	120	0.227
+E11.3541	Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, right eye	chronic	diabetes	any	18	120	0.212
+E11.3549	Type 2 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, unspecified eye	chronic	diabetes	any	18	120	0.199
+E11.3553	Type 2 diabetes mellitus with stable proliferative diabetic retinopathy, bilateral	chronic	diabetes	any	18	120	0.187
+E11.3592	Type 2 diabetes mellitus with proliferative diabetic retinopathy without macular edema, left eye	chronic	diabetes	any	18	120	0.177
+E11.36	Type 2 diabetes mellitus with diabetic cataract	chronic	diabetes	any	18	120	0.167
+E11.37X3	Type 2 diabetes mellitus with diabetic macular edema, resolved following treatment, bilateral	chronic	diabetes	any	18	120	0.159
+E11.41	Type 2 diabetes mellitus with diabetic mononeuropathy	chronic	diabetes	any	18	120	0.151
+E11.49	Type 2 diabetes mellitus with other diabetic neurological complication	chronic	diabetes	any	18	120	0.144
+E11.610	Type 2 diabetes mellitus with diabetic neuropathic arthropathy	chronic	diabetes	any	18	120	0.138
+E11.621	Type 2 diabetes mellitus with foot ulcer	chronic	diabetes	any	18	120	0.132
+E10.10	Type 1 diabetes mellitus with ketoacidosis without coma	chronic	diabetes	any	18	120	0.795
+E10.22	Type 1 diabetes mellitus with diabetic chronic kidney disease	chronic	diabetes	any	18	120	0.397
+E10.319	Type 1 diabetes mellitus with unspecified diabetic retinopathy without macular edema	chronic	diabetes	any	18	120	0.265
+E10.3213	Type 1 diabetes mellitus with mild nonproliferative diabetic retinopathy with macular edema, bilateral	chronic	diabetes	any	18	120	0.199
+E10.3292	Type 1 diabetes mellitus with mild nonproliferative diabetic retinopathy without macular edema, left eye	chronic	diabetes	any	18	120	0.159
+E10.3311	Type 1 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, right eye	chronic	diabetes	any	18	120	0.132
+E10.3319	Type 1 diabetes mellitus with moderate nonproliferative diabetic retinopathy with macular edema, unspecified eye	chronic	diabetes	any	18	120	0.114
+E10.3393	Type 1 diabetes mellitus with moderate nonproliferative diabetic retinopathy without macular edema, bilateral	chronic	diabetes	any	18	120	0.099
+E10.3412	Type 1 diabetes mellitus with severe nonproliferative diabetic retinopathy with macular edema, left eye	chronic	diabetes	any	18	120	0.088
+E10.3491	Type 1 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, right eye	chronic	diabetes	any	18	120	0.079
+E10.3499	Type 1 diabetes mellitus with severe nonproliferative diabetic retinopathy without macular edema, unspecified eye	chronic	diabetes	any	18	120	0.072
+E10.3513	Type 1 diabetes mellitus with proliferative diabetic retinopathy with macular edema, bilateral	chronic	diabetes	any	18	120	0.066
+E10.3522	Type 1 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment involving the macula, left eye	chronic	diabetes	any	18	120	0.061
+E10.3531	Type 1 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, right eye	chronic	diabetes	any	18	120	0.057
+E10.3539	Type 1 diabetes mellitus with proliferative diabetic retinopathy with traction retinal detachment not involving the macula, unspecified eye	chronic	diabetes	any	18	120	0.053
+E10.3543	Type 1 diabetes mellitus with proliferative diabetic retinopathy with combined traction retinal detachment and rhegmatogenous retinal detachment, bilateral	chronic	diabetes	any	18	120	0.05
+E10.3552	Type 1 diabetes mellitus with stable proliferative diabetic retinopathy, left eye	chronic	diabetes	any	18	120	0.047
+E10.3591	Type 1 diabetes mellitus with proliferative diabetic retinopathy without macular edema, right eye	chronic	diabetes	any	18	120	0.044
+E10.3599	Type 1 diabetes mellitus with proliferative diabetic retinopathy without macular edema, unspecified eye	chronic	diabetes	any	18	120	0.042
+E10.37X2	Type 1 diabetes mellitus with diabetic macular edema, resolved following treatment, left eye	chronic	diabetes	any	18	120	0.04
+E10.39	Type 1 diabetes mellitus with other diabetic ophthalmic complication	chronic	diabetes	any	18	120	0.038
+E10.42	Type 1 diabetes mellitus with diabetic polyneuropathy	chronic	diabetes	any	18	120	0.036
+E10.49	Type 1 diabetes mellitus with other diabetic neurological complication	chronic	diabetes	any	18	120	0.035
+E10.59	Type 1 diabetes mellitus with other circulatory complications	chronic	diabetes	any	18	120	0.033
+I10	Essential (primary) hypertension	chronic	hypertension	any	18	120	88.0
+I11.9	Hypertensive heart disease without heart failure	chronic	hypertension	any	18	120	3.0
+I12.9	Hypertensive chronic kidney disease with stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease	chronic	hypertension	any	18	120	5.0
+I13.0	Hypertensive heart and chronic kidney disease with heart failure and stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease	chronic	hypertension	any	18	120	0.48
+I13.10	Hypertensive heart and chronic kidney disease without heart failure, with stage 1 through stage 4 chronic kidney disease, or unspecified chronic kidney disease	chronic	hypertension	any	18	120	0.24
+I13.11	Hypertensive heart and chronic kidney disease without heart failure, with stage 5 chronic kidney disease, or end stage renal disease	chronic	hypertension	any	18	120	0.16
+I13.2	Hypertensive heart and chronic kidney disease with heart failure and with stage 5 chronic kidney disease, or end stage renal disease	chronic	hypertension	any	18	120	0.12
+I11.0	Hypertensive heart disease with heart failure	chronic	hypertension	any	18	120	2.0
+I15.0	Renovascular hypertension	chronic	hypertension	any	18	120	0.438
+I15.1	Hypertension secondary to other renal disorders	chronic	hypertension	any	18	120	0.219
+I15.2	Hypertension secondary to endocrine disorders	chronic	hypertension	any	18	120	0.146
+I15.8	Other secondary hypertension	chronic	hypertension	any	18	120	0.109
+I15.9	Secondary hypertension, unspecified	chronic	hypertension	any	18	120	0.088
+I16.0	Hypertensive urgency	chronic	hypertension	any	18	120	0.545
+I16.1	Hypertensive emergency	chronic	hypertension	any	18	120	0.273
+I16.9	Hypertensive crisis, unspecified	chronic	hypertension	any	18	120	0.182
+J45.909	Unspecified asthma, uncomplicated	chronic	asthma	any	1	120	38.0
+J45.20	Mild intermittent asthma, uncomplicated	chronic	asthma	any	1	120	12.0
+J45.30	Mild persistent asthma, uncomplicated	chronic	asthma	any	1	120	12.0
+J45.40	Moderate persistent asthma, uncomplicated	chronic	asthma	any	1	120	14.0
+J45.50	Severe persistent asthma, uncomplicated	chronic	asthma	any	1	120	5.0
+J45.901	Unspecified asthma with (acute) exacerbation	chronic	asthma	any	1	120	10.0
+J45.21	Mild intermittent asthma with (acute) exacerbation	chronic	asthma	any	1	120	2.9
+J45.22	Mild intermittent asthma with status asthmaticus	chronic	asthma	any	1	120	1.45
+J45.31	Mild persistent asthma with (acute) exacerbation	chronic	asthma	any	1	120	0.967
+J45.32	Mild persistent asthma with status asthmaticus	chronic	asthma	any	1	120	0.725
+J45.41	Moderate persistent asthma with (acute) exacerbation	chronic	asthma	any	1	120	0.58
+J45.42	Moderate persistent asthma with status asthmaticus	chronic	asthma	any	1	120	0.483
+J45.51	Severe persistent asthma with (acute) exacerbation	chronic	asthma	any	1	120	0.414
+J45.52	Severe persistent asthma with status asthmaticus	chronic	asthma	any	1	120	0.363
+J45.902	Unspecified asthma with status asthmaticus	chronic	asthma	any	1	120	0.322
+J45.990	Exercise induced bronchospasm	chronic	asthma	any	1	120	0.29
+J45.991	Cough variant asthma	chronic	asthma	any	1	120	0.264
+J45.998	Other asthma	chronic	asthma	any	1	120	0.242
+J44.9	Chronic obstructive pulmonary disease, unspecified	chronic	lung_disease	any	40	120	68.0
+J44.1	Chronic obstructive pulmonary disease with (acute) exacerbation	chronic	lung_disease	any	40	120	20.0
+J44.0	Chronic obstructive pulmonary disease with (acute) lower respiratory infection	chronic	lung_disease	any	40	120	6.0
+J43.9	Emphysema, unspecified	chronic	lung_disease	any	40	120	6.0
+J43.0	Unilateral pulmonary emphysema [MacLeod's syndrome]	chronic	lung_disease	any	40	120	0.48
+J43.1	Panlobular emphysema	chronic	lung_disease	any	40	120	0.24
+J43.2	Centrilobular emphysema	chronic	lung_disease	any	40	120	0.16
+J43.8	Other emphysema	chronic	lung_disease	any	40	120	0.12
+J47.0	Bronchiectasis with acute lower respiratory infection	chronic	lung_disease	any	40	120	0.545
+J47.1	Bronchiectasis with (acute) exacerbation	chronic	lung_disease	any	40	120	0.273
+J47.9	Bronchiectasis, uncomplicated	chronic	lung_disease	any	40	120	0.182
+I50.9	Heart failure, unspecified	chronic	heart_failure	any	45	120	30.0
+I50.22	Chronic systolic (congestive) heart failure	chronic	heart_failure	any	45	120	20.0
+I50.32	Chronic diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	24.0
+I50.23	Acute on chronic systolic (congestive) heart failure	chronic	heart_failure	any	45	120	7.0
+I50.33	Acute on chronic diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	9.0
+I50.1	Left ventricular failure, unspecified	chronic	heart_failure	any	45	120	2.861
+I50.20	Unspecified systolic (congestive) heart failure	chronic	heart_failure	any	45	120	1.431
+I50.21	Acute systolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.954
+I50.30	Unspecified diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.715
+I50.31	Acute diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.572
+I50.40	Unspecified combined systolic (congestive) and diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.477
+I50.41	Acute combined systolic (congestive) and diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.409
+I50.42	Chronic combined systolic (congestive) and diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.358
+I50.43	Acute on chronic combined systolic (congestive) and diastolic (congestive) heart failure	chronic	heart_failure	any	45	120	0.318
+I50.810	Right heart failure, unspecified	chronic	heart_failure	any	45	120	0.286
+I50.811	Acute right heart failure	chronic	heart_failure	any	45	120	0.26
+I50.812	Chronic right heart failure	chronic	heart_failure	any	45	120	0.238
+I50.813	Acute on chronic right heart failure	chronic	heart_failure	any	45	120	0.22
+I50.814	Right heart failure due to left heart failure	chronic	heart_failure	any	45	120	0.204
+I50.82	Biventricular heart failure	chronic	heart_failure	any	45	120	0.191
+I50.83	High output heart failure	chronic	heart_failure	any	45	120	0.179
+I50.84	End stage heart failure	chronic	heart_failure	any	45	120	0.168
+I50.89	Other heart failure	chronic	heart_failure	any	45	120	0.159
+N18.30	Chronic kidney disease, stage 3 unspecified	chronic	kidney_disease	any	40	120	24.0
+N18.31	Chronic kidney disease, stage 3a	chronic	kidney_disease	any	40	120	20.0
+N18.32	Chronic kidney disease, stage 3b	chronic	kidney_disease	any	40	120	20.0
+N18.4	Chronic kidney disease, stage 4 (severe)	chronic	kidney_disease	any	40	120	14.0
+N18.5	Chronic kidney disease, stage 5	chronic	kidney_disease	any	40	120	5.0
+N18.6	End stage renal disease	chronic	kidney_disease	any	40	120	14.0
+N18.9	Chronic kidney disease, unspecified	chronic	kidney_disease	any	40	120	3.0
+M17.0	Bilateral primary osteoarthritis of knee	chronic	arthritis	any	25	120	16.0
+M17.11	Unilateral primary osteoarthritis, right knee	chronic	arthritis	any	25	120	12.0
+M17.12	Unilateral primary osteoarthritis, left knee	chronic	arthritis	any	25	120	12.0
+M19.90	Unspecified osteoarthritis, unspecified site	chronic	arthritis	any	25	120	16.0
+M06.9	Rheumatoid arthritis, unspecified	chronic	arthritis	any	25	120	14.0
+M05.79	Rheumatoid arthritis with rheumatoid factor of multiple sites without organ or systems involvement	chronic	arthritis	any	25	120	5.0
+M16.11	Unilateral primary osteoarthritis, right hip	chronic	arthritis	any	25	120	5.0
+M16.12	Unilateral primary osteoarthritis, left hip	chronic	arthritis	any	25	120	5.0
+M15.0	Primary generalized (osteo)arthritis	chronic	arthritis	any	25	120	1.928
+M15.1	Heberden's nodes (with arthropathy)	chronic	arthritis	any	25	120	0.964
+M15.2	Bouchard's nodes (with arthropathy)	chronic	arthritis	any	25	120	0.643
+M15.3	Secondary multiple arthritis	chronic	arthritis	any	25	120	0.482
+M15.4	Erosive (osteo)arthritis	chronic	arthritis	any	25	120	0.386
+M15.8	Other polyosteoarthritis	chronic	arthritis	any	25	120	0.321
+M15.9	Polyosteoarthritis, unspecified	chronic	arthritis	any	25	120	0.275
+M06.00	Rheumatoid arthritis without rheumatoid factor, unspecified site	chronic	arthritis	any	25	120	1.324
+M06.021	Rheumatoid arthritis without rheumatoid factor, right elbow	chronic	arthritis	any	25	120	0.662
+M06.032	Rheumatoid arthritis without rheumatoid factor, left wrist	chronic	arthritis	any	25	120	0.441
+M06.049	Rheumatoid arthritis without rheumatoid factor, unspecified hand	chronic	arthritis	any	25	120	0.331
+M06.061	Rheumatoid arthritis without rheumatoid factor, right knee	chronic	arthritis	any	25	120	0.265
+M06.072	Rheumatoid arthritis without rheumatoid factor, left ankle and foot	chronic	arthritis	any	25	120	0.221
+M06.0A	Rheumatoid arthritis without rheumatoid factor, other specified site	chronic	arthritis	any	25	120	0.189
+M06.212	Rheumatoid bursitis, left shoulder	chronic	arthritis	any	25	120	0.166
+M06.229	Rheumatoid bursitis, unspecified elbow	chronic	arthritis	any	25	120	0.147
+M06.241	Rheumatoid bursitis, right hand	chronic	arthritis	any	25	120	0.132
+M06.252	Rheumatoid bursitis, left hip	chronic	arthritis	any	25	120	0.12
+M06.269	Rheumatoid bursitis, unspecified knee	chronic	arthritis	any	25	120	0.11
+M06.28	Rheumatoid bursitis, vertebrae	chronic	arthritis	any	25	120	0.102
+M06.312	Rheumatoid nodule, left shoulder	chronic	arthritis	any	25	120	0.095
+M06.329	Rheumatoid nodule, unspecified elbow	chronic	arthritis	any	25	120	0.088
+M06.341	Rheumatoid nodule, right hand	chronic	arthritis	any	25	120	0.083
+M06.352	Rheumatoid nodule, left hip	chronic	arthritis	any	25	120	0.078
+M06.369	Rheumatoid nodule, unspecified knee	chronic	arthritis	any	25	120	0.074
+M06.38	Rheumatoid nodule, vertebrae	chronic	arthritis	any	25	120	0.07
+M06.811	Other specified rheumatoid arthritis, right shoulder	chronic	arthritis	any	25	120	0.066
+M06.822	Other specified rheumatoid arthritis, left elbow	chronic	arthritis	any	25	120	0.063
+M06.839	Other specified rheumatoid arthritis, unspecified wrist	chronic	arthritis	any	25	120	0.06
+M06.851	Other specified rheumatoid arthritis, right hip	chronic	arthritis	any	25	120	0.058
+M06.862	Other specified rheumatoid arthritis, left knee	chronic	arthritis	any	25	120	0.055
+M19.011	Primary osteoarthritis, right shoulder	chronic	arthritis	any	25	120	1.324
+M19.019	Primary osteoarthritis, unspecified shoulder	chronic	arthritis	any	25	120	0.662
+M19.022	Primary osteoarthritis, left elbow	chronic	arthritis	any	25	120	0.441
+M19.031	Primary osteoarthritis, right wrist	chronic	arthritis	any	25	120	0.331
+M19.039	Primary osteoarthritis, unspecified wrist	chronic	arthritis	any	25	120	0.265
+M19.042	Primary osteoarthritis, left hand	chronic	arthritis	any	25	120	0.221
+M19.071	Primary osteoarthritis, right ankle and foot	chronic	arthritis	any	25	120	0.189
+M19.079	Primary osteoarthritis, unspecified ankle and foot	chronic	arthritis	any	25	120	0.166
+M19.111	Post-traumatic osteoarthritis, right shoulder	chronic	arthritis	any	25	120	0.147
+M19.119	Post-traumatic osteoarthritis, unspecified shoulder	chronic	arthritis	any	25	120	0.132
+M19.122	Post-traumatic osteoarthritis, left elbow	chronic	arthritis	any	25	120	0.12
+M19.131	Post-traumatic osteoarthritis, right wrist	chronic	arthritis	any	25	120	0.11
+M19.139	Post-traumatic osteoarthritis, unspecified wrist	chronic	arthritis	any	25	120	0.102
+M19.142	Post-traumatic osteoarthritis, left hand	chronic	arthritis	any	25	120	0.095
+M19.171	Post-traumatic osteoarthritis, right ankle and foot	chronic	arthritis	any	25	120	0.088
+M19.179	Post-traumatic osteoarthritis, unspecified ankle and foot	chronic	arthritis	any	25	120	0.083
+M19.211	Secondary osteoarthritis, right shoulder	chronic	arthritis	any	25	120	0.078
+M19.219	Secondary osteoarthritis, unspecified shoulder	chronic	arthritis	any	25	120	0.074
+M19.222	Secondary osteoarthritis, left elbow	chronic	arthritis	any	25	120	0.07
+M19.231	Secondary osteoarthritis, right wrist	chronic	arthritis	any	25	120	0.066
+M19.239	Secondary osteoarthritis, unspecified wrist	chronic	arthritis	any	25	120	0.063
+M19.242	Secondary osteoarthritis, left hand	chronic	arthritis	any	25	120	0.06
+M19.271	Secondary osteoarthritis, right ankle and foot	chronic	arthritis	any	25	120	0.058
+M19.279	Secondary osteoarthritis, unspecified ankle and foot	chronic	arthritis	any	25	120	0.055
+E03.9	Hypothyroidism, unspecified	chronic	thyroid	any	20	120	84.0
+E06.3	Autoimmune thyroiditis	chronic	thyroid	any	20	120	8.0
+E03.0	Congenital hypothyroidism with diffuse goiter	chronic	thyroid	any	20	120	1.543
+E03.1	Congenital hypothyroidism without goiter	chronic	thyroid	any	20	120	0.771
+E03.2	Hypothyroidism due to medicaments and other exogenous substances	chronic	thyroid	any	20	120	0.514
+E03.3	Postinfectious hypothyroidism	chronic	thyroid	any	20	120	0.386
+E03.4	Atrophy of thyroid (acquired)	chronic	thyroid	any	20	120	0.309
+E03.5	Myxedema coma	chronic	thyroid	any	20	120	0.257
+E03.8	Other specified hypothyroidism	chronic	thyroid	any	20	120	0.22
+E05.00	Thyrotoxicosis with diffuse goiter without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	1.23
+E05.01	Thyrotoxicosis with diffuse goiter with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.615
+E05.10	Thyrotoxicosis with toxic single thyroid nodule without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.41
+E05.11	Thyrotoxicosis with toxic single thyroid nodule with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.308
+E05.20	Thyrotoxicosis with toxic multinodular goiter without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.246
+E05.21	Thyrotoxicosis with toxic multinodular goiter with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.205
+E05.30	Thyrotoxicosis from ectopic thyroid tissue without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.176
+E05.31	Thyrotoxicosis from ectopic thyroid tissue with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.154
+E05.40	Thyrotoxicosis factitia without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.137
+E05.41	Thyrotoxicosis factitia with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.123
+E05.80	Other thyrotoxicosis without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.112
+E05.81	Other thyrotoxicosis with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.103
+E05.90	Thyrotoxicosis, unspecified without thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.095
+E05.91	Thyrotoxicosis, unspecified with thyrotoxic crisis or storm	chronic	thyroid	any	20	120	0.088
+E78.5	Hyperlipidemia, unspecified	chronic	cholesterol	any	25	120	62.0
+E78.00	Pure hypercholesterolemia, unspecified	chronic	cholesterol	any	25	120	12.0
+E78.2	Mixed hyperlipidemia	chronic	cholesterol	any	25	120	20.0
+E78.010	Homozygous familial hypercholesterolemia [HoFH]	chronic	cholesterol	any	25	120	1.808
+E78.011	Heterozygous familial hypercholesterolemia [HeFH]	chronic	cholesterol	any	25	120	0.904
+E78.019	Familial hypercholesterolemia, unspecified	chronic	cholesterol	any	25	120	0.603
+E78.1	Pure hyperglyceridemia	chronic	cholesterol	any	25	120	0.452
+E78.3	Hyperchylomicronemia	chronic	cholesterol	any	25	120	0.362
+E78.41	Elevated Lipoprotein(a)	chronic	cholesterol	any	25	120	0.301
+E78.49	Other hyperlipidemia	chronic	cholesterol	any	25	120	0.258
+E78.6	Lipoprotein deficiency	chronic	cholesterol	any	25	120	0.226
+E78.70	Disorder of bile acid and cholesterol metabolism, unspecified	chronic	cholesterol	any	25	120	0.201
+E78.71	Barth syndrome	chronic	cholesterol	any	25	120	0.181
+E78.72	Smith-Lemli-Opitz syndrome	chronic	cholesterol	any	25	120	0.164
+E78.79	Other disorders of bile acid and cholesterol metabolism	chronic	cholesterol	any	25	120	0.151
+E78.81	Lipoid dermatoarthritis	chronic	cholesterol	any	25	120	0.139
+E78.89	Other lipoprotein metabolism disorders	chronic	cholesterol	any	25	120	0.129
+E78.9	Disorder of lipoprotein metabolism, unspecified	chronic	cholesterol	any	25	120	0.121
+F32.A	Depression, unspecified	mental	depression	any	12	120	24.0
+F32.9	Major depressive disorder, single episode, unspecified	mental	depression	any	12	120	10.0
+F33.1	Major depressive disorder, recurrent, moderate	mental	depression	any	12	120	20.0
+F33.0	Major depressive disorder, recurrent, mild	mental	depression	any	12	120	12.0
+F33.2	Major depressive disorder, recurrent severe without psychotic features	mental	depression	any	12	120	7.0
+F32.1	Major depressive disorder, single episode, moderate	mental	depression	any	12	120	12.0
+F32.0	Major depressive disorder, single episode, mild	mental	depression	any	12	120	3.085
+F32.2	Major depressive disorder, single episode, severe without psychotic features	mental	depression	any	12	120	1.543
+F32.3	Major depressive disorder, single episode, severe with psychotic features	mental	depression	any	12	120	1.028
+F32.4	Major depressive disorder, single episode, in partial remission	mental	depression	any	12	120	0.771
+F32.5	Major depressive disorder, single episode, in full remission	mental	depression	any	12	120	0.617
+F32.81	Premenstrual dysphoric disorder	mental	depression	any	12	120	0.514
+F32.89	Other specified depressive episodes	mental	depression	any	12	120	0.441
+F33.3	Major depressive disorder, recurrent, severe with psychotic symptoms	mental	depression	any	12	120	2.857
+F33.40	Major depressive disorder, recurrent, in remission, unspecified	mental	depression	any	12	120	1.429
+F33.41	Major depressive disorder, recurrent, in partial remission	mental	depression	any	12	120	0.952
+F33.42	Major depressive disorder, recurrent, in full remission	mental	depression	any	12	120	0.714
+F33.8	Other recurrent depressive disorders	mental	depression	any	12	120	0.571
+F33.9	Major depressive disorder, recurrent, unspecified	mental	depression	any	12	120	0.476
+F41.1	Generalized anxiety disorder	mental		any	5	120	30.0
+F41.9	Anxiety disorder, unspecified	mental		any	5	120	20.0
+F43.10	Post-traumatic stress disorder, unspecified	mental		any	5	120	7.0
+F43.23	Adjustment disorder with mixed anxiety and depressed mood	mental		any	5	120	10.0
+F43.0	Acute stress reaction	mental		any	5	120	1.611
+F43.11	Post-traumatic stress disorder, acute	mental		any	5	120	0.806
+F43.12	Post-traumatic stress disorder, chronic	mental		any	5	120	0.537
+F43.20	Adjustment disorder, unspecified	mental		any	5	120	0.403
+F43.21	Adjustment disorder with depressed mood	mental		any	5	120	0.322
+F43.22	Adjustment disorder with anxiety	mental		any	5	120	0.269
+F43.24	Adjustment disorder with disturbance of conduct	mental		any	5	120	0.23
+F43.25	Adjustment disorder with mixed disturbance of emotions and conduct	mental		any	5	120	0.201
+F43.29	Adjustment disorder with other symptoms	mental		any	5	120	0.179
+F43.81	Prolonged grief disorder	mental		any	5	120	0.161
+F43.89	Other reactions to severe stress	mental		any	5	120	0.146
+F43.9	Reaction to severe stress, unspecified	mental		any	5	120	0.134
+F40.00	Agoraphobia, unspecified	mental		any	5	120	0.803
+F40.01	Agoraphobia with panic disorder	mental		any	5	120	0.402
+F40.02	Agoraphobia without panic disorder	mental		any	5	120	0.268
+F40.10	Social phobia, unspecified	mental		any	5	120	0.201
+F40.11	Social phobia, generalized	mental		any	5	120	0.161
+F40.210	Arachnophobia	mental		any	5	120	0.134
+F40.218	Other animal type phobia	mental		any	5	120	0.115
+F40.220	Fear of thunderstorms	mental		any	5	120	0.1
+F40.228	Other natural environment type phobia	mental		any	5	120	0.089
+F40.230	Fear of blood	mental		any	5	120	0.08
+F40.231	Fear of injections and transfusions	mental		any	5	120	0.073
+F40.232	Fear of other medical care	mental		any	5	120	0.067
+F40.233	Fear of injury	mental		any	5	120	0.062
+F40.240	Claustrophobia	mental		any	5	120	0.057
+F40.241	Acrophobia	mental		any	5	120	0.054
+F40.242	Fear of bridges	mental		any	5	120	0.05
+F40.243	Fear of flying	mental		any	5	120	0.047
+F40.248	Other situational type phobia	mental		any	5	120	0.045
+F40.290	Androphobia	mental		any	5	120	0.042
+F40.291	Gynephobia	mental		any	5	120	0.04
+F40.298	Other specified phobia	mental		any	5	120	0.038
+F40.8	Other phobic anxiety disorders	mental		any	5	120	0.037
+F40.9	Phobic anxiety disorder, unspecified	mental		any	5	120	0.035
+F42.2	Mixed obsessional thoughts and acts	mental		any	5	120	0.876
+F42.3	Hoarding disorder	mental		any	5	120	0.438
+F42.4	Excoriation (skin-picking) disorder	mental		any	5	120	0.292
+F42.8	Other obsessive-compulsive disorder	mental		any	5	120	0.219
+F42.9	Obsessive-compulsive disorder, unspecified	mental		any	5	120	0.175
+F90.0	Attention-deficit hyperactivity disorder, predominantly inattentive type	mental		any	5	40	10.0
+F90.2	Attention-deficit hyperactivity disorder, combined type	mental		any	5	40	14.0
+F90.9	Attention-deficit hyperactivity disorder, unspecified type	mental		any	5	40	4.0
+F84.0	Autistic disorder	mental		any	5	40	5.0
+F10.20	Alcohol dependence, uncomplicated	mental		any	18	90	5.0
+F11.20	Opioid dependence, uncomplicated	mental		any	18	90	4.0
+F31.9	Bipolar disorder, unspecified	mental		any	18	90	6.0
+F10.10	Alcohol abuse, uncomplicated	mental		any	18	90	0.53
+F10.120	Alcohol abuse with intoxication, uncomplicated	mental		any	18	90	0.265
+F10.129	Alcohol abuse with intoxication, unspecified	mental		any	18	90	0.177
+F10.131	Alcohol abuse with withdrawal delirium	mental		any	18	90	0.132
+F10.139	Alcohol abuse with withdrawal, unspecified	mental		any	18	90	0.106
+F10.150	Alcohol abuse with alcohol-induced psychotic disorder with delusions	mental		any	18	90	0.088
+F10.159	Alcohol abuse with alcohol-induced psychotic disorder, unspecified	mental		any	18	90	0.076
+F10.181	Alcohol abuse with alcohol-induced sexual dysfunction	mental		any	18	90	0.066
+F10.188	Alcohol abuse with other alcohol-induced disorder	mental		any	18	90	0.059
+F10.21	Alcohol dependence, in remission	mental		any	18	90	0.053
+F10.221	Alcohol dependence with intoxication delirium	mental		any	18	90	0.048
+F10.230	Alcohol dependence with withdrawal, uncomplicated	mental		any	18	90	0.044
+F10.232	Alcohol dependence with withdrawal with perceptual disturbance	mental		any	18	90	0.041
+F10.24	Alcohol dependence with alcohol-induced mood disorder	mental		any	18	90	0.038
+F10.251	Alcohol dependence with alcohol-induced psychotic disorder with hallucinations	mental		any	18	90	0.035
+F10.26	Alcohol dependence with alcohol-induced persisting amnestic disorder	mental		any	18	90	0.033
+F10.280	Alcohol dependence with alcohol-induced anxiety disorder	mental		any	18	90	0.031
+F10.282	Alcohol dependence with alcohol-induced sleep disorder	mental		any	18	90	0.029
+F10.29	Alcohol dependence with unspecified alcohol-induced disorder	mental		any	18	90	0.028
+F10.91	Alcohol use, unspecified, in remission	mental		any	18	90	0.026
+F10.921	Alcohol use, unspecified with intoxication delirium	mental		any	18	90	0.025
+F10.930	Alcohol use, unspecified with withdrawal, uncomplicated	mental		any	18	90	0.024
+F10.932	Alcohol use, unspecified with withdrawal with perceptual disturbance	mental		any	18	90	0.023
+F10.94	Alcohol use, unspecified with alcohol-induced mood disorder	mental		any	18	90	0.022
+F20.0	Paranoid schizophrenia	mental		any	18	90	0.736
+F20.1	Disorganized schizophrenia	mental		any	18	90	0.368
+F20.2	Catatonic schizophrenia	mental		any	18	90	0.245
+F20.3	Undifferentiated schizophrenia	mental		any	18	90	0.184
+F20.5	Residual schizophrenia	mental		any	18	90	0.147
+F20.81	Schizophreniform disorder	mental		any	18	90	0.123
+F20.89	Other schizophrenia	mental		any	18	90	0.105
+F20.9	Schizophrenia, unspecified	mental		any	18	90	0.092
+F25.0	Schizoaffective disorder, bipolar type	mental		any	18	90	0.48
+F25.1	Schizoaffective disorder, depressive type	mental		any	18	90	0.24
+F25.8	Other schizoaffective disorders	mental		any	18	90	0.16
+F25.9	Schizoaffective disorder, unspecified	mental		any	18	90	0.12
+Z00.00	Encounter for general adult medical examination without abnormal findings	preventive		any	18	120	80.0
+Z00.01	Encounter for general adult medical examination with abnormal findings	preventive		any	18	120	20.0
+Z01.419	Encounter for gynecological examination (general) (routine) without abnormal findings	preventive		female	18	70	26.0
+Z01.411	Encounter for gynecological examination (general) (routine) with abnormal findings	preventive		female	18	70	4.0
+Z00.129	Encounter for routine child health examination without abnormal findings	preventive		any	1	17	88.0
+Z00.121	Encounter for routine child health examination with abnormal findings	preventive		any	1	17	12.0
+Z00.129	Encounter for routine child health examination without abnormal findings	preventive		any	0	0	80.0
+Z00.121	Encounter for routine child health examination with abnormal findings	preventive		any	0	0	10.0
+Z00.111	Health examination for newborn 8 to 28 days old	preventive		any	0	0	6.0
+Z00.110	Health examination for newborn under 8 days old	preventive		any	0	0	4.0
+J10.1	Influenza due to other identified influenza virus with other respiratory manifestations	respiratory		any	0	120	22.0
+J11.1	Influenza due to unidentified influenza virus with other respiratory manifestations	respiratory		any	0	120	10.0
+J06.9	Acute upper respiratory infection, unspecified	respiratory		any	0	120	30.0
+J20.9	Acute bronchitis, unspecified	respiratory		any	0	120	12.0
+J18.9	Pneumonia, unspecified organism	respiratory		any	0	120	6.0
+U07.1	COVID-19	respiratory		any	0	120	9.0
+R05.9	Cough, unspecified	respiratory		any	0	120	5.0
+J01.90	Acute sinusitis, unspecified	respiratory		any	0	120	8.0
+J30.9	Allergic rhinitis, unspecified	respiratory		any	0	120	6.0
+J01.00	Acute maxillary sinusitis, unspecified	respiratory		any	0	120	1.572
+J01.01	Acute recurrent maxillary sinusitis	respiratory		any	0	120	0.786
+J01.10	Acute frontal sinusitis, unspecified	respiratory		any	0	120	0.524
+J01.11	Acute recurrent frontal sinusitis	respiratory		any	0	120	0.393
+J01.20	Acute ethmoidal sinusitis, unspecified	respiratory		any	0	120	0.314
+J01.21	Acute recurrent ethmoidal sinusitis	respiratory		any	0	120	0.262
+J01.30	Acute sphenoidal sinusitis, unspecified	respiratory		any	0	120	0.225
+J01.31	Acute recurrent sphenoidal sinusitis	respiratory		any	0	120	0.197
+J01.40	Acute pansinusitis, unspecified	respiratory		any	0	120	0.175
+J01.41	Acute recurrent pansinusitis	respiratory		any	0	120	0.157
+J01.80	Other acute sinusitis	respiratory		any	0	120	0.143
+J01.81	Other acute recurrent sinusitis	respiratory		any	0	120	0.131
+J01.91	Acute recurrent sinusitis, unspecified	respiratory		any	0	120	0.121
+J18.0	Bronchopneumonia, unspecified organism	respiratory		any	0	120	0.48
+J18.1	Lobar pneumonia, unspecified organism	respiratory		any	0	120	0.24
+J18.2	Hypostatic pneumonia, unspecified organism	respiratory		any	0	120	0.16
+J18.8	Other pneumonia, unspecified organism	respiratory		any	0	120	0.12
+J12.0	Adenoviral pneumonia	respiratory		any	0	120	0.368
+J12.1	Respiratory syncytial virus pneumonia	respiratory		any	0	120	0.184
+J12.2	Parainfluenza virus pneumonia	respiratory		any	0	120	0.123
+J12.3	Human metapneumovirus pneumonia	respiratory		any	0	120	0.092
+J12.81	Pneumonia due to SARS-associated coronavirus	respiratory		any	0	120	0.074
+J12.82	Pneumonia due to coronavirus disease 2019	respiratory		any	0	120	0.061
+J12.89	Other viral pneumonia	respiratory		any	0	120	0.053
+J12.9	Viral pneumonia, unspecified	respiratory		any	0	120	0.046
+J40	Bronchitis, not specified as acute or chronic	respiratory		any	0	120	3.0
+J02.9	Acute pharyngitis, unspecified	respiratory		any	3	60	12.0
+J02.0	Streptococcal pharyngitis	respiratory		any	3	60	8.0
+J03.90	Acute tonsillitis, unspecified	respiratory		any	3	60	3.0
+H66.90	Otitis media, unspecified, unspecified ear	respiratory		any	0	12	5.0
+H66.91	Otitis media, unspecified, right ear	respiratory		any	0	12	5.0
+H66.92	Otitis media, unspecified, left ear	respiratory		any	0	12	5.0
+H66.93	Otitis media, unspecified, bilateral	respiratory		any	0	12	6.0
+J21.9	Acute bronchiolitis, unspecified	respiratory		any	0	12	3.0
+J05.0	Acute obstructive laryngitis [croup]	respiratory		any	0	12	2.0
+H65.00	Acute serous otitis media, unspecified ear	respiratory		any	0	12	0.53
+H65.01	Acute serous otitis media, right ear	respiratory		any	0	12	0.265
+H65.02	Acute serous otitis media, left ear	respiratory		any	0	12	0.177
+H65.03	Acute serous otitis media, bilateral	respiratory		any	0	12	0.132
+H65.04	Acute serous otitis media, recurrent, right ear	respiratory		any	0	12	0.106
+H65.05	Acute serous otitis media, recurrent, left ear	respiratory		any	0	12	0.088
+H65.06	Acute serous otitis media, recurrent, bilateral	respiratory		any	0	12	0.076
+H65.07	Acute serous otitis media, recurrent, unspecified ear	respiratory		any	0	12	0.066
+H65.111	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), right ear	respiratory		any	0	12	0.059
+H65.112	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), left ear	respiratory		any	0	12	0.053
+H65.113	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), bilateral	respiratory		any	0	12	0.048
+H65.114	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), recurrent, right ear	respiratory		any	0	12	0.044
+H65.115	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), recurrent, left ear	respiratory		any	0	12	0.041
+H65.116	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), recurrent, bilateral	respiratory		any	0	12	0.038
+H65.117	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), recurrent, unspecified ear	respiratory		any	0	12	0.035
+H65.119	Acute and subacute allergic otitis media (mucoid) (sanguinous) (serous), unspecified ear	respiratory		any	0	12	0.033
+H65.191	Other acute nonsuppurative otitis media, right ear	respiratory		any	0	12	0.031
+H65.192	Other acute nonsuppurative otitis media, left ear	respiratory		any	0	12	0.029
+H65.193	Other acute nonsuppurative otitis media, bilateral	respiratory		any	0	12	0.028
+H65.194	Other acute nonsuppurative otitis media, recurrent, right ear	respiratory		any	0	12	0.026
+H65.195	Other acute nonsuppurative otitis media, recurrent, left ear	respiratory		any	0	12	0.025
+H65.196	Other acute nonsuppurative otitis media, recurrent, bilateral	respiratory		any	0	12	0.024
+H65.197	Other acute nonsuppurative otitis media recurrent, unspecified ear	respiratory		any	0	12	0.023
+H65.199	Other acute nonsuppurative otitis media, unspecified ear	respiratory		any	0	12	0.022
+S93.401A	Sprain of unspecified ligament of right ankle, initial encounter	injury		any	1	120	9.0
+S93.402A	Sprain of unspecified ligament of left ankle, initial encounter	injury		any	1	120	9.0
+S61.219A	Laceration without foreign body of unspecified finger without damage to nail, initial encounter	injury		any	1	120	5.0
+S01.81XA	Laceration without foreign body of other part of head, initial encounter	injury		any	1	120	4.0
+S06.0X0A	Concussion without loss of consciousness, initial encounter	injury		any	1	120	4.0
+S80.01XA	Contusion of right knee, initial encounter	injury		any	1	120	3.0
+S80.02XA	Contusion of left knee, initial encounter	injury		any	1	120	3.0
+S43.401A	Unspecified sprain of right shoulder joint, initial encounter	injury		any	1	120	3.0
+S60.00XA	Contusion of unspecified finger without damage to nail, initial encounter	injury		any	1	120	2.119
+S60.031A	Contusion of right middle finger without damage to nail, initial encounter	injury		any	1	120	1.059
+S60.052A	Contusion of left little finger without damage to nail, initial encounter	injury		any	1	120	0.706
+S60.122A	Contusion of left index finger with damage to nail, initial encounter	injury		any	1	120	0.53
+S60.149A	Contusion of unspecified ring finger with damage to nail, initial encounter	injury		any	1	120	0.424
+S60.221A	Contusion of right hand, initial encounter	injury		any	1	120	0.353
+S60.322A	Blister (nonthermal) of left thumb, initial encounter	injury		any	1	120	0.303
+S60.359A	Superficial foreign body of unspecified thumb, initial encounter	injury		any	1	120	0.265
+S60.391A	Other superficial injuries of right thumb, initial encounter	injury		any	1	120	0.235
+S60.414A	Abrasion of right ring finger, initial encounter	injury		any	1	120	0.212
+S60.421A	Blister (nonthermal) of left index finger, initial encounter	injury		any	1	120	0.193
+S60.428A	Blister (nonthermal) of other finger, initial encounter	injury		any	1	120	0.177
+S60.445A	External constriction of left ring finger, initial encounter	injury		any	1	120	0.163
+S60.452A	Superficial foreign body of right middle finger, initial encounter	injury		any	1	120	0.151
+S60.459A	Superficial foreign body of unspecified finger, initial encounter	injury		any	1	120	0.141
+S60.466A	Insect bite (nonvenomous) of right little finger, initial encounter	injury		any	1	120	0.132
+S60.473A	Other superficial bite of left middle finger, initial encounter	injury		any	1	120	0.125
+S60.511A	Abrasion of right hand, initial encounter	injury		any	1	120	0.118
+S60.542A	External constriction of left hand, initial encounter	injury		any	1	120	0.112
+S60.569A	Insect bite (nonvenomous) of unspecified hand, initial encounter	injury		any	1	120	0.106
+S60.821A	Blister (nonthermal) of right wrist, initial encounter	injury		any	1	120	0.101
+S60.852A	Superficial foreign body of left wrist, initial encounter	injury		any	1	120	0.096
+S60.879A	Other superficial bite of unspecified wrist, initial encounter	injury		any	1	120	0.092
+S60.931A	Unspecified superficial injury of right thumb, initial encounter	injury		any	1	120	0.088
+S90.00XA	Contusion of unspecified ankle, initial encounter	injury		any	1	120	1.589
+S90.112A	Contusion of left great toe without damage to nail, initial encounter	injury		any	1	120	0.795
+S90.129A	Contusion of unspecified lesser toe(s) without damage to nail, initial encounter	injury		any	1	120	0.53
+S90.221A	Contusion of right lesser toe(s) with damage to nail, initial encounter	injury		any	1	120	0.397
+S90.31XA	Contusion of right foot, initial encounter	injury		any	1	120	0.318
+S90.413A	Abrasion, unspecified great toe, initial encounter	injury		any	1	120	0.265
+S90.421A	Blister (nonthermal), right great toe, initial encounter	injury		any	1	120	0.227
+S90.425A	Blister (nonthermal), left lesser toe(s), initial encounter	injury		any	1	120	0.199
+S90.443A	External constriction, unspecified great toe, initial encounter	injury		any	1	120	0.177
+S90.451A	Superficial foreign body, right great toe, initial encounter	injury		any	1	120	0.159
+S90.455A	Superficial foreign body, left lesser toe(s), initial encounter	injury		any	1	120	0.144
+S90.463A	Insect bite (nonvenomous), unspecified great toe, initial encounter	injury		any	1	120	0.132
+S90.471A	Other superficial bite of right great toe, initial encounter	injury		any	1	120	0.122
+S90.475A	Other superficial bite of left lesser toe(s), initial encounter	injury		any	1	120	0.114
+S90.519A	Abrasion, unspecified ankle, initial encounter	injury		any	1	120	0.106
+S90.541A	External constriction, right ankle, initial encounter	injury		any	1	120	0.099
+S90.552A	Superficial foreign body, left ankle, initial encounter	injury		any	1	120	0.093
+S90.569A	Insect bite (nonvenomous), unspecified ankle, initial encounter	injury		any	1	120	0.088
+S90.811A	Abrasion, right foot, initial encounter	injury		any	1	120	0.084
+S90.822A	Blister (nonthermal), left foot, initial encounter	injury		any	1	120	0.079
+S90.849A	External constriction, unspecified foot, initial encounter	injury		any	1	120	0.076
+S90.861A	Insect bite (nonvenomous), right foot, initial encounter	injury		any	1	120	0.072
+S90.872A	Other superficial bite of left foot, initial encounter	injury		any	1	120	0.069
+S90.919A	Unspecified superficial injury of unspecified ankle, initial encounter	injury		any	1	120	0.066
+S50.00XA	Contusion of unspecified elbow, initial encounter	injury		any	1	120	1.324
+S50.02XA	Contusion of left elbow, initial encounter	injury		any	1	120	0.662
+S50.11XA	Contusion of right forearm, initial encounter	injury		any	1	120	0.441
+S50.311A	Abrasion of right elbow, initial encounter	injury		any	1	120	0.331
+S50.319A	Abrasion of unspecified elbow, initial encounter	injury		any	1	120	0.265
+S50.322A	Blister (nonthermal) of left elbow, initial encounter	injury		any	1	120	0.221
+S50.341A	External constriction of right elbow, initial encounter	injury		any	1	120	0.189
+S50.349A	External constriction of unspecified elbow, initial encounter	injury		any	1	120	0.166
+S50.352A	Superficial foreign body of left elbow, initial encounter	injury		any	1	120	0.147
+S50.361A	Insect bite (nonvenomous) of right elbow, initial encounter	injury		any	1	120	0.132
+S50.369A	Insect bite (nonvenomous) of unspecified elbow, initial encounter	injury		any	1	120	0.12
+S50.372A	Other superficial bite of left elbow, initial encounter	injury		any	1	120	0.11
+S50.811A	Abrasion of right forearm, initial encounter	injury		any	1	120	0.102
+S50.819A	Abrasion of unspecified forearm, initial encounter	injury		any	1	120	0.095
+S50.822A	Blister (nonthermal) of left forearm, initial encounter	injury		any	1	120	0.088
+S50.841A	External constriction of right forearm, initial encounter	injury		any	1	120	0.083
+S50.849A	External constriction of unspecified forearm, initial encounter	injury		any	1	120	0.078
+S50.852A	Superficial foreign body of left forearm, initial encounter	injury		any	1	120	0.074
+S50.861A	Insect bite (nonvenomous) of right forearm, initial encounter	injury		any	1	120	0.07
+S50.869A	Insect bite (nonvenomous) of unspecified forearm, initial encounter	injury		any	1	120	0.066
+S50.872A	Other superficial bite of left forearm, initial encounter	injury		any	1	120	0.063
+S50.901A	Unspecified superficial injury of right elbow, initial encounter	injury		any	1	120	0.06
+S50.909A	Unspecified superficial injury of unspecified elbow, initial encounter	injury		any	1	120	0.058
+S50.912A	Unspecified superficial injury of left forearm, initial encounter	injury		any	1	120	0.055
+S20.00XA	Contusion of breast, unspecified breast, initial encounter	injury		any	1	120	1.059
+S20.102A	Unspecified superficial injuries of breast, left breast, initial encounter	injury		any	1	120	0.53
+S20.119A	Abrasion of breast, unspecified breast, initial encounter	injury		any	1	120	0.353
+S20.141A	External constriction of part of breast, right breast, initial encounter	injury		any	1	120	0.265
+S20.152A	Superficial foreign body of breast, left breast, initial encounter	injury		any	1	120	0.212
+S20.169A	Insect bite (nonvenomous) of breast, unspecified breast, initial encounter	injury		any	1	120	0.177
+S20.20XA	Contusion of thorax, unspecified, initial encounter	injury		any	1	120	0.151
+S20.214A	Contusion of middle front wall of thorax, initial encounter	injury		any	1	120	0.132
+S20.223A	Contusion of bilateral back wall of thorax, initial encounter	injury		any	1	120	0.118
+S20.302A	Unspecified superficial injuries of left front wall of thorax, initial encounter	injury		any	1	120	0.106
+S20.311A	Abrasion of right front wall of thorax, initial encounter	injury		any	1	120	0.096
+S20.319A	Abrasion of unspecified front wall of thorax, initial encounter	injury		any	1	120	0.088
+S20.324A	Blister (nonthermal) of middle front wall of thorax, initial encounter	injury		any	1	120	0.081
+S20.343A	External constriction of bilateral front wall of thorax, initial encounter	injury		any	1	120	0.076
+S20.352A	Superficial foreign body of left front wall of thorax, initial encounter	injury		any	1	120	0.071
+S20.361A	Insect bite (nonvenomous) of right front wall of thorax, initial encounter	injury		any	1	120	0.066
+S20.369A	Insect bite (nonvenomous) of unspecified front wall of thorax, initial encounter	injury		any	1	120	0.062
+S20.374A	Other superficial bite of middle front wall of thorax, initial encounter	injury		any	1	120	0.059
+S20.409A	Unspecified superficial injuries of unspecified back wall of thorax, initial encounter	injury		any	1	120	0.056
+S20.421A	Blister (nonthermal) of right back wall of thorax, initial encounter	injury		any	1	120	0.053
+S20.442A	External constriction of left back wall of thorax, initial encounter	injury		any	1	120	0.05
+S20.459A	Superficial foreign body of unspecified back wall of thorax, initial encounter	injury		any	1	120	0.048
+S20.471A	Other superficial bite of right back wall of thorax, initial encounter	injury		any	1	120	0.046
+S20.91XA	Abrasion of unspecified parts of thorax, initial encounter	injury		any	1	120	0.044
+T14.90XA	Injury, unspecified, initial encounter	injury		any	1	120	3.0
+S09.90XA	Unspecified injury of head, initial encounter	injury		any	1	120	5.0
+S63.001A	Unspecified subluxation of right wrist and hand, initial encounter	injury		any	1	120	1.324
+S63.021A	Subluxation of radiocarpal joint of right wrist, initial encounter	injury		any	1	120	0.662
+S63.041A	Subluxation of carpometacarpal joint of right thumb, initial encounter	injury		any	1	120	0.441
+S63.061A	Subluxation of metacarpal (bone), proximal end of right hand, initial encounter	injury		any	1	120	0.331
+S63.091A	Other subluxation of right wrist and hand, initial encounter	injury		any	1	120	0.265
+S63.111A	Subluxation of metacarpophalangeal joint of right thumb, initial encounter	injury		any	1	120	0.221
+S63.200A	Unspecified subluxation of right index finger, initial encounter	injury		any	1	120	0.189
+S63.212A	Subluxation of metacarpophalangeal joint of right middle finger, initial encounter	injury		any	1	120	0.166
+S63.224A	Subluxation of unspecified interphalangeal joint of right ring finger, initial encounter	injury		any	1	120	0.147
+S63.236A	Subluxation of proximal interphalangeal joint of right little finger, initial encounter	injury		any	1	120	0.132
+S63.248A	Subluxation of distal interphalangeal joint of other finger, initial encounter	injury		any	1	120	0.12
+S63.260A	Dislocation of metacarpophalangeal joint of right index finger, initial encounter	injury		any	1	120	0.11
+S63.272A	Dislocation of unspecified interphalangeal joint of right middle finger, initial encounter	injury		any	1	120	0.102
+S63.284A	Dislocation of proximal interphalangeal joint of right ring finger, initial encounter	injury		any	1	120	0.095
+S63.296A	Dislocation of distal interphalangeal joint of right little finger, initial encounter	injury		any	1	120	0.088
+S63.329A	Traumatic rupture of unspecified radiocarpal ligament, initial encounter	injury		any	1	120	0.083
+S63.405A	Traumatic rupture of unspecified ligament of left ring finger at metacarpophalangeal and interphalangeal joint, initial encounter	injury		any	1	120	0.078
+S63.417A	Traumatic rupture of collateral ligament of left little finger at metacarpophalangeal and interphalangeal joint, initial encounter	injury		any	1	120	0.074
+S63.429A	Traumatic rupture of palmar ligament of unspecified finger at metacarpophalangeal and interphalangeal joint, initial encounter	injury		any	1	120	0.07
+S63.491A	Traumatic rupture of other ligament of left index finger at metacarpophalangeal and interphalangeal joint, initial encounter	injury		any	1	120	0.066
+S63.511A	Sprain of carpal joint of right wrist, initial encounter	injury		any	1	120	0.063
+S63.610A	Unspecified sprain of right index finger, initial encounter	injury		any	1	120	0.06
+S63.629A	Sprain of interphalangeal joint of unspecified thumb, initial encounter	injury		any	1	120	0.058
+S63.642A	Sprain of metacarpophalangeal joint of left thumb, initial encounter	injury		any	1	120	0.055
+S52.501A	Unspecified fracture of the lower end of right radius, initial encounter for closed fracture	injury		any	3	120	5.0
+S52.502A	Unspecified fracture of the lower end of left radius, initial encounter for closed fracture	injury		any	3	120	5.0
+S42.001A	Fracture of unspecified part of right clavicle, initial encounter for closed fracture	injury		any	3	120	1.324
+S42.016A	Posterior displaced fracture of sternal end of unspecified clavicle, initial encounter for closed fracture	injury		any	3	120	0.662
+S42.025A	Nondisplaced fracture of shaft of left clavicle, initial encounter for closed fracture	injury		any	3	120	0.441
+S42.101A	Fracture of unspecified part of scapula, right shoulder, initial encounter for closed fracture	injury		any	3	120	0.331
+S42.116A	Nondisplaced fracture of body of scapula, unspecified shoulder, initial encounter for closed fracture	injury		any	3	120	0.265
+S42.132A	Displaced fracture of coracoid process, left shoulder, initial encounter for closed fracture	injury		any	3	120	0.221
+S42.144A	Nondisplaced fracture of glenoid cavity of scapula, right shoulder, initial encounter for closed fracture	injury		any	3	120	0.189
+S42.156A	Nondisplaced fracture of neck of scapula, unspecified shoulder, initial encounter for closed fracture	injury		any	3	120	0.166
+S42.212A	Unspecified displaced fracture of surgical neck of left humerus, initial encounter for closed fracture	injury		any	3	120	0.147
+S42.224A	2-part nondisplaced fracture of surgical neck of right humerus, initial encounter for closed fracture	injury		any	3	120	0.132
+S42.249A	4-part fracture of surgical neck of unspecified humerus, initial encounter for closed fracture	injury		any	3	120	0.12
+S42.262A	Displaced fracture of lesser tuberosity of left humerus, initial encounter for closed fracture	injury		any	3	120	0.11
+S42.291A	Other displaced fracture of upper end of right humerus, initial encounter for closed fracture	injury		any	3	120	0.102
+S42.309A	Unspecified fracture of shaft of humerus, unspecified arm, initial encounter for closed fracture	injury		any	3	120	0.095
+S42.325A	Nondisplaced transverse fracture of shaft of humerus, left arm, initial encounter for closed fracture	injury		any	3	120	0.088
+S42.341A	Displaced spiral fracture of shaft of humerus, right arm, initial encounter for closed fracture	injury		any	3	120	0.083
+S42.353A	Displaced comminuted fracture of shaft of humerus, unspecified arm, initial encounter for closed fracture	injury		any	3	120	0.078
+S42.365A	Nondisplaced segmental fracture of shaft of humerus, left arm, initial encounter for closed fracture	injury		any	3	120	0.074
+S42.411A	Displaced simple supracondylar fracture without intercondylar fracture of right humerus, initial encounter for closed fracture	injury		any	3	120	0.07
+S42.423A	Displaced comminuted supracondylar fracture without intercondylar fracture of unspecified humerus, initial encounter for closed fracture	injury		any	3	120	0.066
+S42.435A	Nondisplaced fracture (avulsion) of lateral epicondyle of left humerus, initial encounter for closed fracture	injury		any	3	120	0.063
+S42.447A	Incarcerated fracture (avulsion) of medial epicondyle of right humerus, initial encounter for closed fracture	injury		any	3	120	0.06
+S42.456A	Nondisplaced fracture of lateral condyle of unspecified humerus, initial encounter for closed fracture	injury		any	3	120	0.058
+S42.472A	Displaced transcondylar fracture of left humerus, initial encounter for closed fracture	injury		any	3	120	0.055
+S62.001A	Unspecified fracture of navicular [scaphoid] bone of right wrist, initial encounter for closed fracture	injury		any	3	120	1.324
+S62.023A	Displaced fracture of middle third of navicular [scaphoid] bone of unspecified wrist, initial encounter for closed fracture	injury		any	3	120	0.662
+S62.102A	Fracture of unspecified carpal bone, left wrist, initial encounter for closed fracture	injury		any	3	120	0.441
+S62.124A	Nondisplaced fracture of lunate [semilunar], right wrist, initial encounter for closed fracture	injury		any	3	120	0.331
+S62.143A	Displaced fracture of body of hamate [unciform] bone, unspecified wrist, initial encounter for closed fracture	injury		any	3	120	0.265
+S62.162A	Displaced fracture of pisiform, left wrist, initial encounter for closed fracture	injury		any	3	120	0.221
+S62.181A	Displaced fracture of trapezoid [smaller multangular], right wrist, initial encounter for closed fracture	injury		any	3	120	0.189
+S62.213A	Bennett's fracture, unspecified hand, initial encounter for closed fracture	injury		any	3	120	0.166
+S62.235A	Other nondisplaced fracture of base of first metacarpal bone, left hand, initial encounter for closed fracture	injury		any	3	120	0.147
+S62.254A	Nondisplaced fracture of neck of first metacarpal bone, right hand, initial encounter for closed fracture	injury		any	3	120	0.132
+S62.305A	Unspecified fracture of fourth metacarpal bone, left hand, initial encounter for closed fracture	injury		any	3	120	0.12
+S62.316A	Displaced fracture of base of fifth metacarpal bone, right hand, initial encounter for closed fracture	injury		any	3	120	0.11
+S62.327A	Displaced fracture of shaft of fifth metacarpal bone, left hand, initial encounter for closed fracture	injury		any	3	120	0.102
+S62.338A	Displaced fracture of neck of other metacarpal bone, initial encounter for closed fracture	injury		any	3	120	0.095
+S62.349A	Nondisplaced fracture of base of unspecified metacarpal bone, initial encounter for closed fracture	injury		any	3	120	0.088
+S62.360A	Nondisplaced fracture of neck of second metacarpal bone, right hand, initial encounter for closed fracture	injury		any	3	120	0.083
+S62.391A	Other fracture of second metacarpal bone, left hand, initial encounter for closed fracture	injury		any	3	120	0.078
+S62.509A	Fracture of unspecified phalanx of unspecified thumb, initial encounter for closed fracture	injury		any	3	120	0.074
+S62.525A	Nondisplaced fracture of distal phalanx of left thumb, initial encounter for closed fracture	injury		any	3	120	0.07
+S62.609A	Fracture of unspecified phalanx of unspecified finger, initial encounter for closed fracture	injury		any	3	120	0.066
+S62.620A	Displaced fracture of middle phalanx of right index finger, initial encounter for closed fracture	injury		any	3	120	0.063
+S62.631A	Displaced fracture of distal phalanx of left index finger, initial encounter for closed fracture	injury		any	3	120	0.06
+S62.642A	Nondisplaced fracture of proximal phalanx of right middle finger, initial encounter for closed fracture	injury		any	3	120	0.058
+S62.653A	Nondisplaced fracture of middle phalanx of left middle finger, initial encounter for closed fracture	injury		any	3	120	0.055
+S82.001A	Unspecified fracture of right patella, initial encounter for closed fracture	injury		any	3	120	1.324
+S82.016A	Nondisplaced osteochondral fracture of unspecified patella, initial encounter for closed fracture	injury		any	3	120	0.662
+S82.032A	Displaced transverse fracture of left patella, initial encounter for closed fracture	injury		any	3	120	0.441
+S82.044A	Nondisplaced comminuted fracture of right patella, initial encounter for closed fracture	injury		any	3	120	0.331
+S82.109A	Unspecified fracture of upper end of unspecified tibia, initial encounter for closed fracture	injury		any	3	120	0.265
+S82.122A	Displaced fracture of lateral condyle of left tibia, initial encounter for closed fracture	injury		any	3	120	0.221
+S82.134A	Nondisplaced fracture of medial condyle of right tibia, initial encounter for closed fracture	injury		any	3	120	0.189
+S82.146A	Nondisplaced bicondylar fracture of unspecified tibia, initial encounter for closed fracture	injury		any	3	120	0.166
+S82.162A	Torus fracture of upper end of left tibia, initial encounter for closed fracture	injury		any	3	120	0.147
+S82.221A	Displaced transverse fracture of shaft of right tibia, initial encounter for closed fracture	injury		any	3	120	0.132
+S82.233A	Displaced oblique fracture of shaft of unspecified tibia, initial encounter for closed fracture	injury		any	3	120	0.12
+S82.245A	Nondisplaced spiral fracture of shaft of left tibia, initial encounter for closed fracture	injury		any	3	120	0.11
+S82.261A	Displaced segmental fracture of shaft of right tibia, initial encounter for closed fracture	injury		any	3	120	0.102
+S82.299A	Other fracture of shaft of unspecified tibia, initial encounter for closed fracture	injury		any	3	120	0.095
+S82.392A	Other fracture of lower end of left tibia, initial encounter for closed fracture	injury		any	3	120	0.088
+S82.424A	Nondisplaced transverse fracture of shaft of right fibula, initial encounter for closed fracture	injury		any	3	120	0.083
+S82.436A	Nondisplaced oblique fracture of shaft of unspecified fibula, initial encounter for closed fracture	injury		any	3	120	0.078
+S82.452A	Displaced comminuted fracture of shaft of left fibula, initial encounter for closed fracture	injury		any	3	120	0.074
+S82.464A	Nondisplaced segmental fracture of shaft of right fibula, initial encounter for closed fracture	injury		any	3	120	0.07
+S82.53XA	Displaced fracture of medial malleolus of unspecified tibia, initial encounter for closed fracture	injury		any	3	120	0.066
+S82.65XA	Nondisplaced fracture of lateral malleolus of left fibula, initial encounter for closed fracture	injury		any	3	120	0.063
+S82.831A	Other fracture of upper and lower end of right fibula, initial encounter for closed fracture	injury		any	3	120	0.06
+S82.846A	Nondisplaced bimalleolar fracture of unspecified lower leg, initial encounter for closed fracture	injury		any	3	120	0.058
+S82.862A	Displaced Maisonneuve's fracture of left leg, initial encounter for closed fracture	injury		any	3	120	0.055
+S92.001A	Unspecified fracture of right calcaneus, initial encounter for closed fracture	injury		any	3	120	1.059
+S92.016A	Nondisplaced fracture of body of unspecified calcaneus, initial encounter for closed fracture	injury		any	3	120	0.53
+S92.032A	Displaced avulsion fracture of tuberosity of left calcaneus, initial encounter for closed fracture	injury		any	3	120	0.353
+S92.044A	Nondisplaced other fracture of tuberosity of right calcaneus, initial encounter for closed fracture	injury		any	3	120	0.265
+S92.056A	Nondisplaced other extraarticular fracture of unspecified calcaneus, initial encounter for closed fracture	injury		any	3	120	0.212
+S92.102A	Unspecified fracture of left talus, initial encounter for closed fracture	injury		any	3	120	0.177
+S92.121A	Displaced fracture of body of right talus, initial encounter for closed fracture	injury		any	3	120	0.151
+S92.133A	Displaced fracture of posterior process of unspecified talus, initial encounter for closed fracture	injury		any	3	120	0.132
+S92.145A	Nondisplaced dome fracture of left talus, initial encounter for closed fracture	injury		any	3	120	0.118
+S92.191A	Other fracture of right talus, initial encounter for closed fracture	injury		any	3	120	0.106
+S92.213A	Displaced fracture of cuboid bone of unspecified foot, initial encounter for closed fracture	injury		any	3	120	0.096
+S92.225A	Nondisplaced fracture of lateral cuneiform of left foot, initial encounter for closed fracture	injury		any	3	120	0.088
+S92.241A	Displaced fracture of medial cuneiform of right foot, initial encounter for closed fracture	injury		any	3	120	0.081
+S92.253A	Displaced fracture of navicular [scaphoid] of unspecified foot, initial encounter for closed fracture	injury		any	3	120	0.076
+S92.312A	Displaced fracture of first metatarsal bone, left foot, initial encounter for closed fracture	injury		any	3	120	0.071
+S92.324A	Nondisplaced fracture of second metatarsal bone, right foot, initial encounter for closed fracture	injury		any	3	120	0.066
+S92.336A	Nondisplaced fracture of third metatarsal bone, unspecified foot, initial encounter for closed fracture	injury		any	3	120	0.062
+S92.352A	Displaced fracture of fifth metatarsal bone, left foot, initial encounter for closed fracture	injury		any	3	120	0.059
+S92.404A	Nondisplaced unspecified fracture of right great toe, initial encounter for closed fracture	injury		any	3	120	0.056
+S92.416A	Nondisplaced fracture of proximal phalanx of unspecified great toe, initial encounter for closed fracture	injury		any	3	120	0.053
+S92.492A	Other fracture of left great toe, initial encounter for closed fracture	injury		any	3	120	0.05
+S92.511A	Displaced fracture of proximal phalanx of right lesser toe(s), initial encounter for closed fracture	injury		any	3	120	0.048
+S92.523A	Displaced fracture of middle phalanx of unspecified lesser toe(s), initial encounter for closed fracture	injury		any	3	120	0.046
+S92.535A	Nondisplaced fracture of distal phalanx of left lesser toe(s), initial encounter for closed fracture	injury		any	3	120	0.044
+S72.001A	Fracture of unspecified part of neck of right femur, initial encounter for closed fracture	injury		any	65	120	6.0
+S72.002A	Fracture of unspecified part of neck of left femur, initial encounter for closed fracture	injury		any	65	120	6.0
+S72.141A	Displaced intertrochanteric fracture of right femur, initial encounter for closed fracture	injury		any	65	120	3.0
+S72.142A	Displaced intertrochanteric fracture of left femur, initial encounter for closed fracture	injury		any	65	120	3.0
+S32.000A	Wedge compression fracture of unspecified lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.795
+S32.010A	Wedge compression fracture of first lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.397
+S32.020A	Wedge compression fracture of second lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.265
+S32.030A	Wedge compression fracture of third lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.199
+S32.040A	Wedge compression fracture of fourth lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.159
+S32.050A	Wedge compression fracture of fifth lumbar vertebra, initial encounter for closed fracture	injury		any	65	120	0.132
+S32.10XA	Unspecified fracture of sacrum, initial encounter for closed fracture	injury		any	65	120	0.114
+S32.120A	Nondisplaced Zone II fracture of sacrum, initial encounter for closed fracture	injury		any	65	120	0.099
+S32.131A	Minimally displaced Zone III fracture of sacrum, initial encounter for closed fracture	injury		any	65	120	0.088
+S32.16XA	Type 3 fracture of sacrum, initial encounter for closed fracture	injury		any	65	120	0.079
+S32.302A	Unspecified fracture of left ilium, initial encounter for closed fracture	injury		any	65	120	0.072
+S32.314A	Nondisplaced avulsion fracture of right ilium, initial encounter for closed fracture	injury		any	65	120	0.066
+S32.399A	Other fracture of unspecified ilium, initial encounter for closed fracture	injury		any	65	120	0.061
+S32.412A	Displaced fracture of anterior wall of left acetabulum, initial encounter for closed fracture	injury		any	65	120	0.057
+S32.421A	Displaced fracture of posterior wall of right acetabulum, initial encounter for closed fracture	injury		any	65	120	0.053
+S32.426A	Nondisplaced fracture of posterior wall of unspecified acetabulum, initial encounter for closed fracture	injury		any	65	120	0.05
+S32.435A	Nondisplaced fracture of anterior column [iliopubic] of left acetabulum, initial encounter for closed fracture	injury		any	65	120	0.047
+S32.444A	Nondisplaced fracture of posterior column [ilioischial] of right acetabulum, initial encounter for closed fracture	injury		any	65	120	0.044
+S32.453A	Displaced transverse fracture of unspecified acetabulum, initial encounter for closed fracture	injury		any	65	120	0.042
+S32.462A	Displaced associated transverse-posterior fracture of left acetabulum, initial encounter for closed fracture	injury		any	65	120	0.04
+S32.471A	Displaced fracture of medial wall of right acetabulum, initial encounter for closed fracture	injury		any	65	120	0.038
+S32.476A	Nondisplaced fracture of medial wall of unspecified acetabulum, initial encounter for closed fracture	injury		any	65	120	0.036
+S32.485A	Nondisplaced dome fracture of left acetabulum, initial encounter for closed fracture	injury		any	65	120	0.035
+S32.501A	Unspecified fracture of right pubis, initial encounter for closed fracture	injury		any	65	120	0.033
+Z34.81	Encounter for supervision of other normal pregnancy, first trimester	maternity		female	16	46	14.0
+Z34.82	Encounter for supervision of other normal pregnancy, second trimester	maternity		female	16	46	14.0
+Z34.83	Encounter for supervision of other normal pregnancy, third trimester	maternity		female	16	46	16.0
+Z34.01	Encounter for supervision of normal first pregnancy, first trimester	maternity		female	16	46	8.0
+Z34.02	Encounter for supervision of normal first pregnancy, second trimester	maternity		female	16	46	8.0
+Z34.03	Encounter for supervision of normal first pregnancy, third trimester	maternity		female	16	46	9.0
+O80	Encounter for full-term uncomplicated delivery	maternity		female	16	46	9.0
+O99.213	Obesity complicating pregnancy, third trimester	maternity		female	16	46	2.0
+O24.410	Gestational diabetes mellitus in pregnancy, diet controlled	maternity		female	16	46	3.0
+O24.419	Gestational diabetes mellitus in pregnancy, unspecified control	maternity		female	16	46	3.0
+O13.3	Gestational [pregnancy-induced] hypertension without significant proteinuria, third trimester	maternity		female	16	46	3.0
+O26.00	Excessive weight gain in pregnancy, unspecified trimester	maternity		female	16	46	1.059
+O26.03	Excessive weight gain in pregnancy, third trimester	maternity		female	16	46	0.53
+O26.12	Low weight gain in pregnancy, second trimester	maternity		female	16	46	0.353
+O26.21	Pregnancy care for patient with recurrent pregnancy loss, first trimester	maternity		female	16	46	0.265
+O26.30	Retained intrauterine contraceptive device in pregnancy, unspecified trimester	maternity		female	16	46	0.212
+O26.33	Retained intrauterine contraceptive device in pregnancy, third trimester	maternity		female	16	46	0.177
+O26.42	Herpes gestationis, second trimester	maternity		female	16	46	0.151
+O26.51	Maternal hypotension syndrome, first trimester	maternity		female	16	46	0.132
+O26.611	Liver and biliary tract disorders in pregnancy, first trimester	maternity		female	16	46	0.118
+O26.619	Liver and biliary tract disorders in pregnancy, unspecified trimester	maternity		female	16	46	0.106
+O26.641	Intrahepatic cholestasis of pregnancy, first trimester	maternity		female	16	46	0.096
+O26.649	Intrahepatic cholestasis of pregnancy, unspecified trimester	maternity		female	16	46	0.088
+O26.713	Subluxation of symphysis (pubis) in pregnancy, third trimester	maternity		female	16	46	0.081
+O26.73	Subluxation of symphysis (pubis) in the puerperium	maternity		female	16	46	0.076
+O26.813	Pregnancy related exhaustion and fatigue, third trimester	maternity		female	16	46	0.071
+O26.822	Pregnancy related peripheral neuritis, second trimester	maternity		female	16	46	0.066
+O26.831	Pregnancy related renal disease, first trimester	maternity		female	16	46	0.062
+O26.839	Pregnancy related renal disease, unspecified trimester	maternity		female	16	46	0.059
+O26.843	Uterine size-date discrepancy, third trimester	maternity		female	16	46	0.056
+O26.852	Spotting complicating pregnancy, second trimester	maternity		female	16	46	0.053
+O26.86	Pruritic urticarial papules and plaques of pregnancy (PUPPP)	maternity		female	16	46	0.05
+O26.879	Cervical shortening, unspecified trimester	maternity		female	16	46	0.048
+O26.893	Other specified pregnancy related conditions, third trimester	maternity		female	16	46	0.046
+O26.91	Pregnancy related conditions, unspecified, first trimester	maternity		female	16	46	0.044
+O09.521	Supervision of elderly multigravida, first trimester	maternity		female	16	46	2.0
+O09.522	Supervision of elderly multigravida, second trimester	maternity		female	16	46	2.0
+O09.523	Supervision of elderly multigravida, third trimester	maternity		female	16	46	2.0
+O34.211	Maternal care for low transverse scar from previous cesarean delivery	maternity		female	16	46	3.0
+O48.0	Post-term pregnancy	maternity		female	16	46	2.0
+O36.0110	Maternal care for anti-D [Rh] antibodies, first trimester, not applicable or unspecified	maternity		female	16	46	0.795
+O36.0132	Maternal care for anti-D [Rh] antibodies, third trimester, fetus 2	maternity		female	16	46	0.397
+O36.0914	Maternal care for other rhesus isoimmunization, first trimester, fetus 4	maternity		female	16	46	0.265
+O36.0939	Maternal care for other rhesus isoimmunization, third trimester, other fetus	maternity		female	16	46	0.199
+O36.1121	Maternal care for Anti-A sensitization, second trimester, fetus 1	maternity		female	16	46	0.159
+O36.1193	Maternal care for Anti-A sensitization, unspecified trimester, fetus 3	maternity		female	16	46	0.132
+O36.1925	Maternal care for other isoimmunization, second trimester, fetus 5	maternity		female	16	46	0.114
+O36.20X0	Maternal care for hydrops fetalis, unspecified trimester, not applicable or unspecified	maternity		female	16	46	0.099
+O36.22X2	Maternal care for hydrops fetalis, second trimester, fetus 2	maternity		female	16	46	0.088
+O36.4XX4	Maternal care for intrauterine death, fetus 4	maternity		female	16	46	0.079
+O36.5129	Maternal care for known or suspected placental insufficiency, second trimester, other fetus	maternity		female	16	46	0.072
+O36.5911	Maternal care for other known or suspected poor fetal growth, first trimester, fetus 1	maternity		female	16	46	0.066
+O36.5933	Maternal care for other known or suspected poor fetal growth, third trimester, fetus 3	maternity		female	16	46	0.061
+O36.60X5	Maternal care for excessive fetal growth, unspecified trimester, fetus 5	maternity		female	16	46	0.057
+O36.63X0	Maternal care for excessive fetal growth, third trimester, not applicable or unspecified	maternity		female	16	46	0.053
+O36.71X2	Maternal care for viable fetus in abdominal pregnancy, first trimester, fetus 2	maternity		female	16	46	0.05
+O36.73X4	Maternal care for viable fetus in abdominal pregnancy, third trimester, fetus 4	maternity		female	16	46	0.047
+O36.8129	Decreased fetal movements, second trimester, other fetus	maternity		female	16	46	0.044
+O36.8211	Fetal anemia and thrombocytopenia, first trimester, fetus 1	maternity		female	16	46	0.042
+O36.8233	Fetal anemia and thrombocytopenia, third trimester, fetus 3	maternity		female	16	46	0.04
+O36.8315	Maternal care for abnormalities of the fetal heart rate or rhythm, first trimester, fetus 5	maternity		female	16	46	0.038
+O36.8390	Maternal care for abnormalities of the fetal heart rate or rhythm, unspecified trimester, not applicable or unspecified	maternity		female	16	46	0.036
+O36.8922	Maternal care for other specified fetal problems, second trimester, fetus 2	maternity		female	16	46	0.035
+O36.8994	Maternal care for other specified fetal problems, unspecified trimester, fetus 4	maternity		female	16	46	0.033
+R07.9	Chest pain, unspecified	cardiac		any	25	120	20.0
+R07.89	Other chest pain	cardiac		any	25	120	12.0
+R00.2	Palpitations	cardiac		any	25	120	9.0
+I25.10	Atherosclerotic heart disease of native coronary artery without angina pectoris	cardiac		any	25	120	22.0
+I49.01	Ventricular fibrillation	cardiac		any	25	120	1.707
+I49.02	Ventricular flutter	cardiac		any	25	120	0.854
+I49.1	Atrial premature depolarization	cardiac		any	25	120	0.569
+I49.2	Junctional premature depolarization	cardiac		any	25	120	0.427
+I49.3	Ventricular premature depolarization	cardiac		any	25	120	0.341
+I49.40	Unspecified premature depolarization	cardiac		any	25	120	0.285
+I49.49	Other premature depolarization	cardiac		any	25	120	0.244
+I49.5	Sick sinus syndrome	cardiac		any	25	120	0.213
+I49.8	Other specified cardiac arrhythmias	cardiac		any	25	120	0.19
+I49.9	Cardiac arrhythmia, unspecified	cardiac		any	25	120	0.171
+R55	Syncope and collapse	cardiac		any	25	120	4.0
+I48.91	Unspecified atrial fibrillation	cardiac		any	45	120	14.0
+I48.0	Paroxysmal atrial fibrillation	cardiac		any	45	120	6.0
+I48.20	Chronic atrial fibrillation, unspecified	cardiac		any	45	120	4.0
+I21.4	Non-ST elevation (NSTEMI) myocardial infarction	cardiac		any	45	120	3.0
+I25.119	Atherosclerotic heart disease of native coronary artery with unspecified angina pectoris	cardiac		any	45	120	3.0
+I34.0	Nonrheumatic mitral (valve) insufficiency	cardiac		any	45	120	3.0
+I35.0	Nonrheumatic aortic (valve) stenosis	cardiac		any	45	120	4.0
+I25.10	Atherosclerotic heart disease of native coronary artery without angina pectoris	cardiac		any	45	120	1.059
+I25.111	Atherosclerotic heart disease of native coronary artery with angina pectoris with documented spasm	cardiac		any	45	120	0.53
+I25.118	Atherosclerotic heart disease of native coronary artery with other forms of angina pectoris	cardiac		any	45	120	0.353
+I25.3	Aneurysm of heart	cardiac		any	45	120	0.265
+I25.42	Coronary artery dissection	cardiac		any	45	120	0.212
+I25.6	Silent myocardial ischemia	cardiac		any	45	120	0.177
+I25.701	Atherosclerosis of coronary artery bypass graft(s), unspecified, with angina pectoris with documented spasm	cardiac		any	45	120	0.151
+I25.708	Atherosclerosis of coronary artery bypass graft(s), unspecified, with other forms of angina pectoris	cardiac		any	45	120	0.132
+I25.710	Atherosclerosis of autologous vein coronary artery bypass graft(s) with unstable angina pectoris	cardiac		any	45	120	0.118
+I25.712	Atherosclerosis of autologous vein coronary artery bypass graft(s) with refractory angina pectoris	cardiac		any	45	120	0.106
+I25.719	Atherosclerosis of autologous vein coronary artery bypass graft(s) with unspecified angina pectoris	cardiac		any	45	120	0.096
+I25.721	Atherosclerosis of autologous artery coronary artery bypass graft(s) with angina pectoris with documented spasm	cardiac		any	45	120	0.088
+I25.728	Atherosclerosis of autologous artery coronary artery bypass graft(s) with other forms of angina pectoris	cardiac		any	45	120	0.081
+I25.730	Atherosclerosis of nonautologous biological coronary artery bypass graft(s) with unstable angina pectoris	cardiac		any	45	120	0.076
+I25.732	Atherosclerosis of nonautologous biological coronary artery bypass graft(s) with refractory angina pectoris	cardiac		any	45	120	0.071
+I25.739	Atherosclerosis of nonautologous biological coronary artery bypass graft(s) with unspecified angina pectoris	cardiac		any	45	120	0.066
+I25.751	Atherosclerosis of native coronary artery of transplanted heart with angina pectoris with documented spasm	cardiac		any	45	120	0.062
+I25.758	Atherosclerosis of native coronary artery of transplanted heart with other forms of angina pectoris	cardiac		any	45	120	0.059
+I25.760	Atherosclerosis of bypass graft of coronary artery of transplanted heart with unstable angina	cardiac		any	45	120	0.056
+I25.762	Atherosclerosis of bypass graft of coronary artery of transplanted heart with refractory angina pectoris	cardiac		any	45	120	0.053
+I25.769	Atherosclerosis of bypass graft of coronary artery of transplanted heart with unspecified angina pectoris	cardiac		any	45	120	0.05
+I25.791	Atherosclerosis of other coronary artery bypass graft(s) with angina pectoris with documented spasm	cardiac		any	45	120	0.048
+I25.798	Atherosclerosis of other coronary artery bypass graft(s) with other forms of angina pectoris	cardiac		any	45	120	0.046
+I25.810	Atherosclerosis of coronary artery bypass graft(s) without angina pectoris	cardiac		any	45	120	0.044
+I48.11	Longstanding persistent atrial fibrillation	cardiac		any	45	120	1.224
+I48.19	Other persistent atrial fibrillation	cardiac		any	45	120	0.612
+I48.21	Permanent atrial fibrillation	cardiac		any	45	120	0.408
+I48.3	Typical atrial flutter	cardiac		any	45	120	0.306
+I48.4	Atypical atrial flutter	cardiac		any	45	120	0.245
+I48.92	Unspecified atrial flutter	cardiac		any	45	120	0.204
+I21.01	ST elevation (STEMI) myocardial infarction involving left main coronary artery	cardiac		any	45	120	0.644
+I21.02	ST elevation (STEMI) myocardial infarction involving left anterior descending coronary artery	cardiac		any	45	120	0.322
+I21.09	ST elevation (STEMI) myocardial infarction involving other coronary artery of anterior wall	cardiac		any	45	120	0.215
+I21.11	ST elevation (STEMI) myocardial infarction involving right coronary artery	cardiac		any	45	120	0.161
+I21.19	ST elevation (STEMI) myocardial infarction involving other coronary artery of inferior wall	cardiac		any	45	120	0.129
+I21.21	ST elevation (STEMI) myocardial infarction involving left circumflex coronary artery	cardiac		any	45	120	0.107
+I21.29	ST elevation (STEMI) myocardial infarction involving other sites	cardiac		any	45	120	0.092
+I21.3	ST elevation (STEMI) myocardial infarction of unspecified site	cardiac		any	45	120	0.081
+I21.9	Acute myocardial infarction, unspecified	cardiac		any	45	120	0.072
+I21.A1	Myocardial infarction type 2	cardiac		any	45	120	0.064
+I21.A9	Other myocardial infarction type	cardiac		any	45	120	0.059
+I21.B	Myocardial infarction with coronary microvascular dysfunction	cardiac		any	45	120	0.054
+I71.00	Dissection of unspecified site of aorta	cardiac		any	45	120	0.265
+I71.010	Dissection of ascending aorta	cardiac		any	45	120	0.132
+I71.011	Dissection of aortic arch	cardiac		any	45	120	0.088
+I71.012	Dissection of descending thoracic aorta	cardiac		any	45	120	0.066
+I71.019	Dissection of thoracic aorta, unspecified	cardiac		any	45	120	0.053
+I71.02	Dissection of abdominal aorta	cardiac		any	45	120	0.044
+I71.03	Dissection of thoracoabdominal aorta	cardiac		any	45	120	0.038
+I71.10	Thoracic aortic aneurysm, ruptured, unspecified	cardiac		any	45	120	0.033
+I71.11	Aneurysm of the ascending aorta, ruptured	cardiac		any	45	120	0.029
+I71.12	Aneurysm of the aortic arch, ruptured	cardiac		any	45	120	0.026
+I71.13	Aneurysm of the descending thoracic aorta, ruptured	cardiac		any	45	120	0.024
+I71.20	Thoracic aortic aneurysm, without rupture, unspecified	cardiac		any	45	120	0.022
+I71.21	Aneurysm of the ascending aorta, without rupture	cardiac		any	45	120	0.02
+I71.22	Aneurysm of the aortic arch, without rupture	cardiac		any	45	120	0.019
+I71.23	Aneurysm of the descending thoracic aorta, without rupture	cardiac		any	45	120	0.018
+I71.30	Abdominal aortic aneurysm, ruptured, unspecified	cardiac		any	45	120	0.017
+I71.31	Pararenal abdominal aortic aneurysm, ruptured	cardiac		any	45	120	0.016
+I71.32	Juxtarenal abdominal aortic aneurysm, ruptured	cardiac		any	45	120	0.015
+I71.33	Infrarenal abdominal aortic aneurysm, ruptured	cardiac		any	45	120	0.014
+I71.40	Abdominal aortic aneurysm, without rupture, unspecified	cardiac		any	45	120	0.013
+I71.41	Pararenal abdominal aortic aneurysm, without rupture	cardiac		any	45	120	0.013
+I71.42	Juxtarenal abdominal aortic aneurysm, without rupture	cardiac		any	45	120	0.012
+I71.43	Infrarenal abdominal aortic aneurysm, without rupture	cardiac		any	45	120	0.012
+I71.50	Thoracoabdominal aortic aneurysm, ruptured, unspecified	cardiac		any	45	120	0.011
+K21.9	Gastro-esophageal reflux disease without esophagitis	digestive		any	18	120	30.0
+K59.00	Constipation, unspecified	digestive		any	18	120	8.0
+K58.9	Irritable bowel syndrome, unspecified	digestive		any	18	120	5.0
+K57.30	Diverticulosis of large intestine without perforation or abscess without bleeding	digestive		any	18	120	8.0
+K29.70	Gastritis, unspecified, without bleeding	digestive		any	18	120	5.0
+K80.20	Calculus of gallbladder without cholecystitis without obstruction	digestive		any	18	120	6.0
+K76.0	Fatty (change of) liver, not elsewhere classified	digestive		any	18	120	6.0
+K50.90	Crohn's disease, unspecified, without complications	digestive		any	18	120	3.0
+K51.90	Ulcerative colitis, unspecified, without complications	digestive		any	18	120	3.0
+K63.5	Polyp of colon	digestive		any	18	120	6.0
+K57.00	Diverticulitis of small intestine with perforation and abscess without bleeding	digestive		any	18	120	0.803
+K57.01	Diverticulitis of small intestine with perforation and abscess with bleeding	digestive		any	18	120	0.402
+K57.10	Diverticulosis of small intestine without perforation or abscess without bleeding	digestive		any	18	120	0.268
+K57.11	Diverticulosis of small intestine without perforation or abscess with bleeding	digestive		any	18	120	0.201
+K57.12	Diverticulitis of small intestine without perforation or abscess without bleeding	digestive		any	18	120	0.161
+K57.13	Diverticulitis of small intestine without perforation or abscess with bleeding	digestive		any	18	120	0.134
+K57.20	Diverticulitis of large intestine with perforation and abscess without bleeding	digestive		any	18	120	0.115
+K57.21	Diverticulitis of large intestine with perforation and abscess with bleeding	digestive		any	18	120	0.1
+K57.31	Diverticulosis of large intestine without perforation or abscess with bleeding	digestive		any	18	120	0.089
+K57.32	Diverticulitis of large intestine without perforation or abscess without bleeding	digestive		any	18	120	0.08
+K57.33	Diverticulitis of large intestine without perforation or abscess with bleeding	digestive		any	18	120	0.073
+K57.40	Diverticulitis of both small and large intestine with perforation and abscess without bleeding	digestive		any	18	120	0.067
+K57.41	Diverticulitis of both small and large intestine with perforation and abscess with bleeding	digestive		any	18	120	0.062
+K57.50	Diverticulosis of both small and large intestine without perforation or abscess without bleeding	digestive		any	18	120	0.057
+K57.51	Diverticulosis of both small and large intestine without perforation or abscess with bleeding	digestive		any	18	120	0.054
+K57.52	Diverticulitis of both small and large intestine without perforation or abscess without bleeding	digestive		any	18	120	0.05
+K57.53	Diverticulitis of both small and large intestine without perforation or abscess with bleeding	digestive		any	18	120	0.047
+K57.80	Diverticulitis of intestine, part unspecified, with perforation and abscess without bleeding	digestive		any	18	120	0.045
+K57.81	Diverticulitis of intestine, part unspecified, with perforation and abscess with bleeding	digestive		any	18	120	0.042
+K57.90	Diverticulosis of intestine, part unspecified, without perforation or abscess without bleeding	digestive		any	18	120	0.04
+K57.91	Diverticulosis of intestine, part unspecified, without perforation or abscess with bleeding	digestive		any	18	120	0.038
+K57.92	Diverticulitis of intestine, part unspecified, without perforation or abscess without bleeding	digestive		any	18	120	0.037
+K57.93	Diverticulitis of intestine, part unspecified, without perforation or abscess with bleeding	digestive		any	18	120	0.035
+K29.00	Acute gastritis without bleeding	digestive		any	18	120	0.581
+K29.01	Acute gastritis with bleeding	digestive		any	18	120	0.291
+K29.20	Alcoholic gastritis without bleeding	digestive		any	18	120	0.194
+K29.21	Alcoholic gastritis with bleeding	digestive		any	18	120	0.145
+K29.30	Chronic superficial gastritis without bleeding	digestive		any	18	120	0.116
+K29.31	Chronic superficial gastritis with bleeding	digestive		any	18	120	0.097
+K29.40	Chronic atrophic gastritis without bleeding	digestive		any	18	120	0.083
+K29.41	Chronic atrophic gastritis with bleeding	digestive		any	18	120	0.073
+K29.50	Unspecified chronic gastritis without bleeding	digestive		any	18	120	0.065
+K29.51	Unspecified chronic gastritis with bleeding	digestive		any	18	120	0.058
+K29.60	Other gastritis without bleeding	digestive		any	18	120	0.053
+K29.61	Other gastritis with bleeding	digestive		any	18	120	0.048
+K29.71	Gastritis, unspecified, with bleeding	digestive		any	18	120	0.045
+K29.80	Duodenitis without bleeding	digestive		any	18	120	0.042
+K29.81	Duodenitis with bleeding	digestive		any	18	120	0.039
+K29.90	Gastroduodenitis, unspecified, without bleeding	digestive		any	18	120	0.036
+K29.91	Gastroduodenitis, unspecified, with bleeding	digestive		any	18	120	0.034
+K85.00	Idiopathic acute pancreatitis without necrosis or infection	digestive		any	18	120	0.286
+K85.01	Idiopathic acute pancreatitis with uninfected necrosis	digestive		any	18	120	0.143
+K85.02	Idiopathic acute pancreatitis with infected necrosis	digestive		any	18	120	0.095
+K85.10	Biliary acute pancreatitis without necrosis or infection	digestive		any	18	120	0.072
+K85.11	Biliary acute pancreatitis with uninfected necrosis	digestive		any	18	120	0.057
+K85.12	Biliary acute pancreatitis with infected necrosis	digestive		any	18	120	0.048
+K85.20	Alcohol induced acute pancreatitis without necrosis or infection	digestive		any	18	120	0.041
+K85.21	Alcohol induced acute pancreatitis with uninfected necrosis	digestive		any	18	120	0.036
+K85.22	Alcohol induced acute pancreatitis with infected necrosis	digestive		any	18	120	0.032
+K85.30	Drug induced acute pancreatitis without necrosis or infection	digestive		any	18	120	0.029
+K85.31	Drug induced acute pancreatitis with uninfected necrosis	digestive		any	18	120	0.026
+K85.32	Drug induced acute pancreatitis with infected necrosis	digestive		any	18	120	0.024
+K85.80	Other acute pancreatitis without necrosis or infection	digestive		any	18	120	0.022
+K85.81	Other acute pancreatitis with uninfected necrosis	digestive		any	18	120	0.02
+K85.82	Other acute pancreatitis with infected necrosis	digestive		any	18	120	0.019
+K85.90	Acute pancreatitis without necrosis or infection, unspecified	digestive		any	18	120	0.018
+K85.91	Acute pancreatitis with uninfected necrosis, unspecified	digestive		any	18	120	0.017
+K85.92	Acute pancreatitis with infected necrosis, unspecified	digestive		any	18	120	0.016
+R10.9	Unspecified abdominal pain	digestive		any	1	120	10.0
+K52.9	Noninfective gastroenteritis and colitis, unspecified	digestive		any	1	120	9.0
+R11.2	Nausea with vomiting, unspecified	digestive		any	1	120	6.0
+A09	Infectious gastroenteritis and colitis, unspecified	digestive		any	1	120	4.0
+R10.0	Acute abdomen	digestive		any	1	120	2.119
+R10.10	Upper abdominal pain, unspecified	digestive		any	1	120	1.059
+R10.11	Right upper quadrant pain	digestive		any	1	120	0.706
+R10.12	Left upper quadrant pain	digestive		any	1	120	0.53
+R10.13	Epigastric pain	digestive		any	1	120	0.424
+R10.20	Pelvic and perineal pain unspecified side	digestive		any	1	120	0.353
+R10.21	Pelvic and perineal pain right side	digestive		any	1	120	0.303
+R10.22	Pelvic and perineal pain left side	digestive		any	1	120	0.265
+R10.23	Pelvic and perineal pain bilateral	digestive		any	1	120	0.235
+R10.24	Suprapubic pain	digestive		any	1	120	0.212
+R10.30	Lower abdominal pain, unspecified	digestive		any	1	120	0.193
+R10.31	Right lower quadrant pain	digestive		any	1	120	0.177
+R10.32	Left lower quadrant pain	digestive		any	1	120	0.163
+R10.33	Periumbilical pain	digestive		any	1	120	0.151
+R10.811	Right upper quadrant abdominal tenderness	digestive		any	1	120	0.141
+R10.812	Left upper quadrant abdominal tenderness	digestive		any	1	120	0.132
+R10.813	Right lower quadrant abdominal tenderness	digestive		any	1	120	0.125
+R10.814	Left lower quadrant abdominal tenderness	digestive		any	1	120	0.118
+R10.815	Periumbilic abdominal tenderness	digestive		any	1	120	0.112
+R10.816	Epigastric abdominal tenderness	digestive		any	1	120	0.106
+R10.817	Generalized abdominal tenderness	digestive		any	1	120	0.101
+R10.819	Abdominal tenderness, unspecified site	digestive		any	1	120	0.096
+R10.821	Right upper quadrant rebound abdominal tenderness	digestive		any	1	120	0.092
+R10.822	Left upper quadrant rebound abdominal tenderness	digestive		any	1	120	0.088
+R19.7	Diarrhea, unspecified	digestive		any	1	120	4.0
+K35.80	Unspecified acute appendicitis	digestive		any	5	60	2.0
+M54.50	Low back pain, unspecified	musculoskeletal		any	18	120	26.0
+M54.2	Cervicalgia	musculoskeletal		any	18	120	11.0
+M25.511	Pain in right shoulder	musculoskeletal		any	18	120	7.0
+M25.512	Pain in left shoulder	musculoskeletal		any	18	120	7.0
+M25.561	Pain in right knee	musculoskeletal		any	18	120	8.0
+M25.562	Pain in left knee	musculoskeletal		any	18	120	8.0
+M54.16	Radiculopathy, lumbar region	musculoskeletal		any	18	120	6.0
+M79.0	Rheumatism, unspecified	musculoskeletal		any	18	120	2.119
+M79.11	Myalgia of mastication muscle	musculoskeletal		any	18	120	1.059
+M79.18	Myalgia, other site	musculoskeletal		any	18	120	0.706
+M79.3	Panniculitis, unspecified	musculoskeletal		any	18	120	0.53
+M79.5	Residual foreign body in soft tissue	musculoskeletal		any	18	120	0.424
+M79.602	Pain in left arm	musculoskeletal		any	18	120	0.353
+M79.604	Pain in right leg	musculoskeletal		any	18	120	0.303
+M79.606	Pain in leg, unspecified	musculoskeletal		any	18	120	0.265
+M79.621	Pain in right upper arm	musculoskeletal		any	18	120	0.235
+M79.629	Pain in unspecified upper arm	musculoskeletal		any	18	120	0.212
+M79.632	Pain in left forearm	musculoskeletal		any	18	120	0.193
+M79.641	Pain in right hand	musculoskeletal		any	18	120	0.177
+M79.643	Pain in unspecified hand	musculoskeletal		any	18	120	0.163
+M79.645	Pain in left finger(s)	musculoskeletal		any	18	120	0.151
+M79.651	Pain in right thigh	musculoskeletal		any	18	120	0.141
+M79.659	Pain in unspecified thigh	musculoskeletal		any	18	120	0.132
+M79.662	Pain in left lower leg	musculoskeletal		any	18	120	0.125
+M79.671	Pain in right foot	musculoskeletal		any	18	120	0.118
+M79.673	Pain in unspecified foot	musculoskeletal		any	18	120	0.112
+M79.675	Pain in left toe(s)	musculoskeletal		any	18	120	0.106
+M79.7	Fibromyalgia	musculoskeletal		any	18	120	0.101
+M79.89	Other specified soft tissue disorders	musculoskeletal		any	18	120	0.096
+M79.A11	Nontraumatic compartment syndrome of right upper extremity	musculoskeletal		any	18	120	0.092
+M79.A19	Nontraumatic compartment syndrome of unspecified upper extremity	musculoskeletal		any	18	120	0.088
+M75.00	Adhesive capsulitis of unspecified shoulder	musculoskeletal		any	18	120	2.119
+M75.01	Adhesive capsulitis of right shoulder	musculoskeletal		any	18	120	1.059
+M75.02	Adhesive capsulitis of left shoulder	musculoskeletal		any	18	120	0.706
+M75.100	Unspecified rotator cuff tear or rupture of unspecified shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.53
+M75.101	Unspecified rotator cuff tear or rupture of right shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.424
+M75.102	Unspecified rotator cuff tear or rupture of left shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.353
+M75.110	Incomplete rotator cuff tear or rupture of unspecified shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.303
+M75.111	Incomplete rotator cuff tear or rupture of right shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.265
+M75.112	Incomplete rotator cuff tear or rupture of left shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.235
+M75.120	Complete rotator cuff tear or rupture of unspecified shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.212
+M75.121	Complete rotator cuff tear or rupture of right shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.193
+M75.122	Complete rotator cuff tear or rupture of left shoulder, not specified as traumatic	musculoskeletal		any	18	120	0.177
+M75.20	Bicipital tendinitis, unspecified shoulder	musculoskeletal		any	18	120	0.163
+M75.21	Bicipital tendinitis, right shoulder	musculoskeletal		any	18	120	0.151
+M75.22	Bicipital tendinitis, left shoulder	musculoskeletal		any	18	120	0.141
+M75.30	Calcific tendinitis of unspecified shoulder	musculoskeletal		any	18	120	0.132
+M75.31	Calcific tendinitis of right shoulder	musculoskeletal		any	18	120	0.125
+M75.32	Calcific tendinitis of left shoulder	musculoskeletal		any	18	120	0.118
+M75.40	Impingement syndrome of unspecified shoulder	musculoskeletal		any	18	120	0.112
+M75.41	Impingement syndrome of right shoulder	musculoskeletal		any	18	120	0.106
+M75.42	Impingement syndrome of left shoulder	musculoskeletal		any	18	120	0.101
+M75.50	Bursitis of unspecified shoulder	musculoskeletal		any	18	120	0.096
+M75.51	Bursitis of right shoulder	musculoskeletal		any	18	120	0.092
+M75.52	Bursitis of left shoulder	musculoskeletal		any	18	120	0.088
+M25.00	Hemarthrosis, unspecified joint	musculoskeletal		any	18	120	1.589
+M25.039	Hemarthrosis, unspecified wrist	musculoskeletal		any	18	120	0.795
+M25.069	Hemarthrosis, unspecified knee	musculoskeletal		any	18	120	0.53
+M25.111	Fistula, right shoulder	musculoskeletal		any	18	120	0.397
+M25.141	Fistula, right hand	musculoskeletal		any	18	120	0.318
+M25.171	Fistula, right ankle	musculoskeletal		any	18	120	0.265
+M25.212	Flail joint, left shoulder	musculoskeletal		any	18	120	0.227
+M25.242	Flail joint, left hand	musculoskeletal		any	18	120	0.199
+M25.272	Flail joint, left ankle and foot	musculoskeletal		any	18	120	0.177
+M25.329	Other instability, unspecified elbow	musculoskeletal		any	18	120	0.159
+M25.359	Other instability, unspecified hip	musculoskeletal		any	18	120	0.144
+M25.376	Other instability, unspecified foot	musculoskeletal		any	18	120	0.132
+M25.431	Effusion, right wrist	musculoskeletal		any	18	120	0.122
+M25.461	Effusion, right knee	musculoskeletal		any	18	120	0.114
+M25.48	Effusion, other site	musculoskeletal		any	18	120	0.106
+M25.541	Pain in joints of right hand	musculoskeletal		any	18	120	0.099
+M25.579	Pain in unspecified ankle and joints of unspecified foot	musculoskeletal		any	18	120	0.093
+M25.631	Stiffness of right wrist, not elsewhere classified	musculoskeletal		any	18	120	0.088
+M25.661	Stiffness of right knee, not elsewhere classified	musculoskeletal		any	18	120	0.084
+M25.69	Stiffness of other specified joint, not elsewhere classified	musculoskeletal		any	18	120	0.079
+M25.732	Osteophyte, left wrist	musculoskeletal		any	18	120	0.076
+M25.762	Osteophyte, left knee	musculoskeletal		any	18	120	0.072
+M25.80	Other specified joint disorders, unspecified joint	musculoskeletal		any	18	120	0.069
+M25.839	Other specified joint disorders, unspecified wrist	musculoskeletal		any	18	120	0.066
+M51.04	Intervertebral disc disorders with myelopathy, thoracic region	musculoskeletal		any	18	120	1.589
+M51.05	Intervertebral disc disorders with myelopathy, thoracolumbar region	musculoskeletal		any	18	120	0.795
+M51.06	Intervertebral disc disorders with myelopathy, lumbar region	musculoskeletal		any	18	120	0.53
+M51.14	Intervertebral disc disorders with radiculopathy, thoracic region	musculoskeletal		any	18	120	0.397
+M51.15	Intervertebral disc disorders with radiculopathy, thoracolumbar region	musculoskeletal		any	18	120	0.318
+M51.16	Intervertebral disc disorders with radiculopathy, lumbar region	musculoskeletal		any	18	120	0.265
+M51.17	Intervertebral disc disorders with radiculopathy, lumbosacral region	musculoskeletal		any	18	120	0.227
+M51.24	Other intervertebral disc displacement, thoracic region	musculoskeletal		any	18	120	0.199
+M51.25	Other intervertebral disc displacement, thoracolumbar region	musculoskeletal		any	18	120	0.177
+M51.26	Other intervertebral disc displacement, lumbar region	musculoskeletal		any	18	120	0.159
+M51.27	Other intervertebral disc displacement, lumbosacral region	musculoskeletal		any	18	120	0.144
+M51.34	Other intervertebral disc degeneration, thoracic region	musculoskeletal		any	18	120	0.132
+M51.35	Other intervertebral disc degeneration, thoracolumbar region	musculoskeletal		any	18	120	0.122
+M51.360	Other intervertebral disc degeneration, lumbar region with discogenic back pain only	musculoskeletal		any	18	120	0.114
+M51.361	Other intervertebral disc degeneration, lumbar region with lower extremity pain only	musculoskeletal		any	18	120	0.106
+M51.362	Other intervertebral disc degeneration, lumbar region with discogenic back pain and lower extremity pain	musculoskeletal		any	18	120	0.099
+M51.369	Other intervertebral disc degeneration, lumbar region without mention of lumbar back pain or lower extremity pain	musculoskeletal		any	18	120	0.093
+M51.370	Other intervertebral disc degeneration, lumbosacral region with discogenic back pain only	musculoskeletal		any	18	120	0.088
+M51.371	Other intervertebral disc degeneration, lumbosacral region with lower extremity pain only	musculoskeletal		any	18	120	0.084
+M51.372	Other intervertebral disc degeneration, lumbosacral region with discogenic back pain and lower extremity pain	musculoskeletal		any	18	120	0.079
+M51.379	Other intervertebral disc degeneration, lumbosacral region without mention of lumbar back pain or lower extremity pain	musculoskeletal		any	18	120	0.076
+M51.44	Schmorl's nodes, thoracic region	musculoskeletal		any	18	120	0.072
+M51.45	Schmorl's nodes, thoracolumbar region	musculoskeletal		any	18	120	0.069
+M51.46	Schmorl's nodes, lumbar region	musculoskeletal		any	18	120	0.066
+M54.00	Panniculitis affecting regions of neck and back, site unspecified	musculoskeletal		any	18	120	1.059
+M54.01	Panniculitis affecting regions of neck and back, occipito-atlanto-axial region	musculoskeletal		any	18	120	0.53
+M54.02	Panniculitis affecting regions of neck and back, cervical region	musculoskeletal		any	18	120	0.353
+M54.03	Panniculitis affecting regions of neck and back, cervicothoracic region	musculoskeletal		any	18	120	0.265
+M54.04	Panniculitis affecting regions of neck and back, thoracic region	musculoskeletal		any	18	120	0.212
+M54.05	Panniculitis affecting regions of neck and back, thoracolumbar region	musculoskeletal		any	18	120	0.177
+M54.06	Panniculitis affecting regions of neck and back, lumbar region	musculoskeletal		any	18	120	0.151
+M54.07	Panniculitis affecting regions of neck and back, lumbosacral region	musculoskeletal		any	18	120	0.132
+M54.08	Panniculitis affecting regions of neck and back, sacral and sacrococcygeal region	musculoskeletal		any	18	120	0.118
+M54.09	Panniculitis affecting regions, neck and back, multiple sites in spine	musculoskeletal		any	18	120	0.106
+M54.10	Radiculopathy, site unspecified	musculoskeletal		any	18	120	0.096
+M54.11	Radiculopathy, occipito-atlanto-axial region	musculoskeletal		any	18	120	0.088
+M54.12	Radiculopathy, cervical region	musculoskeletal		any	18	120	0.081
+M54.13	Radiculopathy, cervicothoracic region	musculoskeletal		any	18	120	0.076
+M54.14	Radiculopathy, thoracic region	musculoskeletal		any	18	120	0.071
+M54.15	Radiculopathy, thoracolumbar region	musculoskeletal		any	18	120	0.066
+M54.17	Radiculopathy, lumbosacral region	musculoskeletal		any	18	120	0.062
+M54.18	Radiculopathy, sacral and sacrococcygeal region	musculoskeletal		any	18	120	0.059
+M54.30	Sciatica, unspecified side	musculoskeletal		any	18	120	0.056
+M54.31	Sciatica, right side	musculoskeletal		any	18	120	0.053
+M54.32	Sciatica, left side	musculoskeletal		any	18	120	0.05
+M54.40	Lumbago with sciatica, unspecified side	musculoskeletal		any	18	120	0.048
+M54.41	Lumbago with sciatica, right side	musculoskeletal		any	18	120	0.046
+M54.42	Lumbago with sciatica, left side	musculoskeletal		any	18	120	0.044
+M77.00	Medial epicondylitis, unspecified elbow	musculoskeletal		any	18	120	1.112
+M77.01	Medial epicondylitis, right elbow	musculoskeletal		any	18	120	0.556
+M77.02	Medial epicondylitis, left elbow	musculoskeletal		any	18	120	0.371
+M77.10	Lateral epicondylitis, unspecified elbow	musculoskeletal		any	18	120	0.278
+M77.11	Lateral epicondylitis, right elbow	musculoskeletal		any	18	120	0.222
+M77.12	Lateral epicondylitis, left elbow	musculoskeletal		any	18	120	0.185
+M77.20	Periarthritis, unspecified wrist	musculoskeletal		any	18	120	0.159
+M77.21	Periarthritis, right wrist	musculoskeletal		any	18	120	0.139
+M77.22	Periarthritis, left wrist	musculoskeletal		any	18	120	0.124
+M77.30	Calcaneal spur, unspecified foot	musculoskeletal		any	18	120	0.111
+M77.31	Calcaneal spur, right foot	musculoskeletal		any	18	120	0.101
+M77.32	Calcaneal spur, left foot	musculoskeletal		any	18	120	0.093
+M77.40	Metatarsalgia, unspecified foot	musculoskeletal		any	18	120	0.086
+M77.41	Metatarsalgia, right foot	musculoskeletal		any	18	120	0.079
+M77.42	Metatarsalgia, left foot	musculoskeletal		any	18	120	0.074
+M77.50	Other enthesopathy of unspecified foot and ankle	musculoskeletal		any	18	120	0.069
+M77.51	Other enthesopathy of right foot and ankle	musculoskeletal		any	18	120	0.065
+M77.52	Other enthesopathy of left foot and ankle	musculoskeletal		any	18	120	0.062
+M77.8	Other enthesopathies, not elsewhere classified	musculoskeletal		any	18	120	0.059
+M77.9	Enthesopathy, unspecified	musculoskeletal		any	18	120	0.056
+M62.00	Separation of muscle (nontraumatic), unspecified site	musculoskeletal		any	18	120	0.53
+M62.022	Separation of muscle (nontraumatic), left upper arm	musculoskeletal		any	18	120	0.265
+M62.041	Separation of muscle (nontraumatic), right hand	musculoskeletal		any	18	120	0.177
+M62.059	Separation of muscle (nontraumatic), unspecified thigh	musculoskeletal		any	18	120	0.132
+M62.072	Separation of muscle (nontraumatic), left ankle and foot	musculoskeletal		any	18	120	0.106
+M62.112	Other rupture of muscle (nontraumatic), left shoulder	musculoskeletal		any	18	120	0.088
+M62.131	Other rupture of muscle (nontraumatic), right forearm	musculoskeletal		any	18	120	0.076
+M62.149	Other rupture of muscle (nontraumatic), unspecified hand	musculoskeletal		any	18	120	0.066
+M62.162	Other rupture of muscle (nontraumatic), left lower leg	musculoskeletal		any	18	120	0.059
+M62.18	Other rupture of muscle (nontraumatic), other site	musculoskeletal		any	18	120	0.053
+M62.221	Nontraumatic ischemic infarction of muscle, right upper arm	musculoskeletal		any	18	120	0.048
+M62.239	Nontraumatic ischemic infarction of muscle, unspecified forearm	musculoskeletal		any	18	120	0.044
+M62.252	Nontraumatic ischemic infarction of muscle, left thigh	musculoskeletal		any	18	120	0.041
+M62.271	Nontraumatic ischemic infarction of muscle, right ankle and foot	musculoskeletal		any	18	120	0.038
+M62.40	Contracture of muscle, unspecified site	musculoskeletal		any	18	120	0.035
+M62.422	Contracture of muscle, left upper arm	musculoskeletal		any	18	120	0.033
+M62.441	Contracture of muscle, right hand	musculoskeletal		any	18	120	0.031
+M62.459	Contracture of muscle, unspecified thigh	musculoskeletal		any	18	120	0.029
+M62.472	Contracture of muscle, left ankle and foot	musculoskeletal		any	18	120	0.028
+M62.511	Muscle wasting and atrophy, not elsewhere classified, right shoulder	musculoskeletal		any	18	120	0.026
+M62.529	Muscle wasting and atrophy, not elsewhere classified, unspecified upper arm	musculoskeletal		any	18	120	0.025
+M62.542	Muscle wasting and atrophy, not elsewhere classified, left hand	musculoskeletal		any	18	120	0.024
+M62.561	Muscle wasting and atrophy, not elsewhere classified, right lower leg	musculoskeletal		any	18	120	0.023
+M62.579	Muscle wasting and atrophy, not elsewhere classified, unspecified ankle and foot	musculoskeletal		any	18	120	0.022
+L20.9	Atopic dermatitis, unspecified	skin		any	0	120	8.0
+L30.9	Dermatitis, unspecified	skin		any	0	120	14.0
+L03.011	Cellulitis of right finger	skin		any	0	120	2.119
+L03.019	Cellulitis of unspecified finger	skin		any	0	120	1.059
+L03.022	Acute lymphangitis of left finger	skin		any	0	120	0.706
+L03.031	Cellulitis of right toe	skin		any	0	120	0.53
+L03.039	Cellulitis of unspecified toe	skin		any	0	120	0.424
+L03.042	Acute lymphangitis of left toe	skin		any	0	120	0.353
+L03.111	Cellulitis of right axilla	skin		any	0	120	0.303
+L03.113	Cellulitis of right upper limb	skin		any	0	120	0.265
+L03.115	Cellulitis of right lower limb	skin		any	0	120	0.235
+L03.119	Cellulitis of unspecified part of limb	skin		any	0	120	0.212
+L03.122	Acute lymphangitis of left axilla	skin		any	0	120	0.193
+L03.124	Acute lymphangitis of left upper limb	skin		any	0	120	0.177
+L03.126	Acute lymphangitis of left lower limb	skin		any	0	120	0.163
+L03.211	Cellulitis of face	skin		any	0	120	0.151
+L03.213	Periorbital cellulitis	skin		any	0	120	0.141
+L03.222	Acute lymphangitis of neck	skin		any	0	120	0.132
+L03.312	Cellulitis of back [any part except buttock]	skin		any	0	120	0.125
+L03.314	Cellulitis of groin	skin		any	0	120	0.118
+L03.316	Cellulitis of umbilicus	skin		any	0	120	0.112
+L03.319	Cellulitis of trunk, unspecified	skin		any	0	120	0.106
+L03.321	Acute lymphangitis of abdominal wall	skin		any	0	120	0.101
+L03.323	Acute lymphangitis of chest wall	skin		any	0	120	0.096
+L03.325	Acute lymphangitis of perineum	skin		any	0	120	0.092
+L03.327	Acute lymphangitis of buttock	skin		any	0	120	0.088
+B07.9	Viral wart, unspecified	skin		any	0	120	6.0
+L50.9	Urticaria, unspecified	skin		any	0	120	4.0
+L02.01	Cutaneous abscess of face	skin		any	0	120	1.059
+L02.11	Cutaneous abscess of neck	skin		any	0	120	0.53
+L02.211	Cutaneous abscess of abdominal wall	skin		any	0	120	0.353
+L02.214	Cutaneous abscess of groin	skin		any	0	120	0.265
+L02.217	Cutaneous abscess of flank	skin		any	0	120	0.212
+L02.222	Furuncle of back [any part, except buttock and flank]	skin		any	0	120	0.177
+L02.225	Furuncle of perineum	skin		any	0	120	0.151
+L02.229	Furuncle of trunk, unspecified	skin		any	0	120	0.132
+L02.233	Carbuncle of chest wall	skin		any	0	120	0.118
+L02.236	Carbuncle of umbilicus	skin		any	0	120	0.106
+L02.32	Furuncle of buttock	skin		any	0	120	0.096
+L02.412	Cutaneous abscess of left axilla	skin		any	0	120	0.088
+L02.415	Cutaneous abscess of right lower limb	skin		any	0	120	0.081
+L02.421	Furuncle of right axilla	skin		any	0	120	0.076
+L02.424	Furuncle of left upper limb	skin		any	0	120	0.071
+L02.429	Furuncle of limb, unspecified	skin		any	0	120	0.066
+L02.433	Carbuncle of right upper limb	skin		any	0	120	0.062
+L02.436	Carbuncle of left lower limb	skin		any	0	120	0.059
+L02.512	Cutaneous abscess of left hand	skin		any	0	120	0.056
+L02.522	Furuncle left hand	skin		any	0	120	0.053
+L02.532	Carbuncle of left hand	skin		any	0	120	0.05
+L02.612	Cutaneous abscess of left foot	skin		any	0	120	0.048
+L02.622	Furuncle of left foot	skin		any	0	120	0.046
+L02.632	Carbuncle of left foot	skin		any	0	120	0.044
+L25.9	Unspecified contact dermatitis, unspecified cause	skin		any	0	120	4.0
+L21.9	Seborrheic dermatitis, unspecified	skin		any	0	120	4.0
+L70.0	Acne vulgaris	skin		any	11	45	16.0
+L57.0	Actinic keratosis	skin		any	40	120	20.0
+L82.1	Other seborrheic keratosis	skin		any	40	120	14.0
+D48.5	Neoplasm of uncertain behavior of skin	skin		any	40	120	4.0
+C44.00	Unspecified malignant neoplasm of skin of lip	skin		any	40	120	2.119
+C44.101	Unspecified malignant neoplasm of skin of unspecified eyelid, including canthus	skin		any	40	120	1.059
+C44.1092	Unspecified malignant neoplasm of skin of left lower eyelid, including canthus	skin		any	40	120	0.706
+C44.1191	Basal cell carcinoma of skin of left upper eyelid, including canthus	skin		any	40	120	0.53
+C44.1222	Squamous cell carcinoma of skin of right lower eyelid, including canthus	skin		any	40	120	0.424
+C44.1321	Sebaceous cell carcinoma of skin of right upper eyelid, including canthus	skin		any	40	120	0.353
+C44.191	Other specified malignant neoplasm of skin of unspecified eyelid, including canthus	skin		any	40	120	0.303
+C44.1992	Other specified malignant neoplasm of skin of left lower eyelid, including canthus	skin		any	40	120	0.265
+C44.211	Basal cell carcinoma of skin of unspecified ear and external auricular canal	skin		any	40	120	0.235
+C44.222	Squamous cell carcinoma of skin of right ear and external auricular canal	skin		any	40	120	0.212
+C44.299	Other specified malignant neoplasm of skin of left ear and external auricular canal	skin		any	40	120	0.193
+C44.310	Basal cell carcinoma of skin of unspecified parts of face	skin		any	40	120	0.177
+C44.321	Squamous cell carcinoma of skin of nose	skin		any	40	120	0.163
+C44.399	Other specified malignant neoplasm of skin of other parts of face	skin		any	40	120	0.151
+C44.49	Other specified malignant neoplasm of skin of scalp and neck	skin		any	40	120	0.141
+C44.510	Basal cell carcinoma of anal skin	skin		any	40	120	0.132
+C44.521	Squamous cell carcinoma of skin of breast	skin		any	40	120	0.125
+C44.599	Other specified malignant neoplasm of skin of other part of trunk	skin		any	40	120	0.118
+C44.611	Basal cell carcinoma of skin of unspecified upper limb, including shoulder	skin		any	40	120	0.112
+C44.622	Squamous cell carcinoma of skin of right upper limb, including shoulder	skin		any	40	120	0.106
+C44.699	Other specified malignant neoplasm of skin of left upper limb, including shoulder	skin		any	40	120	0.101
+C44.711	Basal cell carcinoma of skin of unspecified lower limb, including hip	skin		any	40	120	0.096
+C44.722	Squamous cell carcinoma of skin of right lower limb, including hip	skin		any	40	120	0.092
+C44.799	Other specified malignant neoplasm of skin of left lower limb, including hip	skin		any	40	120	0.088
+D22.0	Melanocytic nevi of lip	skin		any	40	120	2.224
+D22.10	Melanocytic nevi of unspecified eyelid, including canthus	skin		any	40	120	1.112
+D22.111	Melanocytic nevi of right upper eyelid, including canthus	skin		any	40	120	0.741
+D22.112	Melanocytic nevi of right lower eyelid, including canthus	skin		any	40	120	0.556
+D22.121	Melanocytic nevi of left upper eyelid, including canthus	skin		any	40	120	0.445
+D22.122	Melanocytic nevi of left lower eyelid, including canthus	skin		any	40	120	0.371
+D22.20	Melanocytic nevi of unspecified ear and external auricular canal	skin		any	40	120	0.318
+D22.21	Melanocytic nevi of right ear and external auricular canal	skin		any	40	120	0.278
+D22.22	Melanocytic nevi of left ear and external auricular canal	skin		any	40	120	0.247
+D22.30	Melanocytic nevi of unspecified part of face	skin		any	40	120	0.222
+D22.39	Melanocytic nevi of other parts of face	skin		any	40	120	0.202
+D22.4	Melanocytic nevi of scalp and neck	skin		any	40	120	0.185
+D22.5	Melanocytic nevi of trunk	skin		any	40	120	0.171
+D22.60	Melanocytic nevi of unspecified upper limb, including shoulder	skin		any	40	120	0.159
+D22.61	Melanocytic nevi of right upper limb, including shoulder	skin		any	40	120	0.148
+D22.62	Melanocytic nevi of left upper limb, including shoulder	skin		any	40	120	0.139
+D22.70	Melanocytic nevi of unspecified lower limb, including hip	skin		any	40	120	0.131
+D22.71	Melanocytic nevi of right lower limb, including hip	skin		any	40	120	0.124
+D22.72	Melanocytic nevi of left lower limb, including hip	skin		any	40	120	0.117
+D22.9	Melanocytic nevi, unspecified	skin		any	40	120	0.111
+N39.0	Urinary tract infection, site not specified	urinary		any	1	120	40.0
+R31.9	Hematuria, unspecified	urinary		any	1	120	6.0
+N30.00	Acute cystitis without hematuria	urinary		any	1	120	5.0
+R30.0	Dysuria	urinary		any	1	120	6.0
+R35.0	Frequency of micturition	urinary		any	1	120	4.0
+N20.0	Calculus of kidney	urinary		any	20	90	14.0
+N20.1	Calculus of ureter	urinary		any	20	90	6.0
+N32.81	Overactive bladder	urinary		any	20	90	4.0
+N28.1	Cyst of kidney, acquired	urinary		any	20	90	3.0
+N39.0	Urinary tract infection, site not specified	urinary		any	20	90	0.615
+N39.3	Stress incontinence (female) (male)	urinary		any	20	90	0.308
+N39.41	Urge incontinence	urinary		any	20	90	0.205
+N39.42	Incontinence without sensory awareness	urinary		any	20	90	0.154
+N39.43	Post-void dribbling	urinary		any	20	90	0.123
+N39.44	Nocturnal enuresis	urinary		any	20	90	0.103
+N39.45	Continuous leakage	urinary		any	20	90	0.088
+N39.46	Mixed incontinence	urinary		any	20	90	0.077
+N39.490	Overflow incontinence	urinary		any	20	90	0.068
+N39.491	Coital incontinence	urinary		any	20	90	0.062
+N39.492	Postural (urinary) incontinence	urinary		any	20	90	0.056
+N39.498	Other specified urinary incontinence	urinary		any	20	90	0.051
+N39.8	Other specified disorders of urinary system	urinary		any	20	90	0.047
+N39.9	Disorder of urinary system, unspecified	urinary		any	20	90	0.044
+N40.1	Benign prostatic hyperplasia with lower urinary tract symptoms	urinary		male	45	120	22.0
+N40.0	Benign prostatic hyperplasia without lower urinary tract symptoms	urinary		male	45	120	7.0
+N52.9	Male erectile dysfunction, unspecified	urinary		male	45	120	6.0
+N76.0	Acute vaginitis	urinary		female	16	70	12.0
+N92.0	Excessive and frequent menstruation with regular cycle	urinary		female	16	70	6.0
+N95.1	Menopausal and female climacteric states	urinary		female	16	70	6.0
+Z12.11	Encounter for screening for malignant neoplasm of colon	screening		any	45	85	66.0
+Z86.0100	Personal history of colon polyps, unspecified	screening		any	45	85	10.0
+Z80.0	Family history of malignant neoplasm of digestive organs	screening		any	45	85	6.0
+Z12.4	Encounter for screening for malignant neoplasm of cervix	screening		female	21	65	14.0
+Z12.5	Encounter for screening for malignant neoplasm of prostate	screening		male	50	75	8.0
+G43.909	Migraine, unspecified, not intractable, without status migrainosus	neurologic		any	12	80	24.0
+G43.109	Migraine with aura, not intractable, without status migrainosus	neurologic		any	12	80	8.0
+G43.001	Migraine without aura, not intractable, with status migrainosus	neurologic		any	12	80	2.119
+G43.009	Migraine without aura, not intractable, without status migrainosus	neurologic		any	12	80	1.059
+G43.011	Migraine without aura, intractable, with status migrainosus	neurologic		any	12	80	0.706
+G43.019	Migraine without aura, intractable, without status migrainosus	neurologic		any	12	80	0.53
+G43.101	Migraine with aura, not intractable, with status migrainosus	neurologic		any	12	80	0.424
+G43.111	Migraine with aura, intractable, with status migrainosus	neurologic		any	12	80	0.353
+G43.119	Migraine with aura, intractable, without status migrainosus	neurologic		any	12	80	0.303
+G43.401	Hemiplegic migraine, not intractable, with status migrainosus	neurologic		any	12	80	0.265
+G43.409	Hemiplegic migraine, not intractable, without status migrainosus	neurologic		any	12	80	0.235
+G43.411	Hemiplegic migraine, intractable, with status migrainosus	neurologic		any	12	80	0.212
+G43.419	Hemiplegic migraine, intractable, without status migrainosus	neurologic		any	12	80	0.193
+G43.501	Persistent migraine aura without cerebral infarction, not intractable, with status migrainosus	neurologic		any	12	80	0.177
+G43.509	Persistent migraine aura without cerebral infarction, not intractable, without status migrainosus	neurologic		any	12	80	0.163
+G43.511	Persistent migraine aura without cerebral infarction, intractable, with status migrainosus	neurologic		any	12	80	0.151
+G43.519	Persistent migraine aura without cerebral infarction, intractable, without status migrainosus	neurologic		any	12	80	0.141
+G43.601	Persistent migraine aura with cerebral infarction, not intractable, with status migrainosus	neurologic		any	12	80	0.132
+G43.609	Persistent migraine aura with cerebral infarction, not intractable, without status migrainosus	neurologic		any	12	80	0.125
+G43.611	Persistent migraine aura with cerebral infarction, intractable, with status migrainosus	neurologic		any	12	80	0.118
+G43.619	Persistent migraine aura with cerebral infarction, intractable, without status migrainosus	neurologic		any	12	80	0.112
+G43.701	Chronic migraine without aura, not intractable, with status migrainosus	neurologic		any	12	80	0.106
+G43.709	Chronic migraine without aura, not intractable, without status migrainosus	neurologic		any	12	80	0.101
+G43.711	Chronic migraine without aura, intractable, with status migrainosus	neurologic		any	12	80	0.096
+G43.719	Chronic migraine without aura, intractable, without status migrainosus	neurologic		any	12	80	0.092
+G43.801	Other migraine, not intractable, with status migrainosus	neurologic		any	12	80	0.088
+R51.9	Headache, unspecified	neurologic		any	12	80	16.0
+G56.00	Carpal tunnel syndrome, unspecified upper limb	neurologic		any	12	80	1.589
+G56.01	Carpal tunnel syndrome, right upper limb	neurologic		any	12	80	0.795
+G56.02	Carpal tunnel syndrome, left upper limb	neurologic		any	12	80	0.53
+G56.03	Carpal tunnel syndrome, bilateral upper limbs	neurologic		any	12	80	0.397
+G56.10	Other lesions of median nerve, unspecified upper limb	neurologic		any	12	80	0.318
+G56.11	Other lesions of median nerve, right upper limb	neurologic		any	12	80	0.265
+G56.12	Other lesions of median nerve, left upper limb	neurologic		any	12	80	0.227
+G56.13	Other lesions of median nerve, bilateral upper limbs	neurologic		any	12	80	0.199
+G56.20	Lesion of ulnar nerve, unspecified upper limb	neurologic		any	12	80	0.177
+G56.21	Lesion of ulnar nerve, right upper limb	neurologic		any	12	80	0.159
+G56.22	Lesion of ulnar nerve, left upper limb	neurologic		any	12	80	0.144
+G56.23	Lesion of ulnar nerve, bilateral upper limbs	neurologic		any	12	80	0.132
+G56.30	Lesion of radial nerve, unspecified upper limb	neurologic		any	12	80	0.122
+G56.31	Lesion of radial nerve, right upper limb	neurologic		any	12	80	0.114
+G56.32	Lesion of radial nerve, left upper limb	neurologic		any	12	80	0.106
+G56.33	Lesion of radial nerve, bilateral upper limbs	neurologic		any	12	80	0.099
+G56.40	Causalgia of unspecified upper limb	neurologic		any	12	80	0.093
+G56.41	Causalgia of right upper limb	neurologic		any	12	80	0.088
+G56.42	Causalgia of left upper limb	neurologic		any	12	80	0.084
+G56.43	Causalgia of bilateral upper limbs	neurologic		any	12	80	0.079
+G56.80	Other specified mononeuropathies of unspecified upper limb	neurologic		any	12	80	0.076
+G56.81	Other specified mononeuropathies of right upper limb	neurologic		any	12	80	0.072
+G56.82	Other specified mononeuropathies of left upper limb	neurologic		any	12	80	0.069
+G56.83	Other specified mononeuropathies of bilateral upper limbs	neurologic		any	12	80	0.066
+R42	Dizziness and giddiness	neurologic		any	18	120	18.0
+G47.33	Obstructive sleep apnea (adult) (pediatric)	neurologic		any	18	120	16.0
+G40.909	Epilepsy, unspecified, not intractable, without status epilepticus	neurologic		any	18	120	6.0
+G62.9	Polyneuropathy, unspecified	neurologic		any	18	120	6.0
+R41.3	Other amnesia	neurologic		any	18	120	3.0
+G25.0	Essential tremor	neurologic		any	18	120	3.0
+I63.9	Cerebral infarction, unspecified	neurologic		any	55	120	4.0
+G20.A1	Parkinson's disease without dyskinesia, without mention of fluctuations	neurologic		any	55	120	4.0
+G30.9	Alzheimer's disease, unspecified	neurologic		any	55	120	4.0
+I63.00	Cerebral infarction due to thrombosis of unspecified precerebral artery	neurologic		any	55	120	0.795
+I63.013	Cerebral infarction due to thrombosis of bilateral vertebral arteries	neurologic		any	55	120	0.397
+I63.031	Cerebral infarction due to thrombosis of right carotid artery	neurologic		any	55	120	0.265
+I63.039	Cerebral infarction due to thrombosis of unspecified carotid artery	neurologic		any	55	120	0.199
+I63.111	Cerebral infarction due to embolism of right vertebral artery	neurologic		any	55	120	0.159
+I63.119	Cerebral infarction due to embolism of unspecified vertebral artery	neurologic		any	55	120	0.132
+I63.132	Cerebral infarction due to embolism of left carotid artery	neurologic		any	55	120	0.114
+I63.19	Cerebral infarction due to embolism of other precerebral artery	neurologic		any	55	120	0.099
+I63.212	Cerebral infarction due to unspecified occlusion or stenosis of left vertebral artery	neurologic		any	55	120	0.088
+I63.22	Cerebral infarction due to unspecified occlusion or stenosis of basilar artery	neurologic		any	55	120	0.079
+I63.233	Cerebral infarction due to unspecified occlusion or stenosis of bilateral carotid arteries	neurologic		any	55	120	0.072
+I63.30	Cerebral infarction due to thrombosis of unspecified cerebral artery	neurologic		any	55	120	0.066
+I63.313	Cerebral infarction due to thrombosis of bilateral middle cerebral arteries	neurologic		any	55	120	0.061
+I63.322	Cerebral infarction due to thrombosis of left anterior cerebral artery	neurologic		any	55	120	0.057
+I63.331	Cerebral infarction due to thrombosis of right posterior cerebral artery	neurologic		any	55	120	0.053
+I63.339	Cerebral infarction due to thrombosis of unspecified posterior cerebral artery	neurologic		any	55	120	0.05
+I63.343	Cerebral infarction due to thrombosis of bilateral cerebellar arteries	neurologic		any	55	120	0.047
+I63.40	Cerebral infarction due to embolism of unspecified cerebral artery	neurologic		any	55	120	0.044
+I63.413	Cerebral infarction due to embolism of bilateral middle cerebral arteries	neurologic		any	55	120	0.042
+I63.422	Cerebral infarction due to embolism of left anterior cerebral artery	neurologic		any	55	120	0.04
+I63.431	Cerebral infarction due to embolism of right posterior cerebral artery	neurologic		any	55	120	0.038
+I63.439	Cerebral infarction due to embolism of unspecified posterior cerebral artery	neurologic		any	55	120	0.036
+I63.443	Cerebral infarction due to embolism of bilateral cerebellar arteries	neurologic		any	55	120	0.035
+I63.50	Cerebral infarction due to unspecified occlusion or stenosis of unspecified cerebral artery	neurologic		any	55	120	0.033
+G45.9	Transient cerebral ischemic attack, unspecified	neurologic		any	55	120	3.0
+Z01.00	Encounter for examination of eyes and vision without abnormal findings	eye		any	5	120	40.0
+H52.4	Presbyopia	eye		any	5	120	10.0
+H52.13	Myopia, bilateral	eye		any	5	120	10.0
+H10.9	Unspecified conjunctivitis	eye		any	5	120	3.0
+H04.123	Dry eye syndrome of bilateral lacrimal glands	eye		any	5	120	8.0
+H10.011	Acute follicular conjunctivitis, right eye	eye		any	5	120	0.53
+H10.013	Acute follicular conjunctivitis, bilateral	eye		any	5	120	0.265
+H10.021	Other mucopurulent conjunctivitis, right eye	eye		any	5	120	0.177
+H10.023	Other mucopurulent conjunctivitis, bilateral	eye		any	5	120	0.132
+H10.10	Acute atopic conjunctivitis, unspecified eye	eye		any	5	120	0.106
+H10.12	Acute atopic conjunctivitis, left eye	eye		any	5	120	0.088
+H10.211	Acute toxic conjunctivitis, right eye	eye		any	5	120	0.076
+H10.213	Acute toxic conjunctivitis, bilateral	eye		any	5	120	0.066
+H10.221	Pseudomembranous conjunctivitis, right eye	eye		any	5	120	0.059
+H10.223	Pseudomembranous conjunctivitis, bilateral	eye		any	5	120	0.053
+H10.231	Serous conjunctivitis, except viral, right eye	eye		any	5	120	0.048
+H10.233	Serous conjunctivitis, except viral, bilateral	eye		any	5	120	0.044
+H10.30	Unspecified acute conjunctivitis, unspecified eye	eye		any	5	120	0.041
+H10.32	Unspecified acute conjunctivitis, left eye	eye		any	5	120	0.038
+H10.401	Unspecified chronic conjunctivitis, right eye	eye		any	5	120	0.035
+H10.403	Unspecified chronic conjunctivitis, bilateral	eye		any	5	120	0.033
+H10.411	Chronic giant papillary conjunctivitis, right eye	eye		any	5	120	0.031
+H10.413	Chronic giant papillary conjunctivitis, bilateral	eye		any	5	120	0.029
+H10.421	Simple chronic conjunctivitis, right eye	eye		any	5	120	0.028
+H10.423	Simple chronic conjunctivitis, bilateral	eye		any	5	120	0.026
+H10.431	Chronic follicular conjunctivitis, right eye	eye		any	5	120	0.025
+H10.433	Chronic follicular conjunctivitis, bilateral	eye		any	5	120	0.024
+H10.44	Vernal conjunctivitis	eye		any	5	120	0.023
+H10.501	Unspecified blepharoconjunctivitis, right eye	eye		any	5	120	0.022
+H25.13	Age-related nuclear cataract, bilateral	eye		any	55	120	16.0
+H40.1131	Primary open-angle glaucoma, bilateral, mild stage	eye		any	55	120	2.0
+H35.30	Unspecified macular degeneration	eye		any	55	120	3.0
+H26.9	Unspecified cataract	eye		any	55	120	4.0
+H25.011	Cortical age-related cataract, right eye	eye		any	55	120	1.589
+H25.012	Cortical age-related cataract, left eye	eye		any	55	120	0.795
+H25.013	Cortical age-related cataract, bilateral	eye		any	55	120	0.53
+H25.019	Cortical age-related cataract, unspecified eye	eye		any	55	120	0.397
+H25.031	Anterior subcapsular polar age-related cataract, right eye	eye		any	55	120	0.318
+H25.032	Anterior subcapsular polar age-related cataract, left eye	eye		any	55	120	0.265
+H25.033	Anterior subcapsular polar age-related cataract, bilateral	eye		any	55	120	0.227
+H25.039	Anterior subcapsular polar age-related cataract, unspecified eye	eye		any	55	120	0.199
+H25.041	Posterior subcapsular polar age-related cataract, right eye	eye		any	55	120	0.177
+H25.042	Posterior subcapsular polar age-related cataract, left eye	eye		any	55	120	0.159
+H25.043	Posterior subcapsular polar age-related cataract, bilateral	eye		any	55	120	0.144
+H25.049	Posterior subcapsular polar age-related cataract, unspecified eye	eye		any	55	120	0.132
+H25.091	Other age-related incipient cataract, right eye	eye		any	55	120	0.122
+H25.092	Other age-related incipient cataract, left eye	eye		any	55	120	0.114
+H25.093	Other age-related incipient cataract, bilateral	eye		any	55	120	0.106
+H25.099	Other age-related incipient cataract, unspecified eye	eye		any	55	120	0.099
+H25.10	Age-related nuclear cataract, unspecified eye	eye		any	55	120	0.093
+H25.11	Age-related nuclear cataract, right eye	eye		any	55	120	0.088
+H25.12	Age-related nuclear cataract, left eye	eye		any	55	120	0.084
+H25.20	Age-related cataract, morgagnian type, unspecified eye	eye		any	55	120	0.079
+H25.21	Age-related cataract, morgagnian type, right eye	eye		any	55	120	0.076
+H25.22	Age-related cataract, morgagnian type, left eye	eye		any	55	120	0.072
+H25.23	Age-related cataract, morgagnian type, bilateral	eye		any	55	120	0.069
+H25.811	Combined forms of age-related cataract, right eye	eye		any	55	120	0.066
+H40.001	Preglaucoma, unspecified, right eye	eye		any	55	120	1.059
+H40.023	Open angle with borderline findings, high risk, bilateral	eye		any	55	120	0.53
+H40.051	Ocular hypertension, right eye	eye		any	55	120	0.353
+H40.10X2	Unspecified open-angle glaucoma, moderate stage	eye		any	55	120	0.265
+H40.1122	Primary open-angle glaucoma, left eye, moderate stage	eye		any	55	120	0.212
+H40.1193	Primary open-angle glaucoma, unspecified eye, severe stage	eye		any	55	120	0.177
+H40.1223	Low-tension glaucoma, left eye, severe stage	eye		any	55	120	0.151
+H40.1293	Low-tension glaucoma, unspecified eye, severe stage	eye		any	55	120	0.132
+H40.1323	Pigmentary glaucoma, left eye, severe stage	eye		any	55	120	0.118
+H40.1393	Pigmentary glaucoma, unspecified eye, severe stage	eye		any	55	120	0.106
+H40.1423	Capsular glaucoma with pseudoexfoliation of lens, left eye, severe stage	eye		any	55	120	0.096
+H40.1493	Capsular glaucoma with pseudoexfoliation of lens, unspecified eye, severe stage	eye		any	55	120	0.088
+H40.20X4	Unspecified primary angle-closure glaucoma, indeterminate stage	eye		any	55	120	0.081
+H40.2220	Chronic angle-closure glaucoma, left eye, stage unspecified	eye		any	55	120	0.076
+H40.2290	Chronic angle-closure glaucoma, unspecified eye, stage unspecified	eye		any	55	120	0.071
+H40.242	Residual stage of angle-closure glaucoma, left eye	eye		any	55	120	0.066
+H40.31X2	Glaucoma secondary to eye trauma, right eye, moderate stage	eye		any	55	120	0.062
+H40.33X2	Glaucoma secondary to eye trauma, bilateral, moderate stage	eye		any	55	120	0.059
+H40.41X2	Glaucoma secondary to eye inflammation, right eye, moderate stage	eye		any	55	120	0.056
+H40.43X2	Glaucoma secondary to eye inflammation, bilateral, moderate stage	eye		any	55	120	0.053
+H40.51X2	Glaucoma secondary to other eye disorders, right eye, moderate stage	eye		any	55	120	0.05
+H40.53X2	Glaucoma secondary to other eye disorders, bilateral, moderate stage	eye		any	55	120	0.048
+H40.61X2	Glaucoma secondary to drugs, right eye, moderate stage	eye		any	55	120	0.046
+H40.63X2	Glaucoma secondary to drugs, bilateral, moderate stage	eye		any	55	120	0.044
+H35.00	Unspecified background retinopathy	eye		any	55	120	1.059
+H35.023	Exudative retinopathy, bilateral	eye		any	55	120	0.53
+H35.042	Retinal micro-aneurysms, unspecified, left eye	eye		any	55	120	0.353
+H35.061	Retinal vasculitis, right eye	eye		any	55	120	0.265
+H35.079	Retinal telangiectasis, unspecified eye	eye		any	55	120	0.212
+H35.112	Retinopathy of prematurity, stage 0, left eye	eye		any	55	120	0.177
+H35.131	Retinopathy of prematurity, stage 2, right eye	eye		any	55	120	0.151
+H35.149	Retinopathy of prematurity, stage 3, unspecified eye	eye		any	55	120	0.132
+H35.163	Retinopathy of prematurity, stage 5, bilateral	eye		any	55	120	0.118
+H35.21	Other non-diabetic proliferative retinopathy, right eye	eye		any	55	120	0.106
+H35.3114	Nonexudative age-related macular degeneration, right eye, advanced atrophic with subfoveal involvement	eye		any	55	120	0.096
+H35.3131	Nonexudative age-related macular degeneration, bilateral, early dry stage	eye		any	55	120	0.088
+H35.3193	Nonexudative age-related macular degeneration, unspecified eye, advanced atrophic without subfoveal involvement	eye		any	55	120	0.081
+H35.3221	Exudative age-related macular degeneration, left eye, with active choroidal neovascularization	eye		any	55	120	0.076
+H35.3290	Exudative age-related macular degeneration, unspecified eye, stage unspecified	eye		any	55	120	0.071
+H35.343	Macular cyst, hole, or pseudohole, bilateral	eye		any	55	120	0.066
+H35.362	Drusen (degenerative) of macula, left eye	eye		any	55	120	0.062
+H35.381	Toxic maculopathy, right eye	eye		any	55	120	0.059
+H35.413	Lattice degeneration of retina, bilateral	eye		any	55	120	0.056
+H35.432	Paving stone degeneration of retina, left eye	eye		any	55	120	0.053
+H35.451	Secondary pigmentary degeneration, right eye	eye		any	55	120	0.05
+H35.469	Secondary vitreoretinal degeneration, unspecified eye	eye		any	55	120	0.048
+H35.61	Retinal hemorrhage, right eye	eye		any	55	120	0.046
+H35.719	Central serous chorioretinopathy, unspecified eye	eye		any	55	120	0.044
+M17.11	Unilateral primary osteoarthritis, right knee	surgery		any	45	120	18.0
+M17.12	Unilateral primary osteoarthritis, left knee	surgery		any	45	120	18.0
+M16.11	Unilateral primary osteoarthritis, right hip	surgery		any	45	120	9.0
+M16.12	Unilateral primary osteoarthritis, left hip	surgery		any	45	120	9.0
+M48.061	Spinal stenosis, lumbar region without neurogenic claudication	surgery		any	45	120	6.0
+M51.26	Other intervertebral disc displacement, lumbar region	surgery		any	45	120	3.0
+K40.90	Unilateral inguinal hernia, without obstruction or gangrene, not specified as recurrent	surgery		any	18	120	14.0
+K80.10	Calculus of gallbladder with chronic cholecystitis without obstruction	surgery		any	18	120	14.0
+K42.9	Umbilical hernia without obstruction or gangrene	surgery		any	18	120	5.0
+K43.2	Incisional hernia without obstruction or gangrene	surgery		any	18	120	3.0
+K40.00	Bilateral inguinal hernia, with obstruction, without gangrene, not specified as recurrent	surgery		any	18	120	0.662
+K40.01	Bilateral inguinal hernia, with obstruction, without gangrene, recurrent	surgery		any	18	120	0.331
+K40.10	Bilateral inguinal hernia, with gangrene, not specified as recurrent	surgery		any	18	120	0.221
+K40.11	Bilateral inguinal hernia, with gangrene, recurrent	surgery		any	18	120	0.166
+K40.20	Bilateral inguinal hernia, without obstruction or gangrene, not specified as recurrent	surgery		any	18	120	0.132
+K40.21	Bilateral inguinal hernia, without obstruction or gangrene, recurrent	surgery		any	18	120	0.11
+K40.30	Unilateral inguinal hernia, with obstruction, without gangrene, not specified as recurrent	surgery		any	18	120	0.095
+K40.31	Unilateral inguinal hernia, with obstruction, without gangrene, recurrent	surgery		any	18	120	0.083
+K40.40	Unilateral inguinal hernia, with gangrene, not specified as recurrent	surgery		any	18	120	0.074
+K40.41	Unilateral inguinal hernia, with gangrene, recurrent	surgery		any	18	120	0.066
+K40.91	Unilateral inguinal hernia, without obstruction or gangrene, recurrent	surgery		any	18	120	0.06
+D25.9	Leiomyoma of uterus, unspecified	surgery		female	25	60	10.0
+N81.0	Urethrocele	surgery		female	25	60	1.183
+N81.10	Cystocele, unspecified	surgery		female	25	60	0.592
+N81.11	Cystocele, midline	surgery		female	25	60	0.394
+N81.12	Cystocele, lateral	surgery		female	25	60	0.296
+N81.2	Incomplete uterovaginal prolapse	surgery		female	25	60	0.237
+N81.3	Complete uterovaginal prolapse	surgery		female	25	60	0.197
+N81.4	Uterovaginal prolapse, unspecified	surgery		female	25	60	0.169
+N81.5	Vaginal enterocele	surgery		female	25	60	0.148
+N81.6	Rectocele	surgery		female	25	60	0.131
+N81.81	Perineocele	surgery		female	25	60	0.118
+N81.82	Incompetence or weakening of pubocervical tissue	surgery		female	25	60	0.108
+N81.83	Incompetence or weakening of rectovaginal tissue	surgery		female	25	60	0.099
+N81.84	Pelvic muscle wasting	surgery		female	25	60	0.091
+N81.85	Cervical stump prolapse	surgery		female	25	60	0.085
+N81.89	Other female genital prolapse	surgery		female	25	60	0.079
+N81.9	Female genital prolapse, unspecified	surgery		female	25	60	0.074
+N83.00	Follicular cyst of ovary, unspecified side	surgery		female	25	60	0.795
+N83.01	Follicular cyst of right ovary	surgery		female	25	60	0.397
+N83.02	Follicular cyst of left ovary	surgery		female	25	60	0.265
+N83.10	Corpus luteum cyst of ovary, unspecified side	surgery		female	25	60	0.199
+N83.11	Corpus luteum cyst of right ovary	surgery		female	25	60	0.159
+N83.12	Corpus luteum cyst of left ovary	surgery		female	25	60	0.132
+N83.201	Unspecified ovarian cyst, right side	surgery		female	25	60	0.114
+N83.202	Unspecified ovarian cyst, left side	surgery		female	25	60	0.099
+N83.209	Unspecified ovarian cyst, unspecified side	surgery		female	25	60	0.088
+N83.291	Other ovarian cyst, right side	surgery		female	25	60	0.079
+N83.292	Other ovarian cyst, left side	surgery		female	25	60	0.072
+N83.299	Other ovarian cyst, unspecified side	surgery		female	25	60	0.066
+N83.311	Acquired atrophy of right ovary	surgery		female	25	60	0.061
+N83.312	Acquired atrophy of left ovary	surgery		female	25	60	0.057
+N83.319	Acquired atrophy of ovary, unspecified side	surgery		female	25	60	0.053
+N83.321	Acquired atrophy of right fallopian tube	surgery		female	25	60	0.05
+N83.322	Acquired atrophy of left fallopian tube	surgery		female	25	60	0.047
+N83.329	Acquired atrophy of fallopian tube, unspecified side	surgery		female	25	60	0.044
+N83.331	Acquired atrophy of right ovary and fallopian tube	surgery		female	25	60	0.042
+N83.332	Acquired atrophy of left ovary and fallopian tube	surgery		female	25	60	0.04
+N83.339	Acquired atrophy of ovary and fallopian tube, unspecified side	surgery		female	25	60	0.038
+N83.40	Prolapse and hernia of ovary and fallopian tube, unspecified side	surgery		female	25	60	0.036
+N83.41	Prolapse and hernia of right ovary and fallopian tube	surgery		female	25	60	0.035
+N83.42	Prolapse and hernia of left ovary and fallopian tube	surgery		female	25	60	0.033
+Z12.31	Encounter for screening mammogram for malignant neoplasm of breast	oncology		any	0	120	0
+R92.8	Other abnormal and inconclusive findings on diagnostic imaging of breast	oncology		any	0	120	0
+C50.111	Malignant neoplasm of central portion of right female breast	oncology		any	0	120	0
+C50.112	Malignant neoplasm of central portion of left female breast	oncology		any	0	120	0
+C50.211	Malignant neoplasm of upper-inner quadrant of right female breast	oncology		any	0	120	0
+C50.212	Malignant neoplasm of upper-inner quadrant of left female breast	oncology		any	0	120	0
+C50.411	Malignant neoplasm of upper-outer quadrant of right female breast	oncology		any	0	120	0
+C50.412	Malignant neoplasm of upper-outer quadrant of left female breast	oncology		any	0	120	0
+C50.811	Malignant neoplasm of overlapping sites of right female breast	oncology		any	0	120	0
+C50.812	Malignant neoplasm of overlapping sites of left female breast	oncology		any	0	120	0
+C50.911	Malignant neoplasm of unspecified site of right female breast	oncology		any	0	120	0
+C50.912	Malignant neoplasm of unspecified site of left female breast	oncology		any	0	120	0
+C50.121	Malignant neoplasm of central portion of right male breast	oncology		any	0	120	0
+C50.122	Malignant neoplasm of central portion of left male breast	oncology		any	0	120	0
+C50.221	Malignant neoplasm of upper-inner quadrant of right male breast	oncology		any	0	120	0
+C50.222	Malignant neoplasm of upper-inner quadrant of left male breast	oncology		any	0	120	0
+C50.421	Malignant neoplasm of upper-outer quadrant of right male breast	oncology		any	0	120	0
+C50.422	Malignant neoplasm of upper-outer quadrant of left male breast	oncology		any	0	120	0
+C50.821	Malignant neoplasm of overlapping sites of right male breast	oncology		any	0	120	0
+C50.822	Malignant neoplasm of overlapping sites of left male breast	oncology		any	0	120	0
+C50.921	Malignant neoplasm of unspecified site of right male breast	oncology		any	0	120	0
+C50.922	Malignant neoplasm of unspecified site of left male breast	oncology		any	0	120	0
+C50.A1	Malignant inflammatory neoplasm of right breast	oncology		any	0	120	0
+C50.A2	Malignant inflammatory neoplasm of left breast	oncology		any	0	120	0
+D05.11	Intraductal carcinoma in situ of right breast	oncology		any	0	120	0
+D05.12	Intraductal carcinoma in situ of left breast	oncology		any	0	120	0
+C79.51	Secondary malignant neoplasm of bone	oncology		any	0	120	0
+C77.3	Secondary and unspecified malignant neoplasm of axilla and upper limb lymph nodes	oncology		any	0	120	0
+D24.1	Benign neoplasm of right breast	oncology		any	0	120	0
+D24.2	Benign neoplasm of left breast	oncology		any	0	120	0
+Z85.3	Personal history of malignant neoplasm of breast	oncology		any	0	120	0
+Z15.01	Genetic susceptibility to malignant neoplasm of breast	oncology		any	0	120	0
+Z17.0	Estrogen receptor positive status [ER+]	oncology		any	0	120	0
+Z17.1	Estrogen receptor negative status [ER-]	oncology		any	0	120	0
+Z79.811	Long term (current) use of aromatase inhibitors	oncology		any	0	120	0
+Z79.810	Long term (current) use of selective estrogen receptor modulators (SERMs)	oncology		any	0	120	0
+Z51.11	Encounter for antineoplastic chemotherapy	oncology		any	0	120	0
+Z51.12	Encounter for antineoplastic immunotherapy	oncology		any	0	120	0
+Z51.0	Encounter for antineoplastic radiation therapy	oncology		any	0	120	0
+Z80.3	Family history of malignant neoplasm of breast	oncology		any	0	120	0
+W19.XXXA	Unspecified fall, initial encounter	cause		any	0	120	0
+W01.0XXA	Fall on same level from slipping, tripping and stumbling without subsequent striking against object, initial encounter	cause		any	0	120	0
+W18.30XA	Fall on same level, unspecified, initial encounter	cause		any	0	120	0
+V43.52XA	Car driver injured in collision with other type car in traffic accident, initial encounter	cause		any	0	120	0
+W26.0XXA	Contact with knife, initial encounter	cause		any	0	120	0
+W22.8XXA	Striking against or struck by other objects, initial encounter	cause		any	0	120	0
+Z79.4	Long term (current) use of insulin	oncology		any	0	120	0

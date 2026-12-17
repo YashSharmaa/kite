@@ -1,0 +1,118 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: iso20022
+  namespace: connectors
+  title: ISO 20022 bank messages
+  description: "Credit transfers (pain.001), transfers between banks (pacs.008) and account statements (camt.052, 053 and 054)."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: ISO
+  category: documents
+  driver: files
+  driver_options:
+    format: xml
+    suffixes: [xml]
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # the names of elements are those of the published schemas
+  endpoints:
+    - name: transfer
+      path: "CstmrCdtTrfInitn"
+      records: "$.CstmrCdtTrfInitn[*].PmtInf[*].CdtTrfTxInf[*]"
+      key: [message_id, end_to_end_id]
+      cursor: created_at
+      fields:
+        - {name: message_id, path: "$['^']['^'].GrpHdr[0].MsgId[0]._"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: "$['^']['^'].GrpHdr[0].CreDtTm[0]._"}
+        - {name: batch, path: "$['^'].PmtInfId[0]._"}
+        - {name: execute_on, type: "date32[day]", path: "$['^'].ReqdExctnDt[0].Dt[0]._|$['^'].ReqdExctnDt[0]._"}
+        - {name: debtor, path: "$['^'].Dbtr[0].Nm[0]._"}
+        - {name: debtor_account, path: "$['^'].DbtrAcct[0].Id[0].IBAN[0]._|$['^'].DbtrAcct[0].Id[0].Othr[0].Id[0]._"}
+        - {name: end_to_end_id, path: "$.PmtId[0].EndToEndId[0]._"}
+        - {name: amount, type: "decimal128(38, 5)", path: "$.Amt[0].InstdAmt[0]._"}
+        - {name: currency, path: "$.Amt[0].InstdAmt[0].Ccy"}
+        - {name: creditor, path: "$.Cdtr[0].Nm[0]._"}
+        - {name: creditor_account, path: "$.CdtrAcct[0].Id[0].IBAN[0]._|$.CdtrAcct[0].Id[0].Othr[0].Id[0]._"}
+        - {name: creditor_bank, path: "$.CdtrAgt[0].FinInstnId[0].BICFI[0]._|$.CdtrAgt[0].FinInstnId[0].BIC[0]._"}
+        - {name: remittance, path: "$.RmtInf[0].Ustrd[0]._"}
+    - name: interbank_transfer
+      path: "FIToFICstmrCdtTrf"
+      records: "$.FIToFICstmrCdtTrf[*].CdtTrfTxInf[*]"
+      key: [message_id, end_to_end_id]
+      cursor: created_at
+      fields:
+        - {name: message_id, path: "$['^'].GrpHdr[0].MsgId[0]._"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: "$['^'].GrpHdr[0].CreDtTm[0]._"}
+        - {name: settled_on, type: "date32[day]", path: "$.IntrBkSttlmDt[0]._|$['^'].GrpHdr[0].IntrBkSttlmDt[0]._"}
+        - {name: uetr, path: "$.PmtId[0].UETR[0]._"}
+        - {name: end_to_end_id, path: "$.PmtId[0].EndToEndId[0]._"}
+        - {name: amount, type: "decimal128(38, 5)", path: "$.IntrBkSttlmAmt[0]._"}
+        - {name: currency, path: "$.IntrBkSttlmAmt[0].Ccy"}
+        - {name: debtor, path: "$.Dbtr[0].Nm[0]._"}
+        - {name: debtor_bank, path: "$.DbtrAgt[0].FinInstnId[0].BICFI[0]._"}
+        - {name: creditor, path: "$.Cdtr[0].Nm[0]._"}
+        - {name: creditor_bank, path: "$.CdtrAgt[0].FinInstnId[0].BICFI[0]._"}
+        - {name: remittance, path: "$.RmtInf[0].Ustrd[0]._"}
+    - name: statement
+      path: "BkToCstmrStmt|BkToCstmrAcctRpt|BkToCstmrDbtCdtNtfctn"
+      records: "$.BkToCstmrStmt[*].Stmt[*]|$.BkToCstmrAcctRpt[*].Rpt[*]|$.BkToCstmrDbtCdtNtfctn[*].Ntfctn[*]"
+      key: [statement_id]
+      cursor: created_at
+      fields:
+        - {name: statement_id, path: "$.Id[0]._"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: "$.CreDtTm[0]._"}
+        - {name: from_at, type: "timestamp[us, tz=UTC]", path: "$.FrToDt[0].FrDtTm[0]._"}
+        - {name: to_at, type: "timestamp[us, tz=UTC]", path: "$.FrToDt[0].ToDtTm[0]._"}
+        - {name: account, path: "$.Acct[0].Id[0].IBAN[0]._|$.Acct[0].Id[0].Othr[0].Id[0]._"}
+        - {name: owner, path: "$.Acct[0].Ownr[0].Nm[0]._"}
+        - {name: currency, path: "$.Acct[0].Ccy[0]._"}
+    # kind: OPBD opening, CLBD closing
+    - name: balance
+      path: "BkToCstmrStmt|BkToCstmrAcctRpt"
+      records: "$.BkToCstmrStmt[*].Stmt[*].Bal[*]|$.BkToCstmrAcctRpt[*].Rpt[*].Bal[*]"
+      key: [statement_id, place]
+      fields:
+        - {name: statement_id, path: "$['^'].Id[0]._"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: kind, path: "$.Tp[0].CdOrPrtry[0].Cd[0]._"}
+        - {name: amount, type: "decimal128(38, 5)", path: "$.Amt[0]._"}
+        - {name: currency, path: "$.Amt[0].Ccy"}
+        - {name: direction, path: "$.CdtDbtInd[0]._"}
+        - {name: on_day, type: "date32[day]", path: "$.Dt[0].Dt[0]._"}
+    - name: entry
+      path: "BkToCstmrStmt|BkToCstmrAcctRpt|BkToCstmrDbtCdtNtfctn"
+      records: "$.BkToCstmrStmt[*].Stmt[*].Ntry[*]|$.BkToCstmrAcctRpt[*].Rpt[*].Ntry[*]|$.BkToCstmrDbtCdtNtfctn[*].Ntfctn[*].Ntry[*]"
+      key: [statement_id, place]
+      cursor: booked_on
+      fields:
+        - {name: statement_id, path: "$['^'].Id[0]._"}
+        - {name: account, path: "$['^'].Acct[0].Id[0].IBAN[0]._|$['^'].Acct[0].Id[0].Othr[0].Id[0]._"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: amount, type: "decimal128(38, 5)", path: "$.Amt[0]._"}
+        - {name: currency, path: "$.Amt[0].Ccy"}
+        - {name: direction, path: "$.CdtDbtInd[0]._"}
+        - {name: status, path: "$.Sts[0].Cd[0]._|$.Sts[0]._"}
+        - {name: booked_on, type: "date32[day]", path: "$.BookgDt[0].Dt[0]._|$.BookgDt[0].DtTm[0]._"}
+        - {name: value_on, type: "date32[day]", path: "$.ValDt[0].Dt[0]._|$.ValDt[0].DtTm[0]._"}
+        - {name: bank_reference, path: "$.AcctSvcrRef[0]._"}
+        - {name: end_to_end_id, path: "$.NtryDtls[0].TxDtls[0].Refs[0].EndToEndId[0]._"}
+        - {name: debtor, path: "$.NtryDtls[0].TxDtls[0].RltdPties[0].Dbtr[0].Nm[0]._|$.NtryDtls[0].TxDtls[0].RltdPties[0].Dbtr[0].Pty[0].Nm[0]._"}
+        - {name: creditor, path: "$.NtryDtls[0].TxDtls[0].RltdPties[0].Cdtr[0].Nm[0]._|$.NtryDtls[0].TxDtls[0].RltdPties[0].Cdtr[0].Pty[0].Nm[0]._"}
+        - {name: remittance, path: "$.NtryDtls[0].TxDtls[0].RmtInf[0].Ustrd[0]._"}
+        - {name: transactions, type: int64, path: "$.NtryDtls[0].Btch[0].NbOfTxs[0]._"}
+  terms: {reference: "https://www.iso20022.org/intellectual-property-rights"}

@@ -1,0 +1,84 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: ga4
+  namespace: packs
+  title: Google Analytics 4 export
+  lifecycle: active
+spec:
+  product: Google Analytics 4
+  connectors: [bigquery]
+  tables:
+    - match: ["events_????????", "events_intraday_????????", "events_fresh_????????"]
+      requires: [event_date, event_timestamp, event_name, event_params, user_pseudo_id, privacy_info]
+      rows: event
+      title: One event of one browser or app installation
+      identities:
+        - path: user_id
+          of: person
+          namespace: user_id
+          when: privacy_info.analytics_storage IS DISTINCT FROM 'No'
+        - {path: user_pseudo_id, of: browser, namespace: client_id}
+        - {path: "event_params[gclid].string_value", of: session, namespace: gclid}
+      event:
+        id: [user_pseudo_id, event_timestamp, event_name, event_bundle_sequence_id, batch_page_id, batch_ordering_id,
+             batch_event_index]
+        name: event_name
+        time: event_timestamp
+        late_s: 259200
+        session: {key: [user_pseudo_id, "event_params[ga_session_id].int_value"]}
+        milestones:
+          - {name: first_visit, when: "event_name IN ('first_visit', 'first_open')"}
+          - {name: lead, when: "event_name = 'generate_lead'", value: event_value_in_usd}
+          - {name: sign_up, when: event_name = 'sign_up'}
+          - {name: cart, when: event_name = 'add_to_cart'}
+          - {name: checkout, when: event_name = 'begin_checkout'}
+          - {name: purchase, when: event_name = 'purchase', value: ecommerce.purchase_revenue_in_usd}
+          - {name: refund, when: event_name = 'refund', value: ecommerce.refund_value_in_usd}
+      consents:
+        - path: privacy_info.analytics_storage
+          meaning: Whether the person lets Google Analytics store data about their visit
+          purpose: analytics_storage
+          choices: &storage {"Yes": given, "No": refused, "Unset": unknown}
+          at: event_timestamp
+        - path: privacy_info.ads_storage
+          meaning: Whether the person lets Google store data for advertising
+          purpose: ad_storage
+          choices: *storage
+          at: event_timestamp
+      fields:
+        event_date: The day of the event in the time zone of the property, as YYYYMMDD text
+        event_timestamp: Microseconds since 1970 in UTC
+        event_params: Parameters of the event as a list of key and value, where one of the typed values is set
+        user_properties: Properties of the user as a list of key and value
+        user_first_touch_timestamp: When the browser or app was first seen, in microseconds
+        "event_params[page_location].string_value": The address of the page
+        "event_params[ga_session_number].int_value": How many sessions the browser has had, this one included
+        "event_params[session_engaged].string_value": 1 when the session is engaged
+        "event_params[engagement_time_msec].int_value": Milliseconds of attention
+        session_traffic_source_last_click: Where the session came from, by the last click that was not direct
+        traffic_source: Where the user first came from, not this session
+        collected_traffic_source: What the event itself carried, without attribution
+        ecommerce.transaction_id: The order number of the shop
+        items[].item_id: The article number of the shop
+        is_active_user: Whether the event makes the user count as active on that day
+      notes:
+        - A day is written again for up to three days. events_intraday_ is provisional and goes once events_ is there.
+        - The daily export of a standard property ends at one million events a day. The rest is not in the tables.
+        - With consent mode, events without consent have no user_pseudo_id, so counts by it are too low.
+        - Reports of Google add modelled data and leave out small groups, so they differ from these rows.
+    - match: ["users_????????"]
+      requires: [user_id, user_info, occurrence_date]
+      rows: entity
+      title: The state of one signed-in user on one day
+      entity_type: Person
+      key: [user_id]
+      updated_at: occurrence_date
+      identities: [{path: user_id, of: person, namespace: user_id}]
+    - match: ["pseudonymous_users_????????"]
+      requires: [pseudo_user_id, user_info, occurrence_date]
+      rows: reference
+      title: The state of one browser or app installation on one day
+      key: [pseudo_user_id, stream_id]
+      updated_at: occurrence_date
+      identities: [{path: pseudo_user_id, of: browser, namespace: client_id}]

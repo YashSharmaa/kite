@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: medication
+  namespace: health
+  description: Medicines and their supply.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  broader:
+  - health-communication
+  about:
+  - https://quillmark.example/health#Prescription
+  - https://quillmark.example/health#Dispense
+  - https://quillmark.example/health#Drug

@@ -1,0 +1,42 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer
+  namespace: health
+  title: breast cancer
+  description: An invasive malignant neoplasm of the breast (ICD-10-CM C50), on whichever side and at whatever stage.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: breast cancer
+    es: cáncer de mama
+  alt_labels:
+  - text: breast carcinoma
+    language: en
+  - text: carcinoma of the breast
+    language: en
+  - text: malignant neoplasm of breast
+    language: en
+  - text: invasive breast cancer
+    language: en
+  - text: cáncer de seno
+    language: es
+  - text: carcinoma de mama
+    language: es
+  definition: An invasive malignant neoplasm of the breast (ICD-10-CM C50), on whichever side and at whatever stage.
+  broader:
+  - cancer
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-cancer-diagnosis
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#breast-cancer

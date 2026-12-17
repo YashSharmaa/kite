@@ -1,0 +1,142 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: databricks
+  namespace: connectors
+  title: Databricks SQL
+  description: One catalog of Unity Catalog, through a SQL warehouse.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Databricks
+  category: lakehouse
+  driver: adbc
+  driver_options:
+    driver: databricks
+    install: run `dbc install databricks` (ADBC Driver Foundry, Apache-2.0) or put its driver manifest on ADBC_DRIVER_PATH
+    options:
+      databricks.server_hostname: "{host}"
+      databricks.http_path: "{http_path}"
+      databricks.port: "443"
+      databricks.catalog: "{catalog}"
+      databricks.user_agent: kite
+    auth:
+      oauth_client:
+        databricks.auth_type: oauth-m2m
+        databricks.oauth.client_id: "{client_id}"
+        databricks.oauth.client_secret: "{client_secret}"
+      workload_identity:
+        databricks.auth_type: oidc
+        databricks.oidc.client_id: "{client_id}"
+        databricks.oidc.token_filepath: "{token_file}"
+      entra_id:
+        databricks.auth_type: azure-client-secret
+        databricks.azure.tenant_id: "{tenant_id}"
+        databricks.azure.client_id: "{client_id}"
+        databricks.azure.client_secret: "{client_secret}"
+    session:
+      - SET TIME ZONE 'UTC'
+      - SET ANSI_MODE = true  # otherwise a sum that overflows wraps around instead of failing
+    timeout: SET STATEMENT_TIMEOUT = {s}
+    types:
+      boolean: bool
+      tinyint: int8
+      smallint: int16
+      int: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      double: double
+      string: string
+      date: date32[day]
+      timestamp_ntz: timestamp[us]
+      timestamp: timestamp[us, tz=UTC]
+  dialect: databricks
+  reaches: ["*.cloud.databricks.com", "*.azuredatabricks.net", "*.gcp.databricks.com"]
+  auth:
+    - method: oauth_client
+      options: [catalog, client_id, host, http_path]
+      secrets: [client_secret]
+    - method: workload_identity
+      options: [catalog, client_id, host, http_path, token_file]
+    - method: entra_id
+      options: [catalog, client_id, host, http_path, tenant_id]
+      secrets: [client_secret]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # date_trunc answers with a zoned time, also for a time without a zone
+    exact: [boolean, date, decimal, float, integer, text_equality, text_order, timestamp, timestamptz]
+  introspection:
+    tables: |
+      SELECT t.table_catalog AS catalog, t.table_schema AS namespace, t.table_name AS name, t.comment, p.provider_name AS provider,
+             CASE WHEN t.table_type = 'VIEW' THEN 'view' WHEN t.table_type = 'MATERIALIZED_VIEW' THEN 'materialized_view'
+                  WHEN p.provider_name IS NOT NULL THEN 'shared_table' WHEN t.table_type = 'FOREIGN' THEN 'foreign_table'
+                  WHEN t.table_type LIKE 'EXTERNAL%' THEN 'external_table' ELSE 'table' END AS kind
+      FROM {catalog}.information_schema.tables t
+      LEFT JOIN system.information_schema.catalog_provider_share_usage p ON p.catalog_name = t.table_catalog
+      WHERE t.table_schema <> 'information_schema'
+      ORDER BY 2, 3
+    columns: |
+      SELECT column_name AS name, full_data_type AS type, is_nullable = 'YES' AS nullable, comment
+      FROM {catalog}.information_schema.columns
+      WHERE table_schema = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    keys: |
+      SELECT k.constraint_name AS key, k.column_name AS column, c.constraint_type = 'PRIMARY KEY' AS is_primary,
+             FALSE AS enforced, t.table_catalog AS target_catalog, t.table_schema AS target_namespace, t.table_name AS target_name,
+             t.column_name AS target_column
+      FROM {catalog}.information_schema.key_column_usage k
+      JOIN {catalog}.information_schema.table_constraints c
+        ON c.constraint_schema = k.constraint_schema AND c.constraint_name = k.constraint_name AND c.table_name = k.table_name
+      LEFT JOIN {catalog}.information_schema.referential_constraints r
+        ON r.constraint_schema = k.constraint_schema AND r.constraint_name = k.constraint_name
+      LEFT JOIN {catalog}.information_schema.key_column_usage t
+        ON t.constraint_schema = r.unique_constraint_schema AND t.constraint_name = r.unique_constraint_name
+       AND t.ordinal_position = k.position_in_unique_constraint
+      WHERE k.table_schema = :namespace AND k.table_name = :table
+      ORDER BY k.constraint_name, k.ordinal_position
+    definition: |
+      SELECT view_definition AS definition FROM {catalog}.information_schema.views
+      WHERE table_schema = :namespace AND table_name = :table
+    history: |
+      SELECT statement_id AS id, statement_text AS text, executed_by AS principal, start_time AS started_at,
+             total_duration_ms AS duration_ms, produced_rows AS rows, read_bytes AS bytes
+      FROM system.query.history
+      WHERE start_time >= CAST(:since || '+00:00' AS TIMESTAMP)
+    # Neither grants nor policies: information_schema leaves out, without a word, what the role may not see, such as
+    # grants of others and attribute-based policies. Databricks itself applies all of them to every query of the role.
+    privileges:
+      - CAN USE on the SQL warehouse; USE CATALOG, USE SCHEMA and SELECT on what to read. There are no read-only sessions, so
+        grant the principal nothing that writes
+      - SELECT on system.query.history, and membership in databricks_pii_access to see the text of the queries
+  limits: {concurrency: 8}
+  access:
+    approver: a metastore admin, or the owner of the catalog
+    minutes: 5
+    forms:
+      client_id: '[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
+      catalog: '[A-Za-z_][A-Za-z0-9_]{0,62}'
+      http_path: '/sql/[A-Za-z0-9/_-]+'
+    steps:
+      - right: sign_in
+        why: A service principal of its own for Kite, which may use one SQL warehouse
+        do: "In the account console add the service principal {client_id}, and give it CAN USE on the SQL warehouse at {http_path}."
+        revoke: Remove the service principal from the workspace.
+      - right: catalogue
+        why: Names and columns of tables and views. No rows
+        script: |
+          GRANT USE CATALOG, USE SCHEMA, BROWSE ON CATALOG {catalog} TO `{client_id}`;
+        revoke: REVOKE USE CATALOG, USE SCHEMA, BROWSE ON CATALOG {catalog} FROM `{client_id}`;
+      - right: rows
+        each: table
+        why: The rows of the tables that the question needs, and of no other
+        script: GRANT SELECT ON TABLE {catalog}.{schema}.{table} TO `{client_id}`;
+        revoke: REVOKE SELECT ON TABLE {catalog}.{schema}.{table} FROM `{client_id}`;
+      - right: history
+        optional: true
+        why: How people query the tables shows which ones count and how they belong together
+        script: |
+          GRANT USE CATALOG ON CATALOG system TO `{client_id}`;
+          GRANT USE SCHEMA ON SCHEMA system.query TO `{client_id}`;
+          GRANT SELECT ON TABLE system.query.history TO `{client_id}`;
+        revoke: REVOKE SELECT ON TABLE system.query.history FROM `{client_id}`;
+  terms: {reference: "https://www.databricks.com/legal/mcsa"}

@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: bcs-e-stars-52-74
+  namespace: quality
+  title: Breast cancer screening, Star Ratings 52-74
+  owners:
+  - steward.stars
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.stars
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.federalregister.gov/documents/full_text/text/2025/04/15/2025-06008.txt
+    - system: web
+      uri: https://wpcdn.ncqa.org/www-prod/wp-content/uploads/01.-BCS-E.pdf
+spec:
+  name: bcs_e_stars_52_74
+  display_name: Breast cancer screening, Star Ratings 52-74
+  description: 'The same BCS-E run as the Total for measurement year 2025, cut to members aged 52 to 74 on 31 December 2025:
+    the legacy 50-74 rate the 2027 Star Ratings score. The Star Ratings keep it until the 2029 Star Ratings and show the updated
+    measure for display in 2027 and 2028.'
+  expression: met / NULLIF(denominator, 0)
+  inputs:
+  - metric: member_measures.members
+    alias: met
+    filter: member_measures.met
+  - metric: member_measures.members
+    alias: denominator
+  filter: member_measures.measure_code = 'QM-MAM' AND member_measures.measure_year = 2025 AND member_measures.eligible AND
+    NOT member_measures.excluded AND member_measures.birth_date >= DATE '1951-01-01' AND member_measures.birth_date < DATE
+    '1974-01-01'
+  datatype: Decimal
+  spec:
+    publisher: CMS
+    measure: Part C Breast Cancer Screening
+    publication: 2027 Star Ratings Technical Notes
+    program_year: 2027 Star Ratings
+    measurement_year: 2025
+    stratum: 52-74
+    url: https://www.federalregister.gov/documents/full_text/text/2025/04/15/2025-06008.txt
+    cites:
+    - 90 FR 15792
+    - FR Doc 2025-06008
+    unconfirmed:
+    - 2027 Star Ratings Technical Notes for the legacy rate (not read)

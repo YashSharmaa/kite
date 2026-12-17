@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: billing-statement
+  namespace: health
+  description: A statement of premiums billed and owed.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+  title: Billing statement
+spec:
+  broader:
+  - money-and-accounts
+  about:
+  - https://quillmark.example/health#PremiumInvoice
+  - https://quillmark.example/health#Coverage

@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: time-to-treatment-claims-median
+  namespace: plans
+  title: Median days from first diagnosis claim to first treatment
+  owners:
+  - steward.plans
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.plans
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://pubmed.ncbi.nlm.nih.gov/24322987/
+    - system: web
+      uri: https://pubmed.ncbi.nlm.nih.gov/37796197/
+spec:
+  name: time_to_treatment_claims_median
+  display_name: Median days from first diagnosis claim to first treatment
+  description: The median, over the same members, of days from the first breast cancer claim to the first treatment claim
+    or endocrine fill.
+  expression: AGG(onc_episodes.median_days)
+  filter: onc_episodes.diagnosis_date >= DATE '2025-01-01' AND onc_episodes.diagnosis_date < DATE '2026-01-01' AND onc_episodes.treatment_start_date
+    IS NOT NULL AND enrolment.continuous
+  datatype: Decimal
+  spec:
+    publisher: Quillmark Health Plans Oncology Care Management
+    measure: time-to-treatment-claims
+    measurement_year: 2025
+    cites:
+    - internal definition, not a published standard
+    - first Medicare claim within 16 days of the registry date for 79% of breast patients (Lin and Virgo 2014)
+    - breast surgery specificity 52% in Medicare Advantage encounter data (Warren et al. 2023)

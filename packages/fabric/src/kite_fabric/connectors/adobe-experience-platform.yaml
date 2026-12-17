@@ -1,0 +1,255 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: adobe-experience-platform
+  namespace: connectors
+  title: Adobe Experience Platform
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Adobe
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [client_id, organization, sandbox, scope], secrets: [client_secret]}
+  driver_options:
+    base_url: https://platform.adobe.io
+    sign_in:
+      oauth_client:
+        url: https://ims-na1.adobelogin.com/ims/token/v3
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: "{scope}"  # as the Adobe Developer Console lists it for the project
+    headers: {Accept: application/json, x-api-key: "{client_id}", x-gw-ims-org-id: "{organization}", x-sandbox-name: "{sandbox}"}
+    ping: /data/foundation/schemaregistry/stats
+    tables:
+      name: dataSets
+      path: /data/foundation/catalog/dataSets
+      params: {limit: "{limit}", start: 0, orderBy: "asc:created", properties: "name,tags,schemaRef"}
+      records: "$[*]"
+      fields:  # the name of the table in Query Service, so that both connectors speak of the same tables
+        - {name: name, path: "$.tags['adobe/pqs/table'][0]"}
+        - {name: comment, path: $.name}
+        - {name: dataset, path: $._key}
+        - {name: schema, path: $.schemaRef.id}
+      pagination: offset
+      next_param: start
+    metadata: json_schema
+    columns:
+      name: schema
+      path: /data/foundation/schemaregistry/tenant/schemas/{schema}
+      headers: {Accept: application/vnd.adobe.xed-full+json; version=1}
+    types:  # files have no filters: what a question does not need is left out here
+      "*": {literal: none}
+      string: {literal: none}
+      byte: {type: int64, literal: none}
+      short: {type: int64, literal: none}
+      int: {type: int64, literal: none}
+      integer: {type: int64, literal: none}
+      long: {type: int64, literal: none}
+      number: {type: double, literal: none}
+      double: {type: double, literal: none}
+      float: {type: double, literal: none}
+      boolean: {type: bool, literal: none}
+      date: {type: "date32[day]", literal: none}
+      date-time: {type: "timestamp[us, tz=UTC]", literal: none}
+  endpoints:
+    - name: "*"  # the files of a dataset, batch by batch: for volume, where Query Service ends at 50,000 rows
+      walk:
+        - name: batches
+          path: /data/foundation/catalog/batches
+          params: {dataSet: "{dataset}", status: success, orderBy: "asc:completed", limit: "{limit}", start: 0}
+          records: "$[*]"
+          fields:
+            - {name: batch, path: $._key}
+            - {name: batch_completed, path: $.completed, type: "timestamp[us, tz=UTC]"}
+          pagination: offset
+          next_param: start
+        - name: files
+          path: /data/foundation/export/batches/{batch}/files
+          params: {limit: "{limit}", start: 0}
+          records: $.data
+          fields:
+            - {name: file, path: $.dataSetFileId}
+          pagination: offset
+          next_param: start
+        - name: parts
+          path: /data/foundation/export/files/{file}
+          params: {limit: "{limit}", start: 0}
+          records: $.data
+          fields:
+            - {name: part, path: $.name}
+          pagination: offset
+          next_param: start
+      path: /data/foundation/export/files/{file}?path={part}
+      format: parquet
+      fields:
+        - {name: batch, path: $._in.batch}
+        - {name: batch_completed, path: $._in.batch_completed, type: "timestamp[us, tz=UTC]"}
+      cursor: batch_completed
+      settle_s: 600
+    - &registry
+      name: xdm_schemas
+      path: /data/foundation/schemaregistry/tenant/schemas
+      headers: {Accept: application/vnd.adobe.xed+json}
+      params: {orderby: title, limit: "{limit}"}
+      records: $.results
+      fields: &resource
+        - {name: id, path: "$['$id']"}
+        - {name: alt_id, path: "$['meta:altId']"}
+        - {name: title}
+        - {name: version}
+        - {name: class, path: "$['meta:class']"}
+        - {name: extends, path: "$['meta:extends']|$['meta:intendedToExtend']"}
+        - {name: description}
+        - {name: updated_at, path: "$['meta:registryMetadata']['repo:lastModifiedDate']", type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: cursor
+      next: $._page.next
+      next_param: start
+      page_size: 300
+    - {<<: *registry, name: xdm_field_groups, path: /data/foundation/schemaregistry/tenant/fieldgroups}
+    - <<: *registry
+      name: xdm_descriptors  # which fields are identities, and which schema another one refers to
+      path: /data/foundation/schemaregistry/tenant/descriptors
+      headers: {Accept: application/vnd.adobe.xdm-v2+json}
+      params: {orderby: "@id", limit: "{limit}"}
+      fields:
+        - {name: id, path: "$['@id']"}
+        - {name: kind, path: "$['@type']"}
+        - {name: schema, path: "$['xdm:sourceSchema']"}
+        - {name: property, path: "$['xdm:sourceProperty']"}
+        - {name: namespace, path: "$['xdm:namespace']"}
+        - {name: primary, path: "$['xdm:isPrimary']", type: bool}
+        - {name: target_schema, path: "$['xdm:destinationSchema']|$['xdm:targetSchema']"}
+        - {name: target_property, path: "$['xdm:destinationProperty']|$['xdm:targetProperty']"}
+        - {name: target_namespace, path: "$['xdm:destinationNamespace']|$['xdm:targetNamespace']"}
+      cursor: null
+    - name: identity_namespaces
+      path: /data/core/idnamespace/identities
+      fields:
+        - {name: id, type: int64}
+        - {name: code}
+        - {name: name}
+        - {name: type, path: $.idType}
+        - {name: status}
+        - {name: custom, type: bool}
+        - {name: description}
+      key: [id]
+    - name: identity_graph  # every identity that Adobe links to one that is given
+      path: /data/core/identity/cluster/members
+      records: $.clusters[*].members[*]
+      fields:
+        - {name: namespace, path: $._in.namespace}
+        - {name: id, path: $._in.id}
+        - {name: member_namespace, path: $.namespace}
+        - {name: member_id, path: $.id}
+      requires: [namespace, id]
+      filters: {namespace: namespace, id: id}
+    - name: profile  # one merged profile, with its audiences and consents, by any of its identities
+      path: /data/core/ups/access/entities
+      params: {schema.name: _xdm.context.profile}
+      records: "$[*]"
+      fields:
+        - {name: namespace, path: $._in.namespace}
+        - {name: identity, path: $._in.identity}
+        - {name: entity_id, path: $.entityId}
+        - {name: updated_at, path: $.lastModifiedAt, type: "timestamp[us, tz=UTC]"}
+        - {name: identities, path: $.entity.identityMap|$.entity.identities}
+        - {name: audiences, path: $.entity.segmentMembership}
+        - {name: consents, path: $.entity.consents}
+        - {name: consent_collect, path: $.entity.consents.collect.val}
+        - {name: consent_share, path: $.entity.consents.share.val}
+        - {name: consent_personalize, path: $.entity.consents.personalize.content.val}
+        - {name: consent_marketing, path: $.entity.consents.marketing.any.val}
+        - {name: consent_marketing_email, path: $.entity.consents.marketing.email.val}
+        - {name: consented_at, path: $.entity.consents.metadata.time, type: "timestamp[us, tz=UTC]"}
+        - {name: entity}
+      requires: [namespace, identity]
+      filters: {namespace: entityIdNS, identity: entityId}
+      nothing: [404]
+    - name: audiences
+      path: /data/core/ups/audiences
+      params: {limit: "{limit}", start: 0}
+      records: $.children
+      fields:
+        - {name: id, path: $.audienceId|$.id}
+        - {name: name}
+        - {name: description}
+        - {name: origin, path: $.originName}
+        - {name: expression, path: $.expression.value}
+        - {name: lifecycle, path: $.lifecycleState}
+        - {name: created_at, path: $.creationTime, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.updateTime, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: offset
+      next_param: start
+      total: $._page.totalCount
+    - &hygiene  # exports leave out what was deleted: these requests say what has to go here as well
+      name: deletions
+      path: /data/core/hygiene/workorder
+      params: {limit: "{limit}", page: 0, orderBy: createdAt}
+      records: $.results
+      fields:
+        - {name: id, path: $.workorderId}
+        - {name: action}
+        - {name: status}
+        - {name: dataset, path: $.datasetId}
+        - {name: dataset_name, path: $.datasetName}
+        - {name: operations, path: $.operationCount, type: int64}
+        - {name: services, path: $.targetServices}
+        - {name: name, path: $.displayName}
+        - {name: created_at, path: $.createdAt, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.updatedAt, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: page
+      next_param: page
+    - <<: *hygiene
+      name: dataset_expirations
+      path: /data/core/hygiene/ttl
+      params: {limit: "{limit}", page: 0}
+      fields:
+        - {name: id, path: $.ttlId}
+        - {name: status}
+        - {name: dataset, path: $.datasetId}
+        - {name: dataset_name, path: $.datasetName}
+        - {name: expires_at, path: $.expiry, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.updatedAt, type: "timestamp[us, tz=UTC]"}
+    - name: batches  # a batch that was replaced or deleted is no longer a success, and its rows no longer count
+      walk:
+        - name: datasets
+          path: /data/foundation/catalog/dataSets
+          params: {limit: "{limit}", start: 0, orderBy: "asc:created", properties: name}
+          records: "$[*]"
+          fields:
+            - {name: dataset, path: $._key}
+          pagination: offset
+          next_param: start
+      path: /data/foundation/catalog/batches
+      params: {dataSet: "{dataset}", orderBy: "asc:created", limit: "{limit}", start: 0}
+      records: "$[*]"
+      fields:
+        - {name: id, path: $._key}
+        - {name: dataset, path: $._in.dataset}
+        - {name: status}
+        - {name: rows, path: $.recordCount|$.metrics.recordsWritten, type: int64}
+        - {name: created_at, path: $.created, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.updated, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: offset
+      next_param: start
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [integer, text_equality, timestamptz]
+  introspection:
+    privileges:
+      - an API project in the Adobe Developer Console with the Experience Platform API and a product profile of the sandbox
+      - View Schemas, View Datasets, View Identity Namespaces, View Profiles and View Segments
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms: {reference: "https://www.adobe.com/legal/developer-terms.html"}

@@ -1,0 +1,16 @@
+# Adobe Marketo Engage, REST. The audience of a campaign is a static list; `list` is its id, `person` the lead id.
+verified: syntax
+sign_in:
+  path: /identity/oauth/token
+  form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+acts:
+  remove: {method: DELETE, path: "/rest/v1/lists/{list}/leads.json", params: {id: "{person}"}, fails_when: {success: "False"}}
+  restore: {method: POST, path: "/rest/v1/lists/{list}/leads.json", params: {id: "{person}"}, fails_when: {success: "False"}}
+check:
+  method: GET
+  path: "/rest/v1/lists/{list}/leads/ismember.json"
+  params: {id: "{person}"}
+  fails_when: {success: "False"}
+  find: result.0.status
+  gone: [notmemberof]
+  there: [memberof]

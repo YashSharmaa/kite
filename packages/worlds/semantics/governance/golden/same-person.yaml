@@ -1,0 +1,98 @@
+# The centrepiece: who may learn that Maria the member and Maria the patient are one person, and that neither the
+# woman born a day later (person 2) nor her daughter at the same address (person 3) ever joins her view.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: i1-navigator-page-stays-hers
+  namespace: flagship
+spec:
+  question: Does the nurse navigator's page about Maria hold nothing of the same-named woman or of her daughter?
+  asker: {id: u-navigator-1, roles: [nurse-navigator], attrs: {line: care}}
+  purpose: care.coordination
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:1}"}]
+    token_budget: 1500
+  expect:
+    outcome: allow
+    never_contains: ["${person:2}", "${person:3}", "${person:2@ehr_east}", "${person:3@ehr_east}", "${person:3@lab_results}"]
+    rows_at: /facts
+    min_rows: 1
+  line: same-person
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: i2-clinic-sees-no-bank-or-consumer-ids
+  namespace: flagship
+spec:
+  question: When the navigator looks up Maria's clinic record, does it show her health account or marketing identities?
+  asker: {id: u-navigator-1, roles: [nurse-navigator], attrs: {line: care}}
+  purpose: care.coordination
+  capability: identity.lookup
+  input:
+    records: [{source: ehr_east, id: "${person:1@ehr_east}"}]
+  expect:
+    outcome: allow
+    never_contains: ["${person:1@hsa_core}", "${person:1@aep}", "${person:1@member_crm}", "${person:3@ehr_east}"]
+    must_contain: ["${person:1@ehr_east}", "${person:1@lab_results}", "${person:1@imaging}"]
+  line: same-person
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: i3-review-may-link-member-and-patient
+  namespace: flagship
+spec:
+  question: For her prior authorization, may the review nurse see why the member record and the clinic record are one person?
+  asker: {id: u-um-nurse-1, roles: [um-nurse], attrs: {line: plans, staff_key: "${reviewer:1}"}, case: "${case:1}"}
+  purpose: payment.prior-authorization
+  capability: identity.explain
+  input:
+    records:
+      - {source: enrollment_hub, id: "${person:1@enrollment_hub}"}
+      - {source: ehr_east, id: "${person:1@ehr_east}"}
+  expect:
+    outcome: allow
+    never_contains: ["${person:2@ehr_east}", "${person:3@ehr_east}"]
+    must_contain: ["${person:1@enrollment_hub}", "${person:1@ehr_east}"]
+  line: same-person
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: i4-marketing-learns-no-link
+  namespace: flagship
+spec:
+  question: May marketing look up whom Maria's web profile belongs to?
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing
+  capability: identity.lookup
+  input:
+    records: [{source: aep, id: "${person:1@aep}"}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: no-health-in-ads/marketing-reads-only-aggregates-and-messages}
+  line: same-person
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: i5-employer-learns-nothing-about-her
+  namespace: flagship
+spec:
+  question: May her husband's employer look up the member record of the family?
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.member-admin
+  capability: identity.lookup
+  input:
+    records: [{source: enrollment_hub, id: "${person:1@enrollment_hub}"}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: employer-safe-totals/employer-only-totals}
+  line: same-person
+  severity: leak

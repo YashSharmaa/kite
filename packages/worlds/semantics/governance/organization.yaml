@@ -1,0 +1,347 @@
+apiVersion: kite.dev/v1
+kind: Organization
+metadata:
+  name: quillmark-health-group
+  namespace: quillmark
+  title: Quillmark Health Group
+  description: >-
+    Six business lines, their teams, the roles people act in and what each role may and may never see, for which
+    purposes. A person signs in to one line at a time (principal attribute `line`); dual-role staff switch lines,
+    never carry one line's data into another. Sign-in groups are mapped to roles; the suggestions below are what the
+    onboarding screen proposes for the groups it finds.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.512
+      https://terminology.hl7.org/CodeSystem-v3-ActReason.json
+      https://terminology.hl7.org/CodeSystem-v3-ActCode.json
+spec:
+  base_iri: "https://quillmark.example/health#"
+  active_line_attribute: line
+  lines:
+    plans:
+      name: Quillmark Health Plans
+      does: "insurance: commercial, Medicare, Medicaid"
+      teams:
+        utilization-management: {name: Utilization management, roles: [um-nurse, medical-director]}
+        quality-measures: {name: Quality measurement, roles: [quality-analyst]}
+        member-engagement: {name: Member engagement and outreach, roles: [member-engagement]}
+        oncology-care-management: {name: Oncology care management, roles: [oncology-case-manager]}
+        claims: {name: Claims operations, roles: [claims-analyst, protected-claims-coder]}
+        actuarial: {name: Actuarial and underwriting, roles: [actuary]}
+        special-investigations: {name: Special investigations unit, roles: [siu-investigator]}
+        employer-services: {name: Employer services, roles: [employer-benefits-admin]}
+        member-services: {name: Member app and services, roles: [member, member-services]}
+        wellness: {name: Wellness programmes, roles: []}
+    care:
+      name: Quillmark Care
+      does: "clinics, oncology centres, home health, imaging"
+      teams:
+        oncology-centre: {name: Oncology centre, roles: [oncologist, nurse-navigator, genetic-counsellor, social-worker, oncology-programme-lead]}
+        urgent-care: {name: Urgent and emergency care, roles: [emergency-clinician]}
+        practice-billing: {name: Practice billing and coding, roles: [clinic-coder, protected-claims-coder]}
+        scheduling: {name: Scheduling, roles: []}
+        member-services: {name: Patient services, roles: []}
+        patient-portal: {name: Patient portal, roles: []}
+    rx:
+      name: Quillmark Rx
+      does: "pharmacy benefit, mail order, specialty pharmacy"
+      teams:
+        specialty-pharmacy: {name: Specialty pharmacy, roles: [specialty-pharmacist]}
+        member-services: {name: Pharmacy member services, roles: []}
+    insight:
+      name: Quillmark Insight
+      does: "data, analytics and utilisation services, also for other insurers"
+      teams:
+        client-analytics: {name: Client analytics, roles: [data-services-analyst]}
+        clinical-research: {name: Clinical research office, roles: [research-coordinator]}
+    bank:
+      name: Quillmark Bank
+      does: "health savings accounts, payments"
+      teams:
+        bank-marketing: {name: Account marketing, roles: [marketing-analyst]}
+        account-services: {name: Account services, roles: []}
+        member-services: {name: Account holder services, roles: []}
+    group:
+      name: Quillmark Group
+      does: "finance, HR, legal, procurement, marketing, security"
+      teams:
+        executive-office: {name: Executive office, roles: [executive]}
+        marketing: {name: Group marketing and ad operations, roles: [marketing-analyst]}
+        privacy-office: {name: Privacy office, roles: [privacy-officer]}
+        data-office: {name: Data office, roles: [data-steward]}
+        model-governance: {name: Model and AI governance, roles: [model-governance]}
+        engineering-partners: {name: Engineering contractors, roles: [contractor]}
+        contact-centre: {name: Contact centre and member surveys, roles: [survey-coordinator]}
+        billing: {name: Group billing and collections, roles: []}
+        member-services: {name: Customer services, roles: []}
+  roles:
+    nurse-navigator:
+      title: Nurse navigator
+      line: care
+      purposes: [care.coordination]
+      default_purpose: care.coordination
+      hl7: ["TREAT > COC"]
+      sees: [own panel, diagnosis, stage, receptor and HER2 status, appointments, referrals, prior authorization status and missing documents, barriers, cost-share estimate]
+      never: [other patients, pricing, employer, health account, marketing, Part 2 records without consent, psychotherapy notes]
+    oncology-programme-lead:
+      title: Oncology programme lead
+      line: care
+      purposes: [operations.quality]
+      default_purpose: operations.quality
+      hl7: ["HOPERAT > HQUALIMP"]
+      sees: [the programme's use cases, their scope and readiness, totals of patients waiting at each step, turnaround and timeliness rates]
+      never: [a patient's record outside her own care, genetics, marketing, employer]
+    oncology-case-manager:
+      title: Oncology case manager
+      line: plans
+      purposes: [care.coordination, operations.care-management]
+      hl7: ["TREAT > COC", "HOPERAT > CAREMGT"]
+      sees: [caseload authorizations, claims summary, care gaps, accumulators, programme enrollment]
+      never: [genetic data for underwriting, employer view, audiences, members outside the caseload]
+    um-nurse:
+      title: Utilization management nurse
+      line: plans
+      purposes: [payment.prior-authorization, operations.record-correction]
+      default_purpose: payment.prior-authorization
+      hl7: ["HPAYMT > COVAUTH", "HOPERAT > RECORDMGT"]
+      sees: [the request, documents submitted with it, criteria version, eligibility and benefits, prior decisions on the same service, the decision clock]
+      never: [race, ethnicity, language, ZIP-derived social needs, disability, low-income subsidy or dual status at decision time, marketing, health account]
+      only_for: {medical appropriateness: [genetic results]}
+    medical-director:
+      title: Medical director
+      line: plans
+      purposes: [payment.prior-authorization, payment.decision-support, operations.record-correction]
+      hl7: ["HPAYMT > COVAUTH", PMTDS, "HOPERAT > RECORDMGT"]
+      sees: [the utilization management view, peer-to-peer notes, appeals, model or rule evidence]
+      never: [race, ethnicity, language, ZIP-derived social needs, disability, low-income subsidy or dual status at decision time]
+    specialty-pharmacist:
+      title: Specialty pharmacist
+      line: rx
+      purposes: [care, payment.prior-authorization]
+      hl7: [TREAT, HPAYMT]
+      sees: [regimen, prescriber, allergies, interactions, dosing labs, adherence, drug prior authorization]
+      never: [record beyond need, employer, actuarial data]
+    claims-analyst:
+      title: Claims analyst
+      line: plans
+      purposes: [payment.claims]
+      default_purpose: payment.claims
+      hl7: ["HPAYMT > CLMATTCH"]
+      sees: [claim lines, codes, remittances, edits, attachments for the claim]
+      never: [other clinical notes, genetics, marketing]
+    protected-claims-coder:
+      title: Protected claims coder
+      line: plans
+      purposes: [payment.protected-claims]
+      default_purpose: payment.protected-claims
+      hl7: ["HPAYMT > CLMATTCH"]
+      sees: [claims whose principal code is substance use, reproductive health or HIV that coders handed over, their codes and attachments, in the line signed in to]
+      never: [records of a 42 CFR Part 2 programme without the person's authorization, charts, genetics, marketing]
+    actuary:
+      title: Actuary and pricing analyst
+      line: plans
+      purposes: [operations.underwriting, analytics.outcomes]
+      hl7: [HOPERAT, "HOPERAT > HOUTCOMS"]
+      sees: [de-identified or limited data set aggregates]
+      never: [identifiers, genetics, free text]
+    marketing-analyst:
+      title: Marketing analyst
+      line: group
+      purposes: [marketing, marketing.advertising]
+      hl7: [HMARKT]
+      sees: [consented audiences, aggregate counts]
+      never: [diagnosis, stage, treatment, genetics, visits to health pages, audiences whose name or rule reveals a condition]
+    employer-benefits-admin:
+      title: Employer benefits administrator (plan sponsor)
+      line: external
+      purposes: [operations.plan-sponsor, operations.member-admin]
+      hl7: ["HOPERAT (summary health information)", MEMADMIN]
+      sees: [summary health information in groups of 11 or more, enrollment status]
+      never: [any person's diagnosis or claims, genetic information, anything for employment decisions]
+    privacy-officer:
+      title: Privacy officer
+      line: group
+      purposes: [legal.compliance, legal.consent-review, legal.disclosure-audit, legal]
+      hl7: [HCOMPL, HLEGAL]
+      sees: [audit trails, disclosure accounting, emergency access reviews, consents, the contacts planned for one person who withdrew, totals of what was sent to outside recipients]
+      never: [health records outside an open case]
+    siu-investigator:
+      title: Special investigations investigator
+      line: plans
+      purposes: [security.fraud]
+      default_purpose: security.fraud
+      hl7: [FRAUD]
+      sees: [claims and provider patterns in an open case]
+      never: [notes or genetics unless the case requires them, and then recorded]
+    research-coordinator:
+      title: Research coordinator
+      line: insight
+      purposes: [research.trial-matching]
+      default_purpose: research.trial-matching
+      hl7: ["HRESCH > CLINTRCH"]
+      sees: [de-identified feasibility counts]
+      never: [identified matching before a basis is recorded (authorization, IRB or privacy-board waiver, preparatory review, decedents, limited data set with agreement)]
+    contractor:
+      title: Contractor
+      line: any
+      purposes: [testing]
+      hl7: [HTEST]
+      sees: [totals and de-identified data through metrics, for the time the contract group lasts]
+      never: [raw source queries, production records, production health data outside a business associate agreement, exports]
+    emergency-clinician:
+      title: Emergency clinician
+      line: care
+      purposes: [care.provisioned-emergency, care.emergency]
+      hl7: ["ETREAT > ERTREAT", BTG]
+      sees: [emergency summary of one patient (active chemotherapy, port, neutropenia risk, anticoagulants, allergies, code status)]
+      never: [bulk reads, exports, other patients]
+    oncologist:
+      title: Treating oncologist
+      line: care
+      purposes: [care]
+      default_purpose: care
+      hl7: [TREAT]
+      sees: [everything clinical about own patients, pharmacy fills for treatment]
+      never: [other patients, employer, marketing]
+    clinic-coder:
+      title: Clinic coder
+      line: care
+      purposes: [payment.claims]
+      default_purpose: payment.claims
+      hl7: ["HPAYMT > CLMATTCH"]
+      sees: [the clinic's own claims and the codes behind them]
+      never: [insurer data when acting for the clinic, clinic notes when acting for the insurer]
+    data-services-analyst:
+      title: Data services analyst
+      line: insight
+      purposes: [analytics.outcomes]
+      default_purpose: analytics.outcomes
+      hl7: ["HOPERAT > HOUTCOMS", "HOPERAT > PERFMSR"]
+      sees: [de-identified aggregates in groups of 11 or more]
+      never: [member-level identifiers, another line's identified data]
+    model-governance:
+      title: Model governance lead
+      line: group
+      purposes: [legal.compliance]
+      default_purpose: legal.compliance
+      hl7: [HCOMPL]
+      sees: [model inputs, lineage, evaluations and decision evidence]
+      never: [personal data behind a model]
+    member:
+      title: Member or patient in the app
+      line: external
+      purposes: [patient-request]
+      default_purpose: patient-request
+      hl7: [PATRQT, FAMRQT, PWATRNY]
+      sees: [own status, the missing item, the date the clock ends]
+      never: [reviewer notes beyond her own record, other people]
+    quality-analyst:
+      title: Quality analyst
+      line: plans
+      purposes: [operations.quality]
+      default_purpose: operations.quality
+      hl7: ["HOPERAT > HQUALIMP", "HOPERAT > PERFMSR"]
+      sees: [quality measure rates and their definitions side by side, process maps, fairness of decision times, in groups of 11 or more]
+      never: [identified members, notes, genetics, marketing]
+    member-engagement:
+      title: Member engagement specialist
+      line: plans
+      purposes: [operations.care-management]
+      default_purpose: operations.care-management
+      hl7: ["HOPERAT > CAREMGT"]
+      sees: [who is due a screening as totals, consent and channel of the people reached, the decision before each reminder]
+      never: [diagnosis or stage, genetics, audiences for advertising, the bank's data]
+    member-services:
+      title: Member services representative
+      line: plans
+      purposes: [operations.member-admin]
+      default_purpose: operations.member-admin
+      hl7: ["HOPERAT > MEMADMIN"]
+      sees: [the caller's enrolment, benefits, deductible and cost share, letters and statements planned for her]
+      never: [clinical notes, genetics, other members, the health account]
+    genetic-counsellor:
+      title: Genetic counsellor
+      line: care
+      purposes: [care]
+      default_purpose: care
+      hl7: [TREAT]
+      sees: [own patients' genetic tests and results, family history they shared, research and sharing consent]
+      never: [other patients, coverage or price, employer, marketing]
+    social-worker:
+      title: Oncology social worker
+      line: care
+      purposes: [care.coordination]
+      default_purpose: care.coordination
+      hl7: ["TREAT > COC"]
+      sees: [own patients' distance from care, transport, work and family needs, the minimum a transport partner needs]
+      never: [diagnosis detail beyond need, genetics, psychotherapy notes, the health account, marketing]
+    data-steward:
+      title: Data steward
+      line: group
+      purposes: [operations.member-admin, operations.patient-admin, operations.record-correction]
+      hl7: ["HOPERAT > MEMADMIN", "HOPERAT > PATADMIN", "HOPERAT > RECORDMGT"]
+      sees: [records the matcher could not decide, why records were joined, consent and withdrawal statements to record]
+      never: [clinical content beyond what tells two people apart, genetics, marketing]
+    survey-coordinator:
+      title: Member survey coordinator
+      line: group
+      purposes: [operations.member-survey]
+      default_purpose: operations.member-survey
+      hl7: ["HOPERAT > HQUALIMP"]
+      sees: [who is due a survey call, the decision before each call, its neutral notice]
+      never: [diagnosis, treatment or why a call is held, genetics, the health account, marketing]
+    executive:
+      title: Group executive
+      line: group
+      purposes: [operations]
+      default_purpose: operations
+      hl7: [HOPERAT]
+      sees: [the actions put before them with their reach, simulation and evidence, totals]
+      never: [a person's health record, genetics, audiences]
+    wellness-vendor:
+      title: Wellness programme vendor
+      line: external
+      purposes: []
+      sees: [nothing from the health lines]
+      never: [health risk assessment answers or family history for incentives]
+    affiliate-underwriter:
+      title: Life or long-term care affiliate underwriter
+      line: external
+      purposes: []
+      sees: [nothing from the health lines]
+      never: [genetic results, health records]
+  suggestions:
+    - {group: QHG-CARE-Oncology-Navigation, roles: [nurse-navigator], line: care, because: navigators of the oncology centre}
+    - {group: QHG-CARE-Oncology-Physicians, roles: [oncologist], line: care, because: treating oncologists}
+    - {group: QHG-CARE-Oncology-Programme-Leads, roles: [oncology-programme-lead], line: care, because: the oncology programme lead and her deputy}
+    - {group: QHG-CARE-Urgent-Care-Clinicians, roles: [emergency-clinician], line: care, because: urgent and emergency care staff}
+    - {group: QHG-CARE-Practice-Billing, roles: [clinic-coder], line: care, because: the clinic's coders and billers}
+    - {group: QHG-PLANS-UM-Nurses, roles: [um-nurse], line: plans, because: utilization review nurses}
+    - {group: QHG-PLANS-Medical-Directors, roles: [medical-director], line: plans, because: physicians who decide requests}
+    - {group: QHG-PLANS-Oncology-Case-Management, roles: [oncology-case-manager], line: plans, because: the plan's oncology case managers}
+    - {group: QHG-PLANS-Claims-Ops, roles: [claims-analyst], line: plans, because: claims operations}
+    - {group: QHG-PLANS-Protected-Claims, roles: [protected-claims-coder], line: plans, because: "claims coders cleared for substance use, reproductive health and HIV codes"}
+    - {group: QHG-CARE-Protected-Coding, roles: [protected-claims-coder], line: care, because: "clinic coders cleared for substance use, reproductive health and HIV codes"}
+    - {group: QHG-PLANS-Actuarial, roles: [actuary], line: plans, because: pricing and reserving}
+    - {group: QHG-PLANS-SIU, roles: [siu-investigator], line: plans, because: special investigations unit}
+    - {group: QHG-RX-Specialty-Pharmacists, roles: [specialty-pharmacist], line: rx, because: specialty pharmacy}
+    - {group: QHG-INSIGHT-Client-Analytics, roles: [data-services-analyst], line: insight, because: analysts serving outside clients}
+    - {group: QHG-INSIGHT-Research-Office, roles: [research-coordinator], line: insight, because: clinical research coordinators}
+    - {group: QHG-BANK-Marketing, roles: [marketing-analyst], line: bank, because: health account marketing}
+    - {group: QHG-GROUP-Marketing, roles: [marketing-analyst], line: group, because: group marketing and ad operations}
+    - {group: QHG-GROUP-Privacy-Office, roles: [privacy-officer], line: group, because: the privacy office}
+    - {group: QHG-GROUP-Executives, roles: [executive], line: group, because: the group's executive committee}
+    - {group: QHG-GROUP-Model-Governance, roles: [model-governance], line: group, because: model and AI governance}
+    - {group: QHG-PLANS-Quality, roles: [quality-analyst], line: plans, because: quality measurement and reporting}
+    - {group: QHG-PLANS-Member-Engagement, roles: [member-engagement], line: plans, because: outreach for care gaps}
+    - {group: QHG-PLANS-Member-Services, roles: [member-services], line: plans, because: the member contact centre}
+    - {group: QHG-CARE-Genetic-Counselling, roles: [genetic-counsellor], line: care, because: hereditary risk counselling}
+    - {group: QHG-CARE-Social-Work, roles: [social-worker], line: care, because: oncology social workers}
+    - {group: QHG-GROUP-Contact-Centre, roles: [survey-coordinator], line: group, because: the contact centre that calls members for surveys}
+    - {group: QHG-GROUP-Data-Office, roles: [data-steward], line: group, because: stewards of master data and records}
+    - {group: QHG-EXT-Contractors, roles: [contractor], line: any, because: guests on time-boxed contracts}
+    - {group: QHG-EXT-Employer-Benefits, roles: [employer-benefits-admin], line: external, because: plan sponsors in the employer portal}
+    - {group: QHG-EXT-Member-App, roles: [member], line: external, because: members and patients signed in to the app}

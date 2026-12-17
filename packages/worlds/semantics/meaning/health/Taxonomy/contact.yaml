@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: Taxonomy
+metadata:
+  name: contact
+  namespace: health
+  title: Contact with a person
+  description: What the group says to a person and what she allowed it to say.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  facet: contact with a person
+  classifies:
+  - https://quillmark.example/health#Contact
+  - https://quillmark.example/health#Consent
+  - https://quillmark.example/health#Dispense
+  languages:
+  - en
+  - es
+  iri: https://quillmark.example/health/concepts/contact

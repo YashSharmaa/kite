@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: plan-cost-by-group
+  namespace: employer
+  title: Paid claims
+  owners:
+  - steward.employer-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.employer-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+    - system: web
+      uri: https://resdac.org/node/1506
+spec:
+  name: paid
+  display_name: Paid claims
+  description: What the plan paid on adjudicated medical claims, as summary health information for an employer's premium bid
+    or plan change. A plan sponsor sees it only as a total over 11 or more claimants, published by the privacy layer with noise
+    fixed by who is in the group.
+  expression: AGG(claims.paid)
+  datatype: Decimal
+  spec:
+    publisher: Quillmark Health Plans Employer Reporting
+    measure: plan-cost-by-group
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+    cites:
+    - '45 CFR 164.504(f)(1)(ii)-(iii): summary health information for premium bids or plan changes'
+    - '45 CFR 164.514: de-identification'
+    - 'cell rule: no cell of 1 to 10 people, complementary suppression'

@@ -1,0 +1,224 @@
+line: care
+sources:
+  ehr_east:
+    title: Electronic health record, eastern clinics
+    product: SQL Server
+    kind: database
+    style: clinical
+    person: chart
+    docs: 0.2
+    lag: 0
+    authority: 0.9
+    flaws: {newborn: 0.8, null: 0.06, typo: 0.005, dup: 0.008, stale: 0.2}
+    ids: {facility: clinic, provider: care_prov, drug: rx_drug, employee: hr}
+    views: 26
+    summaries: 8
+    databases:
+      EASTCHART:
+        dbo:
+          PATIENT: {of: patient, where: "t.region = 'east'", cols: "* person(id ssn first_name middle_name last_name birth_date sex language ethnicity address_line1 city state zip phone email death_date)", about: 120, more: 80}
+          VISIT_REC: {of: visit, where: "t.owned AND t.region = 'east'", cols: "*", more: 280}
+          ORDR_LINE: {of: order, where: "t.region = 'east'", cols: "* drug(name generic_name)", more: 40}
+          TRTMT_SESS: {of: treatment, where: "t.region = 'east'", cols: "* drug(name)", more: 32}
+          TUMOR_CASE: {of: episode, where: "t.region = 'east'", cols: "* diagnosis_code", more: 24}
+          CLNCN_MSTR: {of: provider, where: "t.owned", cols: "id npi first_name last_name specialty phone facility_id", more: 20}
+          CLNC_SITE: {of: facility, where: "t.owned", cols: "id name kind address_line1 city state zip phone open_date bed_count"}
+          CHART_NOTE: {of: note, where: "t.kind = 'visit'", cols: "*"}
+  ehr_west:
+    title: Electronic health record, western clinics
+    product: SQL Server
+    kind: database
+    style: camel
+    docs: 0.15
+    lag: 1
+    authority: 0.85
+    flaws: {newborn: 0.8, null: 0.09, typo: 0.009, dup: 0.012, stale: 0.3}
+    ids: {facility: clinic, drug: rx_drug, employee: hr}
+    views: 18
+    summaries: 6
+    databases:
+      WestEHR:
+        dbo:
+          Patients: {of: patient, where: "t.region = 'west'", cols: "* person(id first_name last_name birth_date sex language address_line1 city state zip phone email)", about: 80, more: 48}
+          Encounters: {of: visit, where: "t.owned AND t.region = 'west'", cols: "*", more: 192}
+          Orders: {of: order, where: "t.region = 'west'", cols: "* drug(name)", more: 28}
+          Administrations: {of: treatment, where: "t.region = 'west'", cols: "*", more: 20}
+          CancerStaging: {of: episode, where: "t.region = 'west'", cols: "* diagnosis_code"}
+          Clinicians: {of: provider, where: "t.owned", cols: "id npi first_name last_name specialty facility_id"}
+  imaging:
+    title: Radiology and breast imaging
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.25
+    lag: 0
+    authority: 0.85
+    flaws: {null: 0.04, typo: 0.008, dup: 0.004, stale: 0.35}
+    ids: {facility: clinic}
+    views: 10
+    summaries: 4
+    databases:
+      RIS:
+        RAD:
+          EXAM: {of: imaging, cols: "* person(id first_name last_name birth_date sex) radiologist(npi last_name)", more: 92}
+          EXAM_PATIENT: {of: imaging, where: "t.first_exam", cols: "person(id first_name last_name birth_date sex address_line1 city state zip phone)", entity: Patient, key: person.id, about: 20}
+          READING_PHYSICIAN: {of: provider, where: "t.specialty = 'radiology'", cols: "id npi first_name last_name"}
+  lab_results:
+    title: Laboratory, pathology and genetics results
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.3
+    lag: 0
+    authority: 0.85
+    flaws: {null: 0.05, typo: 0.01, dup: 0.006, stale: 0.4}
+    views: 10
+    summaries: 4
+    databases:
+      lis:
+        results:
+          result: {of: lab, cols: "* ordering(npi)", more: 24}
+          lab_patient: {of: patient, where: "t.has_lab", cols: "person(id first_name last_name birth_date sex address_line1 city state zip phone)", about: 16}
+          pathology_case: {of: pathology, cols: "* person(id first_name last_name birth_date) ordering(npi last_name)", more: 40}
+        genetics:
+          genetic_order: {of: genetic, cols: "* person(id first_name last_name birth_date) ordering(npi)"}
+  lab_stream:
+    title: Laboratory result stream
+    product: Kafka
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.4
+    lag: 0
+    authority: 0.7
+    flaws: {null: 0.02, typo: 0.008, dup: 0.02, stale: 0.4}
+    ids: {person: lab_results, lab: lab_results, pathology: lab_results}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          lab.result.v2: {of: lab, where: "t.collected_on >= DATE '2026-06-01'", cols: "* person(first_name last_name birth_date)", event: 12, entity: none}
+          lab.pathology.v1: {of: pathology, cols: "* person(first_name last_name birth_date)", event: 12}
+  pathology_docs:
+    title: Pathology and imaging report documents
+    product: SharePoint
+    kind: documents
+    style: snake
+    connector: folder
+    docs: 0
+    lag: 0
+    authority: 0.8
+    documents: [pathology, imaging, genetic]
+  care_mgmt:
+    title: Care management, navigation and social needs
+    product: Dynamics 365
+    kind: saas
+    style: dynamics
+    docs: 0.35
+    lag: 0
+    authority: 0.7
+    flaws: {null: 0.07, typo: 0.012, dup: 0.008, stale: 0.2}
+    views: 10
+    summaries: 3
+    databases:
+      caremgmt:
+        dbo:
+          careplan: {of: care_case, cols: "* person(id first_name last_name birth_date phone language)", more: 60}
+          contact: {of: care_case, where: "t.first_case", cols: "person(id first_name last_name birth_date email phone address_line1 city state zip language)", entity: Patient, key: person.id, about: 40}
+          note: {of: note, cols: "*"}
+          socialneed: {of: need, cols: "*", more: 16}
+          ride: {of: ride, cols: "*", more: 16}
+          navigation: {of: episode, cols: "status diagnosis_date treatment_start_date navigator(id work_email) person(id)"}
+  home_monitoring:
+    title: Home monitoring devices and symptom reports
+    product: Kafka
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.3
+    lag: 0
+    authority: 0.6
+    flaws: {null: 0.03, dup: 0.02, stale: 0.2}
+    ids: {person: care_mgmt}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          device.reading.v3: {of: reading, cols: "*", event: 10}
+          symptom.report.v1: {of: symptom, cols: "*", event: 8}
+  home_health:
+    title: Home health visits
+    product: MySQL
+    kind: database
+    style: snake
+    docs: 0.15
+    lag: 1
+    authority: 0.7
+    flaws: {no_birth: 0.01, null: 0.08, typo: 0.012, dup: 0.008, stale: 0.35}
+    views: 6
+    summaries: 2
+    databases:
+      homehealth:
+        hh:
+          hh_client: {of: patient, where: "t.home_care", cols: "* person(id first_name last_name birth_date sex address_line1 city state zip phone)", about: 28}
+          hh_visit: {of: visit, where: "t.setting = 'home'", cols: "*", more: 100}
+  scheduling:
+    title: Appointment scheduling
+    product: SaaS export
+    kind: saas
+    style: camel
+    docs: 0.4
+    lag: 0
+    authority: 0.9
+    flaws: {null: 0.05, typo: 0.01, dup: 0.01, stale: 0.2}
+    ids: {provider: care_prov, facility: clinic, person: practice_billing}
+    views: 6
+    summaries: 3
+    databases:
+      Scheduling:
+        api:
+          Appointment: {of: visit, seen: $.booked_on, where: "t.owned AND t.on_date >= DATE '2025-01-01'", cols: "id booked_date start_time duration_minutes reason person(id first_name last_name phone) provider(id) facility(id)", more: 36, loads: "StartTime >= TIMESTAMP '2026-12-17 00:00:00'"}
+          Location: {of: facility, where: "t.owned", cols: "id name city state zip phone"}
+  practice_billing:
+    title: Patient billing of the clinics
+    product: MySQL
+    kind: database
+    style: snake
+    docs: 0.15
+    lag: 1
+    authority: 0.75
+    flaws: {no_birth: 0.008, no_email: 0.02, null: 0.05, typo: 0.008, dup: 0.006, stale: 0.3}
+    ids: {facility: clinic}
+    views: 10
+    summaries: 5
+    databases:
+      pm:
+        billing:
+          guarantor: {of: patient, cols: "payer_id person(id first_name last_name birth_date address_line1 city state zip phone email)", about: 44}
+          encounter_charge: {of: visit, where: "t.owned", cols: "id service_date diagnosis_code1 diagnosis_code2 primary_procedure_code setting person(id) provider(npi) facility(id) payer(id name)", more: 120}
+          payer: {of: org, where: "t.kind = 'payer'", cols: "id name address_line1 city state zip phone"}
+  care_warehouse:
+    title: Warehouse of the care line
+    product: Snowflake
+    kind: warehouse
+    style: warehouse
+    docs: 0.35
+    lag: 2
+    authority: 0.6
+    flaws: {null: 0.02, dup: 0.001, stale: 0.15}
+    ids: {facility: clinic, provider: care_prov, drug: rx_drug}
+    views: 44
+    summaries: 26
+    databases:
+      CARE_PROD:
+        CORE:
+          DIM_PATIENT: {of: patient, cols: "* person(id first_name last_name birth_date sex ethnicity language address_line1 city state zip phone email death_date)", about: 48, more: 60, audit: 8}
+          DIM_CLINICIAN: {of: provider, where: "t.owned", cols: "*", audit: 6}
+          DIM_LOCATION: {of: facility, where: "t.owned", cols: "*"}
+          FCT_ENCOUNTER: {of: visit, where: "t.owned", cols: "* person(birth_date sex state) provider(specialty) payer(name)", more: 220, audit: 8}
+          FCT_LAB_RESULT: {of: lab, cols: "*", audit: 4}
+          FCT_IMAGING: {of: imaging, cols: "*", audit: 4}
+          FCT_TREATMENT: {of: treatment, cols: "*", audit: 4}
+          FCT_CANCER_EPISODE: {of: episode, cols: "*", audit: 4}

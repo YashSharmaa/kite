@@ -1,0 +1,25 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: dynamodb
+  namespace: connectors
+  title: Amazon DynamoDB
+  description: The tables of one account and region.
+  lifecycle: active
+  labels: {kite.dev/verified: emulator}
+spec:
+  vendor: Amazon
+  category: database
+  driver: dynamodb
+  reaches: ["dynamodb.{region}.amazonaws.com"]
+  auth:
+    - {method: workload_identity, options: [region]}  # option `role`: a role to take on, also in another account
+    - {method: key_pair, options: [region], secrets: [aws_access_key_id, aws_secret_access_key]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # a partition key is looked up at the source; every other filter would still read, and cost, the whole table
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - dynamodb:ListTables, dynamodb:DescribeTable, dynamodb:Scan and dynamodb:Query
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

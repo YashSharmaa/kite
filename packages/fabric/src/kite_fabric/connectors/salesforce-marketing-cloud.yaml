@@ -1,0 +1,72 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: salesforce-marketing-cloud
+  namespace: connectors
+  title: Salesforce Marketing Cloud Engagement
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Salesforce
+  category: saas
+  driver: rest
+  auth:
+    # subdomain: of the tenant; account: the business unit (MID); data_extensions: external keys, separated by spaces
+    - {method: oauth_client, options: [subdomain, client_id, account, data_extensions], secrets: [client_secret]}
+  driver_options:
+    base_url: https://{subdomain}.rest.marketingcloudapis.com
+    sign_in:
+      oauth_client:
+        url: https://{subdomain}.auth.marketingcloudapis.com/v2/token
+        sent_as: json
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          account_id: "{account}"
+    ping: /platform/v1/endpoints
+  endpoints:
+    - name: data_extension_rows
+      walk: [data_extensions]
+      path: /data/v1/customobjectdata/key/{data_extensions}/rowset
+      params: {$pageSize: "{limit}", $page: 1}
+      records: $.items
+      fields:
+        - {name: data_extensions, path: $._in.data_extensions}
+        - {name: keys}
+        - {name: values}
+      pagination: page
+      next_param: $page
+      total: $.count
+      page_size: 2500
+    - name: journeys
+      path: /interaction/v1/interactions
+      params: {$pageSize: "{limit}", $page: 1}
+      records: $.items
+      fields:
+        - {name: id}
+        - {name: key}
+        - {name: name}
+        - {name: version, type: int64}
+        - {name: status}
+        - {name: created_at, path: $.createdDate, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.modifiedDate, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: page
+      next_param: $page
+      total: $.count
+      page_size: 50
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - an installed package with Data Extensions Read and Journeys Read
+      - sends, opens, clicks and unsubscribes are data views, which an automation first has to copy into a data extension
+  limits: {requests_per_second: 5, concurrency: 2}
+  terms:
+    storage: consent
+    agents: gateway
+    programme: Salesforce ISV Partner Program
+    reference: https://www.salesforce.com/company/legal/sfdc-api-terms-of-service/

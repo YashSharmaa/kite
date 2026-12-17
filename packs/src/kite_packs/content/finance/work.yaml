@@ -1,0 +1,65 @@
+kind: ProcessModel
+metadata: {name: supplier-invoice, namespace: finance, title: From a supplier invoice to its payment, description: 'How an invoice from a supplier is checked, approved and paid.', annotations: {kite.dev/from: eu-2011-7}}
+spec:
+  holds: [financial]
+  objects:
+    supplier invoice:
+      initial: new
+      final: [paid, cancelled]
+      transitions:
+        - {activity: Invoice received, from: new, to: received}
+        - {activity: Compared with the order, from: received, to: matched}
+        - {activity: Question raised, from: [received, matched], to: in question}
+        - {activity: Question settled, from: in question, to: matched}
+        - {activity: Approved, from: matched, to: approved}
+        - {activity: Paid, from: approved, to: paid}
+        - {activity: Cancelled, from: [received, in question], to: cancelled}
+  service_levels:
+    - {name: paid within 60 days, object_type: supplier invoice, start: Invoice received, stop: [Paid], within_hours: 1440}
+---
+kind: SignalDefinition
+metadata: {name: customer-pays-later, namespace: finance, title: A customer pays later and later, description: 'Invoices of one customer are paid later than they used to be. Often the first sign that money is short. It is a draft: name the topic on which your events arrive, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: fibo}}
+spec:
+  'on':
+    topic: finance.events
+    type: finance.customer-pays-later
+    fields: {customer: string, days_late: number}
+  attach: {node: {field: customer}}
+  every: 1d
+  features:
+    change: mean(days_late, 30d) - ago(mean(days_late, 30d), 60d)
+    slower: clamp(change / 30, 0, 1)
+    very_late: clamp(max(days_late, 30d) / 90, 0, 1)
+  weights: {slower: {value: 0.6}, very_late: {value: 0.4}}
+  levels: [{name: look, enter: 0.4, exit: 0.25}, {name: urgent, enter: 0.75, exit: 0.6}]
+  holds: [financial]
+---
+kind: ActionType
+metadata: {name: block-payment, namespace: finance, title: Hold back a payment, description: 'Stops the payment of a supplier invoice until somebody has looked at it. It is a draft: name the system and the fields that it changes, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: fibo}}
+spec:
+  'on': base:supplierinvoice
+  parameters: {invoice: {type: string, description: Number of the invoice}}
+  preconditions: [{name: is_open, when: live.hold.PAID_DATE == null, otherwise: the invoice is paid already}]
+  operations:
+    - {name: hold, system: erp, record: supplier_invoice, key: number, id: params.invoice, set: {payment_block: 'true'}}
+  intent: params.invoice
+  approval: [{tier: 1, roles: [finance-owner]}]
+---
+kind: CedarPolicySet
+metadata: {name: roles, namespace: finance, title: Who sees the numbers of finance, description: 'Who may ask for these numbers, and for what. Whoever states this purpose gets numbers over many, and never the record of one person. Give the role to the people who need it.', annotations: {kite.dev/from: fibo}}
+spec:
+  text: |
+    @id("finance-analyst")
+    permit(principal in Kite::Role::"finance-analyst", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.finance") }
+    when { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) };
+
+    @id("finance-analyst-tables")
+    permit(principal in Kite::Role::"finance-analyst", action == Kite::Action::"table.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.finance") };
+
+    @id("numbers-only")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.finance") }
+    unless { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) }
+    unless { principal == Kite::Service::"kite" };

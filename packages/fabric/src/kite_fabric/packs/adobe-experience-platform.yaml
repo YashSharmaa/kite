@@ -1,0 +1,134 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: adobe-experience-platform
+  namespace: packs
+  title: Adobe Experience Platform
+  lifecycle: active
+spec:
+  product: Adobe Experience Platform
+  connectors: [adobe-experience-platform, adobe-query-service]
+  tables:
+    - match: [ajo_message_feedback_event_dataset, cjm_message_feedback_event_dataset]
+      requires: [_id, timestamp, _experience]
+      rows: event
+      title: What became of one message that Journey Optimizer sent
+      identities: &map
+        - {path: "identityMap[Email][].id", of: person, feature: email, namespace: Email}
+        - {path: "identityMap[Phone][].id", of: person, feature: phone, namespace: Phone}
+        - {path: "identityMap[ECID][].id", of: browser, namespace: ECID}
+      event:
+        id: [_id]
+        name: _experience.customerJourneyManagement.messageDeliveryfeedback.feedbackStatus
+        time: timestamp
+        late_s: 7200
+        milestones:
+          - {name: message_sent, when: "_experience.customerJourneyManagement.messageDeliveryfeedback.feedbackStatus = 'sent'"}
+          - {name: message_bounced, when: "_experience.customerJourneyManagement.messageDeliveryfeedback.feedbackStatus = 'bounce'"}
+      fields:
+        _experience.customerJourneyManagement.messageExecution.messageExecutionID: The message, which joins it to opens and clicks
+        _experience.customerJourneyManagement.messageExecution.journeyVersionID: The version of the journey
+        _experience.customerJourneyManagement.messageProfile.isTestExecution: A test, which has to be left out
+      notes: [Join it to the tracking data by message and person. The journey alone multiplies rows.]
+    - match: [ajo_email_tracking_experience_event_dataset, cjm_email_tracking_experience_event_dataset]
+      requires: [_id, timestamp, _experience]
+      rows: event
+      title: An open, a click or an unsubscription in an email of Journey Optimizer
+      identities: *map
+      event:
+        id: [_id]
+        name: _experience.customerJourneyManagement.messageInteraction.interactionType
+        time: timestamp
+        late_s: 7200
+        milestones:
+          - {name: message_opened, when: "_experience.customerJourneyManagement.messageInteraction.interactionType = 'open'"}
+          - {name: message_clicked, when: "_experience.customerJourneyManagement.messageInteraction.interactionType = 'click'"}
+    - match: ["*"]
+      requires: [_id, timestamp, eventType]
+      rows: event
+      title: One experience event (XDM ExperienceEvent)
+      identities: *map
+      event:
+        id: [_id]
+        name: eventType
+        time: timestamp
+        received: _acp_system_metadata.ingestTime
+        late_s: 86400
+        session: {key: []}
+        milestones:
+          - {name: product_view, when: eventType = 'commerce.productViews'}
+          - {name: cart, when: eventType = 'commerce.productListAdds'}
+          - {name: checkout, when: eventType = 'commerce.checkouts'}
+          - {name: purchase, when: "eventType = 'commerce.purchases' OR commerce.purchases.value > 0", value: commerce.order.priceTotal,
+             currency: commerce.order.currencyCode}
+          - {name: form_filled, when: eventType = 'web.formFilledOut'}
+      fields:
+        web.webPageDetails.name: The page
+        web.webPageDetails.URL: Its address
+        productListItems[].SKU: The article number
+        productListItems[].quantity: How many
+        marketing.trackingCode: The campaign
+        endUserIDs: Identities of Adobe's own, older than identityMap
+      notes:
+        - One event can stand for several things at once, so look at the commerce counters as well as at eventType.
+        - Exports leave out what was deleted and events older than 365 days. Read the tables deletions and batches as well.
+        - Query Service ends at 50,000 rows without saying so. Read whole datasets through their files.
+    - match: ["*"]
+      requires: [identityMap, person]
+      rows: entity
+      title: What one source knows about a person (XDM Individual Profile)
+      entity_type: Person
+      key: [_id]
+      updated_at: _repo.modifyDate
+      features: [{column: person.name.firstName, feature: first_name}, {column: person.name.lastName, feature: last_name},
+                 {column: personalEmail.address, feature: email}, {column: mobilePhone.number, feature: phone},
+                 {column: person.birthDate, feature: birth_date}]
+      identities: *map
+      consents:
+        - path: consents
+          meaning: Every consent and preference of the person, in Adobe's own field group
+          format: adobe
+          at: consents.metadata.time
+        - path: consents.collect.val
+          meaning: Whether data about the person may be collected
+          purpose: collect
+          choices: &val {y: given, n: refused, dn: refused, dy: unknown, p: unknown, u: unknown}
+          at: &time consents.metadata.time
+        - path: consents.share.val
+          meaning: Whether it may be shared or sold
+          purpose: share
+          choices: *val
+          at: *time
+        - path: consents.personalize.content.val
+          meaning: Whether content may be made personal
+          purpose: personalize.content
+          choices: *val
+          at: *time
+        - path: consents.marketing.any.val
+          meaning: Whether the person may get marketing at all
+          purpose: marketing
+          choices: *val
+          at: *time
+        - path: consents.marketing.email.val
+          meaning: Whether they may get it by email
+          purpose: marketing
+          channel: email
+          choices: *val
+          at: consents.marketing.email.time
+        - path: consents.marketing.sms.val
+          meaning: Whether they may get it as a text message
+          purpose: marketing
+          channel: sms
+          choices: *val
+          at: consents.marketing.sms.time
+        - path: consents.marketing.push.val
+          meaning: Whether they may get it in an app
+          purpose: marketing
+          channel: push
+          choices: *val
+          at: consents.marketing.push.time
+      fields:
+        segmentMembership: The audiences of the person, by namespace and id, with the status realized, existing or exited
+        identityMap: Every identity of the person by namespace, where primary marks the one that Adobe merges by
+      notes:
+        - The descriptors xdm:descriptorIdentity say which other fields are identities. Read xdm_descriptors for them.

@@ -1,0 +1,112 @@
+# One setting per kind of package, so that everything comes from your own registry. Set the environment variable to the
+# address of the repository in Artifactory (or any other registry); credentials go into ~/.netrc, never into the
+# address. `repository` is the type to create there as a remote of `default`; "tool" means that the program's own
+# default applies while the variable is unset.
+
+[python-packages]
+setting = "UV_DEFAULT_INDEX"
+repository = "PyPI"
+default = "tool"
+example = "https://artifactory.example.com/artifactory/api/pypi/pypi/simple"
+
+[crates]
+setting = "KITE_MIRROR_CRATES"
+repository = "Cargo"
+default = "tool"
+example = "sparse+https://artifactory.example.com/artifactory/api/cargo/crates/index/"
+
+[npm]
+setting = "PNPM_CONFIG_REGISTRY"
+repository = "npm"
+default = "tool"
+example = "https://artifactory.example.com/artifactory/api/npm/npm/"
+
+[node]                         # the pinned Node of the front end
+setting = "PNPM_CONFIG_NODE_DOWNLOAD_MIRRORS"
+repository = "Generic"
+default = "https://nodejs.org/download/release"
+example = '{"release":"https://artifactory.example.com/artifactory/node/"}'
+
+[go]                           # sources of the database drivers, and the Go toolchain they ask for
+setting = "GOPROXY"
+repository = "Go"
+default = "tool"
+example = "https://artifactory.example.com/artifactory/api/go/go"
+
+[driver-sources]
+setting = "KITE_MIRROR_DRIVER_SOURCES"
+repository = "Generic"
+default = "https://codeload.github.com"
+example = "https://artifactory.example.com/artifactory/github-source"
+
+[rust]                         # the Rust toolchain
+setting = "RUSTUP_DIST_SERVER"
+repository = "Generic"
+default = "https://static.rust-lang.org"
+example = "https://artifactory.example.com/artifactory/rust"
+
+[python]                       # the interpreter in the images; uv reads the same setting for its own
+setting = "UV_PYTHON_INSTALL_MIRROR"
+repository = "Generic"
+default = "https://github.com/astral-sh/python-build-standalone/releases/download"
+example = "https://artifactory.example.com/artifactory/python-builds"
+
+[os-packages]                  # what the images need of an operating system
+setting = "KITE_MIRROR_OS_PACKAGES"
+repository = "Alpine"
+default = "https://packages.wolfi.dev/os"
+example = "https://artifactory.example.com/artifactory/wolfi"
+
+[duckdb]                       # also [duckdb].extension_repository of a running Kite that is not our image
+setting = "KITE__DUCKDB__EXTENSION_REPOSITORY"
+repository = "Generic"
+default = "https://extensions.duckdb.org"
+example = "https://artifactory.example.com/artifactory/duckdb-extensions"
+
+[aws-certificates]
+setting = "KITE_MIRROR_AWS_CERTIFICATES"
+repository = "Generic"
+default = "https://truststore.pki.rds.amazonaws.com"
+example = "https://artifactory.example.com/artifactory/aws-certificates"
+
+[github]                       # released programs: apko, crane, cosign, trivy, tofu
+setting = "KITE_MIRROR_GITHUB"
+repository = "Generic"
+default = "https://github.com"
+example = "https://artifactory.example.com/artifactory/github"
+
+[helm]
+setting = "KITE_MIRROR_HELM"
+repository = "Generic"
+default = "https://get.helm.sh"
+example = "https://artifactory.example.com/artifactory/helm"
+
+[tofu-providers]
+setting = "KITE_MIRROR_TOFU_PROVIDERS"
+repository = "Terraform"
+default = "tool"
+example = "https://artifactory.example.com/artifactory/api/terraform/providers/"
+
+[images]                       # where the images are pushed to and pulled from; `image.registry` of the chart
+setting = "KITE_REGISTRY"
+repository = "Docker"
+default = "tool"
+example = "artifactory.example.com/docker"
+
+[test-images]                  # the servers that the tests talk to (ci/servers.toml): docker.io/apache/kafka is then looked
+setting = "KITE_MIRROR_TEST_IMAGES"                            # for at <your address>/apache/kafka, by the same digest
+repository = "Docker"
+default = "tool"
+example = "artifactory.example.com/docker"
+
+[vulnerabilities]              # the database of the image scanner; the second scanner has GRYPE_DB_UPDATE_URL
+setting = "TRIVY_DB_REPOSITORY"
+repository = "Docker"
+default = "tool"
+example = "artifactory.example.com/docker/aquasecurity/trivy-db:2"
+
+[models]                       # weights for the model server you run; Kite itself downloads none
+setting = "HF_ENDPOINT"
+repository = "Hugging Face"
+default = "tool"
+example = "https://artifactory.example.com/artifactory/api/huggingfaceml/models"

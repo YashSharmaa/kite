@@ -1,0 +1,26 @@
+kind: Pack
+metadata: {name: common, title: What every company has}
+spec:
+  title: What every company has
+  summary: People, companies, places, products, orders, invoices and payments. The other packs build on these, so that an invoice in finance and an invoice in supply chain are the same thing.
+  version: 1.0.0
+  released: 2026-12-17
+  kind: common
+  kite_min: 0.1.0
+  classes: [personal, financial]
+  sources:
+    - id: schema-org
+      name: schema.org
+      licence: CC-BY-SA-3.0
+      url: https://schema.org/docs/terms.html
+      read_on: 2026-12-17
+      taken: Only the addresses of its types, as links. None of its texts, since its licence asks that whoever changes them shares alike
+    - id: iso-4217
+      name: Currency codes, ISO 4217
+      licence: The codes are free of charge to use; tables and texts are protected
+      url: https://www.iso.org/iso-4217-currency-codes.html
+      read_on: 2026-12-17
+      taken: Only that amounts name their currency by these codes
+    - {id: sap-tables, name: 'Standard tables of SAP ERP, as a public reference lists them', licence: Names of tables and columns are facts; no text was taken, url: 'https://leanx.eu/en/sap/table/vbak.html', read_on: 2026-12-17, taken: Names of tables and columns}
+  not_taken:
+    - {name: The descriptions of schema.org, why: Their licence (CC BY-SA 3.0) puts a duty on whoever passes on a changed version, instead: 'The descriptions here are our own, and the link leads to theirs'}

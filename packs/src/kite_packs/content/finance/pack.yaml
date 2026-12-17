@@ -1,0 +1,41 @@
+kind: Pack
+metadata: {name: finance, title: Finance}
+spec:
+  title: Finance
+  summary: 'For those who look after money: what customers owe us, what we owe suppliers, the books and the revenue that comes back every year.'
+  version: 1.0.0
+  released: 2026-12-17
+  kind: function
+  needs: [{pack: common, versions: '>=1.0,<2'}]
+  kite_min: 0.1.0
+  systems: [SAP ERP, NetSuite]
+  classes: [financial]
+  sources:
+    - id: schema-org
+      name: schema.org
+      licence: CC-BY-SA-3.0
+      url: https://schema.org/docs/terms.html
+      read_on: 2026-12-17
+      taken: Only the addresses of its types, as links. None of its texts, since its licence asks that whoever changes them shares alike
+    - {id: fibo, name: Financial Industry Business Ontology, licence: MIT, url: 'https://spec.edmcouncil.org/fibo/', read_on: 2026-12-17, taken: 'Only the addresses of its classes, as links'}
+    - id: eu-2011-7
+      name: Late payment in commercial transactions, Directive 2011/7/EU
+      licence: EU law; reuse is allowed when the source is named (Decision 2011/833/EU)
+      law: true
+      url: https://eur-lex.europa.eu/eli/dir/2011/7/oj
+      read_on: 2026-12-17
+      taken: The limit of 60 days between companies, unless they agree otherwise
+    - id: iso-4217
+      name: Currency codes, ISO 4217
+      licence: The codes are free of charge to use; tables and texts are protected
+      url: https://www.iso.org/iso-4217-currency-codes.html
+      read_on: 2026-12-17
+      taken: Only that amounts name their currency by these codes
+  not_taken:
+    - name: IFRS and US GAAP
+      why: Their texts and taxonomies are protected and may not be passed on in a product
+      instead: The numbers here are for running the business. What goes into the published accounts is defined by the customer with its auditors
+    - {name: Charts of accounts, why: The common ones belong to publishers or to single countries, instead: The accounts stay as the customer's books name them}
+    - {name: The descriptions of schema.org, why: Their licence (CC BY-SA 3.0) puts a duty on whoever passes on a changed version, instead: 'The descriptions here are our own, and the link leads to theirs'}
+  unproven:
+    - The signal "A customer pays later and later" and the action "Hold back a payment" are drafts. Nobody has seen them work on real tables yet. They do nothing until somebody here has named the source and the system, tried them and put them into force.

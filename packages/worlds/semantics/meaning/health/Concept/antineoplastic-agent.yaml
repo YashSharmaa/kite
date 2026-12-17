@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: antineoplastic-agent
+  namespace: health
+  title: cancer drug
+  description: 'A medicine that kills cancer cells or stops them growing: chemotherapy, endocrine therapy, targeted therapy
+    and immunotherapy.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: medicines
+  pref_label:
+    en: cancer drug
+    es: medicamento contra el cáncer
+  alt_labels:
+  - text: antineoplastic agent
+    language: en
+  - text: antineoplastic
+    language: en
+  - text: anticancer drug
+    language: en
+  - text: cancer medicine
+    language: en
+  - text: cancer medication
+    language: en
+  - text: antineoplásico
+    language: es
+  - text: fármaco oncológico
+    language: es
+  - text: medicina para el cáncer
+    language: es
+  definition: 'A medicine that kills cancer cells or stops them growing: chemotherapy, endocrine therapy, targeted therapy
+    and immunotherapy.'
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#antineoplastic-agent
+  denotes: https://quillmark.example/health#Drug
+  iri: https://quillmark.example/health/concepts#antineoplastic-agent

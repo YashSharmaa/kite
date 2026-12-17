@@ -1,0 +1,63 @@
+apiVersion: kite.dev/v1
+kind: MatchModel
+metadata:
+  name: organization
+  title: Organizations
+  description: >-
+    Starting weights for the customer and supplier masters of one enterprise, a few thousand records. The same full
+    name is enough to merge unless something speaks against it. Estimate a model from the records when there are more,
+    or when names are often shared.
+  lifecycle: active
+spec:
+  entity_type: Organization
+  people: false
+  prior: 0.001
+  rests_on:  # a number that a system of ours gave is not enough: another system may have given it to somebody else
+    - [name]
+    - [lei]
+    - [tax_id]
+  features:
+    - {name: name, comparator: legal_name, term_frequency: true, group: name}
+    - {name: lei, comparator: identifier, vetoes: true}
+    - name: tax_id
+      comparator: identifier
+      vetoes: true
+      levels:
+        - {name: exact, m: 0.93, u: 0.000001}
+        # Equal, but the number fails its public check or has no country to check it by: a shared dummy, perhaps.
+        - {name: unverified, m: 0.02, u: 0.00005}
+        # One typing error apart. Companies registered together have neighbouring numbers.
+        - {name: near, m: 0.03, u: 0.001}
+        # Different, but at least one of them cannot be trusted.
+        - {name: unlike, m: 0.03, u: 0.95}
+        - {name: else, m: 0.02, u: 0.998949}
+    - {name: crm_id, comparator: identifier}
+    - {name: email, comparator: email, group: name}
+    - name: domain
+      comparator: category
+      group: name
+      levels:
+        - {name: exact, m: 0.8, u: 0.004}
+        - {name: else, m: 0.2, u: 0.996}
+    - {name: phone, comparator: phone, group: place}
+    - name: address
+      comparator: address
+      group: place
+      levels:
+        - {name: exact, m: 0.5, u: 0.001}
+        - {name: close, threshold: 0.85, m: 0.27, u: 0.001}
+        - {name: similar, threshold: 0.65, m: 0.05, u: 0.05}
+        - {name: else, m: 0.1, u: 0.988}
+    - name: city
+      comparator: category
+      group: place
+      levels:
+        # Those who share a name, as the branches of a chain do, often share a city too.
+        - {name: exact, m: 0.85, u: 0.2}
+        - {name: else, m: 0.025, u: 0.8}
+    - {name: country, comparator: category, group: place}
+    - name: industry
+      comparator: category
+      levels:
+        - {name: exact, m: 0.7, u: 0.15}
+        - {name: else, m: 0.3, u: 0.85}

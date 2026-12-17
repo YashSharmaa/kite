@@ -1,0 +1,112 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: sap-s4hana
+  namespace: connectors
+  title: SAP S/4HANA
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: SAP
+  category: saas
+  driver: rest
+  auth:
+    - {method: password, options: [host, user], secrets: [password]}
+    - {method: oauth_client, options: [host, token_host, client_id], secrets: [client_secret]}
+  driver_options:
+    base_url: https://{host}
+    sign_in:
+      password: {basic: "{user}:{password}", headers: {Authorization: "Basic {basic}"}}
+      oauth_client:
+        basic: "{client_id}:{client_secret}"
+        url: https://{token_host}/sap/bc/sec/oauth2/token
+        form: {grant_type: client_credentials}
+    headers: {Accept: application/json}
+    language: odata
+    ping: /sap/opu/odata/sap/API_BUSINESS_PARTNER/?$format=json
+    metadata: edmx
+    types:
+      "*": null
+      Edm.String: string
+      Edm.Boolean: bool
+      Edm.Byte: int64
+      Edm.Int16: int64
+      Edm.Int32: int64
+      Edm.Int64: {type: int64, literal: long}
+      Edm.Decimal: {type: "decimal128({precision}, {scale})", literal: decimal}
+      Edm.Double: {type: double, literal: none}
+      Edm.Guid: {literal: none}
+      Edm.Time: {literal: none}
+      Edm.DateTime: {type: "timestamp[us, tz=UTC]", literal: datetime}
+      Edm.DateTimeOffset: {type: "timestamp[us, tz=UTC]", literal: datetimeoffset}
+  endpoints:
+    - &set
+      name: business_partner
+      path: /sap/opu/odata/sap/API_BUSINESS_PARTNER/A_BusinessPartner
+      params:
+        $select: "{columns}"
+        $filter: "{where}"
+        $orderby: "{key}"
+        $top: "{limit}"
+        $inlinecount: allpages
+        $format: json
+      records: $.d.results
+      fields:  # a record that never changed has no date of change, so the date it was created stands in
+        - &changed
+          name: changed_at
+          type: timestamp[us, tz=UTC]
+          path: $.LastChangeDate|$.CreationDate
+          ask: [LastChangeDate, CreationDate]
+          literal: none
+      key: [BusinessPartner]
+      cursor: changed_at
+      settle_s: 140000  # dates are those of the system's own zone: a day is over everywhere 38 hours after it began
+      pagination: keyset
+      total: $.d.__count
+      page_size: 1000
+    - <<: *set
+      name: customer
+      path: /sap/opu/odata/sap/API_BUSINESS_PARTNER/A_Customer
+      fields: &created [{<<: *changed, path: $.CreationDate, ask: [CreationDate]}]
+      key: [Customer]
+      cursor: null  # its changes show on its business partner
+    - <<: *set
+      name: supplier
+      path: /sap/opu/odata/sap/API_BUSINESS_PARTNER/A_Supplier
+      fields: *created
+      key: [Supplier]
+      cursor: null
+    - <<: *set
+      name: sales_order
+      path: /sap/opu/odata/sap/API_SALES_ORDER_SRV/A_SalesOrder
+      fields: &stamped
+        - <<: *changed
+          path: $.LastChangeDateTime|$.CreationDate
+          ask: [LastChangeDateTime, CreationDate]
+      key: [SalesOrder]
+    - <<: *set
+      name: purchase_order
+      path: /sap/opu/odata/sap/API_PURCHASEORDER_PROCESS_SRV/A_PurchaseOrder
+      fields: *stamped
+      key: [PurchaseOrder]
+    - <<: *set
+      name: billing_document
+      path: /sap/opu/odata/sap/API_BILLING_DOCUMENT_SRV/A_BillingDocument
+      fields: *stamped
+      key: [BillingDocument]
+    - <<: *set
+      name: product
+      path: /sap/opu/odata/sap/API_PRODUCT_SRV/A_Product
+      fields: *stamped
+      key: [Product]
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, decimal, integer, text_equality, timestamptz]
+    max_in_list: 50
+  introspection:
+    privileges: [a communication user with the communication arrangements of the published APIs in use]
+  limits: {requests_per_second: 5, concurrency: 2}
+  terms:
+    storage: forbidden  # API Policy 2.2.2 (b): no systematic extraction or replication outside SAP's own pathways
+    agents: gateway  # 2.2.2 (a): no AI that plans or runs sequences of API calls outside SAP's own pathways
+    reference: https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf

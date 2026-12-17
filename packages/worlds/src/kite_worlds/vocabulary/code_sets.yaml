@@ -1,0 +1,50 @@
+# Where each code set in this world comes from and why it may be here. Read on 2026-12-17.
+icd10cm:
+  real: true
+  version: fiscal year 2026 (1 October 2025)
+  content: 1,522 of the official codes with their official descriptions; shares and ages are ours
+  source: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2026/"
+  terms: "public domain: CDC, Use of Agency Materials, https://www.cdc.gov/other/agencymaterials.html; the WHO owns ICD-10 itself, of which the United States publishes this version"
+hcpcs_level_2:
+  real: true
+  content: 21 codes with the short descriptions of CMS
+  source: "https://clinicaltables.nlm.nih.gov/api/hcpcs/v3 (National Library of Medicine, from the CMS file)"
+  terms: "maintained and published by CMS, a federal agency; cms.gov refused automated reading, so its own statement was not read"
+ms_drg:
+  real: true
+  version: "42"
+  content: codes and titles of the groups used, with the weights and days of one state's table
+  source: "https://hhs.iowa.gov/media/16496/download"
+  terms: "groups defined and published by CMS, a federal agency; cms.gov refused automated reading"
+place_of_service:
+  real: true
+  content: 8 two-digit codes
+  source: "https://www.hhs.gov/guidance/document/cms-place-service-code-set"
+  terms: published by CMS for use on claims
+rxnorm:
+  real: true
+  content: concept numbers of 37 ingredients
+  source: "https://rxnav.nlm.nih.gov/REST"
+  terms: "normalized names and codes are in the public domain, https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html"
+  notice: "This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product."
+fda_classes:
+  real: true
+  content: established pharmacologic class names
+  source: "https://www.accessdata.fda.gov/cder/ndctext.zip"
+  terms: public data of a federal agency
+loinc:
+  real: true
+  content: 7 laboratory codes with shortened names
+  source: "https://clinicaltables.nlm.nih.gov/api/loinc_items/v3"
+  terms: "free of charge with the notice, http://loinc.org/license; wording from https://build.fhir.org/ig/HL7/UTG/en/license.html, since loinc.org refused automated reading"
+  notice: "This material contains content from LOINC (http://loinc.org). LOINC is copyright (c) 1995-2020, Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC is a registered United States trademark of Regenstrief Institute, Inc."
+ndc:
+  real: false
+  content: package numbers with labelers from 99000 on, because the makers and brands are invented; generic names and strengths are real
+cpt:
+  real: false
+  content: "codes Z and four digits with our own texts stand in for CPT, whose owner does not allow copying"
+revenue_codes: {real: false, content: "four digits starting with 9; the real list needs a licence"}
+icd10pcs: {real: false, content: "not included: only cms.gov has it, and it refused automated reading"}
+snomed: {real: false, content: "not included: its licence is not open"}
+result_category: {real: false, content: "0 to 6, as breast imaging is commonly rated; the wording of the published scale is not copied"}

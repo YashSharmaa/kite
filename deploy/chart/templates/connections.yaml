@@ -1,0 +1,23 @@
+{{/* What a firewall has to let through, from the values of this installation; `operate.py network` prints it. */}}
+{{- $ := . }}{{- $v := .Values }}
+{{- $on := include "kite.egressOn" . | fromYaml }}{{ $ways := include "kite.ways" . | fromYaml }}
+{{- $rows := list }}
+{{- range (.Files.Get "facts.yaml" | fromYaml).egress }}
+{{- $own := index $v.network.egress .name | default dict }}
+{{- $enabled := index $on .name }}{{ if hasKey $own "enabled" }}{{ $enabled = $own.enabled }}{{ end }}
+{{- if $enabled }}
+{{- $way := index $ways .name }}
+{{- $addresses := list "any address" }}
+{{- if $own.to }}{{ $addresses = list }}{{ range $own.to }}{{ $addresses = append $addresses (dig "ipBlock" "cidr" (toJson .) .) }}{{ end }}
+{{- else if eq .name "sources" }}{{ $addresses = list }}{{ range include "kite.sourcePeers" $ | fromYamlArray }}{{ $addresses = append $addresses .ipBlock.cidr }}{{ end }}
+{{- else if and (eq .name "database") $v.database.trial.enabled }}{{ $addresses = list "the pod of the trial's own database" }}{{ end }}
+{{- $rows = append $rows (dict "name" .name "from" .from "to" (default (list .to) $way.places) "addresses" $addresses "ports" $way.ports "protocol" (ternary "TCP and UDP" "TCP" (eq .name "dns")) "reason" .reason "data" .data "encryption" .encryption) }}
+{{- end }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kite.name" . }}-connections
+  labels: {{- include "kite.labels" . | nindent 4 }}
+data:
+  connections.json: {{ $rows | toPrettyJson | quote }}

@@ -1,0 +1,315 @@
+kind: SemanticModel
+metadata: {name: finance, namespace: finance, title: The numbers of finance, annotations: {kite.dev/from: fibo}}
+spec:
+  description: What customers owe, what we owe, the books and recurring revenue.
+  datasets:
+    - name: receivables
+      binding: invoice
+      description: Invoices to customers.
+      entity_type: base:invoice
+      time: invoiceDate
+      fields:
+        - {name: key, expression: key}
+        - {name: customer, expression: customer, property: 'base:invoice/customer', ai_context: {synonyms: [account, debtor, sold to, buyer, group]}}
+        - {name: invoiceDate, expression: invoiceDate, property: 'base:invoice/invoiceDate', datatype: Date, ai_context: {synonyms: [billed date, issue date, billing date]}}
+        - {name: dueDate, expression: dueDate, property: 'base:invoice/dueDate', datatype: Date, ai_context: {synonyms: [due on, payment due date]}}
+        - {name: paidDate, expression: paidDate, property: 'base:invoice/paidDate', datatype: Date, ai_context: {synonyms: [payment date, settled date, cleared date]}}
+        - {name: amount, expression: amount, property: 'base:invoice/amount', datatype: Decimal, ai_context: {synonyms: [billed amount, invoice amount, net amount, total amount]}}
+        - {name: paidAmount, expression: paidAmount, property: 'base:invoice/paidAmount', datatype: Decimal, ai_context: {synonyms: [amount paid, received amount]}}
+        - {name: lateFee, expression: lateFee, property: 'base:invoice/lateFee', datatype: Decimal, ai_context: {synonyms: [late charge, dunning fee]}}
+        - {name: daysLate, expression: 'DATE_DIFF(paidDate, dueDate, DAY)', datatype: Integer}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: billed, expression: SUM(amount)}
+        - {name: late_fees, expression: SUM(lateFee)}
+        - {name: paid, expression: COUNT(daysLate)}
+        - {name: days_late, expression: SUM(daysLate)}
+    - name: payables
+      binding: supplierinvoice
+      description: Invoices from suppliers.
+      entity_type: base:supplierinvoice
+      time: invoiceDate
+      fields:
+        - {name: key, expression: key}
+        - {name: supplier, expression: supplier, property: 'base:supplierinvoice/supplier', ai_context: {synonyms: [vendor, creditor, payee]}}
+        - {name: order, expression: order, property: 'base:supplierinvoice/order', ai_context: {synonyms: [purchase order, purchase id, purchase order number, po number]}}
+        - {name: invoiceDate, expression: invoiceDate, property: 'base:supplierinvoice/invoiceDate', datatype: Date, ai_context: {synonyms: [bill date, document date]}}
+        - {name: dueDate, expression: dueDate, property: 'base:supplierinvoice/dueDate', datatype: Date, ai_context: {synonyms: [due on, payment due date]}}
+        - {name: approvedDate, expression: approvedDate, property: 'base:supplierinvoice/approvedDate', datatype: Date, ai_context: {synonyms: [approval date]}}
+        - {name: paidDate, expression: paidDate, property: 'base:supplierinvoice/paidDate', datatype: Date, ai_context: {synonyms: [payment date, settled date, cleared date]}}
+        - {name: amount, expression: amount, property: 'base:supplierinvoice/amount', datatype: Decimal, ai_context: {synonyms: [invoice amount, bill amount, total amount]}}
+        - {name: openAmount, expression: openAmount, property: 'base:supplierinvoice/openAmount', datatype: Decimal, ai_context: {synonyms: [amount due, balance, outstanding amount]}}
+        - {name: discountAmount, expression: discountAmount, property: 'base:supplierinvoice/discountAmount', datatype: Decimal, ai_context: {synonyms: [cash discount]}}
+        - {name: lateFee, expression: lateFee, property: 'base:supplierinvoice/lateFee', datatype: Decimal, ai_context: {synonyms: [late charge]}}
+        - name: difference
+          expression: difference
+          property: base:supplierinvoice/difference
+          datatype: Decimal
+          ai_context: {synonyms: [match difference, matching variance, price variance, difference to order, variance]}
+        - {name: daysLate, expression: 'DATE_DIFF(paidDate, dueDate, DAY)', datatype: Integer}
+        - {name: daysToPay, expression: 'DATE_DIFF(paidDate, invoiceDate, DAY)', datatype: Integer}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: billed, expression: SUM(amount)}
+        - {name: open, expression: SUM(openAmount)}
+        - {name: discounts, expression: SUM(discountAmount)}
+        - {name: paid, expression: COUNT(daysLate)}
+        - {name: days_to_pay, expression: SUM(daysToPay)}
+        - {name: late_fees, expression: SUM(lateFee)}
+    - name: ledger
+      binding: ledgerentry
+      description: Lines in the general ledger.
+      entity_type: base:ledgerentry
+      time: postingDate
+      fields:
+        - {name: key, expression: key}
+        - {name: documentNumber, expression: documentNumber, property: 'base:ledgerentry/documentNumber', ai_context: {synonyms: [document no, journal number, entry number, voucher number]}}
+        - {name: company, expression: company, property: 'base:ledgerentry/company', ai_context: {synonyms: [company code, legal entity, ledger company]}}
+        - {name: fiscalYear, expression: fiscalYear, property: 'base:ledgerentry/fiscalYear', datatype: Integer, ai_context: {synonyms: [year]}}
+        - {name: postingDate, expression: postingDate, property: 'base:ledgerentry/postingDate', datatype: Date, ai_context: {synonyms: [posted on, accounting date, gl date]}}
+        - {name: entryDate, expression: entryDate, property: 'base:ledgerentry/entryDate', datatype: Date, ai_context: {synonyms: [entered on, created date]}}
+        - {name: account, expression: account, property: 'base:ledgerentry/account', ai_context: {synonyms: [account code, gl account, account number]}}
+        - {name: costCenter, expression: costCenter, property: 'base:ledgerentry/costCenter', ai_context: {synonyms: [cost centre, department]}}
+        - {name: amount, expression: amount, property: 'base:ledgerentry/amount', datatype: Decimal, ai_context: {synonyms: [posted amount]}}
+        - {name: signedAmount, expression: signedAmount, property: 'base:ledgerentry/signedAmount', datatype: Decimal, ai_context: {synonyms: [net amount, balance amount]}}
+        - {name: reversed, expression: reversed, property: 'base:ledgerentry/reversed', datatype: Boolean, ai_context: {synonyms: [reversal, is reversed]}}
+        - {name: intercompany, expression: intercompany, property: 'base:ledgerentry/intercompany', datatype: Boolean, ai_context: {synonyms: [inter company]}}
+        - {name: daysToEntry, expression: 'DATE_DIFF(entryDate, postingDate, DAY)', datatype: Integer}
+        - {name: document, expression: company || '/' || fiscalYear || '/' || documentNumber, datatype: String}
+      measures:
+        - {name: lines, expression: COUNT(*)}
+        - {name: count, expression: COUNT(DISTINCT document)}
+        - {name: net, expression: SUM(signedAmount)}
+        - {name: timed, expression: COUNT(daysToEntry)}
+        - {name: days_to_entry, expression: SUM(daysToEntry)}
+    - name: subscriptions
+      binding: subscription
+      description: Subscriptions of customers.
+      entity_type: base:subscription
+      valid: {from: startDate, to: endDate}
+      fields:
+        - {name: key, expression: key}
+        - {name: customer, expression: customer, property: 'base:subscription/customer', ai_context: {synonyms: [account, subscriber]}}
+        - {name: annualValue, expression: annualValue, property: 'base:subscription/annualValue', datatype: Decimal, ai_context: {synonyms: [arr, annual recurring revenue, annual contract value, acv, arr usd]}}
+        - {name: startDate, expression: startDate, property: 'base:subscription/startDate', datatype: Date, ai_context: {synonyms: [start, begin date, effective date]}}
+        - {name: endDate, expression: endDate, property: 'base:subscription/endDate', datatype: Date, ai_context: {synonyms: [end, expiry date, renewal date]}}
+        - {name: product, expression: product, property: 'base:subscription/product', ai_context: {synonyms: [sku, plan]}}
+        - {name: region, expression: region, property: 'base:subscription/region'}
+      measures: [{name: count, expression: COUNT(*)}, {name: annual_value, expression: SUM(annualValue)}]
+    - name: orders_placed
+      binding: purchaseorder
+      description: Orders to suppliers, to compare their invoices with.
+      entity_type: base:purchaseorder
+      time: orderDate
+      fields:
+        - {name: key, expression: key}
+        - {name: supplier, expression: supplier, property: 'base:purchaseorder/supplier', ai_context: {synonyms: [vendor, creditor]}}
+        - {name: orderDate, expression: orderDate, property: 'base:purchaseorder/orderDate', datatype: Date, ai_context: {synonyms: [ordered date, order placed date, document date]}}
+        - {name: amount, expression: amount, property: 'base:purchaseorder/amount', datatype: Decimal, ai_context: {synonyms: [order amount, total amount, net value]}}
+      measures: [{name: count, expression: COUNT(*)}]
+  imports:
+    - Metric/finance/receivables-billed
+    - Metric/finance/receivables-open
+    - Metric/finance/receivables-open-share
+    - Metric/finance/receivables-on-time-share
+    - Metric/finance/receivables-days-late
+    - Metric/finance/receivables-late-fees
+    - Metric/finance/payables-billed
+    - Metric/finance/payables-open
+    - Metric/finance/payables-on-time-share
+    - Metric/finance/payables-days-to-pay
+    - Metric/finance/payables-over-60-days-share
+    - Metric/finance/payables-matched-share
+    - Metric/finance/payables-discounts
+    - Metric/finance/payables-late-fees
+    - Metric/finance/ledger-entries
+    - Metric/finance/ledger-reversed-share
+    - Metric/finance/ledger-days-to-entry
+    - Metric/finance/recurring-revenue
+    - Metric/finance/subscription-average
+---
+kind: Metric
+metadata: {name: receivables-billed, namespace: finance, title: Billed to customers, annotations: {kite.dev/from: fibo}}
+spec:
+  name: receivables_billed
+  display_name: Billed to customers
+  description: What we asked customers to pay, by the date of the invoice.
+  expression: AGG(receivables.billed)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: receivables-open, namespace: finance, title: Owed by customers, annotations: {kite.dev/from: fibo}}
+spec:
+  name: receivables_open
+  display_name: Owed by customers
+  description: What customers have not paid yet.
+  expression: AGG(receivables.billed)
+  filter: receivables.paidDate IS NULL
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: receivables-open-share, namespace: finance, title: Share still owed, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: receivables_open_share
+  display_name: Share still owed
+  description: Of all that was billed, the share that is not paid.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: receivables.billed, alias: part, filter: receivables.paidDate IS NULL}
+    - {metric: receivables.billed, alias: rest, filter: receivables.paidDate IS NOT NULL}
+---
+kind: Metric
+metadata: {name: receivables-on-time-share, namespace: finance, title: Paid on time by customers, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: receivables_on_time_share
+  display_name: Paid on time by customers
+  description: Of the invoices that customers have paid, the share paid by the day it was due.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: receivables.paid, alias: part, filter: receivables.daysLate <= 0}
+    - {metric: receivables.paid, alias: rest, filter: receivables.daysLate > 0}
+---
+kind: Metric
+metadata: {name: receivables-days-late, namespace: finance, title: Days that late customers are late, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: receivables_days_late
+  display_name: Days that late customers are late
+  description: Days from the due date to the payment, on average over the invoices that were paid late.
+  expression: AGG(receivables.days_late) / NULLIF(AGG(receivables.paid), 0)
+  filter: receivables.daysLate > 0
+---
+kind: Metric
+metadata: {name: receivables-late-fees, namespace: finance, title: Late fees charged, annotations: {kite.dev/from: fibo}}
+spec:
+  name: receivables_late_fees
+  display_name: Late fees charged
+  description: What was added to invoices because they were paid late.
+  expression: AGG(receivables.late_fees)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: payables-billed, namespace: finance, title: Billed by suppliers, annotations: {kite.dev/from: fibo}}
+spec:
+  name: payables_billed
+  display_name: Billed by suppliers
+  description: What suppliers asked us to pay, by the date of their invoice.
+  expression: AGG(payables.billed)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: payables-open, namespace: finance, title: Owed to suppliers, annotations: {kite.dev/from: fibo}}
+spec:
+  name: payables_open
+  display_name: Owed to suppliers
+  description: What we still owe suppliers.
+  expression: AGG(payables.open)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: payables-on-time-share, namespace: finance, title: Paid on time by us, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: payables_on_time_share
+  display_name: Paid on time by us
+  description: Of the supplier invoices that we have paid, the share paid by the day it was due.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: payables.paid, alias: part, filter: payables.daysLate <= 0}
+    - {metric: payables.paid, alias: rest, filter: payables.daysLate > 0}
+---
+kind: Metric
+metadata: {name: payables-days-to-pay, namespace: finance, title: Days until we pay, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: payables_days_to_pay
+  display_name: Days until we pay
+  description: Days from the date of a supplier invoice to our payment, on average.
+  expression: AGG(payables.days_to_pay) / NULLIF(AGG(payables.paid), 0)
+---
+kind: Metric
+metadata: {name: payables-over-60-days-share, namespace: finance, title: Paid after more than 60 days, annotations: {kite.dev/from: eu-2011-7, kite.dev/at-least: '0'}}
+spec:
+  name: payables_over_60_days_share
+  display_name: Paid after more than 60 days
+  description: Of the supplier invoices that we have paid, the share that took more than 60 days. Between companies in the EU that is the limit unless both agree otherwise.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: payables.paid, alias: part, filter: payables.daysToPay > 60}
+    - {metric: payables.paid, alias: rest, filter: payables.daysToPay <= 60}
+  spec:
+    publisher: European Union
+    measure: Payment periods between companies
+    url: https://eur-lex.europa.eu/eli/dir/2011/7/oj
+    cites: ['Directive 2011/7/EU, Article 3(5)']
+---
+kind: Metric
+metadata: {name: payables-matched-share, namespace: finance, title: Supplier invoices that agree with the order, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: payables_matched_share
+  display_name: Supplier invoices that agree with the order
+  description: Of the supplier invoices that were compared with an order, the share that agrees with it.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: payables.count, alias: part, filter: payables.difference = 0}
+    - {metric: payables.count, alias: rest, filter: payables.difference <> 0}
+---
+kind: Metric
+metadata: {name: payables-discounts, namespace: finance, title: Discounts for paying early, annotations: {kite.dev/from: fibo}}
+spec:
+  name: payables_discounts
+  display_name: Discounts for paying early
+  description: What we saved by paying suppliers early.
+  expression: AGG(payables.discounts)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: payables-late-fees, namespace: finance, title: Late fees we paid, annotations: {kite.dev/from: fibo}}
+spec:
+  name: payables_late_fees
+  display_name: Late fees we paid
+  description: What suppliers added because we paid late.
+  expression: AGG(payables.late_fees)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: ledger-entries, namespace: finance, title: Entries in the books, annotations: {kite.dev/from: fibo}}
+spec:
+  name: ledger_entries
+  display_name: Entries in the books
+  description: Entries posted in the general ledger, each counted once however many lines it has.
+  expression: AGG(ledger.count)
+---
+kind: Metric
+metadata: {name: ledger-reversed-share, namespace: finance, title: Entries taken back, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: ledger_reversed_share
+  display_name: Entries taken back
+  description: Of the entries in the books, the share that was reversed.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: ledger.count, alias: part, filter: ledger.reversed}
+    - {metric: ledger.count, alias: rest, filter: NOT ledger.reversed}
+---
+kind: Metric
+metadata: {name: ledger-days-to-entry, namespace: finance, title: Days until an entry is in the books, annotations: {kite.dev/from: fibo, kite.dev/at-least: '0'}}
+spec:
+  name: ledger_days_to_entry
+  display_name: Days until an entry is in the books
+  description: Days from the day for which an entry counts to the day it was entered, on average.
+  expression: AGG(ledger.days_to_entry) / NULLIF(AGG(ledger.timed), 0)
+---
+kind: Metric
+metadata: {name: recurring-revenue, namespace: finance, title: Yearly recurring revenue, annotations: {kite.dev/from: fibo}}
+spec:
+  name: recurring_revenue
+  display_name: Yearly recurring revenue
+  description: What the subscriptions that run today bring in a year.
+  expression: AGG(subscriptions.annual_value)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: subscription-average, namespace: finance, title: Average subscription, annotations: {kite.dev/from: fibo}}
+spec:
+  name: subscription_average
+  display_name: Average subscription
+  description: What one subscription brings in a year, on average.
+  expression: AGG(subscriptions.annual_value) / NULLIF(AGG(subscriptions.count), 0)
+  datatype: Decimal

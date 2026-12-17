@@ -1,0 +1,76 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: member
+  namespace: health
+  description: 'A person covered by one of the group''s health plans: a subscriber or a dependent.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Member
+  properties:
+  - name: lineOfBusiness
+    type: String
+    iri: qh:lineOfBusiness
+    annotations:
+      kite.dev/dated: true
+  - name: benefitClass
+    type: String
+    iri: qh:benefitClass
+    annotations:
+      kite.dev/dated: true
+  - name: active
+    type: Boolean
+    iri: qh:active
+    annotations:
+      kite.dev/dated: true
+  - name: effectiveDate
+    type: Date
+    iri: qh:effectiveDate
+  - name: terminationDate
+    type: Date
+    iri: qh:terminationDate
+  - name: deathDate
+    type: Date
+    iri: qh:deathDate
+  - name: language
+    type: String
+    iri: qh:language
+  - name: sex
+    type: String
+    iri: qh:sex
+  - name: birthDate
+    type: Date
+    iri: qh:birthDate
+  relationships:
+  - name: roleOf
+    iri: qh:roleOf
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: asMember
+  - name: employer
+    iri: qh:employer
+    roles:
+    - concept: employer
+    multiplicity: ManyToOne
+    inverse: employs
+  - name: plan
+    iri: qh:plan
+    roles:
+    - concept: plan
+    multiplicity: ManyToOne
+    inverse: covers
+  - name: subscriber
+    iri: qh:subscriber
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: dependents

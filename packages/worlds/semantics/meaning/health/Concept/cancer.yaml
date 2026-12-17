@@ -1,0 +1,40 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: cancer
+  namespace: health
+  title: cancer
+  description: 'A malignant neoplasm of any site: cells that grow without control and can invade other tissue.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: cancer
+    es: cáncer
+  alt_labels:
+  - text: malignancy
+    language: en
+  - text: malignant neoplasm
+    language: en
+  - text: malignant tumour
+    language: en
+  - text: malignant tumor
+    language: en
+  - text: tumor maligno
+    language: es
+  - text: neoplasia maligna
+    language: es
+  definition: 'A malignant neoplasm of any site: cells that grow without control and can invade other tissue.'
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#malignant-neoplasm
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#cancer

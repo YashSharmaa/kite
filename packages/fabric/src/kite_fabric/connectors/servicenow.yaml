@@ -1,0 +1,118 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: servicenow
+  namespace: connectors
+  title: ServiceNow
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: ServiceNow
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [instance, client_id], secrets: [client_secret]}
+  driver_options:
+    base_url: https://{instance}
+    sign_in:
+      oauth_client:
+        url: https://{instance}/oauth_token.do
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+    language: sysparm
+    ping: /api/now/table/sys_user?sysparm_limit=1&sysparm_fields=sys_id
+    empty_is_null: true
+    complete: true
+    tables:
+      name: sys_db_object
+      path: /api/now/table/sys_db_object
+      params:
+        sysparm_query: ORDERBYsys_id
+        sysparm_fields: name,label,super_class.name
+        sysparm_exclude_reference_link: "true"
+        sysparm_limit: "{limit}"
+      records: $.result
+      fields:
+        - {name: name}
+        - {name: comment, path: $.label}
+        - {name: parent, path: "$['super_class.name']"}
+      pagination: link_header
+      page_size: 5000
+    columns:
+      name: sys_dictionary
+      path: /api/now/table/sys_dictionary
+      params:
+        sysparm_query: name={table}^elementISNOTEMPTY^active=true^ORDERBYsys_id
+        sysparm_fields: element,internal_type
+        sysparm_exclude_reference_link: "true"
+        sysparm_limit: "{limit}"
+      records: $.result
+      fields:
+        - {name: name, path: $.element}
+        - {name: type, path: $.internal_type}
+      pagination: link_header
+      page_size: 5000
+    types:
+      "*": string
+      collection: null
+      password: null
+      password2: null
+      boolean: bool
+      integer: int64
+      longint: int64
+      decimal: double
+      float: double
+      percent_complete: double
+      glide_date: date32[day]
+      glide_date_time: timestamp[us, tz=UTC]
+      due_date: timestamp[us, tz=UTC]
+  endpoints:
+    - name: "*"
+      path: /api/now/table/{table}
+      params:
+        sysparm_query: "[[{where}^]]ORDERBY{key}"
+        sysparm_fields: "{columns}"
+        sysparm_limit: "{limit}"
+        sysparm_display_value: "false"
+        sysparm_exclude_reference_link: "true"
+      records: $.result
+      key: [sys_id]
+      cursor: sys_updated_on
+      pagination: keyset
+      total: header:X-Total-Count
+      page_size: 1000
+    - name: sys_journal_field  # comments and work notes of every record. A line is never changed, only added
+      discovers: false
+      path: /api/now/table/sys_journal_field
+      params:
+        sysparm_query: "[[{where}^]]ORDERBY{key}"
+        sysparm_fields: "{columns}"
+        sysparm_limit: "{limit}"
+        sysparm_display_value: "false"
+        sysparm_exclude_reference_link: "true"
+      records: $.result
+      fields:
+        - {name: sys_id}
+        - {name: element_id}  # of the record
+        - {name: name}  # its table
+        - {name: element}  # comments, or work_notes, which the person who asked does not see
+        - {name: value}
+        - {name: sys_created_by}
+        - {name: sys_created_on, type: "timestamp[us, tz=UTC]"}
+      key: [sys_id]
+      cursor: sys_created_on
+      pagination: keyset
+      total: header:X-Total-Count
+      page_size: 1000
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, float, integer, text_equality, timestamptz]
+    max_in_list: 100
+  introspection:
+    privileges:
+      - read on sys_db_object, sys_dictionary and the tables in use
+      - time zone GMT for the integration user, because queries read times in the zone of their user
+  limits: {concurrency: 4}
+  terms:
+    storage: consent  # the subscription contract is not public
+    agents: gateway  # since 2026 external agents have to pass through ServiceNow's own layer
+    reference: https://www.servicenow.com/docs/r/platform-security/naai-3rd-party-security.html

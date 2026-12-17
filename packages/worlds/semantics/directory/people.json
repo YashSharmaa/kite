@@ -1,0 +1,799 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 37,
+  "itemsPerPage": 37,
+  "startIndex": 1,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-navigator",
+      "userName": "imani.okafor@quillmark.example",
+      "name": {
+        "givenName": "Imani",
+        "familyName": "Okafor"
+      },
+      "displayName": "Imani Okafor",
+      "title": "Nurse navigator",
+      "emails": [
+        {
+          "value": "imani.okafor@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Oncology centre"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-clinician",
+      "userName": "tomas.lindqvist@quillmark.example",
+      "name": {
+        "givenName": "Tomas",
+        "familyName": "Lindqvist"
+      },
+      "displayName": "Tomas Lindqvist",
+      "title": "Medical oncologist",
+      "emails": [
+        {
+          "value": "tomas.lindqvist@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Oncology centre"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-clinician-colleague",
+      "userName": "ines.marquardt@quillmark.example",
+      "name": {
+        "givenName": "Ines",
+        "familyName": "Marquardt"
+      },
+      "displayName": "Ines Marquardt",
+      "title": "Medical oncologist",
+      "emails": [
+        {
+          "value": "ines.marquardt@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Oncology centre"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-coder",
+      "userName": "priya.raman@quillmark.example",
+      "name": {
+        "givenName": "Priya",
+        "familyName": "Raman"
+      },
+      "displayName": "Priya Raman",
+      "title": "Clinic coder",
+      "emails": [
+        {
+          "value": "priya.raman@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Practice billing and coding"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-review-nurse",
+      "userName": "grace.whitfield@quillmark.example",
+      "name": {
+        "givenName": "Grace",
+        "familyName": "Whitfield"
+      },
+      "displayName": "Grace Whitfield",
+      "title": "Utilization management nurse",
+      "emails": [
+        {
+          "value": "grace.whitfield@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Health Plans",
+        "department": "Utilization management"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-medical-director",
+      "userName": "ana.whitcombe@quillmark.example",
+      "name": {
+        "givenName": "Ana",
+        "familyName": "Whitcombe"
+      },
+      "displayName": "Ana Whitcombe",
+      "title": "Medical director",
+      "emails": [
+        {
+          "value": "ana.whitcombe@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Health Plans",
+        "department": "Utilization management"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-analyst",
+      "userName": "daniel.osei@quillmark.example",
+      "name": {
+        "givenName": "Daniel",
+        "familyName": "Osei"
+      },
+      "displayName": "Daniel Osei",
+      "title": "Quality analyst",
+      "emails": [
+        {
+          "value": "daniel.osei@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Health Plans",
+        "department": "Quality measurement"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-case-manager",
+      "userName": "lucia.ferraro@quillmark.example",
+      "name": {
+        "givenName": "Lucia",
+        "familyName": "Ferraro"
+      },
+      "displayName": "Lucia Ferraro",
+      "title": "Oncology case manager",
+      "emails": [
+        {
+          "value": "lucia.ferraro@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Health Plans",
+        "department": "Oncology care management"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-marketer",
+      "userName": "ben.hartley@quillmark.example",
+      "name": {
+        "givenName": "Ben",
+        "familyName": "Hartley"
+      },
+      "displayName": "Ben Hartley",
+      "title": "Marketing analyst",
+      "emails": [
+        {
+          "value": "ben.hartley@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Group marketing and ad operations"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-steward",
+      "userName": "hana.kim@quillmark.example",
+      "name": {
+        "givenName": "Hana",
+        "familyName": "Kim"
+      },
+      "displayName": "Hana Kim",
+      "title": "Data steward",
+      "emails": [
+        {
+          "value": "hana.kim@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Data office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-privacy-officer",
+      "userName": "margaret.ashby@quillmark.example",
+      "name": {
+        "givenName": "Margaret",
+        "familyName": "Ashby"
+      },
+      "displayName": "Margaret Ashby",
+      "title": "Privacy officer",
+      "emails": [
+        {
+          "value": "margaret.ashby@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Privacy office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-administrator",
+      "userName": "sam.rivera@quillmark.example",
+      "name": {
+        "givenName": "Sam",
+        "familyName": "Rivera"
+      },
+      "displayName": "Sam Rivera",
+      "title": "Kite administrator",
+      "emails": [
+        {
+          "value": "sam.rivera@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Data office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User"
+      ],
+      "externalId": "${person:1}",
+      "userName": "maria.alvarez-reed@members.quillmark.example",
+      "name": {
+        "givenName": "Maria",
+        "familyName": "Alvarez-Reed"
+      },
+      "displayName": "Maria Alvarez-Reed",
+      "emails": [
+        {
+          "value": "maria.alvarez-reed@members.quillmark.example",
+          "type": "home",
+          "primary": true
+        }
+      ],
+      "active": true
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-programme-lead",
+      "userName": "helena.varga@quillmark.example",
+      "name": {
+        "givenName": "Helena",
+        "familyName": "Varga"
+      },
+      "displayName": "Helena Varga",
+      "title": "Oncology programme lead",
+      "emails": [
+        {
+          "value": "helena.varga@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Oncology centre"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-programme-deputy",
+      "userName": "teodora.lind@quillmark.example",
+      "name": {
+        "givenName": "Teodora",
+        "familyName": "Lind"
+      },
+      "displayName": "Teodora Lind",
+      "title": "Deputy oncology programme lead",
+      "emails": [
+        {
+          "value": "teodora.lind@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Care",
+        "department": "Oncology centre"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-medical-director-colleague",
+      "userName": "owen.castellano@quillmark.example",
+      "name": {
+        "givenName": "Owen",
+        "familyName": "Castellano"
+      },
+      "displayName": "Owen Castellano",
+      "title": "Medical director",
+      "emails": [
+        {
+          "value": "owen.castellano@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Health Plans",
+        "department": "Utilization management"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-privacy-deputy",
+      "userName": "nadia.ferreira@quillmark.example",
+      "name": {
+        "givenName": "Nadia",
+        "familyName": "Ferreira"
+      },
+      "displayName": "Nadia Ferreira",
+      "title": "Deputy privacy officer",
+      "emails": [
+        {
+          "value": "nadia.ferreira@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Privacy office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-chief-executive",
+      "userName": "celia.marchetti@quillmark.example",
+      "name": {
+        "givenName": "Celia",
+        "familyName": "Marchetti"
+      },
+      "displayName": "Celia Marchetti",
+      "title": "Group chief executive",
+      "emails": [
+        {
+          "value": "celia.marchetti@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Executive office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-chief-medical-officer",
+      "userName": "dariusz.wolak@quillmark.example",
+      "name": {
+        "givenName": "Dariusz",
+        "familyName": "Wolak"
+      },
+      "displayName": "Dariusz Wolak",
+      "title": "Chief medical officer",
+      "emails": [
+        {
+          "value": "dariusz.wolak@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Executive office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-chief-financial-officer",
+      "userName": "amara.lindqvist-hale@quillmark.example",
+      "name": {
+        "givenName": "Amara",
+        "familyName": "Lindqvist-Hale"
+      },
+      "displayName": "Amara Lindqvist-Hale",
+      "title": "Chief financial officer",
+      "emails": [
+        {
+          "value": "amara.lindqvist-hale@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Executive office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-model-governance-lead",
+      "userName": "sigrun.halvorsen@quillmark.example",
+      "name": {
+        "givenName": "Sigrun",
+        "familyName": "Halvorsen"
+      },
+      "displayName": "Sigrun Halvorsen",
+      "title": "Model governance lead",
+      "emails": [
+        {
+          "value": "sigrun.halvorsen@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Model and AI governance"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-model-risk-analyst",
+      "userName": "kofi.mensah-bright@quillmark.example",
+      "name": {
+        "givenName": "Kofi",
+        "familyName": "Mensah-Bright"
+      },
+      "displayName": "Kofi Mensah-Bright",
+      "title": "Model risk analyst",
+      "emails": [
+        {
+          "value": "kofi.mensah-bright@quillmark.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Quillmark Group",
+        "department": "Model and AI governance"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-CARE-Oncology-Navigation",
+      "displayName": "QHG-CARE-Oncology-Navigation",
+      "members": [
+        {
+          "value": "u-navigator",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-CARE-Oncology-Physicians",
+      "displayName": "QHG-CARE-Oncology-Physicians",
+      "members": [
+        {
+          "value": "u-clinician",
+          "type": "User"
+        },
+        {
+          "value": "u-clinician-colleague",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-CARE-Oncology-Programme-Leads",
+      "displayName": "QHG-CARE-Oncology-Programme-Leads",
+      "members": [
+        {
+          "value": "u-programme-lead",
+          "type": "User"
+        },
+        {
+          "value": "u-programme-deputy",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-CARE-Practice-Billing",
+      "displayName": "QHG-CARE-Practice-Billing",
+      "members": [
+        {
+          "value": "u-coder",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-PLANS-UM-Nurses",
+      "displayName": "QHG-PLANS-UM-Nurses",
+      "members": [
+        {
+          "value": "u-review-nurse",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-PLANS-Medical-Directors",
+      "displayName": "QHG-PLANS-Medical-Directors",
+      "members": [
+        {
+          "value": "u-medical-director",
+          "type": "User"
+        },
+        {
+          "value": "u-medical-director-colleague",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-PLANS-Quality",
+      "displayName": "QHG-PLANS-Quality",
+      "members": [
+        {
+          "value": "u-analyst",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-PLANS-Oncology-Case-Management",
+      "displayName": "QHG-PLANS-Oncology-Case-Management",
+      "members": [
+        {
+          "value": "u-case-manager",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Marketing",
+      "displayName": "QHG-GROUP-Marketing",
+      "members": [
+        {
+          "value": "u-marketer",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Data-Office",
+      "displayName": "QHG-GROUP-Data-Office",
+      "members": [
+        {
+          "value": "u-steward",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Privacy-Office",
+      "displayName": "QHG-GROUP-Privacy-Office",
+      "members": [
+        {
+          "value": "u-privacy-officer",
+          "type": "User"
+        },
+        {
+          "value": "u-privacy-deputy",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Executives",
+      "displayName": "QHG-GROUP-Executives",
+      "members": [
+        {
+          "value": "u-chief-executive",
+          "type": "User"
+        },
+        {
+          "value": "u-chief-medical-officer",
+          "type": "User"
+        },
+        {
+          "value": "u-chief-financial-officer",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Model-Governance",
+      "displayName": "QHG-GROUP-Model-Governance",
+      "members": [
+        {
+          "value": "u-model-governance-lead",
+          "type": "User"
+        },
+        {
+          "value": "u-model-risk-analyst",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-GROUP-Kite-Administrators",
+      "displayName": "QHG-GROUP-Kite-Administrators",
+      "members": [
+        {
+          "value": "u-administrator",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "QHG-EXT-Member-App",
+      "displayName": "QHG-EXT-Member-App",
+      "members": [
+        {
+          "value": "${person:1}",
+          "type": "User"
+        }
+      ]
+    }
+  ]
+}

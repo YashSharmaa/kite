@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: pa-turnaround-operations
+  namespace: um
+  title: Standard prior authorization turnaround, operations (days)
+  owners:
+  - steward.um-operations
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um-operations
+    at: '2026-12-17T00:00:00Z'
+spec:
+  name: pa_turnaround_operations
+  display_name: Standard prior authorization turnaround, operations (days)
+  description: 'The average calendar days a reviewer took on the same standard requests once the information was complete:
+    the public interval less every hour the case was pended for information, as a sum over a count of cases so that it
+    adds up over groups. The same requests give two right numbers.'
+  expression: worked / 86400.0 / NULLIF(timed, 0)
+  inputs:
+  - metric: cases.worked_seconds_total
+    alias: worked
+  - metric: cases.worked_timed
+    alias: timed
+  filter: cases.benefit = 'Medical' AND NOT cases.retrospective AND cases.decision IN ('Approved', 'Denied', 'Partial') AND
+    cases.decided_time >= TIMESTAMP '2025-01-01 00:00:00' AND cases.decided_time < TIMESTAMP '2026-01-01 00:00:00' AND drug_codes.code IS NULL AND NOT cases.urgent
+  datatype: Decimal
+  spec:
+    publisher: Quillmark Health Plans Utilisation Management
+    measure: pa-turnaround-operations
+    measurement_year: 2025
+    cites:
+    - internal definition, not a published standard

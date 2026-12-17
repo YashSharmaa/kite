@@ -1,0 +1,39 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: denied-authorization
+  namespace: health
+  title: denied authorization
+  description: 'A prior authorization the plan decided against, in whole or in part: it will not pay for the service as asked.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: coverage
+  pref_label:
+    en: denied authorization
+    es: autorización denegada
+  alt_labels:
+  - text: authorization denial
+    language: en
+  - text: denied prior authorization
+    language: en
+  - text: adverse determination
+    language: en
+  - text: rejected authorization
+    language: en
+  - text: autorización rechazada
+    language: es
+  - text: denegación de autorización
+    language: es
+  definition: 'A prior authorization the plan decided against, in whole or in part: it will not pay for the service as asked.'
+  broader:
+  - prior-authorization
+  denotes: https://quillmark.example/health#Authorization
+  iri: https://quillmark.example/health/concepts#denied-authorization

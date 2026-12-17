@@ -1,0 +1,278 @@
+# Recorded evidence for the architecture and security pack (`kite docs` writes it into docs/generated/security.md and
+# docs.catalog serves it). The only hand-kept input of that pack: each entry is dated and names its source inside this
+# repository; every figure names where it was measured and the raw run under docs/evidence/runs. A figure from one Mac is
+# a measurement on a developer machine, never a promise. `refs` are code the pack looks up in the build it describes: a
+# module, `module:name`, or a file of this repository; one that is missing is shown as missing.
+version: 2
+
+places:
+  mac: one Mac, a developer machine shared with other work; not a promise for any installation
+  mac-cluster: a test Kubernetes cluster on one Mac (PostgreSQL, an S3-compatible store, Kafka with TLS); no real cloud and no x86-64 machine
+  calculated: calculated from the settings in force, not measured
+
+machines:
+  dev-mac:
+    chip: Apple M5 Max
+    cores: 18 (6 performance, 12 efficiency)
+    memory: 48 GB
+    system: macOS 27.2.1
+    python: 3.14.11
+    postgresql: version not written down in the run log
+    recorded: 2026-12-17
+    how: sysctl and sw_vers on the machine of the runs, the day of the runs
+
+measurements:
+  - id: identity-m
+    what: Entity resolution of world size M through PostgreSQL in one part
+    figure: 8,329,557 records (8.33 M) matched in 1,372 s (about 23 min), 6,073 a second; recall 0.937; no wrong merge
+    place: mac
+    machine: dev-mac
+    world: m
+    measured: 2026-12-17
+    reproduce: uv run kite worlds make --size m; uv run kite worlds score --size m --only identity
+    raw: docs/evidence/runs/identity-m.txt
+  - id: graph-m
+    what: Bi-temporal graph load of world size M, the graph part alone
+    figure: 393 M claims in 24 min, into 8.4 GB; peak memory not measured
+    place: mac
+    machine: dev-mac
+    world: m
+    measured: 2026-12-17
+    reproduce: uv run kite worlds score --size m (measure graph_load)
+    raw: docs/evidence/runs/graph-m.txt
+  - id: load-worker-memory
+    what: Memory of the load worker that matches people
+    figure: about 0.3 GB, and 1.6 GB for each million records, and up to 0.6 GB for each million questions (about 4.8 M records in 8 GB); splitting with spill to disk designed, not built; not checked on Linux
+    place: mac
+    machine: dev-mac
+    world: m
+    measured: 2026-12-17
+    reproduce: uv run kite worlds score --size m --only identity (peak resident size)
+    raw: docs/evidence/runs/identity-m.txt
+  - id: size-m-in-pods
+    what: World size M loaded in pods for the first time
+    figure: 56 tables, 8,645,663 rows (8.65 M), 4.46 M about people, in 18 min 38 s, with the load worker killed in the middle and resumed
+    place: mac-cluster
+    machine: dev-mac
+    world: m
+    measured: 2026-12-17
+    reproduce: not scripted in this repository; deploy/ci/cluster.py starts the cluster
+    raw: docs/evidence/runs/cluster.txt
+  - id: cluster-operations
+    what: Operations with two serve pods (also behind PgBouncer)
+    figure: a withdrawn right ends in 3 to 14 ms; master key rotation 5 s; total loss restored in 53 s (small data); upgrade under load without a failed call
+    place: mac-cluster
+    machine: dev-mac
+    world: small data, not a world size
+    measured: 2026-12-17
+    reproduce: python deploy/ci/cluster.py --here
+    raw: docs/evidence/runs/cluster.txt
+  - id: totals-people-rows
+    what: Memory of totals about people on Kite's side
+    figure: about 330 bytes for each person and period (18 M people x 12 months is about 70 GB)
+    place: calculated
+    machine: none
+    world: none
+    measured: 2026-12-17
+    reproduce: not measured; the size of one person row of the totals port times people and periods
+    raw: none
+
+# A figure of facts.yaml `limits` and the measurement it rests on.
+limits:
+  people: load-worker-memory
+
+scoreboard:
+  raw: docs/evidence/runs/scoreboard.jsonl
+  recorded: 2026-12-17
+  how: the latest row of each world size and measure from var/worlds/scoreboard.jsonl, which `kite worlds score` appends to; details longer than 400 characters, and those naming a local folder, left out
+  machine: dev-mac
+
+supply_chain:
+  - what: Known vulnerabilities of shipped Python, Rust and npm packages
+    at: 2026-12-17
+    result: 2 findings, both advisories that a crate is unmaintained, with no fixed release (warnings, not vulnerabilities); 0 exceptions held
+    database: queried online at osv.dev at the time of the scan; no mirror, so its age is that of osv.dev
+    raw: docs/evidence/runs/vulnerabilities.txt
+  - what: SBOM (CycloneDX and SPDX) and OpenVEX
+    at: 2026-12-17
+    result: 427 components, 0 problems, both documents validated; no OpenVEX written, as no exception covers a shipped component
+    database: none
+    raw: docs/evidence/runs/sbom-and-licences.txt
+  - what: Licences of shipped packages
+    at: 2026-12-17
+    result: 640 checked, 0 forbidden, 0 unknown, 0 unreadable
+    database: none
+    raw: docs/evidence/runs/sbom-and-licences.txt
+
+assumptions:
+  - id: totals-membership
+    topic: Totals about people
+    recorded: 2026-12-17
+    source: packages/privacy/src/kite_privacy/noise.py
+    holds_only: for totals through the totals publisher (TotalsPublisher), charged before reading
+    text: >-
+      The attacker knows everything about everybody else and wants to know whether one person is in the data. A blind
+      guess is right in 50 %. The figures hold for one caller; callers who work together each have a ration of their own.
+
+statements:
+  - topic: Tenants
+    recorded: 2026-12-17
+    source: deploy/chart/facts.yaml (comment over trust_boundaries)
+    text: >-
+      A business unit is normally no tenant: units share one tenant and one graph, walled by policy. A tenant is for legal
+      separation. Tenants inside one installation are kept apart by Kite itself and by row rules of the database; its
+      identity reaches all of them. Where the law wants a wall between two companies, install Kite once for each, with its
+      own identity, buckets, database and master key.
+  - topic: Regions
+    recorded: 2026-12-17
+    source: deploy/chart/facts.yaml (comment over trust_boundaries)
+    text: One installation is one region.
+
+threats:
+  - boundary: browser or agent, ingress, serve
+    kind: spoofing
+    threat: A forged, replayed or foreign token, or a SAML assertion used twice
+    control: the signature, issuer, audience and scopes of every access token; SAML assertions signed and accepted once
+    refs: [kite_mesh.app:AuthMiddleware, kite_adapters.auth.oidc, kite_adapters.auth.saml, kite_adapters.auth.used]
+    left: the paths open without a token (see Network ports and egress)
+  - boundary: browser or agent, ingress, serve
+    kind: information disclosure
+    threat: An unauthenticated caller reads the whole capability surface and which definitions and policy are in force
+    control: none in Kite; block the open paths but the probes and discovery documents at the ingress
+    refs: [kite_mesh.app:create_app, kite_mesh.health:liveness]
+    left: open by default
+  - boundary: browser or agent, ingress, serve
+    kind: denial of service
+    threat: Floods of requests, large bodies, or many senders on the public entry points
+    control: requests in hand per pod answered past the limit with 503; public entry points limited per sender and by body size
+    refs: [kite_mesh.app:InFlight, kite_mesh.public:Pacer, kite_mesh.public:PublicConfig]
+    left: no rate per signed-in caller; a limit shared by all copies only with the database limiter
+  - boundary: ingress, serve
+    kind: elevation of privilege
+    threat: A caller, agent or delegated call runs a capability beyond its rights
+    control: every capability call passes the policy decision first; people-only capabilities never run for agents, services or delegated calls
+    refs: [kite_governance.plugin:install, kite_governance.cedar, kite_governance.model:PERSON_ONLY]
+    left: rights are as good as the policies the signers approve
+  - boundary: tenants of one installation
+    kind: information disclosure
+    threat: One tenant reads another's records
+    control: the tenant comes from the provider's settings or a mapped claim, never from an assertion alone; row rules of the database; keys of each tenant's records apart
+    refs: [kite_adapters.auth.config:Provider, packages/adapters/src/kite_adapters/state/migrations/0020_subject_tree.sql]
+    left: Kite's own identity reaches all tenants; for legal separation install once per company
+  - boundary: cluster, model provider
+    kind: information disclosure
+    threat: Prompts carry data about people to a provider the customer did not approve, or out of the region
+    control: only providers an alias lists, the first enabled route; texts cut to the caller's permissions first
+    refs: [kite_kernel.config:ModelAlias, kite_adapters.llm]
+    left: see the model routes and their regions under Data residency and retention
+  - boundary: sources, model provider
+    kind: tampering
+    threat: Text read from a source (documents, chat, tables) instructs the model (prompt injection)
+    control: prompts hand ingested text over as data and say so; answers are typed by an output schema; models only propose, people approve, runtime answers come from compiled queries and policy
+    refs: [kite_adapters.prompts, kite_kernel.ports:PromptStore]
+    left: see the prompts that do not state it; no check of a model's output before an action is registered
+  - boundary: cluster, customer systems
+    kind: server-side request forgery
+    threat: An address a person gives (a REST source, a webhook channel, a sending tool) points at the cloud's metadata service or a service inside the cluster
+    control: the network policy limits ports; with network.strict also the destinations
+    refs: [kite_adapters.source.rest, kite_notify.adapters.channels.webhook, deploy/chart/templates/network.yaml]
+    left: no address check in code; by default any host on an allowed port
+  - boundary: cluster, managed services
+    kind: tampering and repudiation
+    threat: An administrator of the database rewrites or rolls back the audit log
+    control: every entry under a signed tree head; checkpoints in a bucket of their own with a retention policy; kite audit verify; a restore is accepted only by a person named in the signed record
+    refs: [kite_governance.merkle, kite_governance.ledger, kite_runtime.cli]
+    left: whoever administers both the database and the audit bucket
+  - boundary: cluster, customer's Git server
+    kind: tampering
+    threat: An administrator of the Git server moves a branch back or writes a policy without approval
+    control: restrictive changes count only when signed; the last approved commit only moves forward and is also recorded apart from Git
+    refs: [kite_adapters.irstore.trust, kite_adapters.irstore.inforce]
+    left: Kite's own Git token pushes definitions that need no approval
+  - boundary: people inside the customer
+    kind: information disclosure
+    threat: A steward or administrator reads facts about people they have no reason to read
+    control: in production stewards read no personal tables; the emergency grant is time-limited, recorded and reviewed by another person
+    refs: [kite_governance.baseline:PRODUCTION, kite_governance.emergency]
+    left: the platform service and the emergency account by design
+  - boundary: serve, file parser
+    kind: elevation of privilege
+    threat: A crafted document exploits a parser
+    control: parsing runs in a process without network, files or environment, limited in time and memory
+    refs: [kite_adapters.source.extraction_worker]
+    left: the parser libraries' own flaws inside those limits
+  - boundary: build and release
+    kind: tampering
+    threat: A compromised dependency or image
+    control: versions pinned with hashes, new releases wait, known vulnerabilities scanned with fresh data, SBOM and licences checked; images signed with provenance at push
+    refs: [tools/gate.py, tools/sbom.py, tools/licenses.py, deploy/build.py]
+    left: image signing and provenance never run against a registry (see What is not yet verified)
+
+open:
+  - id: suppressed-differencing
+    recorded: 2026-12-17
+    source: packages/metrics (suppress_below)
+    what: >-
+      Exact answers cut by suppress_below can still be differenced (the total without dimensions minus the groups
+      shown gives the hidden groups); fairness complementary suppression reveals that a small group exists; author
+      measures that overflow can still differ by error or no error; the consent cut sends up to people_rows ids as
+      literals.
+    mitigation: route insiders' suppressed answers through the totals publisher
+  - id: own-patients-facts
+    recorded: 2026-12-17
+    source: packages/governance (fact policy)
+    what: Facts of one's own patients only (a staff mark), a round of its own
+    mitigation: not yet planned in detail
+  - id: totals-at-scale
+    recorded: 2026-12-17
+    source: packages/privacy (totals port)
+    what: >-
+      Totals over 18 M people by month load every person row (about 330 bytes for each person and period, 70 GB);
+      refused people go to the engine as a NOT IN list (about 900,000 values at 5 % of 18 M).
+    mitigation: the privacy totals port aggregates per person in the engine, and offers refused people as a table to join
+
+not_verified:
+  - what: An export loaded by a real cloud vendor's catalog (Databricks, Snowflake, Power BI)
+    why: exports are tested by loading them back into Kite and with open-source readers; no vendor account was used
+    recorded: 2026-12-17
+    source: packages/transpile
+  - what: OpenPGP (GPG) signatures on definitions
+    why: only SSH signatures are verified; a commit signed with OpenPGP is refused with that reason
+    recorded: 2026-12-17
+    source: packages/adapters/src/kite_adapters/irstore/signatures.py
+  - what: Rate limits shared across processes on anything but PostgreSQL
+    why: the shared limiter of [mesh.public] was measured on PostgreSQL only; with limiter = "memory" each copy has its own
+    recorded: 2026-12-17
+    source: packages/mesh/src/kite_mesh/public.py
+  - what: Any run on a real cloud or an x86-64 machine
+    why: every figure here comes from one Mac or a test cluster on it
+    recorded: 2026-12-17
+    source: docs/evidence/runs
+  - what: Whether a load scales with more workers
+    why: not measured
+    recorded: 2026-12-17
+    source: docs/evidence/runs
+  - what: The CI workflow itself on a hosted runner
+    why: the gate and deploy/ci/cluster.py ran locally; the workflow file never ran
+    recorded: 2026-12-17
+    source: deploy/ci
+  - what: Appends to the audit log a second
+    why: a figure of about 3,500 a second with group commit and two copies was reported, but its raw run was not kept; to be measured again
+    recorded: 2026-12-17
+    source: packages/governance (ledger)
+  - what: Requests a second and p95 latency of serve, MCP and A2A
+    why: never measured; the request limits of a pod follow the processors only
+    recorded: 2026-12-17
+    source: deploy/chart/facts.yaml (limits.requests)
+  - what: Image signing and provenance
+    why: deploy/build.py push signs with cosign and attests SBOM and SLSA provenance, but no push to a registry was run, so no signature was verified
+    recorded: 2026-12-17
+    source: deploy/build.py
+  - what: Scans of the built images
+    why: the scan of the images themselves is not recorded under docs/evidence/runs
+    recorded: 2026-12-17
+    source: deploy/build.py
+  - what: The latest kite audit verify and check job of an installation
+    why: there is no installation yet; inside one, governance.audit_verify and the job check answer it, and the alerts below watch it
+    recorded: 2026-12-17
+    source: packages/runtime/src/kite_runtime/cli.py

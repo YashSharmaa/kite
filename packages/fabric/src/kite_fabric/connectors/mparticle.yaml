@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mparticle
+  namespace: connectors
+  title: mParticle profiles
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: mParticle
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [account, client_id, organization, workspace], secrets: [client_secret]}
+  driver_options:
+    base_url: https://api.mparticle.com
+    sign_in:
+      oauth_client:
+        url: https://sso.auth.mparticle.com/oauth/token
+        sent_as: json
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          audience: https://api.mparticle.com
+    ping: /platform/v2/workspaces
+  endpoints:
+    - name: profile  # one person; events in volume are tables of a warehouse
+      path: /userprofile/v1/{organization}/{account}/{workspace}/{mpid}
+      params: {fields: "device_identities,user_identities,user_attributes,audience_memberships,attribution,consent_state"}
+      fields:
+        - {name: mpid, path: $._in.mpid, type: int64}
+        - {name: opted_out, path: $.is_opted_out, type: bool}
+        - {name: limit_ad_tracking, type: bool}
+        - {name: identities, path: $.user_identities}
+        - {name: devices, path: $.device_identities}
+        - {name: attributes, path: $.user_attributes}
+        - {name: audiences, path: $.audience_memberships}
+        - {name: consents, path: $.consent_state}
+        - {name: created_at, path: $.created_timestamp_ms, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.last_stored_timestamp_ms, type: "timestamp[us, tz=UTC]"}
+      requires: [mpid]
+      nothing: [404]
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [integer]
+  introspection:
+    privileges: [API credentials with the permission Profile API]
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms: {reference: "https://www.mparticle.com/terms/"}

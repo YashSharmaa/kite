@@ -1,0 +1,41 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: screened-this-year
+  namespace: outreach
+  title: Mammogram this year (outreach)
+  owners:
+  - steward.outreach
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.outreach
+    at: '2026-12-17T00:00:00Z'
+spec:
+  name: screened_this_year
+  display_name: Mammogram this year (outreach)
+  description: 'Women enrolled today, aged 40 to 74 on 17 December 2026 by the member file''s single sex field, with a paid
+    claim line in the mammography value set from 1 January 2026 to 17 December 2026. Claims only, twelve months instead of
+    twenty-seven, no exclusions, ages 40 and 41 included: the outreach team''s working number, not a published measure.'
+  expression: screened / NULLIF(women, 0)
+  inputs:
+  - metric: claim_lines.screened
+    alias: screened
+    filter: mammography_codes.code IS NOT NULL AND claim_lines.service_date >= mammography_codes.valid_from AND (mammography_codes.valid_to
+      IS NULL OR claim_lines.service_date < mammography_codes.valid_to) AND claim_lines.status = 'PAID' AND claim_lines.service_date
+      >= DATE '2026-01-01' AND claim_lines.service_date < DATE '2026-12-18'
+  - metric: members.women
+    alias: women
+  filter: members.active AND members.sex = 'FEMALE' AND members.death_date IS NULL AND members.birth_date > DATE '1951-12-17'
+    AND members.birth_date <= DATE '1986-12-17'
+  datatype: Decimal
+  spec:
+    publisher: Quillmark Member Engagement
+    measure: screened-this-year
+    measurement_year: 2026
+    as_of: '2026-12-17'
+    stratum: 40-74
+    cites:
+    - internal definition, not a published standard

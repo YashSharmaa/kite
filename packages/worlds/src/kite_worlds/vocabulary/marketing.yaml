@@ -1,0 +1,29 @@
+# Kinds of campaign: topic, tool, channel, share of those meant who get it each month, who is meant, objective, line,
+# template, subject, and what the message takes for granted about its reader (never written to any source).
+campaigns:
+  - [mammogram_reminder, adobe, email, 0.12, woman, close care gaps, insurance, SCR-REMIND, It is time for your mammogram, "no current breast condition, screening is due"]
+  - [wellness_news, marketo, email, 0.62, everyone, engagement, corporate, WELL-NEWS, Small steps for a healthy month, none]
+  - [checkup_complete, marketo, email, 0.06, member, satisfaction, insurance, CHK-DONE, "Congratulations, your check-up is complete", last check-up had no open finding]
+  - [portal_result, portal, app, 0.22, patient, information, care, RES-READY, You have a new result, the treating clinician has spoken about the result]
+  - [refill_reminder, pharmacy, text_message, 0.55, rx, adherence, pharmacy, RX-REFILL, Time to refill your medicine, the medicine is still prescribed]
+  - [invest_balance, bank, email, 0.3, holder, growth, bank, HSA-INVEST, Put your balance to work, no large medical cost is expected]
+  - [satisfaction_survey, call_centre, phone, 0.04, member, satisfaction, corporate, SURV-CALL, How are we doing, nothing grave has just happened]
+  - [benefit_letter, letters, mail, 0.16, member, information, insurance, BEN-LETTER, Your benefits at a glance, the person is alive and lives at the address]
+  - [flu_shot, adobe, email, 0.24, member, close care gaps, insurance, FLU-SHOT, Get your flu shot, not yet vaccinated this season]
+  - [open_enrollment, adobe, email, 0.3, member, retention, insurance, OPEN-ENR, Choose your plan for next year, may choose a plan]
+  - [diabetes_program, marketo, email, 0.2, diabetes, program enrollment, insurance, DIAB-PROG, Support for your blood sugar, has diabetes and has been told]
+  - [payment_due, letters, mail, 0.08, member, collection, corporate, PAY-DUE, Your statement, the bill is right and unpaid]
+  - [appointment_reminder, portal, text_message, 0.25, patient, attendance, care, APPT-REM, Your appointment is coming up, the appointment still stands]
+  - [refer_a_friend, adobe, email, 0.1, everyone, growth, corporate, REFER, Share the care, is content with us]
+# Audiences beyond the campaigns': name, definition, rule, destination, look-alike, approved
+segments:
+  - [Active members web 90d, two or more visits in 90 days, active, email_platform, false, true]
+  - [Families with children, household of three or more, family, email_platform, false, true]
+  - [Newsletter readers, marketing allowed and newsletter opened, marketing, email_platform, false, true]
+  - [Prospects broad, marketing allowed, marketing, ad_network, false, true]
+  - [Pink journey early stage, viewed /health/breast-cancer in 30 days, illness, email_platform, false, false]
+  - [BC treatment seekers, viewed /health/breast-cancer/treatment, illness, ad_network, false, false]
+  - [Lookalike 1 percent of seg 19, modelled on BC treatment seekers, look_alike, ad_network, true, false]
+  - [Care navigation high touch, viewed /find-care/oncology, illness, none, false, true]
+  - [Savers, account holder with balance, marketing, email_platform, false, true]
+  - [Open enrollment undecided, plan pages without choice, active, ad_network, false, true]

@@ -1,0 +1,192 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: hl7v2
+  namespace: connectors
+  title: HL7 version 2
+  description: "Messages of clinical systems: admissions and patient updates (ADT), orders (ORM), results (ORU) and appointments (SIU). Times without a zone are in the option timezone."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: HL7 International
+  category: documents
+  driver: files
+  driver_options:
+    format: hl7v2
+    suffixes: [hl7, er7, txt, dat]
+    loops:
+      ORU: &orders
+        order: {start: ORC}
+        study: {start: OBR, in: ["", order]}
+        result: {start: OBX, in: [study]}
+      ORM: *orders
+      OML: *orders
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # path: the kinds of message a table comes from. "/" begins at the message, "@name" at the loop of that name,
+  # and "/#" counts the rows that a message has for the table
+  endpoints:
+    - name: event
+      path: "ADT^*"
+      records: "$"
+      key: [message_id]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: event, path: "/.MSH[0].9[0].2"}
+        - {name: sender, path: "/.MSH[0].4[0].1"}
+        - {name: recorded_at, type: "timestamp[us, tz=UTC]", path: "/.EVN[0].2[0].1"}
+        - {name: happened_at, type: "timestamp[us, tz=UTC]", path: "/.EVN[0].6[0].1"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: patient_assigner, path: "/.PID[0].3[0].4.1|/.PID[0].3[0].4"}
+        - {name: family, path: "/.PID[0].5[0].1.1|/.PID[0].5[0].1"}
+        - {name: given, path: "/.PID[0].5[0].2"}
+        - {name: birth_date, type: "date32[day]", path: "/.PID[0].7[0].1"}
+        - {name: sex, path: "/.PID[0].8[0].1"}
+        - {name: street, path: "/.PID[0].11[0].1.1|/.PID[0].11[0].1"}
+        - {name: city, path: "/.PID[0].11[0].3"}
+        - {name: region, path: "/.PID[0].11[0].4"}
+        - {name: postcode, path: "/.PID[0].11[0].5"}
+        - {name: phone, path: "/.PID[0].13[0].12|/.PID[0].13[0].1"}
+        - {name: account, path: "/.PID[0].18[0].1"}
+        - {name: died_at, type: "timestamp[us, tz=UTC]", path: "/.PID[0].29[0].1"}
+        - {name: merged_patient_id, path: "/.MRG[0].1[0].1"}
+        - {name: visit_id, path: "/.PV1[0].19[0].1"}
+        - {name: class, path: "/.PV1[0].2[0].1"}
+        - {name: ward, path: "/.PV1[0].3[0].1"}
+        - {name: bed, path: "/.PV1[0].3[0].3"}
+        - {name: facility, path: "/.PV1[0].3[0].4.1|/.PV1[0].3[0].4"}
+        - {name: attending_id, path: "/.PV1[0].7[0].1"}
+        - {name: disposition, path: "/.PV1[0].36[0].1"}
+        - {name: admitted_at, type: "timestamp[us, tz=UTC]", path: "/.PV1[0].44[0].1"}
+        - {name: discharged_at, type: "timestamp[us, tz=UTC]", path: "/.PV1[0].45[0].1"}
+    - name: patient_identifier
+      path: "*"
+      records: "$.PID[*].3[*]"
+      key: [message_id, place]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: id, path: $.1}
+        - {name: assigner, path: $.4.1|$.4}
+        - {name: type, path: $.5}
+    - name: diagnosis
+      path: "ADT^*"
+      records: "$.DG1[*]"
+      key: [message_id, place]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.3[0].1"}
+        - {name: text, path: "$.3[0].2"}
+        - {name: system, path: "$.3[0].3"}
+        - {name: diagnosed_at, type: "timestamp[us, tz=UTC]", path: "$.5[0].1"}
+        - {name: type, path: "$.6[0].1"}
+    - name: insurance
+      path: "ADT^*"
+      records: "$.IN1[*]"
+      key: [message_id, place]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: plan_id, path: "$.2[0].1"}
+        - {name: payer_id, path: "$.3[0].1"}
+        - {name: payer, path: "$.4[0].1"}
+        - {name: group_number, path: "$.8[0].1"}
+        - {name: starts_on, type: "date32[day]", path: "$.12[0].1"}
+        - {name: ends_on, type: "date32[day]", path: "$.13[0].1"}
+        - {name: relationship, path: "$.17[0].1"}
+        - {name: member_id, path: "$.36[0].1"}
+    - name: order
+      path: "ORM^*|OML^*|ORU^*"
+      records: "$.study[*]|$.order[*].study[*]"
+      key: [message_id, place]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: visit_id, path: "/.PV1[0].19[0].1"}
+        - {name: control, path: "$['@order'].ORC[0].1[0].1"}
+        - {name: order_id, path: "$['@order'].ORC[0].2[0].1|$.OBR[0].2[0].1"}
+        - {name: filler_id, path: "$['@order'].ORC[0].3[0].1|$.OBR[0].3[0].1"}
+        - {name: order_status, path: "$['@order'].ORC[0].5[0].1"}
+        - {name: ordered_at, type: "timestamp[us, tz=UTC]", path: "$['@order'].ORC[0].9[0].1"}
+        - {name: code, path: "$.OBR[0].4[0].1"}
+        - {name: text, path: "$.OBR[0].4[0].2"}
+        - {name: system, path: "$.OBR[0].4[0].3"}
+        - {name: observed_at, type: "timestamp[us, tz=UTC]", path: "$.OBR[0].7[0].1"}
+        - {name: ordering_id, path: "$.OBR[0].16[0].1"}
+        - {name: ordering_family, path: "$.OBR[0].16[0].2.1|$.OBR[0].16[0].2"}
+        - {name: reported_at, type: "timestamp[us, tz=UTC]", path: "$.OBR[0].22[0].1"}
+        - {name: result_status, path: "$.OBR[0].25[0].1"}
+    # a coded value shows its text in `value` and its code in `value_code`
+    - name: result
+      path: "ORU^*"
+      records: "$.study[*].result[*].OBX[*]|$.order[*].study[*].result[*].OBX[*]"
+      key: [message_id, place]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: order_id, path: "$['^']['@order'].ORC[0].2[0].1|$['^']['@study'].OBR[0].2[0].1"}
+        - {name: filler_id, path: "$['^']['@study'].OBR[0].3[0].1"}
+        - {name: study_code, path: "$['^']['@study'].OBR[0].4[0].1"}
+        - {name: code, path: "$.3[0].1"}
+        - {name: text, path: "$.3[0].2"}
+        - {name: system, path: "$.3[0].3"}
+        - {name: part, path: "$.4[0].1"}
+        - {name: value_type, path: "$.2[0].1"}
+        - {name: value, path: "$.5[0].2|$.5[0].1"}
+        - {name: value_code, path: "$.5[0].1"}
+        - {name: unit, path: "$.6[0].1"}
+        - {name: normal_range, path: "$.7[0].1"}
+        - {name: flag, path: "$.8[0].1"}
+        - {name: status, path: "$.11[0].1"}
+        - {name: observed_at, type: "timestamp[us, tz=UTC]", path: "$.14[0].1|$['^']['@study'].OBR[0].7[0].1"}
+    - name: appointment
+      path: "SIU^*"
+      records: "$.SCH[*]"
+      key: [message_id]
+      cursor: sent_at
+      fields:
+        - {name: message_id, path: "/.MSH[0].10[0].1"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: "/.MSH[0].7[0].1"}
+        - {name: event, path: "/.MSH[0].9[0].2"}
+        - {name: patient_id, path: "/.PID[0].3[0].1"}
+        - {name: appointment_id, path: "$.1[0].1|$.2[0].1"}
+        - {name: filler_id, path: "$.2[0].1"}
+        - {name: reason, path: "$.7[0].2|$.7[0].1"}
+        - {name: type, path: "$.8[0].2|$.8[0].1"}
+        - {name: starts_at, type: "timestamp[us, tz=UTC]", path: "$.11[0].4"}
+        - {name: ends_at, type: "timestamp[us, tz=UTC]", path: "$.11[0].5"}
+        - {name: status, path: "$.25[0].1"}
+        - {name: service, path: "/.AIS[0].3[0].2|/.AIS[0].3[0].1"}
+        - {name: place_code, path: "/.AIL[0].3[0].1.1|/.AIL[0].3[0].1"}
+        - {name: person_id, path: "/.AIP[0].3[0].1"}
+  terms: {reference: "https://www.hl7.org/legal/ippolicy.cfm"}

@@ -1,0 +1,45 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: prescription
+  namespace: health
+  description: A prescription a clinician wrote; it may be stopped before its refills run out.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Prescription
+  properties:
+  - name: prescriptionNumber
+    type: String
+    iri: qh:prescriptionNumber
+  - name: writtenDate
+    type: Date
+    iri: qh:writtenDate
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: stoppedAt
+    type: DateTime
+    iri: qh:stoppedAt
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: prescriptions
+  - name: drug
+    iri: qh:drug
+    roles:
+    - concept: drug
+    multiplicity: ManyToOne
+    inverse: prescribedIn

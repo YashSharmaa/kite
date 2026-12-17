@@ -1,0 +1,11 @@
+# PostgreSQL 18 on top of the image of Kite: the database of a trial, and the programs that back up and restore a database
+# that you run yourself. It has a shell and `cp`, because initdb and the recovery of PostgreSQL need them.
+contents:
+  repositories: ["@MIRROR@"]
+  keyring: ["@MIRROR@/wolfi-signing.rsa.pub"]
+  packages: [wolfi-baselayout, glibc, glibc-locale-posix, ld-linux, postgresql-18-base, postgresql-18-client-base, dash-binsh, uutils, tzdata]
+accounts:
+  groups: [{groupname: kite, gid: 65532}]
+  users: [{username: kite, uid: 65532, gid: 0, homedir: /tmp}]
+  run-as: "65532"
+archs: [x86_64, aarch64]

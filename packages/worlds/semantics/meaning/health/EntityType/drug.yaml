@@ -1,0 +1,51 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: drug
+  namespace: health
+  description: 'A drug product: generic and brand, strength, package and the codes it is billed under.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Drug
+  properties:
+  - name: ndc
+    type: String
+    iri: qh:ndc
+  - name: genericName
+    type: String
+    iri: qh:genericName
+  - name: strength
+    type: String
+    iri: qh:strength
+  - name: therapeuticClass
+    type: String
+    iri: qh:therapeuticClass
+  - name: billingCode
+    type: String
+    iri: qh:billingCode
+  - name: billingUnit
+    type: String
+    iri: qh:billingUnit
+  - name: packageSize
+    type: String
+    iri: qh:packageSize
+  - name: shortSupplyFrom
+    type: Date
+    iri: qh:shortSupplyFrom
+    annotations:
+      kite.dev/dated: true
+  - name: shortSupplyTo
+    type: Date
+    iri: qh:shortSupplyTo
+    annotations:
+      kite.dev/dated: true
+  relationships: []
+  title_property: genericName

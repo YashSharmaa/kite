@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: diabetes-known
+  namespace: health
+  description: 'She has diabetes and has been told: a clinic, the plan or the pharmacy benefit records her as living with diabetes.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#Person
+  holds: hasDiabetes = true
+  via:
+  - https://quillmark.example/health#roleOf
+  quantifier: some

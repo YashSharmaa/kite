@@ -1,0 +1,30 @@
+# Calls the scripts and does nothing else, so that any other pipeline can do the same: deploy/ci/prepare.sh once on a
+# fresh machine, then deploy/ci.py, and for the image deploy/build.py and deploy/ci/cluster.py. The versions of actions are pinned by commit; KITE_MIRROR_TEST_IMAGES, UV_DEFAULT_INDEX,
+# GOPROXY and the other settings of deploy/mirrors.toml send everything to your own registry.
+name: gate
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+concurrency: {group: "gate-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: deploy/ci/prepare.sh
+      - run: PATH="$(go env GOPATH)/bin:$PATH" uv run --no-sync python deploy/ci.py
+  cluster:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+      - run: deploy/ci/prepare.sh
+      - run: uv run --no-sync python deploy/build.py image
+      - run: uv run --no-sync python deploy/build.py verify
+      - run: uv run --no-sync python deploy/ci/cluster.py --here

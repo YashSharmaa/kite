@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: mammogram
+  namespace: health
+  title: mammogram
+  description: An x-ray picture of the breast, taken to screen for cancer or to look at a finding.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: mammogram
+    es: mamografía
+  alt_labels:
+  - text: mammography
+    language: en
+  - text: breast x-ray
+    language: en
+  - text: mamograma
+    language: es
+  - text: radiografía de mama
+    language: es
+  definition: An x-ray picture of the breast, taken to screen for cancer or to look at a finding.
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#mammography
+  denotes: https://quillmark.example/health#ImagingStudy
+  iri: https://quillmark.example/health/concepts#mammogram

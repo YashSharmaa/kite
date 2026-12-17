@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: wbc
+  namespace: care
+  description: White blood cell count, as lab results show it.
+  owners:
+  - steward.care
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.care
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: WBC
+  kind: acronym
+  language: en
+  expansion: white blood cell count
+  denotes:
+  - https://quillmark.example/health/concepts#white-cell-count

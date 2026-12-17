@@ -1,0 +1,8 @@
+# One department: one pod, with PostgreSQL and object storage of the cloud. An upgrade stops it for the time of a start.
+mode: single
+storage: {size: 50Gi, scratch: 20Gi}
+settings: {duckdb: {memory_limit: 2GB, threads: 2, max_spill: 16GB}, graph: {load_at_once: 1}, mesh: {max_in_flight: 32, limit_concurrency: 256}}
+serve:
+  resources:
+    requests: {cpu: "1", memory: 6Gi}
+    limits: {memory: 6Gi}

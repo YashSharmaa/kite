@@ -1,0 +1,9 @@
+apiVersion: v2
+name: kite
+description: Kite, the enterprise context, signal and world model engine, in your own cluster
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.30.0-0"
+maintainers:
+  - name: Yash Sharma

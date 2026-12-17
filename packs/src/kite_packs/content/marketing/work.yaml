@@ -1,0 +1,57 @@
+kind: ProcessModel
+metadata: {name: withdrawn-consent, namespace: marketing, title: From a no to silence, description: 'What has to happen after somebody withdraws consent. US rules on calls and texts give ten business days; the 336 hours here are two calendar weeks, so set it shorter where you promise more.', annotations: {kite.dev/from: cfr-64-1200}}
+spec:
+  holds: [personal]
+  objects:
+    withdrawal:
+      initial: new
+      final: [in effect]
+      transitions:
+        - {activity: Person said no, from: new, to: received}
+        - {activity: Person recognised, from: received, to: known}
+        - {activity: Planned messages stopped, from: known, to: stopped}
+        - {activity: Every sender told, from: stopped, to: in effect}
+  service_levels:
+    - {name: within ten business days, object_type: withdrawal, start: Person said no, stop: [Every sender told], within_hours: 336}
+---
+kind: SignalDefinition
+metadata: {name: too-many-messages, namespace: marketing, title: Somebody gets too many messages, description: 'One person gets more messages than people like, and stops opening them. It is a draft: name the topic on which your events arrive, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: schema-org}}
+spec:
+  'on': {topic: marketing.events, type: marketing.too-many-messages, fields: {person: string, opened: number}}
+  attach: {node: {field: person}}
+  every: 1d
+  features: {many: 'clamp(count(14d) / 12, 0, 1)', ignored: 'if(count(14d) > 3, 1 - mean(opened, 14d), 0)'}
+  weights: {many: {value: 0.6}, ignored: {value: 0.4}}
+  levels: [{name: look, enter: 0.4, exit: 0.25}, {name: urgent, enter: 0.75, exit: 0.6}]
+  holds: [personal]
+---
+kind: ActionType
+metadata: {name: stop-messages, namespace: marketing, title: Stop messages to a person, description: 'Takes a person off every planned message. It needs no consent, since it only brings silence. It is a draft: name the system and the fields that it changes, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: cfr-64-1200}}
+spec:
+  'on': base:person
+  parameters: {person: {type: string, description: The person as your marketing system knows them}}
+  preconditions:
+    - {name: not_yet, when: live.stop.marketing_allowed == true, otherwise: the person gets no messages already}
+  operations:
+    - {name: stop, system: marketing, record: contact, key: id, id: params.person, set: {marketing_allowed: 'false'}}
+  intent: params.person
+  approval: [{tier: 1, roles: [marketing-owner]}]
+---
+kind: CedarPolicySet
+metadata: {name: roles, namespace: marketing, title: Who sees the numbers of marketing, description: 'Who may ask for these numbers, and for what. Whoever states this purpose gets numbers over many, and never the record of one person. Give the role to the people who need it.', annotations: {kite.dev/from: dpv}}
+spec:
+  text: |
+    @id("marketing-analyst")
+    permit(principal in Kite::Role::"marketing-analyst", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("analytics.marketing") }
+    when { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) };
+
+    @id("marketing-analyst-tables")
+    permit(principal in Kite::Role::"marketing-analyst", action == Kite::Action::"table.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("analytics.marketing") };
+
+    @id("numbers-only")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("analytics.marketing") }
+    unless { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) }
+    unless { principal == Kite::Service::"kite" };

@@ -1,0 +1,87 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: workday
+  namespace: connectors
+  title: Workday
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Workday
+  category: saas
+  driver: rest
+  auth:
+    - {method: key_pair, options: [host, tenant, client_id, user], secrets: [private_key]}
+    - {method: oauth_user, options: [host, tenant, client_id], secrets: [client_secret, refresh_token]}
+  driver_options:
+    base_url: https://{host}/api/wql/v1/{tenant}
+    sign_in:
+      key_pair:
+        url: https://{host}/ccx/oauth2/{tenant}/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims: {iss: "{client_id}", sub: "{user}", aud: wd}
+      oauth_user:
+        basic: "{client_id}:{client_secret}"
+        url: https://{host}/ccx/oauth2/{tenant}/token
+        form: {grant_type: refresh_token, refresh_token: "{refresh_token}"}
+    language: wql
+    ping: /dataSources?limit=1
+    tables:
+      name: dataSources
+      path: /dataSources
+      params: {limit: "{limit}"}
+      records: $.data
+      fields:
+        - {name: name, path: $.alias}
+        - {name: id}
+        - {name: comment, path: $.descriptor}
+      pagination: offset
+      next_param: offset
+      total: $.total
+    columns:
+      name: fields
+      path: /dataSources/{id}/fields
+      params: {limit: "{limit}"}
+      records: $.data
+      fields:
+        - {name: name, path: $.alias}
+        - {name: type}
+      pagination: offset
+      next_param: offset
+      total: $.total
+    types:
+      "*": {literal: none}
+      Text: string
+      Boolean: bool
+      Numeric: double
+      Date: date32[day]
+      DateTimeZone: timestamp[us, tz=UTC]
+      Single instance: {path: "$['{name}'].id", literal: none}
+  endpoints:
+    - name: "*"
+      path: /data
+      method: POST
+      params: {limit: "{limit}", offset: 0}  # offset 0 drops the cached result, which the next pages then share
+      body: {query: "SELECT {columns} FROM {table}[[ WHERE {where}]]"}
+      records: $.data
+      cursor: lastFunctionallyUpdated  # where a data source has it
+      settle_s: 36000  # a time without a zone can be Pacific time, up to 8 hours behind
+      pagination: offset
+      next_param: offset
+      total: $.total
+      page_size: 10000
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, float, text_equality, timestamptz]
+    max_in_list: 100
+  introspection:
+    privileges:
+      - an API client with the scope of the functional areas in use
+      - an integration system user with view access to the domains of the data sources
+  limits: {requests_per_second: 5, concurrency: 2}
+  terms:
+    storage: consent  # the subscription contract is not public
+    agents: gateway  # third-party agents have to route their API traffic through Agent Gateway
+    reference: https://doc.workday.com/admin-guide/en-us/workday-ai/agents/workday-agent-gateway-for-partner-agents.html

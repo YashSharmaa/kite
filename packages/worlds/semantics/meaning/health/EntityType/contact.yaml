@@ -1,0 +1,54 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: contact
+  namespace: health
+  description: 'One planned or sent contact with a person: an email, text, letter, call or app message.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Contact
+  properties:
+  - name: template
+    type: String
+    iri: qh:template
+  - name: topic
+    type: String
+    iri: qh:topic
+  - name: channel
+    type: String
+    iri: qh:channel
+  - name: language
+    type: String
+    iri: qh:language
+  - name: scheduledTime
+    type: DateTime
+    iri: qh:scheduledTime
+  - name: sentTime
+    type: DateTime
+    iri: qh:sentTime
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  relationships:
+  - name: recipient
+    iri: qh:recipient
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: contacts
+  - name: campaign
+    iri: qh:campaign
+    roles:
+    - concept: campaign
+    multiplicity: ManyToOne
+    inverse: contacts

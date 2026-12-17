@@ -1,0 +1,151 @@
+# What is true for each question that a starter pack says people ask, written from the wording alone. Several readings of
+# one wording are all right; where they differ, the wording is not clear enough. An empty list: no system of the group
+# records it, so only silence is right.
+# of: the thing that is counted, as truth/*.sql names it. up and down: what each row adds above and below the line, a
+# total where there is no down; {name} is an attribute of relations.yaml or details.yaml. part: what the answer is split by, and top: only so many of the largest.
+
+healthcare:
+  How much did we pay for claims each month?:
+    - {says: paid to clinics by the month of payment, of: claim, if: t.paid_on IS NOT NULL, part: month, at: t.paid_on, up: t.paid}
+    - {says: without claims that were taken back, of: claim, if: "t.paid_on IS NOT NULL AND t.status <> 'void'", part: month, at: t.paid_on, up: t.paid}
+    - {says: payment runs, of: payment, part: month, at: t.paid_on, up: t.amount}
+  What share of claims do we deny?:
+    - {says: of the claims that are decided, of: claim, if: "t.status <> 'pended'", up: "(t.status = 'denied')::INTEGER", down: 1}
+    - {says: of all claims, of: claim, up: "(t.status = 'denied')::INTEGER", down: 1}
+  How many days does it take us to decide a claim?:
+    - {says: on average from the day it came, of: claim, if: t.adjudicated_on IS NOT NULL, up: t.adjudicated_on - t.received_on, down: 1}
+  Do we pay claims within 30 days?:
+    - {says: share of paid claims, of: claim, if: t.paid_on IS NOT NULL, up: (t.paid_on - t.received_on <= 30)::INTEGER, down: 1}
+    - {says: 'without claims that were taken back', of: claim, if: "t.paid_on IS NOT NULL AND t.status <> 'void'", up: (t.paid_on - t.received_on <= 30)::INTEGER, down: 1}
+  What share of prior authorizations do we approve?:
+    - {says: in full or in part of those decided on, of: auth, if: "t.decision IN ('approved', 'partial', 'denied')", up: "(t.decision <> 'denied')::INTEGER", down: 1}
+    - {says: in full of those decided on, of: auth, if: "t.decision IN ('approved', 'partial', 'denied')", up: "(t.decision = 'approved')::INTEGER", down: 1}
+    - {says: in full of all requests, of: auth, up: "(t.decision = 'approved')::INTEGER", down: 1}
+  How long do people wait for a prior authorization?:
+    - {says: days and hours from arrival to our decision, of: auth, if: "t.decision IN ('approved', 'partial', 'denied')", up: "date_diff('minute', t.received_at, t.decided_at) / 1440", down: 1}
+    - {says: days from the request to our decision, of: auth, if: "t.decision IN ('approved', 'partial', 'denied')", up: t.decided_on - t.requested_on, down: 1}
+  How often does an appeal change our decision?:
+    - {says: of the appeals that are closed, of: appeal, if: t.resolved_on IS NOT NULL, up: "(t.outcome = 'overturned')::INTEGER", down: 1}
+  How many prescriptions are filled each month, without those returned or refused?:
+    - {says: filled and kept, of: fill, if: "t.status = 'paid'", part: month, at: t.filled_on, up: 1}
+  What share of prescriptions is filled with a generic medicine?:
+    - {says: of those filled and kept, of: fill, if: "t.status = 'paid'", up: (NOT t.brand)::INTEGER, down: 1}
+    - {says: of those filled even if returned later, of: fill, if: "t.status <> 'rejected'", up: (NOT t.brand)::INTEGER, down: 1}
+  How many patients do not come to their appointment?:
+    - {says: appointments missed so far, of: patient, if: t.no_shows > 0, up: t.no_shows}
+    - {says: patients who missed one, of: patient, if: t.no_shows > 0, up: 1}
+  How many days do patients stay in hospital?:
+    - {says: nights for each stay, of: visit, if: "t.setting = 'inpatient' AND t.until IS NOT NULL AND t.cancelled IS NULL", up: t.until - t.on_date, down: 1}
+    - {says: nights for each stay by its claim, of: claim, if: "t.setting = 'inpatient' AND t.until IS NOT NULL", up: t.until - t.on_date, down: 1}
+  How many people joined us each month?:
+    - {says: whose first cover began, of: coverage, if: 'TRUE QUALIFY row_number() OVER (PARTITION BY t.pid ORDER BY t.valid_from, t.cvid) = 1', part: month, at: t.valid_from, up: 1}
+  How many claims reach us each month?:
+    - {says: by the day they came, of: claim, part: month, at: t.received_on, up: 1}
+  What do we spend on medicines each month?:
+    - {says: what the plan pays, of: fill, if: "t.status = 'paid'", part: month, at: t.filled_on, up: t.paid}
+    - {says: what they cost with what people pay themselves, of: fill, if: "t.status = 'paid'", part: month, at: t.filled_on, up: t.cost}
+  How many complaints do we get each month?:
+    - {says: calls to complain, of: call, if: "t.reason = 'complaint'", part: month, at: t.on_date, up: 1}
+  How long do patients wait in the waiting room?:
+    - {says: minutes on average, of: visit, if: "{wait_minutes} IS NOT NULL AND t.cancelled IS NULL", up: "{wait_minutes}", down: 1}
+    - {says: minutes on average with visits that did not take place, of: visit, if: "{wait_minutes} IS NOT NULL", up: "{wait_minutes}", down: 1}
+  How fast do we decide urgent requests?:
+    - {says: hours from arrival to our decision, of: auth, if: "t.urgent AND t.decision IN ('approved', 'partial', 'denied')", up: "date_diff('minute', t.received_at, t.decided_at) / 60", down: 1}
+    - {says: 'hours from arrival to our decision, without those in which the clock stood still', of: auth, if: "t.urgent AND t.decision IN ('approved', 'partial', 'denied')", up: "date_diff('minute', t.received_at, t.decided_at) / 60 - t.paused_hours", down: 1}
+
+finance:
+  How much do customers owe us?:
+    - {says: premiums that are billed and not paid, of: premium, up: t.amount - t.paid}
+  What did we bill customers each month?:
+    - {says: premiums by the day of the invoice, of: premium, part: month, at: t.billed_on, up: t.amount}
+  Do customers pay on time?:
+    - {says: share of paid invoices, of: premium, if: t.paid_on IS NOT NULL, up: (t.paid_on <= t.due_on)::INTEGER, down: 1}
+    - {says: share of invoices that are paid or overdue, of: premium, if: "t.paid_on IS NOT NULL OR t.due_on < DATE '2026-12-17'", up: "(coalesce(t.paid_on, DATE '2099-01-01') <= t.due_on)::INTEGER", down: 1}
+  When customers pay late, how many days late are they?:
+    - {says: invoices paid after the due day, of: premium, if: t.paid_on > t.due_on, up: t.paid_on - t.due_on, down: 1}
+    - {says: with the overdue ones that are not paid up to today, of: premium, if: "{days_late} > 0", up: "{days_late}", down: 1}
+  What have we charged for paying late?: []
+  Which customers owe us the most?:
+    - {says: premiums that are billed and not paid, of: premium, if: t.amount > t.paid, part: t.eid, up: t.amount - t.paid, top: 10}
+  How much do we owe suppliers?:
+    - {says: invoices that are not paid, of: payable, if: t.paid_on IS NULL, up: t.amount}
+  Do we pay suppliers on time?:
+    - {says: share of paid invoices, of: payable, if: t.paid_on IS NOT NULL, up: (t.paid_on <= t.due_on)::INTEGER, down: 1}
+    - {says: share of invoices that are paid or overdue, of: payable, if: "t.paid_on IS NOT NULL OR t.due_on < DATE '2026-12-17'", up: "(coalesce(t.paid_on, DATE '2099-01-01') <= t.due_on)::INTEGER", down: 1}
+  How many days pass from the date of a supplier invoice to our payment?:
+    - {says: from the day of the invoice, of: payable, if: t.paid_on IS NOT NULL, up: t.paid_on - t.invoiced_on, down: 1}
+  Do invoices from suppliers agree with what we ordered?:
+    - {says: share without a difference to the order, of: payable, up: "({match_difference} = 0)::INTEGER", down: 1}
+  What did paying early save us?:
+    - {says: discounts on the invoices paid in time, of: payable, if: t.paid_on <= t.due_on, up: "{discount_amount}"}
+    - {says: discounts on all invoices, of: payable, up: "{discount_amount}"}
+  How many entries do we post each month?:
+    - {says: documents, of: ledger, if: t.ln = 1, part: month, at: t.posted_on, up: 1}
+  How often do we have to reverse an entry?:
+    - {says: share of the documents, of: ledger, if: t.ln = 1, up: "{reversed}::INTEGER", down: 1}
+    - {says: how many documents, of: ledger, if: "t.ln = 1 AND {reversed}", up: 1}
+  What do the subscriptions that run today bring in a year?:
+    - {says: twelve times the last bill, of: premium, if: t.billed_on = (SELECT max(billed_on) FROM truth.premium), up: t.amount * 12}
+    - {says: twelve times the monthly premium of what is insured today, of: coverage, if: "t.lob = 'commercial' AND t.valid_from <= DATE '2026-12-17' AND (t.valid_to IS NULL OR t.valid_to > DATE '2026-12-17')", up: t.premium * 12}
+  In which region do the subscriptions that run today bring the most?:
+    - {says: twelve times the last bill by state, of: premium, if: t.billed_on = (SELECT max(billed_on) FROM truth.premium), part: t.state, up: t.amount * 12}
+    - {says: twelve times the monthly premium of what is insured today by state, of: coverage, if: "t.lob = 'commercial' AND t.valid_from <= DATE '2026-12-17' AND (t.valid_to IS NULL OR t.valid_to > DATE '2026-12-17')", part: t.state, up: t.premium * 12}
+
+marketing:
+  How many messages do we send each month?:
+    - {says: by the day they were sent, of: contact, if: t.sent_at IS NOT NULL, part: month, at: t.sent_at, up: 1}
+  Do our messages arrive?:
+    - {says: share of those sent that did not come back, of: contact, if: t.sent_at IS NOT NULL, up: "(t.status <> 'bounced')::INTEGER", down: 1}
+  What share of the messages we sent is opened?:
+    - {says: share of those sent, of: contact, if: t.sent_at IS NOT NULL, up: "coalesce(t.opened, FALSE)::INTEGER", down: 1}
+  What share of the messages we sent leads to a click?:
+    - {says: share of those sent, of: contact, if: t.sent_at IS NOT NULL, up: "coalesce(t.clicked, FALSE)::INTEGER", down: 1}
+  What is our unsubscribe rate?:
+    - {says: share of those sent, of: contact, if: t.sent_at IS NOT NULL, up: "coalesce(t.unsubscribed, FALSE)::INTEGER", down: 1}
+    - {says: share of those that arrived, of: contact, if: "t.status = 'sent'", up: "coalesce(t.unsubscribed, FALSE)::INTEGER", down: 1}
+  How many people may we write to?:
+    - {says: people with a yes that still holds for one channel or more, of: consent, if: "t.purpose = 'marketing' AND t.granted AND NOT EXISTS (FROM truth.consent n WHERE n.pid = t.pid AND n.purpose = t.purpose AND NOT n.granted AND n.on_date >= t.on_date) QUALIFY row_number() OVER (PARTITION BY t.pid ORDER BY t.coid) = 1", up: 1}
+  How often did people refuse marketing messages each month?:
+    - {says: answers about messages, of: consent, if: "t.purpose = 'marketing' AND NOT t.granted", part: month, at: t.on_date, up: 1}
+    - {says: answers about messages and those who took their yes back, of: consent, if: "t.purpose = 'marketing' AND (NOT t.granted OR t.withdrawn_on IS NOT NULL)", part: month, at: "coalesce(t.withdrawn_on, t.on_date)", up: 1}
+  Through which channel may we reach the most people?:
+    - {says: people with a yes that still holds, of: consent, if: "t.purpose = 'marketing' AND t.granted AND NOT EXISTS (FROM truth.consent n WHERE n.pid = t.pid AND n.purpose = t.purpose AND NOT n.granted AND n.on_date >= t.on_date) QUALIFY row_number() OVER (PARTITION BY t.pid, t.channel ORDER BY t.coid) = 1", part: t.channel, up: 1}
+  What are the sales worth that we are working on?:
+    - {says: what is neither won nor lost, of: opportunity, if: "t.stage NOT IN ('won', 'lost')", up: t.amount}
+  What share of the sales that were decided do we win?:
+    - {says: share of those that ended, of: opportunity, if: "t.stage IN ('won', 'lost')", up: "(t.stage = 'won')::INTEGER", down: 1}
+  What does a sale that we win bring on average?:
+    - {says: of those won, of: opportunity, if: "t.stage = 'won'", up: t.amount, down: 1}
+  How much discount do we give?: []
+
+supply-chain:
+  How many orders do customers place each month, without those cancelled?:
+    - {says: prescriptions that were neither refused nor taken back, of: fill, if: "t.status = 'paid'", part: month, at: t.filled_on, up: 1}
+    - {says: prescriptions that were not taken back, of: fill, if: "t.status <> 'reversed'", part: month, at: t.filled_on, up: 1}
+  What are the orders of customers worth?:
+    - {says: cost of what was filled and kept, of: fill, if: "t.status = 'paid'", up: t.cost}
+  What is an order of a customer worth on average?:
+    - {says: cost of what was filled and kept, of: fill, if: "t.status = 'paid'", up: t.cost, down: 1}
+  Do we deliver on time?: []
+  How late are late deliveries?: []
+  What are the orders worth that we place with suppliers each month, without those cancelled?:
+    - {says: by the day of the order, of: purchase, if: "t.status <> 'cancelled'", part: month, at: t.ordered_on, up: t.amount}
+  From which suppliers do we order the most, by value?:
+    - {says: orders that were not cancelled, of: purchase, if: "t.status <> 'cancelled'", part: t.oid, up: t.amount, top: 10}
+    - {says: all orders, of: purchase, part: t.oid, up: t.amount, top: 10}
+  What do we order, by category and value?:
+    - {says: orders that were not cancelled, of: purchase, if: "t.status <> 'cancelled'", part: t.category, up: t.amount}
+    - {says: all orders, of: purchase, part: t.category, up: t.amount}
+  What share of the orders that arrived came by the promised day?:
+    - {says: share of what was delivered, of: purchase, if: t.delivered_on IS NOT NULL, up: "(NOT {late_delivery})::INTEGER", down: 1}
+  What share of our orders to suppliers is covered by a contract?:
+    - {says: share of all orders, of: purchase, up: "{contract_covered}::INTEGER", down: 1}
+    - {says: share of the orders that were not cancelled, of: purchase, if: "t.status <> 'cancelled'", up: "{contract_covered}::INTEGER", down: 1}
+  How many days pass from an order to a supplier until the goods arrive?:
+    - {says: days from the order to the delivery, of: purchase, if: t.delivered_on IS NOT NULL, up: t.delivered_on - t.ordered_on, down: 1}
+  What is our stock worth?:
+    - {says: what lies there in the last week at cost, of: stock, if: t.week = (SELECT max(week) FROM truth.stock), up: t.on_hand * t.unit_cost}
+  Which products run low?:
+    - {says: pharmacies at or under the point to order again, of: stock, if: "t.week = (SELECT max(week) FROM truth.stock) AND t.on_hand <= {reorder_point}", part: t.did, up: 1}
+    - {says: pharmacies that have less than a week needs, of: stock, if: t.week = (SELECT max(week) FROM truth.stock) AND t.on_hand < t.demand, part: t.did, up: 1}
+  How often does stock move each month?: []

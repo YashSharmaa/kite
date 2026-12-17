@@ -1,0 +1,55 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mt940
+  namespace: connectors
+  title: SWIFT MT940 and MT942
+  description: "Account statements in the older format of SWIFT. Other MT messages are not read: no open library covers them."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: SWIFT
+  category: documents
+  driver: files
+  driver_options:
+    format: mt940
+    suffixes: [sta, mt940, mt942, "940", txt]
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  endpoints:
+    # direction: D and RC take money from the account. Such amounts are below zero
+    - name: entry
+      path: "statement"
+      records: "$.transactions[*]"
+      key: [account, statement, place]
+      cursor: booked_on
+      fields:
+        - {name: account, path: /.account_identification}
+        - {name: statement, path: /.statement_number}
+        - {name: place, type: int64, path: "/#"}
+        - {name: amount, type: "decimal128(38, 2)", path: $.amount.amount}
+        - {name: currency, path: $.amount.currency}
+        - {name: direction, path: $.status}
+        - {name: value_on, type: "date32[day]", path: $.date}
+        - {name: booked_on, type: "date32[day]", path: $.entry_date|$.date}
+        - {name: type, path: $.id}
+        - {name: customer_reference, path: $.customer_reference}
+        - {name: bank_reference, path: $.bank_reference}
+        - {name: details, path: $.transaction_details}
+        - {name: purpose, path: $.purpose}
+        - {name: counterparty, path: $.applicant_name}
+        - {name: counterparty_account, path: $.applicant_iban}
+  terms: {reference: "https://www.swift.com/standards/mt"}

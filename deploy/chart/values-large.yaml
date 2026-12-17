@@ -1,0 +1,20 @@
+# The whole company. Nothing may leave the cluster but to the addresses in network.egress.
+mode: scaled
+storage: {size: 200Gi, scratch: 200Gi}
+settings: {duckdb: {memory_limit: 16GB, threads: 8, max_spill: 180GB}, mesh: {max_in_flight: 192, limit_concurrency: 1536}}
+bus: {partitions: 48}
+serve:
+  replicas: 4
+  resources:
+    requests: {cpu: "7", memory: 48Gi}
+    limits: {memory: 48Gi}
+  autoscaling: {enabled: true, max: 24}
+worker:                        # DuckDB takes its limit twice, for sources and for what Kite computes; a piece of a load 1.25 GB
+  settings: {duckdb: {memory_limit: 8GB}, graph: {load_at_once: 8}}
+  replicas: 4
+  resources:
+    requests: {cpu: "7", memory: 32Gi}
+    limits: {memory: 32Gi}
+  autoscaling: {enabled: true, max: 24}
+network: {strict: true}
+backup: {enabled: true}

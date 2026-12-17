@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: folder
+  namespace: connectors
+  title: Folder of files
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Kite
+  category: documents
+  driver: documents
+  auth:
+    - {method: none, options: [path]}  # option `readers`: who may read all of it; without it, nobody
+  driver_options:
+    type: folder
+    threads:  # a chat export with one thread on each line
+      files: "*.jsonl"
+      id: $.id
+      messages: $.messages
+      author: $.author
+      at: $.at
+      text: $.text
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]

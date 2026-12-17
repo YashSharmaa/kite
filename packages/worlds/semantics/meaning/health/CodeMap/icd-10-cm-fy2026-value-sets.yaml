@@ -1,0 +1,497 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: icd-10-cm-fy2026-value-sets
+  namespace: health
+  description: Which ICD-10-CM fiscal year 2026 codes belong to each value set of breast cancer care, to malignant neoplasms
+    of any site (chapter 2, C00 to C96, as the group's claims and charts code them) and to diabetes (E10, E11).
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.cdc.gov/nchs/icd/icd-10-cm/files.html
+spec:
+  url: https://quillmark.example/health/maps/icd-10-cm-value-sets
+  source:
+    uri: http://hl7.org/fhir/sid/icd-10-cm
+    version: '2026'
+  target:
+    uri: https://quillmark.example/health/value-sets
+    version: '2026.1'
+  version: '2026.1'
+  effective:
+    from: '2025-10-01'
+    to: '2026-10-01'
+  groups:
+  - elements:
+    - code: C50.111
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.112
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.211
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.212
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.411
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.412
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.811
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.812
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.911
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.912
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.121
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.122
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.221
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.222
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.421
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.422
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.821
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.822
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.921
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.922
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.A1
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C50.A2
+      targets:
+      - code: breast-cancer-diagnosis
+        relationship: source-is-narrower-than-target
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: D05.11
+      targets:
+      - code: breast-carcinoma-in-situ
+        relationship: source-is-narrower-than-target
+    - code: D05.12
+      targets:
+      - code: breast-carcinoma-in-situ
+        relationship: source-is-narrower-than-target
+    - code: Z12.31
+      targets:
+      - code: breast-screening-encounter
+        relationship: source-is-narrower-than-target
+    - code: R92.8
+      targets:
+      - code: abnormal-breast-imaging
+        relationship: source-is-narrower-than-target
+    - code: Z85.3
+      targets:
+      - code: breast-cancer-history
+        relationship: source-is-narrower-than-target
+    - code: Z15.01
+      targets:
+      - code: breast-cancer-genetic-susceptibility
+        relationship: source-is-narrower-than-target
+    - code: Z80.3
+      targets:
+      - code: breast-cancer-family-history
+        relationship: source-is-narrower-than-target
+    - code: Z51.11
+      targets:
+      - code: antineoplastic-therapy-encounter
+        relationship: source-is-narrower-than-target
+    - code: Z51.12
+      targets:
+      - code: antineoplastic-therapy-encounter
+        relationship: source-is-narrower-than-target
+    - code: Z51.0
+      targets:
+      - code: radiation-therapy-encounter
+        relationship: source-is-narrower-than-target
+    - code: C44.00
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.101
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.1092
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.1191
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.1222
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.1321
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.191
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.1992
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.211
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.222
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.299
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.310
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.321
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.399
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.49
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.510
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.521
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.599
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.611
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.622
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.699
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.711
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.722
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: C44.799
+      targets:
+      - code: malignant-neoplasm
+        relationship: source-is-narrower-than-target
+    - code: E10.10
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.22
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.319
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3213
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3292
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3311
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3319
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3393
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3412
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3491
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3499
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3513
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3531
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3543
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.3591
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.37X2
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E10.49
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.00
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.11
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.21
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.22
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.319
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3211
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3219
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3293
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3312
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3391
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3399
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3413
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3492
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3511
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3519
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3523
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3532
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3541
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3549
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3553
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.3592
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.36
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.37X3
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.40
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.41
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.42
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.49
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.51
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.610
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.621
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.65
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target
+    - code: E11.9
+      targets:
+      - code: diabetes
+        relationship: source-is-narrower-than-target

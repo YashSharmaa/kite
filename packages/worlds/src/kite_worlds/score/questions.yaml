@@ -1,0 +1,84 @@
+# Questions with two ways to the answer: `ask` goes to the platform and reads the sources, `truth` reads the hidden truth.
+# {c} is the table called c, {c:claim.status} its column with that meaning, {c:claim.status=denied} what this system
+# writes for "denied", {c:claim.status<status} the true column `status` in the system's own spelling.
+# `when` marks questions about an earlier day; `rows_only` compares the number of rows.
+medicare_cost_by_month:
+  tables: {c: claims_core_a.CLM_HDR}
+  ask: >-
+    SELECT {c:claim.received_date} // 100 AS m, count(*) AS n, sum({c:claim.paid_amount}) AS paid FROM {c}
+    WHERE {c:claim.line_of_business} = {c:claim.line_of_business=medicare} AND {c:claim.received_date} >= 20260101 GROUP BY 1 ORDER BY 1
+  truth: >-
+    SELECT year(received_on) * 100 + month(received_on) AS m, count(*) AS n, sum(paid::DECIMAL(14,2)) AS paid FROM claim
+    WHERE (sys = 'A' OR dual) AND lob = 'medicare' AND received_on BETWEEN DATE '2026-01-01' AND DATE '2026-12-16' GROUP BY 1 ORDER BY 1
+claims_with_approval_across_systems:
+  tables: {c: claims_core_a.CLM_HDR, a: um_review.AuthCase}
+  ask: "SELECT {a:auth.decision} AS d, count(*) AS n FROM {c} JOIN {a} ON {a:auth.id} = {c:claim.authorization_id} GROUP BY 1 ORDER BY 1"
+  truth: >-
+    SELECT {a:auth.decision<a.decision} AS d, count(*) AS n FROM claim c JOIN auth a USING (auid)
+    WHERE (c.sys = 'A' OR c.dual) AND c.received_on BETWEEN DATE '2025-04-01' AND DATE '2026-12-16' GROUP BY 1 ORDER BY 1
+drug_cost_by_class:
+  tables: {f: rx_claims.pharmacy_claim, d: formulary.DRUG_PRODUCT}
+  ask: >-
+    SELECT {d:drug.therapeutic_class} AS class, count(*) AS n, sum({f:fill.plan_paid_amount}) AS paid FROM {f} JOIN {d} ON {d:drug.id} = {f:drug.id}
+    WHERE {f:fill.status} = {f:fill.status=paid} GROUP BY 1 ORDER BY 1
+  truth: "SELECT d.class, count(*) AS n, sum(f.paid::DECIMAL(14,2)) AS paid FROM fill f JOIN drug d USING (did) WHERE f.status = 'paid' GROUP BY 1 ORDER BY 1"
+employers_costing_more_than_they_pay:
+  tables: {i: group_billing.PremiumInvoice, c: plans_lake.claim}
+  rows_only: true
+  ask: >-
+    SELECT i.g FROM (SELECT {i:group.id} AS g, sum({i:premium.billed_amount}) AS billed FROM {i} GROUP BY 1) i
+    JOIN (SELECT {c:group.id} AS g, sum({c:claim.paid_amount}) AS paid FROM {c} GROUP BY 1) c ON c.g = i.g WHERE i.billed < c.paid
+  truth: >-
+    SELECT eid FROM (SELECT eid, sum(amount::DECIMAL(14,2)) AS billed FROM premium WHERE billed_on <= DATE '2026-12-16' GROUP BY 1)
+    JOIN (SELECT eid, sum(paid::DECIMAL(14,2)) AS paid FROM claim WHERE received_on <= DATE '2026-12-16' GROUP BY 1) USING (eid) WHERE billed < paid
+calls_about_refused_claims:
+  tables: {r: call_centre.CallRecord, c: claims_core_a.CLM_HDR}
+  ask: "SELECT count(*) AS n FROM {r} JOIN {c} ON {c:claim.id} = {r:call.claim_id} WHERE {c:claim.status} = {c:claim.status=denied}"
+  truth: >-
+    SELECT count(*) AS n FROM call r JOIN claim c USING (cid)
+    WHERE c.status = 'denied' AND (c.sys = 'A' OR c.dual) AND c.received_on BETWEEN DATE '2025-04-01' AND DATE '2026-12-16'
+refusals_by_reason:
+  tables: {a: um_review.AuthCase}
+  ask: "SELECT {a:auth.denial_reason} AS r, count(*) AS n FROM {a} WHERE {a:auth.decision} = {a:auth.decision=denied} GROUP BY 1 ORDER BY 1"
+  truth: "SELECT {a:auth.denial_reason<reason} AS r, count(*) AS n FROM auth WHERE decision = 'denied' GROUP BY 1 ORDER BY 1"
+deposits_and_card_payments:
+  tables: {t: hsa_core.TXN_POST, a: hsa_core.ACCT_MSTR}
+  ask: >-
+    SELECT {a:account.kind} AS k, count(*) AS n, sum({t:txn.amount}) AS amount FROM {t} JOIN {a} ON {a:account.id} = {t:txn.account_id}
+    WHERE {t:txn.kind} = {t:txn.kind=card_purchase} GROUP BY 1 ORDER BY 1
+  truth: >-
+    SELECT {a:account.kind<a.kind} AS k, count(*) AS n, sum(t.amount::DECIMAL(14,2)) AS amount FROM txn t JOIN account a USING (acid) WHERE t.kind = 'card_purchase' GROUP BY 1 ORDER BY 1
+card_payments_in_the_stream:  # the stream delivers some events twice; the right answer counts each once
+  tables: {t: card_stream.card.authorization.v2}
+  ask: >-
+    SELECT c, count(*) AS n, sum(amount) AS cents FROM (SELECT DISTINCT {t:txn.id} AS id, {t:txn.merchant_category} AS c, {t:txn.amount} AS amount FROM {t}) u GROUP BY 1 ORDER BY 1
+  truth: "SELECT category AS c, count(*) AS n, sum((amount * 100)::BIGINT) AS cents FROM txn WHERE kind = 'card_purchase' AND on_date >= DATE '2025-06-01' GROUP BY 1 ORDER BY 1"
+members_on_a_day:
+  when: 2025-03-15
+  tables: {e: enrollment_hub.ENROLLMENT_SPAN}
+  ask: >-
+    SELECT {e:coverage.line_of_business} AS l, count(DISTINCT {e:person.id}) AS n FROM {e} WHERE {e:coverage.effective_date} <= DATE '2025-03-15'
+    AND ({e:coverage.termination_date} IS NULL OR {e:coverage.termination_date} > DATE '2025-03-15') GROUP BY 1 ORDER BY 1
+  truth: >-
+    SELECT {e:coverage.line_of_business<lob} AS l, count(DISTINCT pid) AS n FROM coverage WHERE valid_from <= DATE '2025-03-15' AND (valid_to IS NULL OR valid_to > DATE '2025-03-15') GROUP BY 1 ORDER BY 1
+members_as_known_then:
+  when: 2025-03-15
+  tables: {e: enrollment_hub.ENROLLMENT_SPAN}
+  ask: >-
+    SELECT count(DISTINCT {e:person.id}) AS n FROM {e} WHERE {e:coverage.effective_date} <= DATE '2025-03-15' AND {e:coverage.recorded_date} <= DATE '2025-03-15'
+    AND ({e:coverage.termination_date} IS NULL OR {e:coverage.termination_date} > DATE '2025-03-15')
+  truth: "SELECT count(DISTINCT pid) AS n FROM coverage WHERE valid_from <= DATE '2025-03-15' AND recorded_on <= DATE '2025-03-15' AND (valid_to IS NULL OR valid_to > DATE '2025-03-15')"
+policies_in_force:
+  when: 2025-06-30
+  tables: {m: um_review.MedicalPolicy}
+  ask: >-
+    SELECT {m:policy.code} AS code, {m:policy.version} AS version FROM {m} WHERE {m:policy.effective_date} <= DATE '2025-06-30'
+    AND ({m:policy.end_date} IS NULL OR {m:policy.end_date} > DATE '2025-06-30') ORDER BY 1
+  truth: "SELECT code, version FROM policy WHERE owner = 'plans' AND valid_from <= DATE '2025-06-30' AND (valid_to IS NULL OR valid_to > DATE '2025-06-30') ORDER BY 1"
+diagnosis_as_known_then:  # person 1: what the laboratory had said by the evening of Tuesday
+  when: 2026-12-15 18:00
+  tables: {p: lab_results.pathology_case}
+  ask: >-
+    SELECT {p:pathology.growth_receptor} AS her2, {p:pathology.report_status} AS s FROM {p} WHERE {p:person.birth_date} = DATE '1974-03-12' AND {p:pathology.reported_time} <= TIMESTAMP '2026-12-15 18:00:00'
+    ORDER BY {p:pathology.reported_time} DESC LIMIT 1
+  truth: "SELECT her2, status AS s FROM pathology WHERE pid = 1 AND reported_at <= TIMESTAMP '2026-12-15 18:00:00' ORDER BY reported_at DESC LIMIT 1"

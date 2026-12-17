@@ -1,0 +1,175 @@
+[project]
+name = "kite"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Autonomous enterprise context, signal and world model engine"
+requires-python = ">=3.14,<3.15"
+# The deployable product: every layer, plus only the keyless default model route (an OpenAI-compatible server).
+# Model providers are pick-and-choose extras, never required: `uv sync --extra gemini` etc.
+dependencies = ["kite-runtime", "kite-mesh", "kite-decisions[context]", "kite-improve", "kite-demo", "kite-semantic", "kite-metrics", "kite-governance", "kite-process", "kite-transpile", "kite-usecases", "kite-adapters[openai-compat,duckdb,iceberg,blob,oidc,prompts,irstore,rest,documents,adbc,deliveries,lake,files,health,trade,gemini,bedrock,azure,secrets-azure,secrets-aws,secrets-gcp,kafka,entra,saml,scim,odbc,stream-formats,kinesis,pubsub,postgres-changes,pgp,mongodb,cassandra,dynamodb,cosmosdb,search,redis,postgres,postgres-azure,postgres-aws,postgres-gcp,audit-postgres]", "kite-fabric", "kite-identity", "kite-graph", "kite-signals", "kite-kinetic[context,duckdb,governance]", "kite-privacy", "kite-notify[apprise,process,ses]", "kite-onboarding", "kite-packs"]
+
+[tool.uv]
+package = false
+
+[project.optional-dependencies]
+gemini = ["kite-adapters[gemini]"]
+bedrock = ["kite-adapters[bedrock]"]
+azure = ["kite-adapters[azure]"]
+secrets-azure = ["kite-adapters[secrets-azure]"]
+secrets-aws = ["kite-adapters[secrets-aws]"]
+secrets-gcp = ["kite-adapters[secrets-gcp]"]
+kafka = ["kite-adapters[kafka]"]
+odbc = ["kite-adapters[odbc]"]
+postgres = ["kite-adapters[postgres,audit-postgres]"]
+postgres-azure = ["kite-adapters[postgres-azure,audit-postgres]"]
+postgres-aws = ["kite-adapters[postgres-aws,audit-postgres]"]
+postgres-gcp = ["kite-adapters[postgres-gcp,audit-postgres]"]
+
+[tool.pyright]  # editors' language servers resolve imports from the project environment
+venvPath = "."
+venv = ".venv"
+
+[tool.uv.sources]
+kite-packs = { workspace = true }
+kite-runtime = { workspace = true }
+kite-mesh = { workspace = true }
+kite-decisions = { workspace = true }
+kite-improve = { workspace = true }
+kite-demo = { workspace = true }
+kite-semantic = { workspace = true }
+kite-metrics = { workspace = true }
+kite-governance = { workspace = true }
+kite-process = { workspace = true }
+kite-transpile = { workspace = true }
+kite-usecases = { workspace = true }
+kite-adapters = { workspace = true }
+kite-fabric = { workspace = true }
+kite-identity = { workspace = true }
+kite-graph = { workspace = true }
+kite-signals = { workspace = true }
+kite-kinetic = { workspace = true }
+kite-privacy = { workspace = true }
+kite-notify = { workspace = true }
+kite-onboarding = { workspace = true }
+kite-kernels = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/*", "kernels", "packs"]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "ruff>=0.17.7", "ty>=1.4", "import-linter>=2.17", "httpx2>=2.18", "pyarrow-stubs>=26", "license-expression==30.4.4", "kite-adapters[gemini,bedrock,azure,kafka,secrets-azure,secrets-aws,secrets-gcp,odbc,stream-formats,kinesis,pubsub,postgres-changes,pgp,mongodb,cassandra,dynamodb,cosmosdb,search,redis,postgres,postgres-azure,postgres-aws,postgres-gcp,audit-postgres,entra,saml,scim]", "moto[server]>=5.2.7"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["packages", "packs", "tests", "tools/tests", "deploy/tests"]
+addopts = "-q --import-mode=importlib"
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC", "PL", "TID"]
+ignore = ["PLR0913", "PLR2004", "RUF012", "PLC0415"]  # PLC0415: deliberate lazy imports (cold start, import cycles)
+
+# The hexagon, enforced: `uv run lint-imports`. Add each new package to root_packages and to the right contract.
+[tool.importlinter]
+root_packages = ["kite_kernel", "kite_adapters", "kite_runtime", "kite_mesh", "kite_decisions", "kite_improve", "kite_fabric", "kite_identity", "kite_graph", "kite_process", "kite_semantic", "kite_metrics", "kite_transpile", "kite_governance", "kite_usecases", "kite_signals", "kite_kinetic", "kite_privacy", "kite_notify", "kite_onboarding", "kite_context", "kite_lineage", "kite_worlds", "kite_packs"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The kernel depends on no other Kite package"
+type = "forbidden"
+source_modules = ["kite_kernel"]
+forbidden_modules = ["kite_adapters", "kite_runtime", "kite_mesh", "kite_decisions", "kite_improve", "kite_fabric", "kite_identity", "kite_graph", "kite_process", "kite_semantic", "kite_metrics", "kite_transpile", "kite_governance", "kite_usecases", "kite_signals", "kite_kinetic", "kite_privacy", "kite_notify", "kite_onboarding", "kite_packs", "pydantic_ai"]
+
+[[tool.importlinter.contracts]]
+name = "Domain layers never import adapters, the composition root or vendor SDKs"
+type = "forbidden"
+source_modules = [
+    "kite_fabric", "kite_identity", "kite_graph", "kite_decisions", "kite_improve", "kite_process", "kite_semantic",
+    "kite_metrics", "kite_transpile", "kite_governance", "kite_usecases", "kite_signals", "kite_kinetic", "kite_privacy", "kite_notify", "kite_onboarding", "kite_packs",
+]
+forbidden_modules = ["kite_adapters", "kite_runtime", "openai", "google", "boto3", "aioboto3", "azure"]
+ignore_imports = ["kite_notify.adapters.channels.ses -> boto3"]  # the SES channel is notify's own switchable adapter
+
+[[tool.importlinter.contracts]]
+name = "The protocol mesh speaks only to ports and capabilities, never to concrete adapters"
+type = "forbidden"
+source_modules = ["kite_mesh"]
+forbidden_modules = ["kite_adapters", "kite_runtime"]
+
+[[tool.importlinter.contracts]]
+name = "Only the composition root wires adapters"
+type = "forbidden"
+source_modules = ["kite_adapters"]
+forbidden_modules = ["kite_runtime"]
+
+[[tool.importlinter.contracts]]
+name = "Nothing imports the packs"
+type = "forbidden"
+source_modules = ["kite_kernel", "kite_adapters", "kite_runtime", "kite_mesh", "kite_decisions", "kite_improve", "kite_fabric", "kite_identity", "kite_graph", "kite_process", "kite_semantic", "kite_metrics", "kite_transpile", "kite_governance", "kite_usecases", "kite_signals", "kite_kinetic", "kite_privacy", "kite_notify", "kite_onboarding", "kite_context", "kite_lineage", "kite_worlds"]
+forbidden_modules = ["kite_packs"]
+
+[tool.kite.gate]
+tests_per_package = 15
+# Above the default only where the package is a security boundary or projects every surface:
+# governance (authorization, delegation, audit, read scopes, golden questions), mesh (REST, MCP, A2A, GraphQL),
+# adapters (about 100 connectors, 5 model providers, shared PostgreSQL state, vaults, audit).
+tests_ceiling = { adapters = 80, governance = 30, mesh = 20 }
+packages_in_progress = ["worlds"]  # handed over by their owner, then checked like every other
+# Skips that CI accepts (regex over "path:line: reason"); every other skipped test fails the full gate when CI is set.
+# A test that needs a server reads its address from the environment (KITE_TEST_KAFKA=127.0.0.1:19092, KITE_TEST_BLOB).
+skips_allowed = ["test_live_openai\\.py.*live model call", "(?i)odbc"]  # a live model call costs money; ODBC needs the customer's driver manager (unixODBC)
+
+# Any known vulnerability in any lockfile fails the gate, whatever its severity; only an unexpired entry in
+# `exceptions` lets one pass; any osv-scanner.toml fails. Unmaintained-package advisories are listed, not failed.
+[tool.kite.gate.supply_chain]
+exceptions = "security/exceptions.toml"
+exception_max_days = 90
+# With KITE_OSV_MIRROR: refresh the local OSV database when older than this; fail when the mirror serves a copy
+# last modified more than twice this ago, or whose newest advisory is older than osv_max_staleness_days.
+osv_max_age_hours = 24
+osv_max_staleness_days = 7
+registry_roots = ["packages", "packs", "kernels", "deploy", "apps"]
+registry_hosts = ["pypi.org", "pythonhosted.org", "npmjs.org", "yarnpkg.com", "crates.io"]
+cdn_hosts = ["fonts.googleapis.com", "fonts.gstatic.com", "unpkg.com", "jsdelivr.net", "cdnjs.cloudflare.com", "esm.sh", "skypack.dev", "jspm.io"]
+min_release_age_minutes = 4320
+sbom_platforms = [
+    { sys_platform = "linux", platform_system = "Linux", platform_machine = "x86_64", os_name = "posix" },
+    { sys_platform = "linux", platform_system = "Linux", platform_machine = "aarch64", os_name = "posix" },
+]
+sbom_rust_targets = ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"]
+vex_author = "Kite security"
+# Our own packages, unless one declares its own: code with no grant of rights, owned by the product's owner.
+first_party_licence = "PolyForm-Noncommercial-1.0.0"
+
+# Not with --fast: each install below (uv sync --frozen --no-dev plus these flags; deploy/build.py exports with
+# --all-extras) gets the kite_kernels wheel and must pass its own `kite check` with config/kite.toml under `overlay`,
+# given as KITE__ overrides: what the chart sets in prod (deploy/chart/templates/_helpers.tpl), with placeholders.
+# Each name in `secrets` holds a fresh random 32-byte key for the run.
+[tool.kite.gate.product]
+installs = { minimal = [], deployment = ["--all-extras"] }
+secrets = ["KITE_GATE_KEY_AUDIT", "KITE_GATE_KEY_PRIVACY", "KITE_GATE_KEY_IDENTITY", "KITE_GATE_KEY_APPROVALS", "KITE_GATE_KEY_LINKS", "KITE_GATE_KEY_SOURCES"]
+
+[tool.kite.gate.product.overlay]
+"fabric.added.approval_keys" = ["KITE_GATE_KEY_SOURCES"]
+"postgres.password_env" = "KITE_GATE_KEY_AUDIT"
+"kite.env" = "prod"
+"kite.default_tenant" = "gate"
+"adapters.auth" = "oidc"
+"adapters.state" = "postgres"
+"mesh.public_url" = "https://kite.example.invalid"
+"mesh.allowed_hosts" = ["kite.example.invalid"]
+"mesh.issuer" = "https://sign-in.example.invalid/"
+"mesh.audience" = "api://kite"
+"mesh.jwks_url" = "https://sign-in.example.invalid/keys"
+"governance.ledger" = "postgres"
+"governance.signing_key_env" = "KITE_GATE_KEY_AUDIT"
+"privacy.region" = "us"
+"privacy.master_key" = "KITE_GATE_KEY_PRIVACY"
+"identity.id_secrets" = { gate = "KITE_GATE_KEY_IDENTITY" }
+"semantic.approval_keys" = ["KITE_GATE_KEY_APPROVALS"]
+"notify.signing_key" = "KITE_GATE_KEY_LINKS"
+"notify.public_url" = "https://kite.example.invalid"

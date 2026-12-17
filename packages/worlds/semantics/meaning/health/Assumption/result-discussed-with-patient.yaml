@@ -1,0 +1,25 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: result-discussed-with-patient
+  namespace: health
+  description: A result goes out on its own only when it shows no cancer or a clinician has already discussed it with the
+    patient; she keeps her right to see it.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#PathologyReport
+  holds: NOT malignant OR discussedAt IS NOT NULL
+  via:
+  - https://quillmark.example/health#roleOf
+  - https://quillmark.example/health#subject
+  quantifier: every

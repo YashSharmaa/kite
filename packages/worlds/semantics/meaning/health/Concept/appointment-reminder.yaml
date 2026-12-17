@@ -1,0 +1,31 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: appointment-reminder
+  namespace: health
+  title: appointment reminder
+  description: A message before a booked visit, reminding the person of its day, time and place.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: contact
+  pref_label:
+    en: appointment reminder
+    es: recordatorio de cita
+  alt_labels:
+  - text: visit reminder
+    language: en
+  - text: reminder of a booked visit
+    language: en
+  - text: aviso de cita
+    language: es
+  definition: A message before a booked visit, reminding the person of its day, time and place.
+  denotes: https://quillmark.example/health#Contact
+  iri: https://quillmark.example/health/concepts#appointment-reminder

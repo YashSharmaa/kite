@@ -1,0 +1,7 @@
+ignoreScripts: true
+engineStrict: true
+strictPeerDependencies: true
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
+blockExoticSubdeps: true
+trustPolicy: no-downgrade

@@ -1,0 +1,16 @@
+# Who can sign in on the development server: the word after `Bearer` in the Authorization header.
+# as: the planted person somebody is. Purposes are those that the roles of governance/organization.yaml may state.
+navigator: {team: oncology-navigation, title: Nurse navigator of the oncology centre, roles: [nurse-navigator], line: care, purpose: care.coordination}
+clinician: {team: oncology-physicians, title: Treating oncologist, roles: [oncologist], line: care, purpose: care}
+clinician-colleague: {team: oncology-physicians, title: Second oncologist of the centre, roles: [oncologist], line: care, purpose: care}
+coder: {team: practice-billing, title: Coder of the clinics, roles: [clinic-coder], line: care, purpose: payment.claims}
+review-nurse: {team: um-nurses, title: Review nurse of the plans, roles: [um-nurse], line: plans, purpose: payment.prior-authorization}
+analyst: {team: quality, title: Quality analyst of the plans, roles: [quality-analyst], line: plans, purpose: operations.quality}
+medical-director: {team: um-physicians, title: Medical director of the plans, roles: [medical-director], line: plans, purpose: payment.prior-authorization}
+case-manager: {team: oncology-case-management, title: Oncology case manager of the plans, roles: [oncology-case-manager], line: plans, purpose: operations.care-management}
+marketer: {team: marketing, title: Marketing analyst of the group, roles: [marketing-analyst], line: group, purpose: marketing.advertising}
+steward: {team: data-office, title: Data steward of the group, roles: [data-steward], line: group, purpose: operations.member-admin}
+privacy-officer: {team: privacy-office, title: Privacy officer of the group, roles: [privacy-officer], line: group, purpose: legal.consent-review}
+member: {title: "Maria Alvarez-Reed, a member in the app", roles: [member], line: external, purpose: patient-request, as: 1}
+administrator: {team: administrators, title: Looks after this installation of Kite, roles: [steward], line: group, purpose: operations}
+demo: {team: administrators, title: Steward of the small example company, roles: [steward], purpose: operations, company: demo}

@@ -1,0 +1,27 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: cassandra
+  namespace: connectors
+  title: Apache Cassandra
+  description: One keyspace of Cassandra, or of a server that speaks its protocol.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Apache
+  category: database
+  driver: cassandra
+  ports: [9042]
+  auth:
+    # hosts: contact points with commas between them; options port, sslrootcert, and tls, which is on
+    - {method: password, options: [datacenter, hosts, keyspace, user], secrets: [password]}
+    - {method: mtls, options: [datacenter, hosts, keyspace, sslcert, sslkey]}
+    - {method: none, options: [datacenter, hosts, keyspace]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # a whole partition key is looked up at the source; every other filter is applied here, after reading the table
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - SELECT on the keyspace
+  terms: {reference: "https://www.apache.org/licenses/LICENSE-2.0"}

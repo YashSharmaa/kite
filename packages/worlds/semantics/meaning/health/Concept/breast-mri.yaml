@@ -1,0 +1,34 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-mri
+  namespace: health
+  title: breast MRI
+  description: Magnetic resonance imaging of the breast.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: breast MRI
+    es: resonancia magnética de mama
+  alt_labels:
+  - text: MRI of the breast
+    language: en
+  - text: breast magnetic resonance imaging
+    language: en
+  - text: resonancia de mama
+    language: es
+  definition: Magnetic resonance imaging of the breast.
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-mri
+  denotes: https://quillmark.example/health#ImagingStudy
+  iri: https://quillmark.example/health/concepts#breast-mri

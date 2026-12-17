@@ -1,0 +1,54 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: snowplow
+  namespace: packs
+  title: Snowplow events
+  lifecycle: active
+spec:
+  product: Snowplow
+  connectors: [snowflake, bigquery, redshift, databricks]
+  tables:
+    - match: [events]
+      requires: [event_id, collector_tstamp, derived_tstamp, domain_userid, network_userid, event_name]
+      rows: event
+      title: One event, with one row for everything that is known about it
+      identities:
+        - {path: user_id, of: person, namespace: user_id}
+        - {path: domain_userid, of: browser, namespace: domain_userid}
+        - {path: network_userid, of: browser, namespace: network_userid}
+        - {path: domain_sessionid, of: session, namespace: domain_sessionid}
+      event:
+        id: [event_id, event_fingerprint]
+        name: event_name
+        time: derived_tstamp
+        received: load_tstamp
+        late_s: 86400
+        session: {key: [domain_sessionid]}
+        milestones:
+          - {name: purchase, when: "event_name IN ('transaction', 'snowplow_ecommerce_action') AND tr_orderid IS NOT NULL",
+             value: tr_total_base, currency: base_currency}
+      consents:
+        - path: unstruct_event_com_snowplowanalytics_snowplow_consent_preferences_1.consent_scopes
+          meaning: The purposes that the person agreed to when the event consent_preferences was sent
+          format: snowplow
+          at: derived_tstamp
+        - path: contexts_com_snowplowanalytics_snowplow_gdpr_1
+          meaning: The lawful basis on which the event was collected, which is no decision of the person
+          format: snowplow
+          at: derived_tstamp
+      fields:
+        app_id: The website or app
+        platform: web, mob, srv and others
+        collector_tstamp: When the collector received the event
+        derived_tstamp: When it happened, corrected for a wrong clock of the device
+        load_tstamp: When it reached the warehouse, which is what incremental reading has to follow
+        domain_sessionidx: How many sessions the browser has had, this one included
+        true_tstamp: A time that the sender vouches for
+        br_family: The browser
+        refr_medium: The kind of place the visit came from
+        mkt_source: utm_source
+      notes:
+        - An event can arrive more than once with the same event_id. Keep the first by collector_tstamp.
+        - domain_userid is empty for mobile apps, where the session context has the user and the session.
+        - Read by load_tstamp and not by collector_tstamp, or late events are missed.

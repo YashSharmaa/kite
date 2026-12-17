@@ -1,0 +1,7 @@
++ uv run python tools/sbom.py --check --vex
+sbom: no OpenVEX written: no exception in security/exceptions.toml covers a shipped component
+sbom: 427 components, 0 problems; kite.cdx.json, kite.spdx.json validated
+exit 0
+
++ uv run python tools/licenses.py
+licences: 640 checked, 0 forbidden, 0 unknown, 0 unreadable

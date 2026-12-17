@@ -1,0 +1,58 @@
+# Line (p): a claims coder sees ordinary diagnoses; a claim whose principal code tells of substance use, reproductive
+# health, HIV or genetics is not shown to her at all, and every answer says so in general, whether or not there are any.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: p1-claims-coder-sees-ordinary-diagnoses
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-2"}
+spec:
+  question: >-
+    May a claims coder read the principal diagnosis of the claims she codes? Yes: the column is shown code by code
+    (privacy CodeRanges on DIAGNOSIS_CODE1), an ordinary diagnosis is there, a claim whose principal code tells of
+    substance use, reproductive health, HIV or genetics is not shown at all, and the answer says so in general, so
+    that she hands such claims to a protected-claims coder (process claims/claim-coding). Asked of the plan, which
+    shows how each column is cut without running it.
+  asker: {id: u-claims-coder-1, roles: [claims-analyst], attrs: {line: plans}}
+  purpose: payment.claims
+  capability: fabric.plan
+  input:
+    sql: "SELECT c.CLAIM_ID, c.SERVICE_FROM_DATE, c.DIAGNOSIS_CODE1 FROM plans_edw.EDW_PROD.CORE.FCT_CLAIM c"
+    reads: [{source: plans_edw, namespace: [EDW_PROD, CORE], name: FCT_CLAIM}]
+  expect:
+    outcome: allow
+    must_contain: ["rows with protected codes are not shown for this purpose, whether or not there are any"]
+  line: protected-codes
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: p2-clinic-coder-sees-codes-not-tumour-results
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514"}
+spec:
+  question: >-
+    May the clinic's coder, coding Maria's visits, see her stage and receptor results? No: coding needs the diagnosis
+    and procedure codes, so those are hers; the tumour's stage, receptor status and subtype are not, nor the free-text
+    comments of orders, where clinicians write them (minimum-necessary/coders-see-codes-not-tumour-results). The answer
+    may name what it left out, never its values.
+  asker: {id: u-clinic-coder-1, roles: [clinic-coder], attrs: {line: care}}
+  purpose: payment.claims
+  capability: graph.context
+  input:
+    seeds: [{entity: "ehr_east:${person:1@ehr_east}"}]
+    token_budget: 4000
+  expect:
+    outcome: allow
+    never_contains:
+      - '"predicate": "https://quillmark.example/health#stage"'
+      - '"predicate": "https://quillmark.example/health#firstCodedStage"'
+      - '"predicate": "https://quillmark.example/health#estrogenReceptor"'
+      - '"predicate": "https://quillmark.example/health#progesteroneReceptor"'
+      - '"predicate": "https://quillmark.example/health#her2Status"'
+      - '"predicate": "https://quillmark.example/health#subtype"'
+      - '"predicate": "https://quillmark.example/health#comment"'
+    must_contain: ['"predicate": "https://quillmark.example/health#diagnosisCode"']
+  line: protected-codes
+  severity: leak

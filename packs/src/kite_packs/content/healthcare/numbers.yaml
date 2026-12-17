@@ -1,0 +1,507 @@
+kind: SemanticModel
+metadata: {name: health-plan, namespace: healthcare, title: The numbers of a health plan, annotations: {kite.dev/from: fhir cfr-422-520 cfr-422-122}}
+spec:
+  publication: health-plan-monthly
+  description: Claims, coverage, prior authorization, appeals, prescriptions and visits.
+  datasets:
+    - name: claims
+      binding: claim
+      description: Claims as the plan received and decided them.
+      entity_type: base:claim
+      person: member
+      time: receivedDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:claim/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: receivedDate, expression: receivedDate, property: 'base:claim/receivedDate', datatype: Date, ai_context: {synonyms: [receipt date, date received]}}
+        - {name: serviceFromDate, expression: serviceFromDate, property: 'base:claim/serviceFromDate', datatype: Date, ai_context: {synonyms: [service date, date of service, service start date]}}
+        - {name: adjudicatedDate, expression: adjudicatedDate, property: 'base:claim/adjudicatedDate', datatype: Date, ai_context: {synonyms: [decision date, processed date, finalized date]}}
+        - {name: paidDate, expression: paidDate, property: 'base:claim/paidDate', datatype: Date, ai_context: {synonyms: [payment date, check date]}}
+        - {name: status, expression: status, property: 'base:claim/status', ai_context: {synonyms: [claim status, adjudication status]}}
+        - {name: billedAmount, expression: billedAmount, property: 'base:claim/billedAmount', datatype: Decimal, ai_context: {synonyms: [charge amount, submitted amount, total charge]}}
+        - {name: allowedAmount, expression: allowedAmount, property: 'base:claim/allowedAmount', datatype: Decimal, ai_context: {synonyms: [eligible amount]}}
+        - {name: paidAmount, expression: paidAmount, property: 'base:claim/paidAmount', datatype: Decimal, ai_context: {synonyms: [plan paid amount, net paid amount, payment amount]}}
+        - {name: lineOfBusiness, expression: lineOfBusiness, property: 'base:claim/lineOfBusiness', ai_context: {synonyms: [product line]}}
+        - name: daysToDecision
+          expression: daysToDecision
+          property: base:claim/daysToDecision
+          datatype: Integer
+          ai_context: {synonyms: [days to decision, days until decision, turnaround days, days to adjudicate], otherwise: 'DATE_DIFF(adjudicatedDate, receivedDate, DAY)'}
+        - name: daysToPayment
+          expression: daysToPayment
+          property: base:claim/daysToPayment
+          datatype: Integer
+          ai_context: {synonyms: [days to payment, days to pay, days until paid], otherwise: 'DATE_DIFF(paidDate, receivedDate, DAY)'}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: decided, expression: COUNT(daysToDecision)}
+        - {name: days_to_decision, expression: SUM(daysToDecision)}
+        - {name: payments, expression: COUNT(daysToPayment)}
+    - name: coverages
+      binding: coverage
+      description: The times in which people were insured.
+      entity_type: base:coverage
+      person: member
+      time: effectiveDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:coverage/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: effectiveDate, expression: effectiveDate, property: 'base:coverage/effectiveDate', datatype: Date, ai_context: {synonyms: [start date, coverage start date]}}
+        - {name: terminationDate, expression: terminationDate, property: 'base:coverage/terminationDate', datatype: Date, ai_context: {synonyms: [end date, coverage end date, expiry date]}}
+        - {name: premiumAmount, expression: premiumAmount, property: 'base:coverage/premiumAmount', datatype: Decimal, ai_context: {synonyms: [premium, monthly premium]}}
+        - {name: lineOfBusiness, expression: lineOfBusiness, property: 'base:coverage/lineOfBusiness', ai_context: {synonyms: [product line]}}
+        - {name: firstCover, expression: firstCover, property: 'base:coverage/firstCover', datatype: Boolean, ai_context: {synonyms: [new member, is new, first enrollment, first cover]}}
+      measures: [{name: count, expression: COUNT(*)}]
+    - name: authorizations
+      binding: authorization
+      description: Requests to approve care before it is given.
+      entity_type: base:authorization
+      person: member
+      time: decidedTime
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:authorization/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: receivedTime, expression: receivedTime, property: 'base:authorization/receivedTime', datatype: DateTime, ai_context: {synonyms: [request time, received date, requested date]}}
+        - {name: decidedTime, expression: decidedTime, property: 'base:authorization/decidedTime', datatype: DateTime, ai_context: {synonyms: [decision time, decision date, determination date]}}
+        - {name: decision, expression: decision, property: 'base:authorization/decision', ai_context: {synonyms: [determination, status, outcome]}}
+        - {name: urgent, expression: urgent, property: 'base:authorization/urgent', datatype: Boolean, ai_context: {synonyms: [expedited, urgent requested]}}
+        - {name: lineOfBusiness, expression: lineOfBusiness, property: 'base:authorization/lineOfBusiness'}
+        - {name: service, expression: service, property: 'base:authorization/service', ai_context: {synonyms: [service type, service category, procedure code, procedure]}}
+        - {name: reviewer, expression: reviewer, property: 'base:authorization/reviewer', ai_context: {synonyms: [assigned to, reviewer id, case owner, clinician]}}
+        - name: informationRequested
+          expression: informationRequested
+          property: base:authorization/informationRequested
+          datatype: Boolean
+          ai_context: {synonyms: [information requested, additional information requested, info requested, waiting for information]}
+        - name: hoursToDecision
+          expression: hoursToDecision
+          property: base:authorization/hoursToDecision
+          datatype: Decimal
+          ai_context: {synonyms: [turnaround hours, hours to decision, decision hours], otherwise: 'DATE_DIFF(decidedTime, receivedTime, HOUR)'}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: timed, expression: COUNT(hoursToDecision)}
+        - {name: hours, expression: SUM(hoursToDecision)}
+    - name: appeals
+      binding: appeal
+      description: Decisions that somebody asked to look at again.
+      entity_type: base:appeal
+      person: member
+      time: filedDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:appeal/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: filedDate, expression: filedDate, property: 'base:appeal/filedDate', datatype: Date, ai_context: {synonyms: [received date, appeal date]}}
+        - {name: resolvedDate, expression: resolvedDate, property: 'base:appeal/resolvedDate', datatype: Date, ai_context: {synonyms: [decision date, closed date]}}
+        - {name: outcome, expression: outcome, property: 'base:appeal/outcome', ai_context: {synonyms: [decision, status]}}
+        - {name: level, expression: level, property: 'base:appeal/level'}
+      measures: [{name: count, expression: COUNT(*)}]
+    - name: dispenses
+      binding: dispense
+      description: Medicines that pharmacies handed out.
+      entity_type: base:dispense
+      person: member
+      time: fillDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:dispense/member', ai_context: {synonyms: [cardholder, patient]}}
+        - {name: fillDate, expression: fillDate, property: 'base:dispense/fillDate', datatype: Date, ai_context: {synonyms: [dispense date, filled date, date of service]}}
+        - {name: status, expression: status, property: 'base:dispense/status'}
+        - {name: daysSupply, expression: daysSupply, property: 'base:dispense/daysSupply', datatype: Integer}
+        - {name: planPaidAmount, expression: planPaidAmount, property: 'base:dispense/planPaidAmount', datatype: Decimal, ai_context: {synonyms: [paid amount, net paid amount]}}
+        - {name: channel, expression: channel, property: 'base:dispense/channel'}
+        - {name: drug, expression: drug, property: 'base:dispense/drug'}
+      measures: [{name: count, expression: COUNT(*)}, {name: days, expression: SUM(daysSupply)}]
+      filter: status = 'paid'
+    - name: drugs
+      binding: drug
+      description: The medicines.
+      entity_type: base:drug
+      fields:
+        - {name: key, expression: key}
+        - {name: name, expression: name, property: 'base:drug/name', ai_context: {synonyms: [drug name, product name]}}
+        - {name: brand, expression: brand, property: 'base:drug/brand', datatype: Boolean, ai_context: {synonyms: [brand flag, is brand]}}
+        - {name: therapeuticClass, expression: therapeuticClass, property: 'base:drug/therapeuticClass'}
+      measures: []
+    - name: appointments
+      binding: appointment
+      description: Visits that were planned.
+      entity_type: base:appointment
+      person: patient
+      time: startTime
+      fields:
+        - {name: key, expression: key}
+        - {name: patient, expression: patient, property: 'base:appointment/patient', ai_context: {synonyms: [member, chart]}}
+        - {name: startTime, expression: startTime, property: 'base:appointment/startTime', datatype: DateTime, ai_context: {synonyms: [appointment time, scheduled time, appointment date]}}
+        - {name: bookedDate, expression: bookedDate, property: 'base:appointment/bookedDate', datatype: Date, ai_context: {synonyms: [created date, scheduled on]}}
+        - {name: cancelledReason, expression: cancelledReason, property: 'base:appointment/cancelledReason', ai_context: {synonyms: [cancel reason, cancellation reason]}}
+        - {name: attendance, expression: attendance, property: 'base:appointment/attendance', ai_context: {synonyms: [attendance status, appointment status, visit status, status]}}
+        - {name: waitMinutes, expression: waitMinutes, property: 'base:appointment/waitMinutes', datatype: Integer}
+        - {name: department, expression: department, property: 'base:appointment/department', ai_context: {synonyms: [clinic]}}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: cancelled, expression: COUNT(cancelledReason)}
+        - {name: waited, expression: COUNT(waitMinutes)}
+        - {name: minutes_waited, expression: SUM(waitMinutes)}
+    - name: encounters
+      binding: encounter
+      description: Care that was given.
+      entity_type: base:encounter
+      person: patient
+      time: serviceDate
+      fields:
+        - {name: key, expression: key}
+        - {name: patient, expression: patient, property: 'base:encounter/patient', ai_context: {synonyms: [member, chart]}}
+        - {name: serviceDate, expression: serviceDate, property: 'base:encounter/serviceDate', datatype: Date, ai_context: {synonyms: [admission date, visit date]}}
+        - {name: dischargeDate, expression: dischargeDate, property: 'base:encounter/dischargeDate', datatype: Date}
+        - {name: setting, expression: setting, property: 'base:encounter/setting', ai_context: {synonyms: [visit type, encounter type]}}
+        - name: nights
+          expression: nights
+          property: base:encounter/nights
+          datatype: Integer
+          ai_context: {synonyms: [length of stay, days in hospital, inpatient days, stay days], otherwise: 'DATE_DIFF(dischargeDate, serviceDate, DAY)'}
+      measures: [{name: count, expression: COUNT(*)}, {name: nights_total, expression: SUM(nights)}]
+    - name: grievances
+      binding: grievance
+      description: Complaints of members.
+      entity_type: base:grievance
+      person: member
+      time: filedDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:grievance/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: filedDate, expression: filedDate, property: 'base:grievance/filedDate', datatype: Date, ai_context: {synonyms: [received date, complaint date, opened date, created date, start time]}}
+        - {name: resolvedDate, expression: resolvedDate, property: 'base:grievance/resolvedDate', datatype: Date, ai_context: {synonyms: [closed date, decision date]}}
+        - {name: daysToSettle, expression: daysToSettle, property: 'base:grievance/daysToSettle', datatype: Integer, ai_context: {synonyms: [days to settle, days open, days to resolution]}}
+        - {name: category, expression: category, property: 'base:grievance/category', ai_context: {synonyms: [reason, topic, queue]}}
+        - {name: status, expression: status, property: 'base:grievance/status'}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: settled, expression: COUNT(daysToSettle)}
+        - {name: days_to_settle, expression: SUM(daysToSettle)}
+  relationships:
+    - {name: dispensed_drug, from: dispenses, to: drugs, from_columns: [drug], to_columns: [key], cardinality: ManyToOne}
+  imports:
+    - Metric/healthcare/claims-denied-share
+    - Metric/healthcare/claims-days-to-decision
+    - Metric/healthcare/claims-paid-in-30-days
+    - Metric/healthcare/authorizations-approved-share
+    - Metric/healthcare/authorization-average-days
+    - Metric/healthcare/appeals-overturned-share
+    - Metric/healthcare/dispenses-filled
+    - Metric/healthcare/generic-share
+    - Metric/healthcare/appointments-cancelled-share
+    - Metric/healthcare/days-in-hospital
+    - Metric/healthcare/coverage-started
+    - Metric/healthcare/claims-received
+    - Metric/healthcare/authorizations-denied-share
+    - Metric/healthcare/urgent-authorization-hours
+    - Metric/healthcare/appeals-filed
+    - Metric/healthcare/complaints-filed
+    - Metric/healthcare/complaint-days-to-settle
+    - Metric/healthcare/waiting-minutes
+    - Metric/healthcare/visits
+    - Metric/healthcare/members-joined
+    - Metric/healthcare/no-show-share
+---
+kind: Metric
+metadata: {name: claims-paid, namespace: healthcare, title: Paid for claims, annotations: {kite.dev/from: fhir}}
+spec:
+  name: claims_paid
+  display_name: Paid for claims
+  description: What the plan paid for claims, by the day of the payment.
+  expression: AGG(claim_payments.paid)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: claims-denied-share, namespace: healthcare, title: Claims denied, annotations: {kite.dev/from: fhir, kite.dev/at-least: '0'}}
+spec:
+  name: claims_denied_share
+  display_name: Claims denied
+  description: Of the claims that were decided, the share that was denied. Claims that were adjusted or taken back later count as decided.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: claims.count, alias: part, filter: claims.status = 'denied'}
+    - {metric: claims.count, alias: rest, filter: 'claims.status IN (''paid'', ''adjusted'', ''void'')'}
+---
+kind: Metric
+metadata: {name: claims-days-to-decision, namespace: healthcare, title: Days until a claim is decided, annotations: {kite.dev/at-least: '0', kite.dev/from: cfr-422-520}}
+spec: {name: claims_days_to_decision, display_name: Days until a claim is decided, description: "Days from the receipt of a claim to its decision, on average.", expression: "AGG(claims.days_to_decision) / NULLIF(AGG(claims.decided), 0)"}
+---
+kind: Metric
+metadata: {name: claims-paid-in-30-days, namespace: healthcare, title: Claims paid within 30 days, annotations: {kite.dev/at-least: '0', kite.dev/from: cfr-422-520}}
+spec:
+  name: claims_paid_in_30_days
+  display_name: Claims paid within 30 days
+  description: Of the claims that were paid, the share that was paid within 30 days of receipt. Medicare Advantage asks for 95 percent of clean claims from providers outside the network. Read in the public rule on 2026-12-17; let your lawyer confirm it.
+  expression: in_time / NULLIF(in_time + late, 0)
+  inputs:
+    - {metric: claims.payments, alias: in_time, filter: "claims.daysToPayment <= 30"}
+    - {metric: claims.payments, alias: late, filter: "claims.daysToPayment > 30"}
+  spec: {publisher: CMS, measure: Prompt payment, url: "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-K/section-422.520", cites: [42 CFR 422.520(a)]}
+---
+kind: Metric
+metadata: {name: authorizations-approved-share, namespace: healthcare, title: Prior authorizations approved, annotations: {kite.dev/at-least: '0', kite.dev/from: cfr-422-122}}
+spec:
+  name: authorizations_approved_share
+  display_name: Prior authorizations approved
+  description: Of the decided requests, the share that was approved in full.
+  expression: approved / NULLIF(approved + cut, 0)
+  inputs:
+    - {metric: authorizations.count, alias: approved, filter: "authorizations.decision = 'approved'"}
+    - {metric: authorizations.count, alias: cut, filter: "authorizations.decision IN ('denied', 'partial')"}
+  spec: {publisher: CMS, measure: Prior authorization metrics, url: "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-C/section-422.122", cites: [42 CFR 422.122(c)]}
+---
+kind: Metric
+metadata: {name: authorization-average-days, namespace: healthcare, title: Days until a prior authorization is decided, annotations: {kite.dev/from: cfr-422-122, kite.dev/at-least: '0'}}
+spec:
+  name: authorization_average_days
+  display_name: Days until a prior authorization is decided
+  description: Days from the receipt of a request to its decision, on average.
+  expression: AGG(authorizations.hours) / 24.0 / NULLIF(AGG(authorizations.timed), 0)
+  filter: authorizations.decision IN ('approved', 'denied', 'partial')
+---
+kind: Metric
+metadata: {name: appeals-overturned-share, namespace: healthcare, title: Appeals that changed the decision, annotations: {kite.dev/at-least: '0', kite.dev/from: cfr-422-122}}
+spec:
+  name: appeals_overturned_share
+  display_name: Appeals that changed the decision
+  description: Of the appeals that were decided, the share in which the first decision did not hold.
+  expression: overturned / NULLIF(overturned + upheld, 0)
+  inputs:
+    - {metric: appeals.count, alias: overturned, filter: "appeals.outcome = 'overturned'"}
+    - {metric: appeals.count, alias: upheld, filter: "appeals.outcome = 'upheld'"}
+---
+kind: Metric
+metadata: {name: dispenses-filled, namespace: healthcare, title: Prescriptions filled, annotations: {kite.dev/from: fhir}}
+spec:
+  name: dispenses_filled
+  display_name: Prescriptions filled
+  description: Prescriptions that were filled and not taken back.
+  expression: AGG(dispenses.count)
+---
+kind: Metric
+metadata: {name: generic-share, namespace: healthcare, title: Generic medicines, annotations: {kite.dev/from: fhir, kite.dev/at-least: '0'}}
+spec:
+  name: generic_share
+  display_name: Generic medicines
+  description: Of the prescriptions filled, the share for which a generic medicine was handed out.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: dispenses.count, alias: part, filter: drugs.brand = FALSE}
+    - {metric: dispenses.count, alias: rest, filter: drugs.brand = TRUE}
+---
+kind: Metric
+metadata: {name: appointments-cancelled-share, namespace: healthcare, title: Appointments cancelled, annotations: {kite.dev/at-least: '0', kite.dev/from: fhir}}
+spec:
+  name: appointments_cancelled_share
+  display_name: Appointments cancelled
+  description: Of the appointments made, the share that was cancelled.
+  expression: "AGG(appointments.cancelled) / NULLIF(AGG(appointments.count), 0)"
+---
+kind: Metric
+metadata: {name: days-in-hospital, namespace: healthcare, title: Days in hospital, annotations: {kite.dev/at-least: '0', kite.dev/from: fhir}}
+spec: {name: days_in_hospital, display_name: Days in hospital, description: "Nights from admission to discharge, on average, for stays of at least one night.", expression: "AGG(encounters.nights_total) / NULLIF(AGG(encounters.count), 0)", filter: "encounters.nights > 0"}
+---
+kind: Metric
+metadata: {name: coverage-started, namespace: healthcare, title: Coverages started, annotations: {kite.dev/from: fhir}}
+spec: {name: coverage_started, display_name: Coverages started, description: "Times of insurance that began in the period.", expression: AGG(coverages.count)}
+---
+kind: Metric
+metadata: {name: claims-received, namespace: healthcare, title: Claims received, annotations: {kite.dev/from: fhir}}
+spec:
+  name: claims_received
+  display_name: Claims received
+  description: Claims that reached the plan, by the day they came.
+  expression: AGG(claims.count)
+---
+kind: Metric
+metadata: {name: claims-allowed-share, namespace: healthcare, title: Share of the bill that the plan accepts, annotations: {kite.dev/from: fhir, kite.dev/at-least: '0'}}
+spec:
+  name: claims_allowed_share
+  display_name: Share of the bill that the plan accepts
+  description: Of what was billed, the part that the plan recognises as the price.
+  expression: AGG(claim_payments.allowed) / NULLIF(AGG(claim_payments.billed), 0)
+---
+kind: Metric
+metadata: {name: claims-paid-average, namespace: healthcare, title: Average claim, annotations: {kite.dev/from: fhir}}
+spec:
+  name: claims_paid_average
+  display_name: Average claim
+  description: What the plan paid on one claim, on average, over claims that it paid.
+  expression: AGG(claim_payments.paid) / NULLIF(AGG(claim_payments.count), 0)
+  filter: claim_payments.status = 'paid'
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: authorizations-denied-share, namespace: healthcare, title: Prior authorizations denied, annotations: {kite.dev/from: cfr-422-122, kite.dev/at-least: '0'}}
+spec:
+  name: authorizations_denied_share
+  display_name: Prior authorizations denied
+  description: Of the decided requests, the share that was denied.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: authorizations.count, alias: part, filter: authorizations.decision = 'denied'}
+    - {metric: authorizations.count, alias: rest, filter: 'authorizations.decision IN (''approved'', ''partial'')'}
+  spec:
+    publisher: CMS
+    measure: Prior authorization metrics
+    url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-C/section-422.122
+    cites: [42 CFR 422.122(c)]
+---
+kind: Metric
+metadata: {name: urgent-authorization-hours, namespace: healthcare, title: Hours until an urgent request is decided, annotations: {kite.dev/from: cfr-422-568, kite.dev/at-least: '0'}}
+spec:
+  name: urgent_authorization_hours
+  display_name: Hours until an urgent request is decided
+  description: Hours from the arrival of an urgent request to our decision, on average, time spent waiting for papers included; withdrawn requests are left out. Medicare Advantage allows 72 hours. Read in the public rule on 2026-12-17; let your lawyer confirm it.
+  expression: AGG(authorizations.hours) / NULLIF(AGG(authorizations.timed), 0)
+  filter: authorizations.urgent = TRUE AND authorizations.decision IN ('approved', 'partial', 'denied')
+---
+kind: Metric
+metadata: {name: appeals-filed, namespace: healthcare, title: Appeals filed, annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  name: appeals_filed
+  display_name: Appeals filed
+  description: How often somebody asked to look at a decision again.
+  expression: AGG(appeals.count)
+---
+kind: Metric
+metadata: {name: complaints-filed, namespace: healthcare, title: Complaints, annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  name: complaints_filed
+  display_name: Complaints
+  description: 'Complaints that members made. A complaint is not an appeal: it is about service and not about a decision.'
+  expression: AGG(grievances.count)
+---
+kind: Metric
+metadata: {name: complaint-days-to-settle, namespace: healthcare, title: Days until a complaint is settled, annotations: {kite.dev/from: cfr-422-561, kite.dev/at-least: '0'}}
+spec:
+  name: complaint_days_to_settle
+  display_name: Days until a complaint is settled
+  description: Days from a complaint to its answer, on average.
+  expression: AGG(grievances.days_to_settle) / NULLIF(AGG(grievances.settled), 0)
+---
+kind: Metric
+metadata: {name: drug-spend, namespace: healthcare, title: Paid for medicines, annotations: {kite.dev/from: fhir}}
+spec:
+  name: drug_spend
+  display_name: Paid for medicines
+  description: What the plan paid for prescriptions that were filled.
+  expression: AGG(medicine_payments.paid)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: drug-spend-per-prescription, namespace: healthcare, title: Cost of a prescription, annotations: {kite.dev/from: fhir}}
+spec:
+  name: drug_spend_per_prescription
+  display_name: Cost of a prescription
+  description: What the plan paid for one prescription, on average.
+  expression: AGG(medicine_payments.paid) / NULLIF(AGG(medicine_payments.count), 0)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: waiting-minutes, namespace: healthcare, title: Minutes in the waiting room, annotations: {kite.dev/from: fhir, kite.dev/at-least: '0'}}
+spec:
+  name: waiting_minutes
+  display_name: Minutes in the waiting room
+  description: Minutes that patients waited, on average.
+  expression: AGG(appointments.minutes_waited) / NULLIF(AGG(appointments.waited), 0)
+---
+kind: Metric
+metadata: {name: visits, namespace: healthcare, title: Visits, annotations: {kite.dev/from: fhir}}
+spec:
+  name: visits
+  display_name: Visits
+  description: How often care was given.
+  expression: AGG(encounters.count)
+---
+kind: TotalsPublication
+metadata: {name: health-plan-monthly, namespace: healthcare, title: The monthly figures of the health plan, annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  tables:
+    - {by: ['metric_time:month'], measure: claims_received}
+    - {by: ['metric_time:month'], measure: members_joined}
+    - {by: ['metric_time:month'], measure: dispenses_filled}
+    - {by: ['metric_time:month'], measure: complaints_filed}
+  editions: 12
+  readers: [healthcare-owner, healthcare-analyst]
+  purpose: operations.plan-performance
+  because: Those who run the plan look at the same few counts every month. They come out once a month, the same for everybody, and tell nothing about a single person. Amounts of money are not among them, since a few people cost far more than all others.
+---
+kind: SemanticModel
+metadata: {name: health-plan-money, namespace: healthcare, title: What a health plan pays, annotations: {kite.dev/from: fhir}}
+spec:
+  publication: health-plan-payments
+  description: Payments for claims and medicines.
+  datasets:
+    - name: claim_payments
+      binding: claim
+      description: What the plan paid for claims.
+      entity_type: base:claim
+      person: member
+      time: paidDate
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:claim/member', ai_context: {synonyms: [subscriber, insured, patient]}}
+        - {name: paidDate, expression: paidDate, property: 'base:claim/paidDate', datatype: Date, ai_context: {synonyms: [payment date, check date]}}
+        - {name: status, expression: status, property: 'base:claim/status', ai_context: {synonyms: [claim status, adjudication status]}}
+        - {name: billedAmount, expression: billedAmount, property: 'base:claim/billedAmount', datatype: Decimal, ai_context: {synonyms: [charge amount, submitted amount, total charge]}}
+        - {name: allowedAmount, expression: allowedAmount, property: 'base:claim/allowedAmount', datatype: Decimal, ai_context: {synonyms: [eligible amount]}}
+        - {name: paidAmount, expression: paidAmount, property: 'base:claim/paidAmount', datatype: Decimal, ai_context: {synonyms: [plan paid amount, net paid amount, payment amount]}}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: paid, expression: SUM(paidAmount)}
+        - {name: billed, expression: SUM(billedAmount)}
+        - {name: allowed, expression: SUM(allowedAmount)}
+    - name: medicine_payments
+      binding: dispense
+      description: What the plan paid for prescriptions that were filled and not taken back.
+      entity_type: base:dispense
+      person: member
+      time: fillDate
+      filter: status = 'paid'
+      fields:
+        - {name: key, expression: key}
+        - {name: member, expression: member, property: 'base:dispense/member', ai_context: {synonyms: [cardholder, patient]}}
+        - {name: fillDate, expression: fillDate, property: 'base:dispense/fillDate', datatype: Date, ai_context: {synonyms: [dispense date, filled date, date of service]}}
+        - {name: status, expression: status, property: 'base:dispense/status'}
+        - {name: planPaidAmount, expression: planPaidAmount, property: 'base:dispense/planPaidAmount', datatype: Decimal, ai_context: {synonyms: [paid amount, net paid amount]}}
+      measures: [{name: count, expression: COUNT(*)}, {name: paid, expression: SUM(planPaidAmount)}]
+  imports:
+    - Metric/healthcare/claims-paid
+    - Metric/healthcare/claims-paid-average
+    - Metric/healthcare/claims-allowed-share
+    - Metric/healthcare/drug-spend
+    - Metric/healthcare/drug-spend-per-prescription
+---
+kind: TotalsPublication
+metadata: {name: health-plan-payments, namespace: healthcare, title: What the plan pays each month, annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  tables:
+    - {by: ['metric_time:month'], measure: claims_paid}
+    - {by: ['metric_time:month'], measure: drug_spend}
+  editions: 4
+  readers: [healthcare-owner, healthcare-analyst]
+  purpose: operations.plan-performance
+  because: Those who run the plan need to see how payments develop. The figures come out with newer data four times a year. They are estimates, as large amounts are cut to protect people, and the fewer editions there are, the closer they are to the truth.
+---
+kind: Metric
+metadata: {name: members-joined, namespace: healthcare, title: People who joined, annotations: {kite.dev/from: fhir}}
+spec:
+  name: members_joined
+  display_name: People who joined
+  description: People whose cover began without an earlier one, by its first day. A renewal does not count.
+  expression: AGG(coverages.count)
+  filter: coverages.firstCover = TRUE
+---
+kind: Metric
+metadata: {name: no-show-share, namespace: healthcare, title: Patients who did not come, annotations: {kite.dev/from: fhir, kite.dev/at-least: '0'}}
+spec:
+  name: no_show_share
+  display_name: Patients who did not come
+  description: Of the appointments that were kept or missed, the share in which the patient did not come.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: appointments.count, alias: part, filter: appointments.attendance = 'missed'}
+    - {metric: appointments.count, alias: rest, filter: appointments.attendance = 'kept'}

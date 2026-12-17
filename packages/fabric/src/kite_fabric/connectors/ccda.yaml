@@ -1,0 +1,180 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: ccda
+  namespace: connectors
+  title: Clinical documents (C-CDA)
+  description: "Summaries of care as clinics send them: the document and its patient, problems, medication, allergies, results, vital signs, procedures, encounters and vaccinations."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: HL7 International
+  category: documents
+  driver: files
+  driver_options:
+    format: xml
+    suffixes: [xml, ccda, cda, ccd]
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # records: sections by their LOINC code. "/" begins at the document
+  endpoints:
+    - name: document
+      path: "ClinicalDocument"
+      records: "$"
+      key: [document_id]
+      cursor: created_at
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: set_id, path: "$.setId[0].extension"}
+        - {name: version, path: "$.versionNumber[0].value"}
+        - {name: code, path: "$.code[0].code"}
+        - {name: title, path: "$.title[0]._"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].value"}
+        - {name: covers_from, type: "timestamp[us, tz=UTC]", path: "$.documentationOf[0].serviceEvent[0].effectiveTime[0].low[0].value"}
+        - {name: covers_to, type: "timestamp[us, tz=UTC]", path: "$.documentationOf[0].serviceEvent[0].effectiveTime[0].high[0].value"}
+        - {name: custodian, path: "$.custodian[0].assignedCustodian[0].representedCustodianOrganization[0].name[0]._"}
+        - {name: author_npi, path: "$.author[0].assignedAuthor[0].id[0].extension"}
+        - {name: family, path: "$.recordTarget[0].patientRole[0].patient[0].name[0].family[0]._"}
+        - {name: given, path: "$.recordTarget[0].patientRole[0].patient[0].name[0].given[0]._"}
+        - {name: birth_date, type: "date32[day]", path: "$.recordTarget[0].patientRole[0].patient[0].birthTime[0].value"}
+        - {name: sex, path: "$.recordTarget[0].patientRole[0].patient[0].administrativeGenderCode[0].code"}
+        - {name: language, path: "$.recordTarget[0].patientRole[0].patient[0].languageCommunication[0].languageCode[0].code"}
+        - {name: street, path: "$.recordTarget[0].patientRole[0].addr[0].streetAddressLine[0]._"}
+        - {name: city, path: "$.recordTarget[0].patientRole[0].addr[0].city[0]._"}
+        - {name: region, path: "$.recordTarget[0].patientRole[0].addr[0].state[0]._"}
+        - {name: postcode, path: "$.recordTarget[0].patientRole[0].addr[0].postalCode[0]._"}
+        - {name: phone, path: "$.recordTarget[0].patientRole[0].telecom[0].value"}
+    - name: problem
+      path: "ClinicalDocument"
+      records: "$.sections['11450-4'][*].entry[*].act[*].entryRelationship[*].observation[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.value[0].code|$.value[0].translation[0].code"}
+        - {name: text, path: "$.value[0].displayName|$.value[0].translation[0].displayName"}
+        - {name: system, path: "$.value[0].codeSystemName|$.value[0].codeSystem"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].low[0].value"}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].high[0].value"}
+        - {name: status, path: "$['^']['^'].statusCode[0].code"}
+        - {name: negated, path: $.negationInd}
+    - name: medication
+      path: "ClinicalDocument"
+      records: "$.sections['10160-0'][*].entry[*].substanceAdministration[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.consumable[0].manufacturedProduct[0].manufacturedMaterial[0].code[0].code"}
+        - {name: text, path: "$.consumable[0].manufacturedProduct[0].manufacturedMaterial[0].code[0].displayName"}
+        - {name: system, path: "$.consumable[0].manufacturedProduct[0].manufacturedMaterial[0].code[0].codeSystemName"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].low[0].value|$.effectiveTime[0].value"}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].high[0].value"}
+        - {name: dose, path: "$.doseQuantity[0].value"}
+        - {name: dose_unit, path: "$.doseQuantity[0].unit"}
+        - {name: route, path: "$.routeCode[0].displayName"}
+        - {name: status, path: "$.statusCode[0].code"}
+        - {name: negated, path: $.negationInd}
+    # negated: the document says that there is none
+    - name: allergy
+      path: "ClinicalDocument"
+      records: "$.sections['48765-2'][*].entry[*].act[*].entryRelationship[*].observation[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.participant[0].participantRole[0].playingEntity[0].code[0].code"}
+        - {name: text, path: "$.participant[0].participantRole[0].playingEntity[0].code[0].displayName"}
+        - {name: system, path: "$.participant[0].participantRole[0].playingEntity[0].code[0].codeSystemName"}
+        - {name: kind, path: "$.value[0].displayName"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].low[0].value"}
+        - {name: status, path: "$['^']['^'].statusCode[0].code"}
+        - {name: negated, path: $.negationInd}
+    - name: result
+      path: "ClinicalDocument"
+      records: "$.sections['30954-2'][*].entry[*].organizer[*].component[*].observation[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: panel_code, path: "$['^']['^'].code[0].code"}
+        - {name: code, path: "$.code[0].code"}
+        - {name: text, path: "$.code[0].displayName"}
+        - {name: system, path: "$.code[0].codeSystemName"}
+        - {name: value, path: "$.value[0].value|$.value[0].displayName|$.value[0]._"}
+        - {name: unit, path: "$.value[0].unit"}
+        - {name: flag, path: "$.interpretationCode[0].code"}
+        - {name: normal_range, path: "$.referenceRange[0].observationRange[0].text[0]._"}
+        - {name: observed_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].value|$.effectiveTime[0].low[0].value"}
+        - {name: status, path: "$.statusCode[0].code"}
+    - name: vital_sign
+      path: "ClinicalDocument"
+      records: "$.sections['8716-3'][*].entry[*].organizer[*].component[*].observation[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.code[0].code"}
+        - {name: text, path: "$.code[0].displayName"}
+        - {name: value, path: "$.value[0].value"}
+        - {name: unit, path: "$.value[0].unit"}
+        - {name: observed_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].value|$.effectiveTime[0].low[0].value"}
+    - name: procedure
+      path: "ClinicalDocument"
+      records: "$.sections['47519-4'][*].entry[*].procedure[*]|$.sections['47519-4'][*].entry[*].observation[*]|$.sections['47519-4'][*].entry[*].act[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.code[0].code"}
+        - {name: text, path: "$.code[0].displayName"}
+        - {name: system, path: "$.code[0].codeSystemName"}
+        - {name: done_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].value|$.effectiveTime[0].low[0].value"}
+        - {name: status, path: "$.statusCode[0].code"}
+    - name: encounter
+      path: "ClinicalDocument"
+      records: "$.sections['46240-8'][*].entry[*].encounter[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.code[0].code"}
+        - {name: text, path: "$.code[0].displayName"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].low[0].value|$.effectiveTime[0].value"}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].high[0].value"}
+        - {name: facility, path: "$.participant[0].participantRole[0].playingEntity[0].name[0]._"}
+    - name: immunization
+      path: "ClinicalDocument"
+      records: "$.sections['11369-6'][*].entry[*].substanceAdministration[*]"
+      key: [document_id, place]
+      fields:
+        - {name: document_id, path: /.uid}
+        - {name: patient_id, path: "/.recordTarget[0].patientRole[0].id[0].extension"}
+        - {name: place, type: int64, path: "/#"}
+        - {name: code, path: "$.consumable[0].manufacturedProduct[0].manufacturedMaterial[0].code[0].code"}
+        - {name: text, path: "$.consumable[0].manufacturedProduct[0].manufacturedMaterial[0].code[0].displayName"}
+        - {name: given_at, type: "timestamp[us, tz=UTC]", path: "$.effectiveTime[0].value"}
+        - {name: status, path: "$.statusCode[0].code"}
+        - {name: negated, path: $.negationInd}
+  terms: {reference: "https://www.hl7.org/legal/ippolicy.cfm"}

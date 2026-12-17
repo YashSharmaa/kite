@@ -1,0 +1,105 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: outlook-mail
+  namespace: connectors
+  title: Microsoft 365 mail
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: documents
+  driver: documents
+  auth:
+    - {method: entra_id, options: [mailbox, tenant_id, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [mailbox, tenant_id, client_id, certificate_thumbprint], secrets: [private_key]}
+  driver_options:
+    base_url: https://graph.microsoft.com/v1.0
+    sign_in:
+      entra_id:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: https://graph.microsoft.com/.default
+      key_pair:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          scope: https://graph.microsoft.com/.default
+        assertion:
+          into: client_assertion
+          algorithm: PS256
+          headers: {"x5t#S256": "{certificate_thumbprint}"}
+          claims:
+            iss: "{client_id}"
+            sub: "{client_id}"
+            aud: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+    ping: /users/{mailbox}/mailFolders?$top=1
+    language: odata
+    feed:
+      uri: https://graph.microsoft.com/v1.0/users/{mailbox}/messages/{id}
+      walk:
+        - mailbox  # ids of users, separated by spaces
+        - name: folders
+          path: /users/{mailbox}/mailFolders/delta
+          records: $.value
+          fields:
+            - {name: folder, path: $.id}
+            - {name: folder_name, path: $.displayName}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+      mimes: {text: text/plain, html: text/html}
+      readers:
+        fixed:
+          - {principal: "user:{mailbox}"}
+      directory:
+        people:
+          name: users
+          path: /users
+          params: {$filter: "{where}", $select: "id,mail"}
+          records: $.value
+          fields:
+            - {name: id}
+            - {name: email, path: $.mail, ask: [mail]}
+        groups:
+          name: groups
+          path: /users/{id}/transitiveMemberOf/microsoft.graph.group
+          params: {$select: id}
+          records: $.value
+          fields:
+            - {name: id}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+  endpoints:
+    - name: messages
+      path: /users/{mailbox}/mailFolders/{folder}/messages/delta
+      records: $.value
+      fields:
+        - {name: id}
+        - {name: thread, path: $.conversationId}
+        - {name: title, path: $.subject}
+        - {name: mime, path: $.body.contentType}
+        - {name: text, path: $.body.content}
+        - {name: author, path: $.from.emailAddress.address}
+        - {name: modified_at, path: "$.lastModifiedDateTime|$.receivedDateTime", type: "timestamp[us, tz=UTC]"}
+      changes:
+        params: {$select: "subject,body,from,receivedDateTime,lastModifiedDateTime,conversationId"}
+        headers: {Prefer: odata.maxpagesize=50}
+        next: "$['@odata.nextLink']"
+        deleted: "$['@removed']"  # also a message that moved: it has a new id in its new folder
+        resume: "$['@odata.deltaLink']"
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - User.ReadBasic.All and GroupMember.Read.All, to know who is asking
+      - Mail.Read through RBAC for Applications in Exchange Online, limited to the mailboxes in use
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms:
+    storage: consent  # copies only as far as a scenario of the customer needs them, and deleted when the source deletes
+    reference: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use

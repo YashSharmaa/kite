@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: parquet
+  namespace: connectors
+  title: Parquet files
+  lifecycle: active
+spec:
+  vendor: Apache
+  category: lakehouse
+  driver: duckdb
+  driver_options: {type: parquet}
+  dialect: duckdb
+  auth:
+    - method: none
+      options: [path]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    exact: [arithmetic, boolean, date, date_trunc, decimal, float, integer, text_equality, text_ilike, text_like, text_order,
+            timestamp, timestamptz]
+    estimates: true

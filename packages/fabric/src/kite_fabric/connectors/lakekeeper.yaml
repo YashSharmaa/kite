@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: lakekeeper
+  namespace: connectors
+  title: Lakekeeper
+  description: One warehouse of a Lakekeeper catalog. Settings of the storage, such as s3.endpoint, can be given as options.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Lakekeeper
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "{url}/catalog"
+      warehouse: "{warehouse}"
+      header.X-Iceberg-Access-Delegation: vended-credentials
+    auth:
+      none: {}
+      oauth_client: {credential: "{client_id}:{client_secret}", oauth2-server-uri: "{token_url}", scope: "{scope}"}
+      token: {token: "{token}"}
+  auth:
+    - {method: none, options: [url, warehouse]}
+    - {method: oauth_client, options: [client_id, scope, token_url, url, warehouse], secrets: [client_secret]}
+    - {method: token, options: [url, warehouse], secrets: [token]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - the right to list namespaces and tables, and to read the tables with their files
+  terms: {reference: "https://www.apache.org/licenses/LICENSE-2.0"}

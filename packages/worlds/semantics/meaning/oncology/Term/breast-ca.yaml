@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: breast-ca
+  namespace: oncology
+  description: Breast cancer, as clinicians write it in notes and referrals.
+  owners:
+  - steward.oncology
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.oncology
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: breast ca
+  kind: abbreviation
+  language: en
+  expansion: breast cancer
+  denotes:
+  - https://quillmark.example/health/concepts#breast-cancer

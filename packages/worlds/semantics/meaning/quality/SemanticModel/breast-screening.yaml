@@ -1,0 +1,177 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: breast-screening
+  namespace: quality
+  owners:
+  - steward.quality
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.quality
+    at: '2026-12-17T00:00:00Z'
+spec:
+  description: 'Breast cancer screening of the insurer''s members, as the quality team reports it to NCQA and to the Medicare
+    Star Ratings for measurement year 2025, and as member engagement counts it for outreach this year. The rates disagree
+    by design: period, window, ages, data sources, exclusions and the sex field differ.'
+  datasets:
+  - name: member_measures
+    source:
+      source: quality_measures
+      namespace:
+      - QualityDW
+      - measure
+      name: MemberMeasure
+    entity_type: https://quillmark.example/health#CareGap
+    primary_key:
+    - MemberId
+    - MeasureCode
+    - MeasureYear
+    description: 'One row per member, measure and measurement year from the quality measure engine (ECDS: claims, encounter
+      and clinical data): who is eligible, excluded and met. Read as the table, not through the care-gap binding, which
+      holds only the open gaps of the current year.'
+    person: member_id
+    person_records: {source: enrollment_hub, namespace: [ELIG, ENR], name: MEMBER}
+    fields:
+    - name: member_id
+      expression: MemberId
+    - name: measure_code
+      expression: MeasureCode
+      property: https://quillmark.example/health#measure
+    - name: measure_year
+      expression: MeasureYear
+      property: https://quillmark.example/health#measureYear
+    - name: eligible
+      expression: Eligible
+      property: https://quillmark.example/health#eligible
+    - name: met
+      expression: Met
+      property: https://quillmark.example/health#met
+    - name: excluded
+      expression: Excluded
+      property: https://quillmark.example/health#excluded
+    - name: birth_date
+      expression: MemberBirthDate
+      property: https://quillmark.example/health#birthDate
+    - name: sex
+      expression: MemberSex
+      property: https://quillmark.example/health#sex
+    - name: plan_id
+      expression: PlanId
+    - name: state
+      expression: MemberState
+    measures:
+    - name: members
+      expression: COUNT(DISTINCT member_id)
+  - name: members
+    binding: EntityBinding/quillmark/plans-edw-edw-prod-core-dim-member
+    description: Members as the warehouse holds them today, in their role as members.
+    person: member_id
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+    fields:
+    - name: member_id
+      expression: MEMBER_ID
+    - name: sex
+      expression: SEX
+      property: https://quillmark.example/health#sex
+      description: The single administrative sex on the member file.
+    - name: birth_date
+      expression: BIRTH_DATE
+      property: https://quillmark.example/health#birthDate
+    - name: death_date
+      expression: DEATH_DATE
+      property: https://quillmark.example/health#deathDate
+    - name: active
+      expression: ACTIVE
+      property: https://quillmark.example/health#active
+    - name: line_of_business
+      expression: LINE_OF_BUSINESS
+      property: https://quillmark.example/health#lineOfBusiness
+    - name: plan_id
+      expression: PLAN_ID
+    - name: state
+      expression: STATE
+    measures:
+    - name: women
+      expression: COUNT(DISTINCT member_id)
+    entity_type: https://quillmark.example/health#Member
+  - name: claim_lines
+    binding: EntityBinding/quillmark/plans-edw-edw-prod-core-fct-claim-line
+    description: Adjudicated medical claim lines; a line is known from the day it was adjudicated.
+    person: member_id
+    person_records: {source: plans_edw, namespace: [EDW_PROD, CORE], name: DIM_MEMBER}
+    fields:
+    - name: claim_id
+      expression: CLAIM_ID
+    - name: line_number
+      expression: LINE_NUMBER
+    - name: member_id
+      expression: MEMBER_ID
+    - name: procedure_code
+      expression: PROCEDURE_CODE
+      property: https://quillmark.example/health#procedureCode
+    - name: service_date
+      expression: SERVICE_DATE
+      property: https://quillmark.example/health#serviceDate
+    - name: status
+      expression: STATUS
+      property: https://quillmark.example/health#status
+    - name: adjudicated_date
+      expression: ADJD_DATE
+      property: https://quillmark.example/health#adjudicatedDate
+    measures:
+    - name: screened
+      expression: COUNT(DISTINCT member_id)
+    time: service_date
+    recorded:
+      from: adjudicated_date
+  - name: mammography_codes
+    source:
+      source: kite
+      namespace:
+      - semantic
+      name: code_groups
+    description: Procedure codes in the mammography value set, each for the days it is in force.
+    primary_key:
+    - system
+    - code
+    - valid_from
+    filter: value_set = 'mammography'
+    reference: true
+    fields:
+    - name: system
+      expression: system
+    - name: code
+      expression: code
+    - name: value_set
+      expression: value_set
+    - name: valid_from
+      expression: valid_from
+    - name: valid_to
+      expression: valid_to
+  relationships:
+  - name: claim_line_member
+    from: claim_lines
+    to: members
+    from_columns:
+    - member_id
+    to_columns:
+    - member_id
+    cardinality: ManyToOne
+    assurance: enforced
+  - name: claim_line_mammography
+    from: claim_lines
+    to: mammography_codes
+    from_columns:
+    - procedure_code
+    to_columns:
+    - code
+    cardinality: ManyToOne
+    assurance: declared
+    description: A code is in a value set once per version; the day of service picks the version.
+  imports:
+  - Metric/quality/bcs-e-total
+  - Metric/quality/bcs-e-stars-52-74
+  - Metric/outreach/screened-this-year

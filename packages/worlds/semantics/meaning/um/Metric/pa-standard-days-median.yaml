@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: pa-standard-days-median
+  namespace: um
+  title: Standard decision time, median (days)
+  annotations:
+    kite.dev/cms-item: '8'
+  owners:
+  - steward.regulatory-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.regulatory-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-438/section-438.210
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-440/section-440.230
+    - system: web
+      uri: https://www.kff.org/medicare/issue-brief/prior-authorization-metrics-provide-new-insights-into-insurer-practices-but-gaps-remain/
+spec:
+  name: pa_standard_days_median
+  display_name: Standard decision time, median (days)
+  description: Median calendar days from submission to determination for standard requests decided in 2025.
+  expression: AGG(cases.public_days_median)
+  filter: cases.benefit = 'Medical' AND NOT cases.retrospective AND cases.decision IN ('Approved', 'Denied', 'Partial') AND
+    cases.decided_time >= TIMESTAMP '2025-01-01 00:00:00' AND cases.decided_time < TIMESTAMP '2026-01-01 00:00:00' AND drug_codes.code IS NULL AND NOT cases.urgent
+  datatype: Decimal
+  spec:
+    publisher: CMS
+    publication: CMS-0057-F
+    measurement_year: 2025
+    url: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    cites:
+    - 42 CFR 422.122(c)
+    - 42 CFR 438.210(f)
+    - 42 CFR 440.230(e)(3)
+    - 45 CFR 156.223(c)
+    unconfirmed:
+    - 'reporting template: clock stop for pended time and time units'
+    measure: 42 CFR 422.122(c)(8)

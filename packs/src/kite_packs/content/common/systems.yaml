@@ -1,0 +1,48 @@
+kind: RecognitionPack
+metadata: {name: sap-erp, namespace: packs, title: 'SAP ERP, master data and orders', annotations: {kite.dev/from: sap-tables}}
+spec:
+  product: SAP ERP
+  connectors: [sap-hana, sap-odata, postgres, snowflake, databricks, bigquery, iceberg]
+  tables:
+    - match: [KNA1]
+      requires: [KUNNR, NAME1, LAND1]
+      rows: entity
+      title: A customer
+      entity_type: base:organization
+      key: [KUNNR]
+      features:
+        - {column: NAME1, feature: name}
+        - {column: LAND1, feature: country}
+        - {column: ORT01, feature: city}
+    - match: [LFA1]
+      requires: [LIFNR, NAME1, LAND1]
+      rows: entity
+      title: A supplier
+      entity_type: base:organization
+      key: [LIFNR]
+      features:
+        - {column: NAME1, feature: name}
+        - {column: LAND1, feature: country}
+        - {column: ORT01, feature: city}
+    - match: [VBAK]
+      requires: [VBELN, KUNNR, NETWR]
+      rows: entity
+      title: An order of a customer
+      entity_type: base:salesorder
+      key: [VBELN]
+      relations:
+        - {relation: 'base:salesorder/orderDate', column: AUDAT}
+        - {relation: 'base:salesorder/amount', column: NETWR}
+        - {relation: 'base:salesorder/currency', column: WAERK}
+        - {relation: 'base:salesorder/customer', column: KUNNR, target: 'base:organization'}
+      notes: ['VBAK also holds quotations and returns. The column VBTYP tells them apart: C is an order.']
+    - match: [EKKO]
+      requires: [EBELN, LIFNR, BEDAT]
+      rows: entity
+      title: An order to a supplier
+      entity_type: base:purchaseorder
+      key: [EBELN]
+      relations:
+        - {relation: 'base:purchaseorder/orderDate', column: BEDAT}
+        - {relation: 'base:purchaseorder/supplier', column: LIFNR, target: 'base:organization'}
+      notes: ['The amounts are in the lines, table EKPO.']

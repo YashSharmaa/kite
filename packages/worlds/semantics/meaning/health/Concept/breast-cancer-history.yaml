@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer-history
+  namespace: health
+  title: history of breast cancer
+  description: A breast cancer that was treated and is no longer under treatment (ICD-10-CM Z85.3).
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: history of breast cancer
+    es: antecedente personal de cáncer de mama
+  alt_labels:
+  - text: personal history of breast cancer
+    language: en
+  - text: breast cancer survivor
+    language: en
+  - text: sobreviviente de cáncer de mama
+    language: es
+  definition: A breast cancer that was treated and is no longer under treatment (ICD-10-CM Z85.3).
+  related:
+  - breast-cancer
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-cancer-history
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#breast-cancer-history

@@ -1,0 +1,83 @@
+# What an idle installation costs in a month at list prices, on demand and without any discount: what is there whether
+# somebody uses it or not, at the smallest number of pods of its size. `python deploy/operate.py cost` adds it up.
+# Prices of 2026-12-17 in US dollars an hour, in the region named; others differ by up to a third.
+
+hours = 730
+
+[azure]
+region = "East US 2"
+source = "https://prices.azure.com/api/retail/prices"
+[azure.small]
+"nodes, 1 D4ds_v5" = { count = 1, price = 0.226 }
+"database, B2s" = { count = 1, price = 0.068 }
+"private endpoints" = { count = 5, price = 0.01 }
+[azure.medium]
+"nodes, 3 D8ds_v5" = { count = 3, price = 0.452 }
+"cluster" = { count = 1, price = 0.10 }
+"database, D4ds_v5 in two zones" = { count = 2, price = 0.356 }
+"event bus, 1 premium unit" = { count = 1, price = 1.027 }
+"private endpoints" = { count = 6, price = 0.01 }
+[azure.large]
+"nodes, 4 E16ds_v5" = { count = 4, price = 1.152 }
+"cluster" = { count = 1, price = 0.10 }
+"database, D16ds_v5 in two zones" = { count = 2, price = 1.424 }
+"event bus, 4 premium units" = { count = 4, price = 1.027 }
+"private endpoints" = { count = 6, price = 0.01 }
+
+[aws]
+region = "US East (N. Virginia)"
+source = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws"
+[aws.small]
+"nodes, 1 m7i.xlarge with Auto Mode" = { count = 1, price = 0.2258 }
+"cluster" = { count = 1, price = 0.10 }
+"database, 0.5 units of Aurora" = { count = 0.5, price = 0.12 }
+"NAT gateway" = { count = 1, price = 0.045 }
+"private endpoints, 2 in three zones" = { count = 6, price = 0.01 }
+[aws.medium]
+"nodes, 3 m7i.2xlarge with Auto Mode" = { count = 3, price = 0.4516 }
+"cluster" = { count = 1, price = 0.10 }
+"database, twice 2 units of Aurora" = { count = 4, price = 0.12 }
+"event bus, 3 kafka.m7g.large" = { count = 3, price = 0.204 }
+"disks of the event bus, 600 GB" = { count = 600, price = 0.000137 }
+"NAT gateways" = { count = 3, price = 0.045 }
+"private endpoints, 9 in three zones" = { count = 27, price = 0.01 }
+[aws.large]
+"nodes, 4 r7i.4xlarge with Auto Mode" = { count = 4, price = 1.1854 }
+"cluster" = { count = 1, price = 0.10 }
+"database, twice 8 units of Aurora" = { count = 16, price = 0.12 }
+"event bus, 3 kafka.m7g.2xlarge" = { count = 3, price = 0.816 }
+"disks of the event bus, 6 TB" = { count = 6000, price = 0.000137 }
+"NAT gateways" = { count = 3, price = 0.045 }
+"private endpoints, 9 in three zones" = { count = 27, price = 0.01 }
+
+[gcp]
+region = "us-central1"
+source = "https://cloud.google.com/pricing/list"
+[gcp.small]
+"pods, 1.15 processors" = { count = 1.15, price = 0.0445 }
+"pods, 7.5 GiB" = { count = 7.5, price = 0.0049225 }
+"cluster" = { count = 1, price = 0.10 }
+"database, 1 processor" = { count = 1, price = 0.0413 }
+"database, 3.75 GiB" = { count = 3.75, price = 0.007 }
+[gcp.medium]
+"pods, 10.2 processors" = { count = 10.2, price = 0.0445 }
+"pods, 53.5 GiB" = { count = 53.5, price = 0.0049225 }
+"cluster" = { count = 1, price = 0.10 }
+"database, twice 4 processors" = { count = 8, price = 0.0413 }
+"database, twice 16 GiB" = { count = 32, price = 0.007 }
+"event bus, 3 compute units" = { count = 3, price = 0.09 }
+[gcp.large]
+"pods, 56.2 processors" = { count = 56.2, price = 0.0445 }
+"pods, 321.5 GiB" = { count = 321.5, price = 0.0049225 }
+"cluster" = { count = 1, price = 0.10 }
+"database, twice 16 processors" = { count = 32, price = 0.0413 }
+"database, twice 64 GiB" = { count = 128, price = 0.007 }
+"event bus, 12 compute units" = { count = 12, price = 0.09 }
+
+# What grows with use, and is in none of the sums above.
+[growing]
+"objects" = "about 23 dollars for each TB a month, kept twice: as data, and as backup for backup.keepDays and 30 days more"
+"listing for backups" = "up to about 120 dollars a month on S3, whatever the number of objects, because one listing follows the other; backup.everySeconds: 60 makes it less for a store that is small"
+"traffic, logs, models, support" = "not counted: they follow from what you do"
+"catalog" = "on Azure the Iceberg catalog of medium and large is yours and not counted"
+"pods" = "each further serve pod of large is half a node, about 420 dollars a month on Azure and 430 on AWS"

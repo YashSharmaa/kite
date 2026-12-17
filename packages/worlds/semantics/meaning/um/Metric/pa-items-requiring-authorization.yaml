@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: pa-items-requiring-authorization
+  namespace: um
+  title: Items and services that need prior authorization
+  annotations:
+    kite.dev/cms-item: '1'
+  owners:
+  - steward.regulatory-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.regulatory-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-438/section-438.210
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-440/section-440.230
+    - system: web
+      uri: https://www.kff.org/medicare/issue-brief/prior-authorization-metrics-provide-new-insights-into-insurer-practices-but-gaps-remain/
+spec:
+  name: pa_items_requiring_authorization
+  display_name: Items and services that need prior authorization
+  description: How many items and services need prior authorization under a policy in force at the end of 2025; their list
+    is the same query by policy title.
+  expression: AGG(policies.items)
+  filter: policies.approval_required AND policies.effective_date <= DATE '2025-12-31' AND (policies.end_date IS NULL OR policies.end_date
+    > DATE '2025-12-31')
+  datatype: Integer
+  spec:
+    publisher: CMS
+    publication: CMS-0057-F
+    measurement_year: 2025
+    url: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    cites:
+    - 42 CFR 422.122(c)
+    - 42 CFR 438.210(f)
+    - 42 CFR 440.230(e)(3)
+    - 45 CFR 156.223(c)
+    unconfirmed:
+    - 'reporting template: clock stop for pended time and time units'
+    measure: 42 CFR 422.122(c)(1)

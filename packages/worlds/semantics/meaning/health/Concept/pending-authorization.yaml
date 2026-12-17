@@ -1,0 +1,33 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: pending-authorization
+  namespace: health
+  title: pending authorization
+  description: A prior authorization the plan has received and not yet decided.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: coverage
+  pref_label:
+    en: pending authorization
+    es: autorización pendiente
+  alt_labels:
+  - text: authorization in review
+    language: en
+  - text: waiting for approval
+    language: en
+  - text: en espera de aprobación
+    language: es
+  definition: A prior authorization the plan has received and not yet decided.
+  broader:
+  - prior-authorization
+  denotes: https://quillmark.example/health#Authorization
+  iri: https://quillmark.example/health/concepts#pending-authorization

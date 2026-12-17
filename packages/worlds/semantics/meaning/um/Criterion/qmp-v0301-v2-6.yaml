@@ -1,0 +1,48 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-v0301-v2-6
+  namespace: um
+  title: QMP-V0301 version 2, paragraph 6
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicaid
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-v0301-v2.pdf
+spec:
+  policy:
+    code: QMP-V0301
+    version: '2'
+  paragraph:
+    document: contracts:policies/qmp-v0301-v2.pdf
+    locator: '6'
+    sha256: sha256:c5c86c1edbf522c2be9c2b49f52bef7447ebe2def32fab92fefff92060bd8183
+    text: 6. Trusted clinics. A clinic with 92 percent approvals over six months need not ask.
+  effective:
+    from: '2025-02-24'
+    to: '2026-11-16'
+  logic:
+    library: |
+      library QMPV0301v2P6 version '2'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      parameter "Approved share of the clinic's requests over 6 months" Decimal
+      context Unfiltered
+      define "Met": Coalesce("Approved share of the clinic's requests over 6 months", 0.0) >= 0.92
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-v0301|2
+  evidence:
+  - link_id: clinic-approval-share
+    required: false
+  unmet: The requesting clinic had fewer than 92 percent of its requests approved over the last 6 months, so it has to ask.
+  status: draft

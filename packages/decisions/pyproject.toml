@@ -1,0 +1,27 @@
+[project]
+name = "kite-decisions"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L7 context graph and decision-trace memory: why exceptions, overrides and approvals happened"
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-kernel", "kite-graph", "kite-identity", "kite-privacy", "pyarrow>=26", "rapidfuzz>=3.14.7,<3.15"]
+
+[project.optional-dependencies]
+context = ["kite-context"]
+
+[project.entry-points."kite.plugins"]
+decisions = "kite_decisions"
+
+[tool.uv.sources]
+kite-context = { workspace = true }
+kite-kernel = { workspace = true }
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-privacy = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_decisions"

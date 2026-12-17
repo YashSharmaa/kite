@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: check-up
+  namespace: health
+  description: A completed check-up and its results.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  broader:
+  - preventive-care
+  about:
+  - https://quillmark.example/health#Encounter
+  - https://quillmark.example/health#PathologyReport

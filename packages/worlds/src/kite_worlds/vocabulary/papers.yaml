@@ -1,0 +1,87 @@
+# Papers: which source holds them, the rows they are made from, and their lines. A line with an empty value is left out.
+pathology:
+  source: pathology_docs
+  sql: >-
+    SELECT x.uri, x.pid >= 8000 AS ordinary, x.reported_at AS written, p.first || ' ' || p.last AS name, p.born, x.ptid || '-' || x.version AS accession, x.collected_on, strftime(x.reported_at, '%Y-%m-%d %H:%M') AS reported,
+    CASE WHEN x.status = 'amended' THEN ' - AMENDED' ELSE '' END AS amended, replace(x.histology, '_', ' ') || CASE WHEN x.malignant THEN ' carcinoma, grade ' || x.grade ELSE ' change, no malignancy seen' END AS finding,
+    CASE WHEN x.malignant THEN x.size_mm END AS size_mm, x.nodes, CASE WHEN x.malignant THEN x.er END AS er, x.pr, x.her2, x.ki67, CASE WHEN x.status = 'amended' THEN 'a second block' END AS second FROM pathology x JOIN person p USING (pid)
+  lines:
+    - QUILLMARK CARE LABORATORY
+    - "SURGICAL PATHOLOGY REPORT{amended}"
+    - ""
+    - "Patient: {name}    Date of birth: {born}    Accession: {accession}"
+    - "Collected: {collected_on}    Reported: {reported}"
+    - ""
+    - DIAGNOSIS
+    - "Breast, needle biopsy: {finding}."
+    - "Largest extent {size_mm} mm. Positive lymph nodes: {nodes}."
+    - "RECEPTORS. Estrogen: {er}. Progesterone: {pr}. HER2: {her2}. Growth rate: {ki67} percent."
+    - "AMENDMENT. The HER2 test was repeated on {second}. This report replaces the earlier one."
+imaging:
+  source: pathology_docs
+  sql: >-
+    SELECT x.uri, x.pid >= 8000 AS ordinary, x.reported_at AS written, p.first || ' ' || p.last AS name, p.born, x.imid, upper(x.modality) AS modality, x.purpose, x.on_date, strftime(x.reported_at, '%Y-%m-%d %H:%M') AS reported,
+    x.density, x.side, x.finding, x.category, x.due_on FROM imaging x JOIN person p USING (pid) WHERE x.category IN (0, 3, 4, 5, 6)
+  lines:
+    - QUILLMARK CARE IMAGING
+    - "{modality} - {purpose}"
+    - ""
+    - "Patient: {name}    Date of birth: {born}    Examination: {imid}"
+    - "Performed: {on_date}    Read: {reported}"
+    - ""
+    - "Breast density: {density}. Finding ({side}): {finding}."
+    - "Result category: {category}."
+    - "Further views are advised before {due_on}."
+fax:
+  source: fax_archive
+  sql: >-
+    SELECT x.uri, x.pid >= 8000 AS ordinary, x.moment AS written, strftime(x.moment, '%Y-%m-%d %H:%M') AS received, p.first || ' ' || p.last AS name, p.born, c.first || ' ' || c.last AS doctor, c.npi, o.name AS clinic, coalesce(x.order_reference, 'none') AS ours,
+    coalesce(x.reference, 'not known') AS yours, coalesce(x.drug_text, x.proc) AS what, x.units, replace(x.unit_basis, '_', ' ') AS basis, x.dx1, CASE WHEN x.urgent THEN 'YES' ELSE 'no' END AS urgent, x.note
+    FROM pa_request x JOIN person p USING (pid) JOIN provider c USING (prid) JOIN org o ON o.oid = x.oid WHERE x.uri IS NOT NULL
+  lines:
+    - FAX    REQUEST FOR PRIOR AUTHORIZATION
+    - "Received {received}"
+    - ""
+    - "Member: {name}    Date of birth: {born}"
+    - "Requested by: {doctor}, NPI {npi}, {clinic}"
+    - "Our reference: {ours}    Your reference: {yours}"
+    - ""
+    - "Service or drug: {what}    Units: {units} ({basis})"
+    - "Diagnosis: {dx1}    Urgent: {urgent}"
+    - ""
+    - "{note}"
+policy:
+  source: contracts
+  sql: >-
+    SELECT x.uri, false AS ordinary, x.valid_from AS written, CASE x.owner WHEN 'vendor' THEN 'ONCOLOGY REVIEW PARTNER' ELSE 'QUILLMARK HEALTH PLANS' END AS owner, x.code, x.version, x.valid_from, x.valid_to, d.generic, x.standard_hours, x.urgent_hours, (x.gold_card_rate * 100)::INTEGER AS rate,
+    CASE WHEN x.step_therapy THEN 'A preferred drug was tried for 60 days, or there is a documented reason against it' ELSE 'Not required' END AS step FROM policy x JOIN drug d USING (did)
+  lines:
+    - "{owner}"
+    - "MEDICAL POLICY {code}, version {version}"
+    - "Effective {valid_from}."
+    - "Replaced on {valid_to}."
+    - ""
+    - "1. Scope. This policy covers {generic}."
+    - "2. Approval. A request is needed before the first dose."
+    - "3. Evidence. The request holds a final tissue report and the stage of the illness, not older than 90 days."
+    - "4. Step therapy. {step}."
+    - "5. Time. A decision is made within {standard_hours} hours, within {urgent_hours} hours when urgent. The time stands still while we wait for information we asked for."
+    - "6. Trusted clinics. A clinic with {rate} percent approvals over six months need not ask."
+    - "7. Refusal. Only a physician refuses a request."
+contract:  # in a few, the paper says something else than the register: that is planted
+  source: contracts
+  sql: >-
+    SELECT x.uri, NOT x.conflict AS ordinary, x.signed_on AS written, upper(x.title) AS title, o.legal_name, x.signed_on, x.valid_from, x.valid_to, x.rate, CASE WHEN x.conflict THEN 15 ELSE x.pay_days END AS days, CASE WHEN x.conflict THEN x.late_fee + 1 ELSE x.late_fee END AS late,
+    x.sla_hours, x.amended_on, x.amended_rate, x.signer FROM contract x JOIN org o USING (oid)
+  lines:
+    - "{title}"
+    - ""
+    - "Between Quillmark Group and {legal_name}. Signed {signed_on}. In force from {valid_from} until {valid_to}."
+    - ""
+    - "1. Rates. Payment is {rate} percent of the reference schedule."
+    - "2. Invoices are paid within {days} days."
+    - "3. Late payment bears a fee of {late} percent a month."
+    - "4. Faults are answered within {sla_hours} hours."
+    - "5. Amendment of {amended_on}: the rate in section 1 becomes {amended_rate} percent."
+    - ""
+    - "Signed for the partner: {signer}"

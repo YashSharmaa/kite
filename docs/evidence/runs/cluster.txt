@@ -1,0 +1,5 @@
+Kite in a test Kubernetes cluster on one Mac (PostgreSQL, an S3-compatible store, Kafka with TLS), started by deploy/ci/cluster.py.
+Lines copied unchanged from the run log of 2026-12-17:
+
+132. Cluster, proven: mesh with 2 pods (also behind PgBouncer), withdrawn right ends in 3-14 ms, master key rotation 5 s, total loss restored in 53 s (small data), upgrade under load without a failed call.
+262. 23:30 M IN PODS WENT THROUGH: 56 tables, 8,645,663 rows (4.46 M about people) in 18 min 38 s, load worker killed in the middle. Slow: identity types() under row security walks 4.47 M rows, 0.8-1.25 s each; repair being measured (index order).

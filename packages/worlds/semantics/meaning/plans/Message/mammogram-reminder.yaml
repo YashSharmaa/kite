@@ -1,0 +1,44 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: mammogram-reminder
+  namespace: plans
+  title: It is time for your mammogram
+  description: The screening reminder member engagement sends from Adobe on Thursday morning, an own-benefit communication
+    about the plan's covered screening.
+  owners:
+  - steward.member-engagement
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.member-engagement
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: SCR-REMIND
+spec:
+  topics:
+  - health/breast-screening
+  assumptions:
+  - health/no-open-cancer-episode
+  - health/no-malignant-finding
+  - health/breast-screening-due
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - email
+  sender:
+    line: plans
+    team: member-engagement
+    system: aep
+  purpose: operations.care-management
+  languages:
+  - en
+  - es
+  schedule:
+    from: '2026-12-17T09:00:00Z'
+    to: '2026-12-17T10:00:00Z'
+  sender_learns: withheld

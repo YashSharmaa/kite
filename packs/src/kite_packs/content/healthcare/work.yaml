@@ -1,0 +1,141 @@
+kind: ProcessModel
+metadata: {name: prior-authorization, namespace: healthcare, title: From a request for care to its decision, description: How a plan decides on care before it is given. Only a clinician may deny. The rules for Medicare Advantage ask for a decision on an ordinary request within seven calendar days from 2026. The rule was read on 2026-12-17; let your lawyer confirm that it holds for you., annotations: {kite.dev/from: cfr-422-568}}
+spec:
+  holds: [health]
+  objects:
+    request:
+      initial: new
+      final: [approved, denied, withdrawn]
+      transitions:
+        - {activity: Request received, from: new, to: received}
+        - {activity: More information asked for, from: received, to: waiting}
+        - {activity: Information arrived, from: waiting, to: received}
+        - {activity: Reviewed by a clinician, from: received, to: reviewed}
+        - {activity: Approved, from: [received, reviewed], to: approved}
+        - {activity: Denied, from: reviewed, to: denied}
+        - {activity: Withdrawn, from: [received, waiting], to: withdrawn}
+  service_levels:
+    - {name: decided within 7 days, object_type: request, start: Request received, stop: [Approved, Denied], within_hours: 168}
+---
+kind: ProcessModel
+metadata: {name: appeal, namespace: healthcare, title: From an appeal to its outcome, description: 'How a decision is looked at again, by somebody who did not make it.', annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  holds: [health]
+  objects:
+    appeal:
+      initial: new
+      final: [upheld, overturned, withdrawn]
+      transitions:
+        - {activity: Appeal received, from: new, to: received}
+        - {activity: Given to somebody who did not decide before, from: received, to: in review}
+        - {activity: First decision holds, from: in review, to: upheld}
+        - {activity: First decision changed, from: in review, to: overturned}
+        - {activity: Withdrawn, from: [received, in review], to: withdrawn}
+---
+kind: SignalDefinition
+metadata: {name: request-close-to-its-limit, namespace: healthcare, title: A prior authorization is close to its limit, description: 'A request is still open and most of its time has gone: seven calendar days, or 72 hours when it is urgent. The limit was read in the public rule on 2026-12-17. Let your lawyer confirm that it holds for you.', annotations: {kite.dev/from: cfr-422-568, kite.dev/feed: '{"dataset": "authorizations", "fields": {"request": "key", "urgent": "urgent"}, "open": {"since": "receivedTime", "while": "decidedTime IS NULL"}, "days": 365}'}}
+spec:
+  'on':
+    topic: healthcare.events
+    type: healthcare.request-close-to-its-limit
+    fields: {request: string, hours_open: number, urgent: boolean}
+  attach: {node: {field: request}}
+  every: 1h
+  features: {used: 'clamp(last(hours_open, 3h) / if(count(urgent, 3h) > 0, 72, 168), 0, 1)'}
+  weights: {used: {value: 1.0}}
+  levels: [{name: look, enter: 0.7, exit: 0.6}, {name: urgent, enter: 0.9, exit: 0.8}]
+  holds: [health]
+---
+kind: SignalDefinition
+metadata: {name: appeal-close-to-its-limit, namespace: healthcare, title: An appeal is close to its limit, description: An appeal is still open and most of its thirty calendar days have gone. Appeals about payment have sixty. The limit was read in the public rule on 2026-12-17. Let your lawyer confirm that it holds for you., annotations: {kite.dev/from: cfr-422-590, kite.dev/feed: '{"dataset": "appeals", "fields": {"appeal": "key"}, "open": {"since": "filedDate", "while": "resolvedDate IS NULL"}, "days": 365}'}}
+spec:
+  'on':
+    topic: healthcare.events
+    type: healthcare.appeal-close-to-its-limit
+    fields: {appeal: string, hours_open: number}
+  attach: {node: {field: appeal}}
+  every: 1h
+  features: {used: 'clamp(last(hours_open, 3h) / 720, 0, 1)'}
+  weights: {used: {value: 1.0}}
+  levels: [{name: look, enter: 0.7, exit: 0.6}, {name: urgent, enter: 0.9, exit: 0.8}]
+  holds: [health]
+---
+kind: SignalDefinition
+metadata: {name: claim-close-to-its-limit, namespace: healthcare, title: A claim is close to its limit, description: A claim is still undecided and most of the thirty days in which a clean claim has to be paid have gone. The limit was read in the public rule on 2026-12-17. Let your lawyer confirm that it holds for you., annotations: {kite.dev/from: cfr-422-520, kite.dev/feed: '{"dataset": "claims", "fields": {"claim": "key"}, "open": {"since": "receivedDate", "while": "adjudicatedDate IS NULL"}, "days": 365}'}}
+spec:
+  'on':
+    topic: healthcare.events
+    type: healthcare.claim-close-to-its-limit
+    fields: {claim: string, hours_open: number}
+  attach: {node: {field: claim}}
+  every: 1h
+  features: {used: 'clamp(last(hours_open, 3h) / 720, 0, 1)'}
+  weights: {used: {value: 1.0}}
+  levels: [{name: look, enter: 0.7, exit: 0.6}, {name: urgent, enter: 0.9, exit: 0.8}]
+  holds: [health]
+---
+kind: SignalDefinition
+metadata: {name: refusals-rise, namespace: healthcare, title: More is refused than before, description: 'A kind of care is refused clearly more often than in the months before. It can be a new rule, a wrong code or a mistake. Nothing is said on fewer than twenty decisions.', annotations: {kite.dev/from: cfr-422-122, kite.dev/feed: '{"dataset": "authorizations", "fields": {"service": "service", "refused": "decision = ''denied''"}, "moments": {"decidedTime": {}}, "days": 150}'}}
+spec:
+  'on':
+    topic: healthcare.events
+    type: healthcare.refusals-rise
+    fields: {service: string, refused: boolean}
+  attach: {node: {field: service}}
+  every: 1d
+  features:
+    now: mean(if(refused, 1, 0), 28d)
+    before: ago(mean(if(refused, 1, 0), 120d), 28d)
+    rise: if(count(28d) >= 20, clamp((now - before) / 0.2, 0, 1), 0)
+  weights: {rise: {value: 1.0}}
+  levels: [{name: look, enter: 0.4, exit: 0.25}, {name: urgent, enter: 0.75, exit: 0.6}]
+  holds: [health]
+---
+kind: ActionType
+metadata: {name: ask-for-a-clinician, namespace: healthcare, title: Give a request to a clinician, description: Moves an open prior authorization to somebody who may decide it. Only a clinician with the right knowledge may refuse care. The rule was read in the public rule on 2026-12-17. Let your lawyer confirm that it holds for you., annotations: {kite.dev/from: cfr-422-566, kite.dev/on: authorizations}}
+spec:
+  'on': base:authorization
+  parameters:
+    authorization_number: {type: string, description: Number of the request}
+    assigned_clinician:
+      type: string
+      description: The number under which your system knows the clinician
+      pattern: ^[0-9A-Za-z-]+$
+  preconditions:
+    - {name: is_open, when: live.assign.decidedTime == null, otherwise: the request is decided already}
+  operations:
+    - {name: assign, system: base, record: base, key: key, id: params.authorization_number, set: {reviewer: params.assigned_clinician}}
+  intent: params.authorization_number
+  approval: [{tier: 1, roles: [healthcare-owner]}]
+---
+kind: ActionType
+metadata: {name: ask-for-information, namespace: healthcare, title: Ask the clinic for what is missing, description: 'Marks an open prior authorization as waiting for papers, so that it is not refused for want of them.', annotations: {kite.dev/from: cfr-422-566, kite.dev/on: authorizations}}
+spec:
+  'on': base:authorization
+  parameters: {authorization_number: {type: string, description: Number of the request}}
+  preconditions:
+    - {name: is_open, when: live.ask.decidedTime == null, otherwise: the request is decided already}
+    - {name: not_asked, when: live.ask.informationRequested != true, otherwise: the clinic was asked already}
+  operations:
+    - {name: ask, system: base, record: base, key: key, id: params.authorization_number, set: {informationRequested: 'true'}}
+  intent: params.authorization_number
+  approval: [{tier: 1, roles: [healthcare-owner]}]
+---
+kind: CedarPolicySet
+metadata: {name: roles, namespace: healthcare, title: Who sees the numbers of the health plan, description: 'Who may ask for these numbers, and for what. Whoever states this purpose gets numbers over many, and never the record of one person. Give the role to the people who need it.', annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  text: |
+    @id("healthcare-analyst")
+    permit(principal in Kite::Role::"healthcare-analyst", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance") }
+    when { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) };
+
+    @id("healthcare-analyst-tables")
+    permit(principal in Kite::Role::"healthcare-analyst", action == Kite::Action::"table.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance") };
+
+    @id("numbers-only")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance") }
+    unless { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) }
+    unless { principal == Kite::Service::"kite" };

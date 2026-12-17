@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: dcis
+  namespace: oncology
+  description: The most common breast carcinoma in situ, as pathology reports and clinicians write it.
+  owners:
+  - steward.oncology
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.oncology
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: DCIS
+  kind: acronym
+  language: en
+  expansion: ductal carcinoma in situ
+  denotes:
+  - https://quillmark.example/health/concepts#breast-carcinoma-in-situ

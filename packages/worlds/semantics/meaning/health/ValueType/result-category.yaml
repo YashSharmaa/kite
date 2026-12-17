@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: ValueType
+metadata:
+  name: result-category
+  namespace: health
+  description: A breast imaging assessment category from 0 to 6, as breast imaging is commonly rated.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:ResultCategory
+  extends:
+  - Integer
+  constraints:
+  - type: rule
+    semantics: check
+    require: value BETWEEN 0 AND 6

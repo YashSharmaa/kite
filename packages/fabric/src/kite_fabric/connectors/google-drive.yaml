@@ -1,0 +1,136 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: google-drive
+  namespace: connectors
+  title: Google Drive
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Google
+  category: documents
+  driver: documents
+  auth:
+    # subject: the user whose files are read, through domain-wide delegation
+    - {method: key_pair, options: [client_email, subject], secrets: [private_key]}
+  driver_options:
+    base_url: https://www.googleapis.com
+    sign_in:
+      key_pair:
+        url: https://oauth2.googleapis.com/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims:
+            iss: "{client_email}"
+            sub: "{subject}"
+            scope: >-
+              https://www.googleapis.com/auth/drive.readonly
+              https://www.googleapis.com/auth/admin.directory.group.readonly
+            aud: https://oauth2.googleapis.com/token
+    hosts: [admin.googleapis.com]
+    ping: /drive/v3/about?fields=kind
+    problem: $.incompleteSearch
+    throttled: rateLimitExceeded|userRateLimitExceeded
+    feed:
+      uri: https://drive.google.com/open?id={id}
+      skip: {mime: "application/vnd\\.google-apps\\.(folder|shortcut)", change: drive}
+      contents:
+        application/vnd.google-apps.document:
+          path: /drive/v3/files/{id}/export?mimeType=text/plain
+          mime: text/plain
+        application/vnd.google-apps.presentation:
+          path: /drive/v3/files/{id}/export?mimeType=text/plain
+          mime: text/plain
+        application/vnd.google-apps.spreadsheet:
+          path: /drive/v3/files/{id}/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+          mime: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        "*": {path: "/drive/v3/files/{id}?alt=media&supportsAllDrives=true"}
+      readers:
+        endpoint:
+          name: permissions
+          path: /drive/v3/files/{id}/permissions
+          params:
+            pageSize: "{limit}"
+            supportsAllDrives: "true"
+            fields: "nextPageToken,permissions(type,emailAddress,domain,allowFileDiscovery,deleted,expirationTime,\
+              view,pendingOwner)"
+          records: $.permissions
+          fields:
+            - {name: type}
+            - {name: address, path: $.emailAddress}
+            - {name: domain}
+            - {name: discoverable, path: $.allowFileDiscovery, type: bool}
+            - {name: deleted, path: $.deleted}
+            - {name: expires, path: $.expirationTime}
+            - {name: view}
+            - {name: pending, path: $.pendingOwner, type: bool}
+          pagination: cursor
+          next: $.nextPageToken
+          next_param: pageToken
+        principals:
+          - {principal: "{type}:{address}"}
+          - {principal: "domain:{domain}", when: discoverable}  # otherwise only those who have the link
+        unless: [deleted, expires, view, pending]
+      directory:
+        groups:
+          name: groups
+          path: https://admin.googleapis.com/admin/directory/v1/groups
+          params: {userKey: "{email}", maxResults: "{limit}"}
+          records: $.groups?
+          fields:
+            - {name: id, path: $.email}
+          pagination: cursor
+          next: $.nextPageToken
+          next_param: pageToken
+          page_size: 200
+  endpoints:
+    - name: files
+      path: /drive/v3/files
+      params:
+        pageSize: "{limit}"
+        q: trashed = false
+        includeItemsFromAllDrives: "true"
+        supportsAllDrives: "true"
+        fields: "nextPageToken,incompleteSearch,files(id,name,mimeType,size,modifiedTime,trashed,\
+          lastModifyingUser(displayName))"
+      records: $.files
+      fields:
+        - {name: id, path: "$.fileId|$.id"}
+        - {name: change, path: $.changeType}
+        - {name: title, path: "$.file.name|$.name"}
+        - {name: mime, path: "$.file.mimeType|$.mimeType"}
+        - {name: size, path: "$.file.size|$.size", type: int64}
+        - {name: author, path: "$.file.lastModifyingUser.displayName|$.lastModifyingUser.displayName"}
+        - {name: modified_at, path: "$.file.modifiedTime|$.modifiedTime|$.time", type: "timestamp[us, tz=UTC]"}
+      pagination: cursor
+      next: $.nextPageToken
+      next_param: pageToken
+      changes:
+        path: /drive/v3/changes
+        params:
+          pageSize: "{limit}"
+          includeRemoved: "true"
+          includeItemsFromAllDrives: "true"
+          supportsAllDrives: "true"
+          fields: "nextPageToken,newStartPageToken,changes(changeType,time,removed,fileId,file(name,mimeType,size,\
+            modifiedTime,trashed,lastModifyingUser(displayName)))"
+        records: $.changes
+        deleted: $.removed|$.file.trashed
+        start: /drive/v3/changes/startPageToken?supportsAllDrives=true
+        next: $.nextPageToken
+        next_param: pageToken
+        resume: $.newStartPageToken|$.startPageToken
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [drive.readonly and admin.directory.group.readonly through domain-wide delegation to a service account]
+  limits: {requests_per_second: 20, concurrency: 4}
+  terms:
+    # APIs terms: no permanent copies unless the owner of the content permits; AI tools addendum: user data only for
+    # active tasks that a user authorized. Whether an index fits is a question for counsel; this is the stricter reading
+    storage: forbidden
+    agents: gateway  # a tool that an AI model drives has to use Google's MCP servers
+    programme: verification for restricted scopes, unless the customer owns the Cloud project
+    reference: https://workspace.google.com/terms/ai-tools

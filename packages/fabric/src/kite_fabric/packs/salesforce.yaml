@@ -1,0 +1,126 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: salesforce
+  namespace: packs
+  title: Salesforce CRM
+  lifecycle: active
+spec:
+  product: Salesforce
+  connectors: [salesforce]
+  tables:
+    - match: [Account]
+      requires: [Id, Name, SystemModstamp]
+      rows: entity
+      title: A company, or a person where person accounts are on
+      entity_type: Organization
+      key: [Id]
+      updated_at: SystemModstamp
+      where: NOT IsDeleted
+      features: [{column: Name, feature: name}, {column: Website, feature: domain}, {column: Phone, feature: phone},
+                 {column: BillingStreet, feature: address}, {column: BillingCity, feature: city},
+                 {column: BillingCountry, feature: country}, {column: Industry, feature: industry}]
+      relations: [{relation: ownedBy, column: OwnerId}, {relation: partOf, column: ParentId, target: Organization}]
+      notes: [IsPersonAccount marks a person. Leave those out of companies and take them as people.]
+    - match: [Contact]
+      requires: [Id, LastName, SystemModstamp]
+      rows: entity
+      title: A person at a customer
+      entity_type: Person
+      key: [Id]
+      updated_at: SystemModstamp
+      where: NOT IsDeleted
+      features: &person [{column: FirstName, feature: first_name}, {column: LastName, feature: last_name},
+                         {column: Email, feature: email}, {column: Phone, feature: phone}, {column: Title, feature: title}]
+      relations: [{relation: worksFor, column: AccountId, target: Organization, feature: employer},
+                  {relation: sameIndividual, column: IndividualId}]
+      consents: &optout
+        - path: HasOptedOutOfEmail
+          meaning: The person does not want marketing by email. An empty box says nothing about a yes
+          purpose: Marketing
+          channel: email
+          choices: &box {"true": refused, "false": unknown}
+          at: SystemModstamp
+        - path: DoNotCall
+          meaning: The person does not want to be called
+          purpose: Marketing
+          channel: phone
+          choices: *box
+          at: SystemModstamp
+    - match: [Lead]
+      requires: [Id, LastName, Company, Status]
+      rows: entity
+      title: Somebody who may become a customer
+      entity_type: Person
+      key: [Id]
+      updated_at: SystemModstamp
+      where: NOT IsDeleted
+      features: *person
+      relations: [{relation: becameContact, column: ConvertedContactId, target: Person}]
+      consents: *optout
+      fields:
+        Company: The employer as the person typed it, not a reference
+        IsConverted: Whether it has become a contact, after which the lead no longer changes
+        ConvertedDate: The day on which it did
+    - match: [ContactPointTypeConsent]
+      requires: [PartyId, PrivacyConsentStatus]
+      rows: reference
+      title: What a person decided for one purpose and one channel
+      key: [Id]
+      updated_at: SystemModstamp
+      consents:
+        - {path: PrivacyConsentStatus, meaning: The whole row is one decision, format: salesforce, at: EffectiveFrom}
+      fields:
+        PartyId: The Individual, to which contacts and leads point with IndividualId
+        DataUsePurposeId: What the decision is for
+    - match: [Individual]
+      requires: [Id, HasOptedOutTracking, HasOptedOutProcessing]
+      rows: reference
+      title: The privacy record of a person, shared by contacts and leads
+      key: [Id]
+      updated_at: SystemModstamp
+      consents:
+        - path: HasOptedOutProcessing
+          meaning: The person does not want their data to be processed
+          purpose: processing
+          choices: *box
+          at: SystemModstamp
+        - path: HasOptedOutTracking
+          meaning: The person does not want to be tracked on websites
+          purpose: tracking
+          choices: *box
+          at: SystemModstamp
+      fields:
+        ShouldForget: The person asked to be forgotten, which has to happen everywhere
+    - match: [Opportunity]
+      requires: [Id, StageName, CloseDate]
+      rows: reference
+      title: A deal
+      key: [Id]
+      updated_at: SystemModstamp
+      where: NOT IsDeleted
+      relations: [{relation: dealWith, column: AccountId, target: Organization}, {relation: fromCampaign, column: CampaignId}]
+      fields:
+        Amount: What it is worth, in the currency of CurrencyIsoCode where there are several
+        IsWon: Whether it was won; IsClosed with no IsWon is a lost deal
+        CloseDate: The expected day until it is closed, and the real one after
+    - match: [OpportunityFieldHistory, OpportunityHistory]
+      requires: [OpportunityId, CreatedDate]
+      rows: event
+      title: A change to a deal
+      event: {id: [Id], time: CreatedDate, name: StageName,
+              milestones: [{name: deal_won, when: "StageName = 'Closed Won'", value: Amount}]}
+    - match: [CampaignMember]
+      requires: [Id, CampaignId, Status]
+      rows: link
+      title: A lead or contact in a campaign
+      key: [Id]
+      updated_at: SystemModstamp
+      fields: {HasResponded: Whether the person reacted, FirstRespondedDate: The day of the first reaction}
+    - match: [Case]
+      requires: [Id, CaseNumber, Status]
+      rows: reference
+      title: A request of a customer to support
+      key: [Id]
+      updated_at: SystemModstamp
+      relations: [{relation: raisedBy, column: ContactId, target: Person}, {relation: about, column: AccountId, target: Organization}]

@@ -1,0 +1,175 @@
+kind: Lexicon
+metadata: {name: finance, namespace: lexicons, title: Words of finance, annotations: {kite.dev/from: fibo}}
+spec:
+  short:
+    inv: invoice
+    pmt: payment
+    pymt: payment
+    gl: general ledger
+    ap: accounts payable
+    ar: accounts receivable
+    vndr: vendor
+    suplr: supplier
+    splr: supplier
+    supp: supplier
+    aprvd: approved
+    rcvd: received
+    arr: annual recurring revenue
+    bal: balance
+    cc: cost center
+  things:
+    - {type: SupplierInvoice, words: [supplier bill, supplier billing, supplier invoice, vendor bill, vendor billing, vendor invoice, purchase invoice, accounts payable, payable]}
+    - {type: Invoice, words: [customer invoice, sales invoice, accounts receivable, receivable]}
+    - {type: LedgerEntry, words: [ledger, general ledger, ledger entry, journal entry, journal line, general ledger entry, gl entry]}
+    - {type: Subscription, words: [recurring contract]}
+---
+kind: Purpose
+metadata: {name: operations.finance, namespace: privacy, title: Running finance, annotations: {kite.dev/from: eu-2011-7}}
+spec:
+  dpv: https://w3id.org/dpv#FulfilmentOfContractualObligation
+  grounds: [{basis: contract, covers: [personal, financial]}]
+  treats: {personal: token, financial: allow}
+  children: as_adults
+---
+kind: Term
+metadata: {name: dso, namespace: finance, title: DSO, annotations: {kite.dev/from: fibo}}
+spec:
+  text: DSO
+  kind: acronym
+  expansion: 'days sales outstanding: how long customers take to pay'
+  denotes: ['base:invoice']
+---
+kind: Term
+metadata: {name: dpo, namespace: finance, title: DPO, annotations: {kite.dev/from: fibo}}
+spec:
+  text: DPO
+  kind: acronym
+  expansion: 'days payable outstanding: how long we take to pay'
+  denotes: ['base:supplierinvoice']
+---
+kind: Term
+metadata: {name: arr, namespace: finance, title: ARR, annotations: {kite.dev/from: fibo}}
+spec:
+  text: ARR
+  kind: acronym
+  expansion: annual recurring revenue
+  denotes: ['base:subscription/annualValue']
+---
+kind: Term
+metadata: {name: ar, namespace: finance, title: AR, annotations: {kite.dev/from: fibo}}
+spec:
+  text: AR
+  kind: acronym
+  expansion: 'accounts receivable: what customers owe us'
+  denotes: ['base:invoice']
+---
+kind: Term
+metadata: {name: ap, namespace: finance, title: AP, annotations: {kite.dev/from: fibo}}
+spec:
+  text: AP
+  kind: acronym
+  expansion: 'accounts payable: what we owe suppliers'
+  denotes: ['base:supplierinvoice']
+---
+kind: Term
+metadata: {name: gl, namespace: finance, title: GL, annotations: {kite.dev/from: fibo}}
+spec:
+  text: GL
+  kind: acronym
+  expansion: general ledger
+  denotes: ['base:ledgerentry']
+---
+kind: Term
+metadata: {name: bill, namespace: finance, title: bill, annotations: {kite.dev/from: fibo}}
+spec:
+  text: bill
+  kind: synonym
+  denotes: ['base:supplierinvoice']
+---
+kind: Term
+metadata: {name: dunning, namespace: finance, title: dunning, annotations: {kite.dev/from: fibo}}
+spec:
+  text: dunning
+  kind: synonym
+  expansion: reminding a customer to pay
+  denotes: ['base:invoice']
+---
+kind: Term
+metadata: {name: three-way-match, namespace: finance, title: three-way match, annotations: {kite.dev/from: fibo}}
+spec:
+  text: three-way match
+  kind: synonym
+  expansion: invoice, order and delivery agree
+  denotes: ['base:supplierinvoice/difference']
+---
+kind: Term
+metadata: {name: write-off, namespace: finance, title: write-off, annotations: {kite.dev/from: fibo}}
+spec:
+  text: write-off
+  kind: synonym
+  expansion: giving up on money that is owed
+  denotes: ['base:invoice']
+---
+kind: Taxonomy
+metadata: {name: cost-kinds, namespace: finance, title: Kinds of cost, description: How costs are sorted when somebody asks what we spend money on., annotations: {kite.dev/from: fibo}}
+spec:
+  facet: cost-kinds
+  classifies: ['base:ledgerentry', 'base:purchaseorder']
+---
+kind: Concept
+metadata: {name: people-cost, namespace: finance, title: People, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: People}
+  alt_labels: [{text: payroll}, {text: staff cost}]
+  definition: Pay, benefits and training
+---
+kind: Concept
+metadata: {name: goods-cost, namespace: finance, title: Goods and materials, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Goods and materials}
+  alt_labels: [{text: direct cost}, {text: cost of goods}]
+  definition: What goes into the things we sell
+---
+kind: Concept
+metadata: {name: services-cost, namespace: finance, title: Services from others, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Services from others}
+  alt_labels: [{text: professional services}]
+  definition: Advice, agencies and contractors
+---
+kind: Concept
+metadata: {name: it-cost, namespace: finance, title: Computers and software, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Computers and software}
+  alt_labels: [{text: IT}, {text: software licences}]
+  definition: Machines, programs and what runs them
+  broader: [services-cost]
+---
+kind: Concept
+metadata: {name: premises-cost, namespace: finance, title: Buildings, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Buildings}
+  alt_labels: [{text: rent}, {text: facilities}]
+  definition: Rent, energy and upkeep
+---
+kind: Concept
+metadata: {name: travel-cost, namespace: finance, title: Travel, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Travel}
+  alt_labels: [{text: travel and expenses}, {text: T&E}]
+  definition: Trips and what they cost
+---
+kind: Concept
+metadata: {name: marketing-cost, namespace: finance, title: Marketing, annotations: {kite.dev/from: fibo}}
+spec:
+  scheme: cost-kinds
+  pref_label: {en: Marketing}
+  alt_labels: [{text: advertising}]
+  definition: What we spend on being known
+  broader: [services-cost]

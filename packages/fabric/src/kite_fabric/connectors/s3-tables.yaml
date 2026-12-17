@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: s3-tables
+  namespace: connectors
+  title: Amazon S3 Tables
+  description: One table bucket.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Amazon
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "https://s3tables.{region}.amazonaws.com/iceberg"
+      warehouse: "{bucket_arn}"
+      rest.sigv4-enabled: "true"
+      rest.signing-name: s3tables
+      rest.signing-region: "{region}"
+      s3.region: "{region}"
+    auth:
+      workload_identity: {}
+  auth:
+    - {method: workload_identity, options: [bucket_arn, region]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - s3tables:ListNamespaces, s3tables:ListTables, s3tables:GetTableMetadataLocation and s3tables:GetTableData
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

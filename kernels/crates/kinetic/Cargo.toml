@@ -1,0 +1,25 @@
+[package]
+name = "kite-kinetic"
+description = "Time-stepped structural causal simulation, effect attribution and bounded CEL guards"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+python = ["dep:pyo3"]
+
+[dependencies]
+cel.workspace = true
+libm.workspace = true
+pyo3 = { workspace = true, optional = true }
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+twox-hash.workspace = true
+
+[lints]
+workspace = true

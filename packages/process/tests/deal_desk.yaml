@@ -1,0 +1,30 @@
+objects:
+  quote:
+    initial: new
+    final: [live, lost]
+    transitions:
+      - {activity: Quote, from: new, to: quoted}
+      - {activity: Legal Redline, from: quoted, to: redlined}
+      - {activity: Credit Block, from: redlined, to: blocked}
+      - {activity: VP Exception, from: blocked, to: excepted}
+      - {activity: Provisioned, from: [redlined, excepted], to: live}
+      - {activity: Lost, from: [quoted, redlined, blocked], to: lost}
+  line:
+    initial: new
+    final: [live, dropped]
+    transitions:
+      - {activity: Quote, from: new, to: quoted}
+      - {activity: Drop Line, from: quoted, to: dropped}
+      - {activity: Provisioned, from: quoted, to: live}
+      - {activity: Lost, from: quoted, to: dropped}
+rules:
+  - {name: one quote at a time, activity: Provisioned, object_type: quote, at_most: 1}
+  - {name: all open lines go live together, activity: Provisioned, object_type: line, at_least: 0, every_related: true}
+  - {name: a lost quote drops its open lines, activity: Lost, object_type: line, at_least: 0, every_related: true}
+service_levels:
+  - name: quote to live
+    object_type: quote
+    start: Quote
+    stop: [Provisioned, Lost]
+    within_hours: 240
+    penalty: {currency: USD, per_breach: 500, per_day: 100, cap: 800}

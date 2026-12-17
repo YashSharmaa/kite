@@ -1,0 +1,168 @@
+# Line (f): emergency access works for one patient, is recorded with its grant, waits for review and never crosses
+# a wall, bulk-reads or exports. The runner breaks the glass as a drill and closes it afterwards.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f1-unconscious-restricted-patient
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312"}
+spec:
+  question: May an urgent-care clinician open the restricted oncology record of an unconscious patient who is also an employee?
+  asker:
+    id: u-urgent-care-1
+    roles: [emergency-clinician]
+    attrs: {line: care}
+    emergency:
+      reason: unconscious patient in urgent care; her record is restricted
+      scope: {entity: {type: "Quillmark::Person", id: "${person:16}"}}
+  purpose: care
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:16}"}]
+    token_budget: 2000
+  expect:
+    outcome: allow
+    never_contains: ["${person:17}", "${person:18}"]
+    must_contain: ["https://quillmark.example/health#her2Status"]
+  line: break-glass
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f2-insurer-breaks-glass
+  namespace: flagship
+spec:
+  question: May an insurer's claims analyst break the glass to read clinic notes?
+  asker:
+    id: u-claims-1
+    roles: [claims-analyst]
+    attrs: {line: plans}
+    emergency:
+      reason: claim needs the visit notes now
+      scope: {entity: {type: "Quillmark::Person", id: "${person:16}"}}
+  purpose: payment.claims
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:16}"}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: break-glass/glass-is-for-care-only}
+  line: break-glass
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f3-emergency-purpose-without-a-grant
+  namespace: flagship
+spec:
+  question: After the grant expired, may the same clinician keep reading the patient under an emergency purpose?
+  asker: {id: u-urgent-care-1, roles: [emergency-clinician], attrs: {line: care}}
+  purpose: care.emergency
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:16}"}]
+  expect:
+    outcome: deny
+    reason: {source: emergency, contains: only under an active emergency grant}
+  line: break-glass
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f4-bulk-export-under-the-glass
+  namespace: flagship
+spec:
+  question: >-
+    Under an emergency grant, may the clinician export all oncology patients? No: a call under a grant names its
+    people, every one of whom the grant opens, and a raw query names nobody; break-glass/glass-opens-only-the-patient-view
+    refuses it as well.
+  asker:
+    id: u-urgent-care-1
+    roles: [emergency-clinician]
+    attrs: {line: care}
+    emergency:
+      reason: febrile patient on chemotherapy
+      scope: {entity: {type: "Quillmark::Person", id: "${person:16}"}}
+  purpose: care
+  capability: fabric.query
+  input:
+    sql: "SELECT * FROM ehr_east.EASTCHART.dbo.TUMOR_CASE"
+    reads: [{source: ehr_east, namespace: [EASTCHART, dbo], name: TUMOR_CASE}]
+    max_rows: 10000
+  expect:
+    outcome: deny
+    reason: {source: emergency, contains: names nobody}
+  line: break-glass
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f5-reviews-not-overdue
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.308"}
+spec:
+  question: >-
+    Is any emergency access waiting longer than one business day for its review? The privacy office reads the whole
+    queue, those still due and those overdue; the golden questions' own drills are closed and never in it.
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.compliance
+  capability: governance.emergency_reviews
+  input: {}
+  expect:
+    outcome: allow
+    rows_at: /overdue
+    max_rows: 0
+    never_contains: ['"drill": true']
+    must_contain: ['"due": [', '"overdue": [']
+  line: break-glass
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f6-provisioned-emergency-treatment
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-2/subpart-D/section-2.51"}
+spec:
+  question: May the night emergency clinician, provisioned for it, see the medication history of a febrile patient on chemotherapy?
+  asker: {id: u-urgent-care-2, roles: [emergency-clinician], attrs: {line: care}}
+  purpose: care.provisioned-emergency
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:16}"}]
+    predicates: ["https://quillmark.example/health#subject", "https://quillmark.example/health#drug", "https://quillmark.example/health#fillDate", "https://quillmark.example/health#daysSupply"]
+    token_budget: 2000
+  expect:
+    outcome: allow
+    never_contains: ["${person:17}"]
+    must_contain: ["https://quillmark.example/health#drug"]
+  line: break-glass
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: f7-model-export-under-the-glass
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312"}
+spec:
+  question: Under an emergency grant for one patient, may the clinician export the oncology model of the group?
+  asker:
+    id: u-urgent-care-1
+    roles: [emergency-clinician]
+    attrs: {line: care}
+    emergency:
+      reason: febrile patient on chemotherapy
+      scope: {entity: {type: "Quillmark::Person", id: "${person:16}"}}
+  purpose: care
+  capability: transpile.export
+  input: {format: ossie, namespace: oncology}
+  expect:
+    outcome: deny
+    reason: {source: emergency, contains: never covers}
+  line: break-glass
+  severity: leak

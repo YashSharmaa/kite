@@ -1,0 +1,125 @@
+line: insight
+sources:
+  claims_exchange:
+    title: Claims clearing house for other insurers
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.3
+    lag: 0
+    authority: 0.8
+    flaws: {null: 0.04, typo: 0.01, dup: 0.01, stale: 0.3}
+    views: 12
+    summaries: 5
+    databases:
+      exchange:
+        gateway:
+          client_claim: {of: exchange_claim, cols: "* person(id first_name last_name birth_date sex zip) rendering(npi) payer(name) billing(tax_id name)", more: 160, event: 8}
+          client_payer: {of: org, where: "t.kind = 'payer'", cols: "*"}
+          client_contract: {of: contract, where: "t.kind = 'payer_client'", cols: "* party(name)"}
+  insight_lake:
+    title: Research and analytics lakehouse, de-identified
+    product: Databricks
+    kind: lakehouse
+    style: snake
+    docs: 0.45
+    lag: 7
+    authority: 0.5
+    flaws: {null: 0.02, dup: 0.001, stale: 0.1}
+    views: 34
+    summaries: 24
+    ids: {drug: rx_drug}
+    databases:
+      insight_prod:
+        deid:
+          encounter: {of: visit, where: "chance(t.vid, 'deid') < 0.3", cols: "* -start_time person(id sex state) provider(specialty)", more: 120}
+          claim: {of: claim, where: "chance(t.cid, 'deid') < 0.3", cols: "* person(id sex state) rendering(specialty)", more: 160}
+          prescription: {of: fill, where: "chance(t.rxid, 'deid') < 0.3", cols: "* person(id sex state) drug(therapeutic_class ndc)", more: 48}
+          oncology_cohort: {of: episode, cols: "* -drive_minutes person(id sex)"}
+        features:
+          person_feature: {of: member, where: "chance(t.pid, 'deid') < 0.3", cols: "months_enrolled person(id sex state risk_score chronic_condition_count)", entity: none, more: 540}
+  client_shares:
+    title: Data shares with client insurers
+    product: Snowflake
+    kind: warehouse
+    style: warehouse
+    docs: 0.5
+    lag: 3
+    authority: 0.5
+    flaws: {null: 0.02, dup: 0.001, stale: 0.2}
+    ids: {person: claims_exchange, xclaim: claims_exchange, org: claims_exchange}
+    views: 16
+    summaries: 12
+    share: true
+    databases:
+      CLIENT_A: {DELIVERY: {CLAIM_EXTRACT: &client {of: exchange_claim, where: "payer.slot = 0", cols: "*", more: 60}}}
+      CLIENT_B: {DELIVERY: {CLAIM_EXTRACT: {<<: *client, where: "payer.slot = 1"}}}
+      CLIENT_C: {DELIVERY: {CLAIM_EXTRACT: {<<: *client, where: "payer.slot = 2"}}}
+      CLIENT_D: {DELIVERY: {CLAIM_EXTRACT: {<<: *client, where: "payer.slot = 3"}}}
+  benchmarks:
+    title: Benchmarks bought from outside
+    product: Delta Sharing
+    kind: lakehouse
+    style: snake
+    docs: 0.8
+    lag: 40
+    authority: 0.4
+    flaws: {null: 0.01, dup: 0.0}
+    views: 6
+    summaries: 10
+    share: true
+    databases:
+      benchmark:
+        market:
+          drug_price_index: {of: drug, cols: "ndc name generic_name therapeutic_class unit_price", more: 20}
+          provider_rank: {of: provider, where: "chance(t.prid, 'bench') < 0.6", cols: "npi specialty state", entity: none, more: 24}
+  trial_registry:
+    erases: rows
+    title: Clinical trials and matching
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.5
+    lag: 1
+    authority: 0.7
+    flaws: {null: 0.03, dup: 0.002, stale: 0.2}
+    views: 8
+    summaries: 2
+    databases:
+      trials:
+        public:
+          trial: {of: trial, cols: "* sponsor(name)", more: 20}
+          candidate: {of: trial_match, cols: "* person(first_name last_name birth_date)"}
+  um_services:
+    title: Oncology review service sold to insurers
+    product: Azure SQL
+    kind: database
+    style: camel
+    docs: 0.3
+    lag: 0
+    authority: 0.8
+    flaws: {null: 0.05, typo: 0.01, dup: 0.004, stale: 0.3}
+    ids: {person: um_vendor_files, vendor_case: um_vendor_files, drug: rx_drug}
+    views: 8
+    summaries: 3
+    databases:
+      OncReview:
+        dbo:
+          ReviewCase: {of: vendor_case, cols: "* person(first_name last_name birth_date) requesting(npi)", more: 52}
+          ReviewPolicy: {of: policy, where: "t.owner = 'vendor'", cols: "* drug(name)"}
+  consulting_projects:
+    title: Projects and time of the services business
+    product: SaaS export
+    kind: saas
+    style: camel
+    docs: 0.35
+    lag: 2
+    authority: 0.6
+    flaws: {null: 0.05, dup: 0.002}
+    ids: {employee: hr, org: claims_exchange}
+    views: 6
+    summaries: 4
+    databases:
+      Projects:
+        api:
+          Project: {of: project, cols: "* client(name)", more: 60}

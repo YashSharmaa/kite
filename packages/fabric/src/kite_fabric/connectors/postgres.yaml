@@ -1,0 +1,190 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: postgres
+  namespace: connectors
+  title: PostgreSQL
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: PostgreSQL
+  category: database
+  driver: adbc
+  driver_options:
+    driver: postgresql
+    install: install the package adbc-driver-postgresql (Apache-2.0)
+    auth:
+      password: {uri: "{uri}"}
+      # short-lived tokens of Amazon RDS, Azure and Google Cloud are sent as the password
+      token: {uri: "postgresql://{user}:{token}@{host}/{database}?sslmode=verify-full"}
+      mtls: {uri: "postgresql://{user}@{host}/{database}?sslmode=verify-full&sslcert={sslcert}&sslkey={sslkey}"}
+    parameters: {sslrootcert: "{sslrootcert}"}
+    session:
+      - SET default_transaction_read_only = on
+      - SET TIME ZONE 'UTC'
+    timeout: SET statement_timeout = {ms}
+    explain:
+      sql: EXPLAIN (FORMAT JSON) {sql}
+      statement: {adbc.postgresql.use_copy: "false"}
+      rows: [0, Plan, Plan Rows]
+      cost: [0, Plan, Total Cost]
+      page_bytes: 8192
+    types:
+      boolean: bool
+      smallint: int16
+      integer: int32
+      bigint: int64
+      numeric(p,s): decimal128({p}, {s})
+      numeric: decimal128(38, 18)  # without a precision; a value that does not fit fails the read
+      character: string
+      money: decimal128(19, 2)
+      double precision: double
+      character varying: string
+      text: string
+      date: date32[day]
+      timestamp without time zone: timestamp[us]
+      timestamp with time zone: timestamp[us, tz=UTC]
+    reads: {character: "{column}::text", money: "{column}::numeric(19, 2)"}  # padded text; whole cents
+    compares: [character]
+    complete:
+      history: SELECT pg_has_role(current_user, 'pg_read_all_stats', 'USAGE') AS complete
+  dialect: postgres
+  ports: [5432]
+  auth:
+    - method: password
+      secrets: [uri]
+    - method: token
+      options: [database, host, user]
+      secrets: [token]
+    - method: mtls
+      options: [database, host, sslcert, sslkey, user]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # the collation of a column decides its order and which letters differ only in case
+    exact: [arithmetic, boolean, date, date_trunc, decimal, float, integer, text_equality, text_like, timestamp, timestamptz]
+    max_in_list: 10000
+    estimates: true
+  introspection:
+    tables: |
+      SELECT n.nspname AS namespace, c.relname AS name,
+             CASE WHEN c.relkind <> 'v' AND c.reltuples >= 0 THEN c.reltuples::bigint END AS rows,
+             CASE WHEN c.relkind <> 'v' AND c.reltuples >= 0
+                  THEN c.relpages::bigint * current_setting('block_size')::bigint END AS bytes,
+             obj_description(c.oid, 'pg_class') AS comment,
+             CASE c.relkind WHEN 'v' THEN CASE WHEN 'security_barrier=true' = ANY (c.reloptions) THEN 'secure_view' ELSE 'view' END
+                            WHEN 'm' THEN 'materialized_view' WHEN 'f' THEN 'foreign_table' ELSE 'table' END AS kind
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+        AND has_schema_privilege(n.oid, 'USAGE') AND has_any_column_privilege(c.oid, 'SELECT')
+      ORDER BY 1, 2
+    # a nondeterministic collation may call different texts equal, so such a column is not compared at the source
+    columns: |
+      SELECT a.attname AS name,
+             format_type(a.atttypid, a.atttypmod) || coalesce(' collate ' || l.collname, '') AS type,
+             NOT a.attnotnull AS nullable, col_description(a.attrelid, a.attnum) AS comment
+      FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+      LEFT JOIN pg_collation l ON l.oid = a.attcollation AND NOT l.collisdeterministic
+      WHERE n.nspname = :namespace AND c.relname = :table AND a.attnum > 0 AND NOT a.attisdropped
+      ORDER BY a.attnum
+    keys: |
+      SELECT k.conname AS key, a.attname AS column, k.contype = 'p' AS is_primary, k.convalidated AS enforced,
+             tn.nspname AS target_namespace, t.relname AS target_name, ta.attname AS target_column
+      FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY u(own, theirs, at)
+      JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = u.own
+      LEFT JOIN pg_class t ON t.oid = k.confrelid AND k.contype = 'f' LEFT JOIN pg_namespace tn ON tn.oid = t.relnamespace
+      LEFT JOIN pg_attribute ta ON ta.attrelid = t.oid AND ta.attnum = u.theirs
+      WHERE k.contype IN ('p', 'u', 'f') AND n.nspname = :namespace AND c.relname = :table
+      ORDER BY k.contype <> 'p', k.conname, u.at
+    definition: |
+      SELECT pg_get_viewdef(c.oid) AS definition
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind IN ('v', 'm') AND n.nspname = :namespace AND c.relname = :table AND has_table_privilege(c.oid, 'SELECT')
+    bases: |
+      SELECT DISTINCT tn.nspname AS namespace, t.relname AS name
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_rewrite r ON r.ev_class = c.oid
+      JOIN pg_depend d ON d.objid = r.oid AND d.classid = 'pg_rewrite'::regclass AND d.refclassid = 'pg_class'::regclass
+      JOIN pg_class t ON t.oid = d.refobjid AND t.oid <> c.oid JOIN pg_namespace tn ON tn.oid = t.relnamespace
+      WHERE c.relkind IN ('v', 'm') AND n.nspname = :namespace AND c.relname = :table
+    # totals per statement since the statistics were last reset; PostgreSQL keeps no time of a single run
+    history: |
+      SELECT s.queryid::text AS id, s.query AS text, pg_get_userbyid(s.userid)::text AS principal,
+             NULL::timestamptz AS started_at, s.mean_exec_time AS duration_ms, s.rows AS rows,
+             (s.shared_blks_hit + s.shared_blks_read) * current_setting('block_size')::bigint AS bytes,
+             s.calls AS runs
+      FROM pg_stat_statements s
+      WHERE s.dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
+    grants: |
+      SELECT CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE r.rolname::text END AS principal,
+             CASE WHEN a.grantee = 0 THEN 'group' WHEN r.rolcanlogin THEN 'user' ELSE 'role' END AS principal_kind,
+             a.privilege_type AS privilege, n.nspname::text AS namespace, c.relname::text AS name, c.attname::text AS column
+      FROM (SELECT oid, relname, relnamespace, relkind, NULL::name AS attname,
+                   coalesce(relacl, acldefault('r', relowner)) AS acl FROM pg_class
+            UNION ALL
+            SELECT t.oid, t.relname, t.relnamespace, t.relkind, f.attname, f.attacl
+            FROM pg_attribute f JOIN pg_class t ON t.oid = f.attrelid WHERE f.attacl IS NOT NULL) c
+      JOIN pg_namespace n ON n.oid = c.relnamespace CROSS JOIN LATERAL aclexplode(c.acl) a
+      LEFT JOIN pg_roles r ON r.oid = a.grantee
+      WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+        AND CASE WHEN a.grantee = 0 THEN has_schema_privilege('public', n.oid, 'USAGE')
+                 ELSE has_schema_privilege(a.grantee, n.oid, 'USAGE') END
+    # what row security leaves to each role that holds a grant; a role without a policy sees nothing
+    policies: |
+      SELECT g.principal, n.nspname::text AS namespace, c.relname::text AS name, NULL::text AS column, 'row' AS kind,
+             '(' || coalesce(string_agg(p.qual, ' OR ') FILTER (WHERE p.polpermissive), 'false') || ')'
+               || coalesce(' AND ' || string_agg(p.qual, ' AND ') FILTER (WHERE NOT p.polpermissive), '') AS expression
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      CROSS JOIN LATERAL (
+        SELECT DISTINCT a.grantee, CASE WHEN a.grantee = 0 THEN 'PUBLIC' ELSE r.rolname::text END AS principal
+        FROM (SELECT coalesce(c.relacl, acldefault('r', c.relowner)) AS acl
+              UNION ALL SELECT f.attacl FROM pg_attribute f WHERE f.attrelid = c.oid AND f.attacl IS NOT NULL) o
+        CROSS JOIN LATERAL aclexplode(o.acl) a LEFT JOIN pg_roles r ON r.oid = a.grantee
+        WHERE (r.oid IS NULL OR NOT (r.rolsuper OR r.rolbypassrls)) AND (a.grantee <> c.relowner OR c.relforcerowsecurity)
+      ) g
+      LEFT JOIN LATERAL (
+        SELECT '(' || coalesce(pg_get_expr(q.polqual, q.polrelid), 'true') || ')' AS qual, q.polpermissive
+        FROM pg_policy q
+        WHERE q.polrelid = c.oid AND q.polcmd IN ('r', '*') AND (0 = ANY (q.polroles) OR g.grantee <> 0 AND EXISTS (
+          SELECT FROM unnest(q.polroles) m WHERE m <> 0 AND pg_has_role(g.grantee, m, 'USAGE')))
+      ) p ON true
+      WHERE c.relrowsecurity
+      GROUP BY g.principal, n.nspname, c.relname
+    privileges:
+      - USAGE on each schema and SELECT on each table to read
+      - membership in pg_read_all_stats, and the extension pg_stat_statements, for the query history
+  limits: {concurrency: 8}
+  access:
+    approver: the owner of the database, or a superuser
+    minutes: 5
+    forms:
+      user: '(?i)[a-z_][a-z0-9_]*kite[a-z0-9_]*|kite[a-z0-9_]*'
+      database: '[A-Za-z0-9_][A-Za-z0-9_-]{0,62}'
+    steps:
+      - right: sign_in
+        why: A user of its own for Kite, which can only read
+        script: |
+          CREATE ROLE {user} LOGIN NOINHERIT;
+          ALTER ROLE {user} SET default_transaction_read_only = on;
+          GRANT CONNECT ON DATABASE {database} TO {user};
+        revoke: |
+          REVOKE CONNECT ON DATABASE {database} FROM {user};
+          DROP ROLE IF EXISTS {user};
+      - right: catalogue
+        each: schema
+        why: Names and columns of the tables in a schema. No rows
+        script: GRANT USAGE ON SCHEMA {schema} TO {user};
+        revoke: REVOKE USAGE ON SCHEMA {schema} FROM {user};
+      - right: rows
+        each: table
+        why: The rows of the tables that the question needs, and of no other
+        script: GRANT SELECT ON {schema}.{table} TO {user};
+        revoke: REVOKE SELECT ON {schema}.{table} FROM {user};
+      - right: history
+        optional: true
+        why: How people query the tables shows which ones count and how they belong together
+        script: |
+          CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+          GRANT pg_read_all_stats TO {user};
+        revoke: REVOKE pg_read_all_stats FROM {user};
+      - {right: grants, optional: true, why: "Who may read what. PostgreSQL shows this to everybody, so nothing has to be granted"}
+  terms: {reference: "https://www.postgresql.org/about/licence/"}

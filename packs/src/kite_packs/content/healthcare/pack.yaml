@@ -1,0 +1,133 @@
+kind: Pack
+metadata: {name: healthcare, title: "Health plans, care and pharmacy"}
+spec:
+  title: Health plans, care and pharmacy
+  summary: >-
+    For those who pay for care, give it or dispense medicines: claims, coverage, prior authorization, appeals, visits
+    and prescriptions, with the numbers that regulators and managers ask for.
+  version: 1.0.0
+  released: 2026-12-17
+  kind: industry
+  needs: [{pack: common, versions: ">=1.0,<2"}]
+  kite_min: 0.1.0
+  classes: [personal, health, financial]
+  sources:
+    - id: fhir
+      name: HL7 FHIR R5
+      version: 5.0.0
+      licence: CC0-1.0
+      url: https://hl7.org/fhir/R5/
+      read_on: 2026-12-17
+      taken: Names of resources and the meaning of their fields, in our words; links to the resources
+    - id: cfr-422-520
+      name: Prompt payment by Medicare Advantage organizations, 42 CFR 422.520
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-K/section-422.520
+      read_on: 2026-12-17
+      taken: The limits for paying claims
+    - id: cfr-422-122
+      name: Prior authorization metrics, 42 CFR 422.122(c)
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-C/section-422.122
+      read_on: 2026-12-17
+      taken: What is reported on prior authorization every year
+    - id: cfr-164-501
+      name: Health care operations, 45 CFR 164.501
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.501
+      read_on: 2026-12-17
+      taken: What a health plan may look at to run its business
+    - id: cfr-422-561
+      name: Appeals and grievances, 42 CFR 422.561
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M/section-422.561
+      read_on: 2026-12-17
+      taken: That a complaint about service is something else than an appeal against a decision
+    - id: cfr-422-568
+      name: Time limits for coverage decisions, 42 CFR 422.568 and 422.572
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M
+      read_on: 2026-12-17
+      taken: Seven calendar days for an ordinary request and 72 hours for an urgent one
+    - id: icd-10-cm
+      name: ICD-10-CM
+      licence: Public domain (US government, CDC and CMS)
+      url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
+      read_on: 2026-12-17
+      taken: Only its name and address; its codes are loaded from the publisher
+    - id: loinc
+      name: LOINC
+      licence: LOINC licence, free of charge, with its notice
+      url: https://loinc.org/license/
+      read_on: 2026-12-17
+      taken: Only its name and address
+    - id: rxnorm
+      name: RxNorm
+      licence: Free of charge with a UMLS account; some of its sources are restricted
+      url: https://www.nlm.nih.gov/research/umls/rxnorm/
+      read_on: 2026-12-17
+      taken: Only its name and address
+    - id: cfr-422-566
+      name: "Who reviews coverage decisions, 42 CFR 422.566(d)"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M/section-422.566
+      read_on: 2026-12-17
+      taken: "That a clinician with the right knowledge reviews a refusal"
+    - id: cfr-422-590
+      name: "Time limits for appeals, 42 CFR 422.590"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-M/section-422.590
+      read_on: 2026-12-17
+      taken: "Thirty calendar days for an ordinary appeal about care, sixty about payment"
+    - id: cfr-422-504
+      name: "Keeping records, 42 CFR 422.504(d)"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-K/section-422.504
+      read_on: 2026-12-17
+      taken: "Ten years"
+    - id: cfr-422-2
+      name: "Definitions for Medicare Advantage, 42 CFR 422.2"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-422/subpart-A/section-422.2
+      read_on: 2026-12-17
+      taken: "The meaning of copayment, coinsurance and network, in our words"
+    - id: cfr-423-4
+      name: "Definitions for Part D, 42 CFR 423.4"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-423/subpart-A/section-423.4
+      read_on: 2026-12-17
+      taken: "The meaning of formulary and generic drug, in our words"
+    - id: cfr-155-20
+      name: "Definition of cost sharing, 45 CFR 155.20"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-155/subpart-A/section-155.20
+      read_on: 2026-12-17
+      taken: "What counts as cost sharing and what does not, in our words"
+    - id: cfr-164-502
+      name: "Genetic information and underwriting, 45 CFR 164.502(a)(5)(i)"
+      licence: Public domain (US federal regulation)
+      law: true
+      url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502
+      read_on: 2026-12-17
+      taken: "That a health plan may not use genetic information for underwriting"
+  not_taken:
+    - {name: CPT, why: "The American Medical Association licenses it, and no codes or texts may be passed on", instead: A customer with a licence loads the codes and the pack uses them}
+    - {name: SNOMED CT, why: Each country licenses it, instead: A customer with a licence loads the codes}
+    - {name: X12 claim adjustment reason codes, why: X12 sells licences for use in products, instead: Reasons stay as the customer's system writes them}
+    - {name: "Table layouts of hospital and claims systems (Epic, Oracle Health, Facets and others)", why: "Their makers give the layouts only to customers under contract", instead: "Tables of these systems are recognised by what they are called and what is in them. A customer can add a recognition document for its own system"}
+    - {name: OMOP Common Data Model, why: "Its repository does not state a licence that could be checked", instead: A customer who has it binds its tables like any others}
+    - {name: "HEDIS measures", why: "NCQA licenses them, also for use in products", instead: "The numbers here follow federal rules or are defined in our own words. A customer with a licence adds its own"}
+  unproven:
+    - The signal on a rise in refusals was set up on tables of a test company and ran, but had no case to report. The other three signals and both actions were seen to work there.
+    - The numbers on patients who do not come and on people who join have not been tried on real tables yet.

@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: claimants-by-group
+  namespace: employer
+  title: People with paid claims
+  owners:
+  - steward.employer-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.employer-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+    - system: web
+      uri: https://resdac.org/node/1506
+spec:
+  name: claimants
+  display_name: People with paid claims
+  description: 'How many people stand behind a cell of paid claims: a cell of fewer than 11 is never published to a plan
+    sponsor.'
+  expression: AGG(claims.claimants)
+  datatype: Integer
+  spec:
+    publisher: Quillmark Health Plans Employer Reporting
+    measure: claimants-by-group
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+    cites:
+    - '45 CFR 164.504(f)(1)(ii)-(iii): summary health information for premium bids or plan changes'
+    - '45 CFR 164.514: de-identification'
+    - 'cell rule: no cell of 1 to 10 people, complementary suppression'

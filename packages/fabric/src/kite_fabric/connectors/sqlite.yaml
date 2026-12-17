@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: sqlite
+  namespace: connectors
+  title: SQLite file
+  lifecycle: active
+spec:
+  vendor: SQLite
+  category: database
+  driver: duckdb
+  driver_options: {type: sqlite}
+  dialect: duckdb
+  ports: []
+  auth:
+    - method: none
+      options: [path]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # text stays here: a column may be declared NOCASE
+    exact: [arithmetic, boolean, date, date_trunc, decimal, float, integer, timestamp, timestamptz]
+    estimates: true

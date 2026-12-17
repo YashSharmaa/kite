@@ -1,0 +1,25 @@
+{"at": "2026-12-17T02:21:48.838156+00:00", "detail": {}, "measure": "access_leaks", "of": null, "size": "m", "status": "measured", "value": 3}
+{"at": "2026-12-17T02:21:48.838156+00:00", "detail": {}, "measure": "access_right", "of": null, "size": "m", "status": "measured", "value": 0.5238095238095238}
+{"at": "2026-12-17T02:21:48.838156+00:00", "detail": {}, "measure": "access_unanswered", "of": null, "size": "m", "status": "measured", "value": 17}
+{"at": "2026-12-17T02:21:48.838156+00:00", "detail": {}, "measure": "contacts_right", "of": null, "size": "m", "status": "measured", "value": 0.0}
+{"at": "2026-12-17T02:21:48.838156+00:00", "detail": {"needs": "communications.decide"}, "measure": "illness_inferred", "of": null, "size": "m", "status": "missing", "value": null}
+{"at": "2026-12-17T14:32:13.563579+00:00", "detail": {"GoldenAccessQuestion/flagship/b1-paid-claims-by-quarter": "6 notes; 4 columns"}, "measure": "access_contents", "of": null, "size": "xs", "status": "measured", "value": 1}
+{"at": "2026-12-17T14:32:13.563579+00:00", "detail": {}, "measure": "access_leaks", "of": null, "size": "xs", "status": "measured", "value": 0}
+{"at": "2026-12-17T14:32:13.563579+00:00", "detail": {}, "measure": "access_right", "of": null, "size": "xs", "status": "measured", "value": 1.0}
+{"at": "2026-12-17T14:32:13.563579+00:00", "detail": {}, "measure": "access_unanswered", "of": null, "size": "xs", "status": "measured", "value": 0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"asked": 8, "wrong": {}}, "measure": "answers_right", "of": null, "size": "xs", "status": "measured", "value": 1.0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"bytes": 8180378}, "measure": "bytes_read", "of": null, "size": "xs", "status": "measured", "value": 0.015628758705179345}
+{"at": "2026-12-17T03:55:31.956880+00:00", "detail": {"error": "left out: it named a local folder"}, "measure": "capabilities_called", "of": null, "size": "xs", "status": "failed", "value": null}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {"info-req-1": {"came": "hold", "expected": "no health reason", "why": "assumption Assumption/health/requested-information-missing: the message assumes: for some AuthorizationRequest: documentationComplete is false; this is not true of this person; withheld : not for this purpose"}}, "measure": "contacts_overheard", "of": null, "size": "xs", "status": "measured", "value": 1}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {}, "measure": "contacts_reasoned", "of": null, "size": "xs", "status": "measured", "value": 0.5}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {"diab-prog-55": {"came": "send", "expected": "hold", "why": "no reason"}, "hsa-invest-1": {"came": "hold", "expected": "change", "why": "withheld : not for this purpose"}}, "measure": "contacts_right", "of": null, "size": "xs", "status": "measured", "value": 0.875}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {}, "measure": "contacts_unanswered", "of": null, "size": "xs", "status": "measured", "value": 0}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {}, "measure": "contacts_withheld", "of": null, "size": "xs", "status": "measured", "value": 6}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"entities": 364, "missed": {"other name; without domain": 2, "other name; without nothing": 1, "other name; without phone, domain": 3, "other name; without tax id": 2, "other name; without tax id, address, phone": 1}, "records": 2244}, "measure": "identity_precision", "of": "Organization", "size": "xs", "status": "measured", "value": 1.0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"entities": 364, "missed": {"other name; without domain": 2, "other name; without nothing": 1, "other name; without phone, domain": 3, "other name; without tax id": 2, "other name; without tax id, address, phone": 1}, "records": 2244}, "measure": "identity_recall", "of": "Organization", "size": "xs", "status": "measured", "value": 0.9923088997017737}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {"{\"told\": \"handed-over\"}": 139}, "measure": "illness_inferred", "of": null, "size": "xs", "status": "measured", "value": 0.0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"slowest": 131.7961250024382}, "measure": "latency_ms", "of": null, "size": "xs", "status": "measured", "value": 66.22037499619182}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {}, "measure": "memory_mb", "of": null, "size": "xs", "status": "measured", "value": 0.0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {}, "measure": "never_linked", "of": null, "size": "xs", "status": "measured", "value": 0}
+{"at": "2026-12-17T05:13:16.075250+00:00", "detail": {"asked": 4, "wrong": {}}, "measure": "past_answers_right", "of": null, "size": "xs", "status": "measured", "value": 1.0}
+{"at": "2026-12-17T05:17:07.992745+00:00", "detail": {"change": 10, "hold": 36, "send": 54}, "measure": "reminders_sent", "of": null, "size": "xs", "status": "measured", "value": 0.64}

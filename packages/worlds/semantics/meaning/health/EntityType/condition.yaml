@@ -1,0 +1,116 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: condition
+  namespace: health
+  description: 'An illness of a person, such as breast cancer. Stage and receptor status are dated: each value holds from
+    when it became known, and a first coding that is corrected later stays in the record. The date of diagnosis has three
+    competing rules (registry, first biopsy, first claim); each is kept with its source.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Condition
+  properties:
+  - name: code
+    type: String
+    iri: qh:code
+  - name: category
+    type: String
+    iri: qh:category
+  - name: clinicalStatus
+    type: String
+    iri: qh:clinicalStatus
+    annotations:
+      kite.dev/dated: true
+  - name: onsetDate
+    type: Date
+    iri: qh:onsetDate
+  - name: registryDiagnosisDate
+    type: Date
+    iri: qh:registryDiagnosisDate
+  - name: biopsyDate
+    type: Date
+    iri: qh:biopsyDate
+  - name: firstDiagnosisClaimDate
+    type: Date
+    iri: qh:firstDiagnosisClaimDate
+  - name: stage
+    type: stage-group
+    iri: qh:stage
+    annotations:
+      kite.dev/dated: true
+  - name: firstCodedStage
+    type: stage-group
+    iri: qh:firstCodedStage
+  - name: stageCorrectedDate
+    type: Date
+    iri: qh:stageCorrectedDate
+  - name: estrogenReceptor
+    type: receptor-status
+    iri: qh:estrogenReceptor
+    annotations:
+      kite.dev/dated: true
+  - name: progesteroneReceptor
+    type: receptor-status
+    iri: qh:progesteroneReceptor
+    annotations:
+      kite.dev/dated: true
+  - name: her2Status
+    type: receptor-status
+    iri: qh:her2Status
+    annotations:
+      kite.dev/dated: true
+  - name: subtype
+    type: String
+    iri: qh:subtype
+    annotations:
+      kite.dev/dated: true
+  - name: laterality
+    type: String
+    iri: qh:laterality
+  - name: detectedBy
+    type: String
+    iri: qh:detectedBy
+  - name: treatmentStartDate
+    type: Date
+    iri: qh:treatmentStartDate
+  - name: recurrenceDate
+    type: Date
+    iri: qh:recurrenceDate
+  - name: vitalStatus
+    type: String
+    iri: qh:vitalStatus
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: driveMinutes
+    type: Integer
+    iri: qh:driveMinutes
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: hasCondition
+  - name: oncologist
+    iri: qh:oncologist
+    roles:
+    - concept: clinician
+    multiplicity: ManyToOne
+    inverse: oncologyPatients
+  - name: navigator
+    iri: qh:navigator
+    roles:
+    - concept: employee
+    multiplicity: ManyToOne
+    inverse: navigates

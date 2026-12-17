@@ -1,0 +1,47 @@
+# Every number of the hidden truth that stands for something in the world, with where it comes from.
+# checked: the source was read on 2026-12-17; otherwise the value is our assumption.
+women_rate_by_age:  # new invasive breast cancers per 100,000 women and year
+  value: {20: 19, 35: 125, 45: 279, 55: 367, 65: 495, 75: 476, 85: 370}
+  source: "https://seer.cancer.gov/statfacts/html/breast.html (132.5 per 100,000 age-adjusted; share of cases by age 2.0, 8.6, 17.7, 24.3, 27.5, 15.1, 4.9 percent), turned into rates with rounded shares of women by age"
+  checked: true
+men_share: {value: 0.01, source: "https://www.cancer.org/cancer/types/breast-cancer-in-men/key-statistics.html and CDC: about 1 in 100", checked: true}
+in_situ_share: {value: 0.16, source: "assumption: cases of stage 0 beside the invasive ones", checked: false}
+stage:  # localized 64, regional 27, distant 6, unknown 2 percent, spread over the stage groups
+  value: {I: 0.47, II: 0.27, III: 0.17, IV: 0.06, unknown: 0.03}
+  source: "https://seer.cancer.gov/statfacts/html/breast.html; the split into groups is ours"
+  checked: true
+subtype:
+  value: {hormone_positive: 0.742, triple_negative: 0.114, triple_positive: 0.099, her2_positive: 0.045}
+  source: "https://seer.cancer.gov/statfacts/html/breast-subtypes.html (70, 10.8, 9.3, 4.0 percent, 5.5 unknown left out)"
+  checked: true
+survival_5_years:
+  value: {"0": 0.99, I: 0.99, II: 0.93, III: 0.80, IV: 0.34, unknown: 0.70}
+  source: "https://seer.cancer.gov/statfacts/html/breast.html (localized 100, regional 87.5, distant 33.8, unknown 70.6 percent, relative)"
+  checked: true
+triple_negative_death_factor: {value: 2.2, source: "same site: 78.7 against 95.8 percent after five years", checked: true}
+recurrence_per_year: {value: {"0": 0.006, I: 0.010, II: 0.022, III: 0.050}, source: assumption, checked: false}
+screening_ages: {value: [40, 74], source: "USPSTF 2024-04-30, grade B, every two years", checked: true}
+screened_within_2_years: {value: 0.76, source: "CDC NCHS, National Health Interview Survey 2021, women 50 to 74", checked: true}
+recall_rate: {value: 0.116, source: "Breast Cancer Surveillance Consortium, https://pubmed.ncbi.nlm.nih.gov/27918707/", checked: true}
+benign_biopsy_rate: {value: 0.011, source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8087168 (1.6 percent advised, 0.4 to 0.5 cancers)", checked: true}
+detected_by_screening: {value: 0.62, source: "Synthea breast_cancer module: 63 to 70 percent between 39 and 85", checked: true}
+hereditary_share: {value: 0.08, source: "CDC: 5 to 10 percent of breast cancers are hereditary", checked: true}
+recall_not_followed: {value: 0.09, source: assumption, checked: false}
+chemotherapy_cycles: {value: 7, every_days: 21, source: "Synthea breast_cancer module: up to 7 cycles, 19 to 23 days apart", checked: true}
+chemotherapy_first: {value: "stage III, and triple negative from stage II", source: "https://www.cancer.org/cancer/types/breast-cancer/treatment/treatment-of-breast-cancer-by-stage.html", checked: true}
+radiation_sessions: {value: 16, source: "assumption: the shorter schedule of three to four weeks", checked: false}
+targeted_infusions: {value: 17, every_days: 21, source: "American Cancer Society: usually given for a year", checked: true}
+hormone_years: {value: 5, source: "NCI and ASCO: 5 years at first, up to 10", checked: true}
+hormone_stopped_early: {value: 0.31, source: "Kaiser cohort of 8,769 women, https://pmc.ncbi.nlm.nih.gov/articles/PMC4876310/", checked: true}
+authorization_urgent_hours: {value: 72, source: "CMS-0057-F, from 2026-01-01: Medicare Advantage, Medicaid, CHIP", checked: true}
+authorization_standard_hours: {value: 168, before_2026: 336, source: "CMS-0057-F, from 2026-01-01: seven calendar days; 14 days before", checked: true}
+authorization_metrics: {value: "approvals, refusals, appeals and average times of the year before, published by 31 March", source: "CMS-0057-F, first time 2026", checked: true}
+authorization_drugs: {value: "drugs are outside CMS-0057-F; the world applies 72 and 24 hours to them by plan rule", source: "not confirmed at the source", checked: false}
+authorization_message: {value: "channel edi_278 stands for the X12 278 request, portal for a Da Vinci PAS style submission; fields are ours", source: "not read at the source: the message layouts are not copied", checked: false}
+synthea_differences:
+  value: >-
+    Synthea's module gives men 0.1 percent lifetime risk and 2 in 3 women found by screening from 39 on; here men are
+    1 percent of cases, stage and subtype follow SEER 2016 to 2023, hormone therapy and refills are followed for years,
+    and authorizations, costs, recurrence and contacts, which the module does not have, are added.
+  source: "https://github.com/synthetichealth/synthea (Apache-2.0), read for comparison; no code or data taken"
+  checked: true

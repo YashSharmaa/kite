@@ -1,0 +1,41 @@
+[project]
+name = "kite-privacy"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Consent as dated facts, purposes, classification, retention, residency, and erasure with proof"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "cryptography>=51",
+    "kite-fabric",
+    "kite-graph",
+    "kite-identity",
+    "kite-kernel",
+    "kite-kernels",
+    "pyarrow>=26",
+    "pyyaml>=6.0.5",
+    "sqlglot>=30.40",
+]
+
+[project.optional-dependencies]
+presidio = ["presidio-analyzer>=2.2.366"]  # personal data in free text
+
+[project.entry-points."kite.plugins"]
+privacy = "kite_privacy.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0", "kite-adapters[blob,duckdb,iceberg]"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_privacy"
+
+[tool.uv.sources]
+kite-adapters = { workspace = true }
+kite-fabric = { workspace = true }
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-kernel = { workspace = true }
+kite-kernels = { workspace = true }

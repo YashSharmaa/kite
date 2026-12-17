@@ -1,0 +1,41 @@
+{{- if eq .Values.mode "scaled" }}
+{{- $name := include "kite.name" . }}
+{{- with .Values.serve }}
+{{- if include "kite.autoscaled" (dict "root" $ "part" "serve") }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}-serve
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: {{ $name }}-serve}
+  minReplicas: {{ .replicas }}
+  maxReplicas: {{ .autoscaling.max }}
+  metrics:
+    - {type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: {{ .autoscaling.cpuPercent }}}}}
+    {{- with .autoscaling.inFlight }}
+    - {type: Pods, pods: {metric: {name: kite_mesh_in_flight}, target: {type: AverageValue, averageValue: {{ . | quote }}}}}
+    {{- end }}
+---
+{{- end }}
+{{- end }}
+{{- with .Values.worker }}
+{{- if include "kite.autoscaled" (dict "root" $ "part" "worker") }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}-worker
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: {{ $name }}-worker}
+  minReplicas: {{ .replicas }}
+  maxReplicas: {{ .autoscaling.max }}
+  metrics:
+    {{- if eq .autoscaling.by "metric" }}
+    - {type: External, external: {metric: {name: {{ .autoscaling.metric }}}, target: {type: Value, value: {{ .autoscaling.metricTarget | quote }}}}}
+    {{- else }}
+    - {type: Resource, resource: {name: cpu, target: {type: Utilization, averageUtilization: {{ .autoscaling.cpuPercent }}}}}
+    {{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

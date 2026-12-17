@@ -1,0 +1,124 @@
+{{- define "kite.backupMounts" -}}
+{{- include "kite.mounts" . }}
+{{- if eq .Values.backup.store "local" }}
+- {name: backup, mountPath: /mnt/backup}
+{{- end }}
+{{- end }}
+{{- define "kite.backupVolumes" -}}
+{{- if and .Values.backup.enabled (eq .Values.backup.store "local") }}
+- {name: backup, persistentVolumeClaim: {claimName: {{ include "kite.name" . }}-backup}}
+{{- end }}
+{{- end }}
+{{- define "kite.backupContainers" -}}
+{{- $copies := include "kite.copies" . }}
+- name: backup
+  image: {{ ternary (include "kite.databaseImage" .) (include "kite.image" .) (not (empty $copies)) }}
+  imagePullPolicy: {{ .Values.image.pullPolicy }}
+  # as the first process of a container it would not notice that it is asked to stop
+  command: [/opt/python/bin/python3, -c, "import runpy, signal, sys; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0)); runpy.run_module('kite_adapters.state.backup', run_name='__main__')"]
+  args: {{ ternary (list "follow") (list "follow" "--objects") (not (empty $copies)) | toJson }}
+  env: {{- include "kite.env" (dict "root" . "more" (include "kite.backupSettings" . | fromYaml)) | nindent 4 }}
+  securityContext: {{- include "kite.containerSecurity" . | nindent 4 }}
+  resources: {requests: {cpu: 100m, memory: 1Gi}, limits: {memory: 1Gi}}
+  volumeMounts: {{- include "kite.backupMounts" . | nindent 4 }}
+    - {name: data, mountPath: /var/lib/kite}
+- name: watch   # puts the Git repository into the object storage, so that it is part of every copy, and raises alerts
+  image: {{ include "kite.image" . }}
+  imagePullPolicy: {{ .Values.image.pullPolicy }}
+  command: [/opt/python/bin/python3, /app/repository.py, watch]
+  env: {{- include "kite.env" (dict "root" .) | nindent 4 }}
+  securityContext: {{- include "kite.containerSecurity" . | nindent 4 }}
+  resources: {requests: {cpu: 50m, memory: 512Mi}, limits: {memory: 512Mi}}
+  volumeMounts: {{- include "kite.mounts" . | nindent 4 }}
+    - {name: data, mountPath: /var/lib/kite{{ if not (or (eq .Values.objects.store "local") (eq .Values.bus.kind "local") (eq .Values.tables.catalog "sqlite")) }}, readOnly: true{{ end }}}
+{{- end }}
+{{- $v := .Values }}
+{{- if $v.backup.enabled }}
+{{- if eq $v.backup.store "local" }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "kite.name" . }}-backup
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations: {helm.sh/resource-policy: keep}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with $v.storage.className }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources: {requests: {storage: {{ $v.backup.size }}}}
+{{- else }}
+# A job that fails when something is wrong with the backups: for your monitoring, and by way of `watch` for Kite's alerts.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "kite.name" . }}-backup-status
+  labels: {{- include "kite.labels" . | nindent 4 }}
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 600
+      template:
+        metadata:
+          labels: {{- include "kite.labels" . | nindent 12 }}
+            app.kubernetes.io/component: backup
+            {{- with $v.podLabels }}{{ toYaml . | nindent 12 }}{{ end }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "kite.account" . }}-backup
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext: {{- include "kite.podSecurity" . | nindent 12 }}
+          {{- include "kite.placement" . | nindent 10 }}
+          containers:
+            - name: status
+              image: {{ include "kite.image" . }}
+              imagePullPolicy: {{ $v.image.pullPolicy }}
+              command: [/opt/python/bin/python3, /app/prepare.py, backups]
+              {{- if not (include "kite.copies" .) }}
+              args: [--objects]
+              {{- end }}
+              env: {{- include "kite.env" (dict "root" . "more" (include "kite.backupSettings" . | fromYaml)) | nindent 16 }}
+              securityContext: {{- include "kite.containerSecurity" . | nindent 16 }}
+              resources: {requests: {cpu: 50m, memory: 512Mi}, limits: {memory: 512Mi}}
+              volumeMounts: {{- include "kite.mounts" . | nindent 16 }}
+                - {name: data, mountPath: /var/lib/kite}
+          volumes: {{- include "kite.volumes" . | nindent 12 }}
+            - {name: data, emptyDir: {sizeLimit: 1Gi}}
+{{- end }}
+{{- end }}
+{{- if and $v.backup.enabled (eq $v.mode "scaled") }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kite.name" . }}-backup
+  labels: {{- include "kite.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backup
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "kite.selector" . | nindent 6 }}
+      app.kubernetes.io/component: backup
+  template:
+    metadata:
+      labels: {{- include "kite.labels" . | nindent 8 }}
+        app.kubernetes.io/component: backup
+        {{- with $v.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      serviceAccountName: {{ include "kite.account" . }}-backup
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "kite.podSecurity" . | nindent 8 }}
+      {{- include "kite.placement" . | nindent 6 }}
+      containers: {{- include "kite.backupContainers" . | nindent 8 }}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+        {{- include "kite.backupVolumes" . | nindent 8 }}
+        - {{ include "kite.data" . }}
+{{- end }}

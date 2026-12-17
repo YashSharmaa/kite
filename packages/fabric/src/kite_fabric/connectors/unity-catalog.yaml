@@ -1,0 +1,34 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: unity-catalog
+  namespace: connectors
+  title: Unity Catalog tables
+  description: The tables of one catalog, read from their files without a warehouse. Databricks refuses this for tables with row filters or column masks; the connector `databricks` reads those.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Databricks
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "https://{host}/api/2.1/unity-catalog/iceberg-rest"
+      warehouse: "{catalog}"
+      header.X-Iceberg-Access-Delegation: vended-credentials
+    auth:
+      oauth_client: {credential: "{client_id}:{client_secret}", oauth2-server-uri: "https://{host}/oidc/v1/token", scope: all-apis}
+      token: {token: "{token}"}
+  auth:
+    - {method: oauth_client, options: [catalog, client_id, host], secrets: [client_secret]}
+    - {method: token, options: [catalog, host], secrets: [token]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - EXTERNAL USE SCHEMA, USE CATALOG, USE SCHEMA and SELECT, with external data access switched on for the metastore
+  terms: {reference: "https://www.databricks.com/legal/mcsa"}

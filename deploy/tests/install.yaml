@@ -1,0 +1,40 @@
+# The values that an installation has to give, with addresses that do not exist. build.py starts the image with them, and
+# the tests render the chart with them.
+url: https://kite.example.com
+network: {trustedProxies: [10.0.0.0/16]}
+tenant: example
+telemetry: {endpoint: "http://collector.example.com:4318"}
+image: {registry: registry.example.com}
+privacy: {region: eu}
+repository:
+  remote: https://git.example.com/kite/brain.git
+  token: KEY_LINKS
+  signers:
+    - {name: ana, key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4f ana@example.com"}
+    - {name: ben, key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/ ben@example.com"}
+signIn: {issuer: "https://login.example.com", audience: "api://kite", jwksUrl: "https://login.example.com/keys"}
+keys: {audit: KEY_AUDIT, privacy: KEY_PRIVACY, privacyEarlier: [KEY_PRIVACYOLD], identity: KEY_IDENTITY, approvals: [KEY_APPROVALS], sources: [KEY_SOURCES], calls: [KEY_CALLS], links: KEY_LINKS}
+secrets:
+  env:
+    - {name: KEY_AUDIT, secret: kite, key: audit}
+    - {name: KEY_PRIVACY, secret: kite, key: privacy}
+    - {name: KEY_PRIVACYOLD, secret: kite, key: privacy-old}
+    - {name: KEY_IDENTITY, secret: kite, key: identity}
+    - {name: KEY_APPROVALS, secret: kite, key: approvals}
+    - {name: KEY_SOURCES, secret: kite, key: sources}
+    - {name: KEY_CALLS, secret: kite, key: calls}
+    - {name: KEY_LINKS, secret: kite, key: links}
+    - {name: DATABASE_PASSWORD, secret: kite, key: database}
+    - {name: BACKUP_PASSWORD, secret: kite, key: backup}
+    - {name: BUS_PASSWORD, secret: kite, key: bus}
+  ownerEnv: [{name: OWNER_PASSWORD, secret: kite-owner, key: database}]
+database:
+  hosts: ["db.example.com:5432"]
+  password: DATABASE_PASSWORD
+  owner: {password: OWNER_PASSWORD}
+objects: {store: s3, url: "s3://kite-data", options: {region: eu-central-1}}
+audit: {store: s3, url: "s3://kite-audit", options: {region: eu-central-1}}
+bus: {kind: kafka, servers: "bus.example.com:9096", username: kite, password: BUS_PASSWORD}
+tables: {catalog: rest, uri: "https://catalog.example.com"}
+backup: {store: s3, url: "s3://kite-backup", options: {region: eu-central-1}, password: BACKUP_PASSWORD}
+storage: {className: nfs}

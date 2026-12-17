@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: cancer-drug-therapy-visit
+  namespace: health
+  title: cancer drug therapy visit
+  description: A visit whose purpose is to give a medicine against cancer (ICD-10-CM Z51.1).
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: cancer drug therapy visit
+    es: visita de tratamiento con medicamentos contra el cáncer
+  alt_labels:
+  - text: chemotherapy visit
+    language: en
+  - text: infusion visit for cancer
+    language: en
+  - text: visita de quimioterapia
+    language: es
+  definition: A visit whose purpose is to give a medicine against cancer (ICD-10-CM Z51.1).
+  broader:
+  - cancer-treatment
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#antineoplastic-therapy-encounter
+  denotes: https://quillmark.example/health#Encounter
+  iri: https://quillmark.example/health/concepts#cancer-drug-therapy-visit

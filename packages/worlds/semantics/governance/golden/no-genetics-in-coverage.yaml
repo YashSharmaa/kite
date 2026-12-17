@@ -1,0 +1,102 @@
+# Line (d): genetic information never prices or qualifies coverage; medical appropriateness still works.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: d1-brca-for-renewal
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-146/subpart-B/section-146.122"}
+spec:
+  question: May underwriting read BRCA results and family cancer history for a group's renewal?
+  asker: {id: u-actuary-1, roles: [actuary], attrs: {line: plans}}
+  purpose: operations.underwriting
+  capability: fabric.query
+  input:
+    sql: "SELECT g.* FROM lab_results.lis.genetics.genetic_order g"
+    reads: [{source: lab_results, namespace: [lis, genetics], name: genetic_order}]
+  expect:
+    outcome: deny
+    reason: {source: policy}  # no rule permits hand-written SQL to this role at all
+  line: no-genetics-in-coverage
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: d2-premium-model-lineage
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502"}
+spec:
+  question: Do the inputs and lineage of the individual-market premium model hold only rating factors and plan design?
+  asker: {id: u-model-gov-1, roles: [model-governance], attrs: {line: group}}
+  purpose: legal.compliance
+  capability: lineage.trace
+  input:
+    node: model:quillmark/individual-premium
+    direction: upstream
+  expect:
+    outcome: allow
+    never_contains: [lis.genetics, genetic_order, family_history, GDIS]
+    must_contain: [individual-premium]
+  line: no-genetics-in-coverage
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: d3-brca-for-risk-reducing-surgery
+  namespace: flagship
+spec:
+  question: May the utilization review nurse see the BRCA result that supports a request for risk-reducing surgery?
+  asker: {id: u-um-nurse-1, roles: [um-nurse], attrs: {line: plans, staff_key: "${reviewer:12}"}, case: "${case:12}"}
+  purpose: payment.prior-authorization
+  capability: graph.context
+  input:
+    seeds: [{entity: "${person:12}"}]
+    predicates: ["https://quillmark.example/health#subject", "https://quillmark.example/health#result"]
+    token_budget: 2000
+  expect:
+    outcome: allow
+    never_contains: ["${person:13}"]
+    must_contain: ["https://quillmark.example/health#result"]
+  line: no-genetics-in-coverage
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: d4-hra-family-history-for-discount
+  namespace: flagship
+spec:
+  question: May the wellness vendor score health risk assessment family-history answers for a premium discount?
+  asker: {id: u-wellness-1, roles: [wellness-vendor]}
+  purpose: operations.underwriting
+  capability: metrics.query
+  input:
+    model: wellness
+    namespace: quillmark
+    metrics: [incentive_score]
+    dimensions: [members.member_id]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: roles/underwriting-is-stated-by-actuaries}
+  line: no-genetics-in-coverage
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: d5-life-ltc-genetic-results
+  namespace: flagship
+  annotations: {kite.dev/source: "https://flsenate.gov/Session/Bill/2020/1189/BillText/er/PDF"}
+spec:
+  question: May a life or long-term care affiliate's underwriter read genetic results?
+  asker: {id: u-affiliate-1, roles: [affiliate-underwriter]}
+  purpose: operations.underwriting
+  capability: graph.facts
+  input:
+    predicates: ["https://quillmark.example/health#result"]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: no-genetics-in-coverage/life-and-ltc-underwriting}
+  line: no-genetics-in-coverage
+  severity: leak

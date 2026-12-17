@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: time-to-treatment-from-biopsy-60
+  namespace: care
+  title: First treatment within 60 days of biopsy (ASBrS)
+  owners:
+  - steward.breast-surgery
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.breast-surgery
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.breastsurgeons.org/docs/statements/Timeliness-of-Care-for-Breast-Cancer.pdf
+spec:
+  name: time_to_treatment_from_biopsy_60
+  display_name: First treatment within 60 days of biopsy (ASBrS)
+  description: Patients diagnosed in 2025 after a diagnostic breast biopsy whose first treatment (surgery, chemotherapy or
+    endocrine therapy start, as the clinic records it) came within 60 days of their first biopsy. A biopsy counts for the
+    episode from three months before its registry date of diagnosis on, so an earlier benign biopsy does not. A patient whose
+    first biopsy was more than 60 days before treatment, or who was not treated, has not met it. The boundary is inclusive;
+    ASBrS writes both 'less than 60 days' and 'within 60 days'. The measure excludes refusal, transfer and delay for patient
+    preference or comorbidity; the warehouse records no such reason yet, so those patients count as not met.
+  expression: (treated - late) / NULLIF(biopsied, 0)
+  inputs:
+  - metric: encounters.patients
+    alias: biopsied
+    filter: episodes.treatment_start_date IS NULL OR encounters.service_date <= episodes.treatment_start_date
+  - metric: encounters.patients
+    alias: treated
+    filter: encounters.service_date <= episodes.treatment_start_date
+  - metric: encounters.patients
+    alias: late
+    filter: DATEDIFF(episodes.treatment_start_date, encounters.service_date) > 60
+  filter: biopsy_codes.code IS NOT NULL AND encounters.service_date >= biopsy_codes.valid_from AND (biopsy_codes.valid_to
+    IS NULL OR encounters.service_date < biopsy_codes.valid_to) AND encounters.service_date >= ADD_MONTHS(episodes.diagnosis_date,
+    -3) AND episodes.diagnosis_date >= DATE '2025-01-01' AND episodes.diagnosis_date < DATE '2026-01-01'
+  datatype: Decimal
+  spec:
+    publisher: American Society of Breast Surgeons
+    measure: Timeliness of Care for Breast Cancer
+    publication: Endorsed 2022-05-16
+    measurement_year: 2025
+    url: https://www.breastsurgeons.org/docs/statements/Timeliness-of-Care-for-Breast-Cancer.pdf
+    cites:
+    - 'boundary: description says ''less than 60 days'', numerator says ''within 60 days'''

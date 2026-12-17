@@ -1,0 +1,93 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mailchimp
+  namespace: connectors
+  title: Mailchimp
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Intuit
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, options: [data_center], secrets: [api_key]}  # data_center: the end of the key, such as us21
+  driver_options:
+    base_url: https://{data_center}.api.mailchimp.com/3.0
+    sign_in:
+      token: {basic: "kite:{api_key}", headers: {Authorization: "Basic {basic}"}}
+    ping: /ping
+  endpoints:
+    - &list
+      name: audiences
+      path: /lists
+      params: {count: "{limit}", offset: 0}
+      records: $.lists
+      fields:
+        - {name: id}
+        - {name: name}
+        - {name: members, path: $.stats.member_count, type: int64}
+        - {name: created_at, path: $.date_created, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      pagination: offset
+      next_param: offset
+      total: $.total_items
+      page_size: 1000
+    - <<: *list
+      name: members
+      walk:
+        - name: lists
+          path: /lists
+          params: {count: "{limit}", offset: 0}
+          records: $.lists
+          fields:
+            - {name: audience, path: $.id}
+          pagination: offset
+          next_param: offset
+          total: $.total_items
+          page_size: 1000
+      path: /lists/{audience}/members
+      params: {count: "{limit}", offset: 0, sort_field: timestamp_signup, sort_dir: ASC}
+      records: $.members
+      fields:
+        - {name: id, path: $.contact_id}
+        - {name: audience, path: $._in.audience}
+        - {name: email, path: $.email_address}
+        - {name: name, path: $.full_name}
+        - {name: phone, path: $.sms_phone_number}
+        - {name: status}  # subscribed, unsubscribed, cleaned, pending or transactional
+        - {name: sms_status, path: $.sms_subscription_status}
+        - {name: unsubscribe_reason}
+        - {name: permissions, path: $.marketing_permissions}
+        - {name: opted_in_at, path: $.timestamp_opt, type: "timestamp[us, tz=UTC]"}
+        - {name: vip, type: bool}
+        - {name: tags}
+        - {name: fields, path: $.merge_fields}
+        - {name: last_changed, type: "timestamp[us, tz=UTC]"}
+      key: [audience, id]
+      cursor: last_changed
+      filters: {"last_changed>=": since_last_changed}
+    - <<: *list
+      name: campaigns
+      path: /campaigns
+      params: {count: "{limit}", offset: 0, sort_field: create_time, sort_dir: ASC}
+      records: $.campaigns
+      fields:
+        - {name: id}
+        - {name: audience, path: $.recipients.list_id}
+        - {name: type}
+        - {name: status}
+        - {name: title, path: $.settings.title}
+        - {name: subject, path: $.settings.subject_line}
+        - {name: emails_sent, type: int64}
+        - {name: opens, path: $.report_summary.unique_opens, type: int64}
+        - {name: clicks, path: $.report_summary.subscriber_clicks, type: int64}
+        - {name: created_at, path: $.create_time, type: "timestamp[us, tz=UTC]"}
+        - {name: sent_at, path: $.send_time, type: "timestamp[us, tz=UTC]"}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [an API key of a user with the role Viewer or higher]
+  limits: {requests_per_second: 5, concurrency: 4}
+  terms: {reference: "https://mailchimp.com/legal/api-use/"}

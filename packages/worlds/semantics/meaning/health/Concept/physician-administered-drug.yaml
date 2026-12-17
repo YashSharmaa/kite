@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: physician-administered-drug
+  namespace: health
+  title: physician-administered drug
+  description: A drug given by a clinician in a clinic or infusion centre and billed under the medical benefit.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: medicines
+  pref_label:
+    en: physician-administered drug
+    es: medicamento administrado por el médico
+  alt_labels:
+  - text: office-administered drug
+    language: en
+  - text: infused drug
+    language: en
+  - text: medical benefit drug
+    language: en
+  - text: medicamento administrado en consulta
+    language: es
+  definition: A drug given by a clinician in a clinic or infusion centre and billed under the medical benefit.
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#physician-administered-drug
+  denotes: https://quillmark.example/health#Drug
+  iri: https://quillmark.example/health/concepts#physician-administered-drug

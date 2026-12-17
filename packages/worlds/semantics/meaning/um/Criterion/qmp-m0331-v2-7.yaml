@@ -1,0 +1,45 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-m0331-v2-7
+  namespace: um
+  title: QMP-M0331 version 2, paragraph 7
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: commercial
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-m0331-v2.pdf
+spec:
+  policy:
+    code: QMP-M0331
+    version: '2'
+  paragraph:
+    document: contracts:policies/qmp-m0331-v2.pdf
+    locator: '7'
+    sha256: sha256:4baa87ba10ec1c027ed61324b071d14bcfc0ab52bf6b34542963922c3eeb3de2
+    text: 7. Refusal. Only a physician refuses a request.
+  effective:
+    from: '2025-03-27'
+  logic:
+    library: |
+      library QMPM0331v2P7 version '2'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      parameter "Outcome" String
+      parameter "Decided by a physician" Boolean
+      context Unfiltered
+      define "Met": not ("Outcome" in { 'Denied', 'Partial' }) or Coalesce("Decided by a physician", false)
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-m0331|2
+  unmet: A request was refused by someone who is not a physician.
+  status: draft

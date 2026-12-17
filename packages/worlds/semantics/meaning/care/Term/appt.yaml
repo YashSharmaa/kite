@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: appt
+  namespace: care
+  description: Appointment, as schedules write it.
+  owners:
+  - steward.care
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.care
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: appt
+  kind: abbreviation
+  language: en
+  expansion: appointment
+  denotes:
+  - https://quillmark.example/health/concepts#appointment

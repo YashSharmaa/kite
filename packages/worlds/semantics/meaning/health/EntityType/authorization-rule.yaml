@@ -1,0 +1,53 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: authorization-rule
+  namespace: health
+  description: A medical or drug policy that says when approval is needed and on what criteria, in dated versions.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:AuthorizationRule
+  properties:
+  - name: code
+    type: String
+    iri: qh:code
+  - name: version
+    type: Integer
+    iri: qh:version
+  - name: title
+    type: String
+    iri: qh:title
+  - name: effectiveDate
+    type: Date
+    iri: qh:effectiveDate
+  - name: endDate
+    type: Date
+    iri: qh:endDate
+  - name: approvalRequired
+    type: Boolean
+    iri: qh:approvalRequired
+  - name: stepTherapy
+    type: Boolean
+    iri: qh:stepTherapy
+  - name: standardHours
+    type: Integer
+    iri: qh:standardHours
+  - name: urgentHours
+    type: Integer
+    iri: qh:urgentHours
+  - name: documentUri
+    type: String
+    iri: qh:documentUri
+  - name: lineOfBusiness
+    type: String
+    iri: qh:lineOfBusiness
+  relationships: []
+  title_property: title

@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Topic
+metadata:
+  name: coverage-and-authorization
+  namespace: health
+  description: What the plan covers and the approvals it needs.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  broader:
+  - health-communication
+  about:
+  - https://quillmark.example/health#Authorization
+  - https://quillmark.example/health#AuthorizationRequest
+  - https://quillmark.example/health#Coverage

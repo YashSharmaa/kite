@@ -1,0 +1,111 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: redshift
+  namespace: connectors
+  title: Amazon Redshift
+  description: One database of a cluster or serverless workgroup.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Amazon
+  category: warehouse
+  driver: adbc
+  customer_supplied: >-
+    The ADBC driver for Redshift by Columnar (Permissive Binary License: free, closed source). The open route is the
+    Redshift connector of Trino, through the connector `trino`.
+  driver_options:
+    driver: redshift
+    install: the customer runs `dbc install redshift` and accepts the Permissive Binary License of Columnar
+    auth:
+      password: {uri: "redshift://{user}:{password}@{host}/{database}?sslmode=verify-full"}
+      # cluster_type is redshift-iam, with `cluster`, or redshift-serverless, with `workgroup`
+      workload_identity: {uri: "redshift:///{database}?cluster_type={cluster_type}&aws_region={region}"}
+    parameters: {cluster_identifier: "{cluster}", workgroup_name: "{workgroup}"}
+    session: [SET timezone TO 'UTC']
+    timeout: SET statement_timeout TO {ms}
+    types:
+      boolean: bool
+      smallint: int16
+      integer: int32
+      bigint: int64
+      numeric(p,s): decimal128({p}, {s})
+      double precision: double
+      character varying: string
+      character: string
+      date: date32[day]
+      timestamp without time zone: timestamp[us]
+      timestamp with time zone: timestamp[us, tz=UTC]
+    reads: {character: "RTRIM({column})"}
+    compares: [character]
+    complete:
+      history: SELECT superuser OR syslog_access = 'UNRESTRICTED' AS complete FROM svv_user_info WHERE user_name = current_user
+      grants: |
+        SELECT superuser OR (syslog_access = 'UNRESTRICTED' AND user_is_member_of(current_user, 'sys:secadmin')) AS complete
+        FROM svv_user_info WHERE user_name = current_user
+  dialect: redshift
+  ports: [5439]
+  auth:
+    - method: password
+      options: [database, host, user]
+      secrets: [password]
+    - method: workload_identity
+      options: [cluster_type, database, region]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # text stays here: Redshift ignores trailing spaces when it compares, also in VARCHAR
+    exact: [boolean, date, date_trunc, decimal, integer, timestamp, timestamptz]
+  introspection:
+    tables: |
+      SELECT schema_name AS namespace, table_name AS name, CAST(NULL AS BIGINT) AS rows, CAST(NULL AS BIGINT) AS bytes,
+             remarks AS comment,
+             CASE WHEN table_type = 'VIEW' THEN 'view' WHEN table_type = 'EXTERNAL TABLE' THEN 'external_table'
+                  WHEN table_type LIKE 'SHARED%' THEN 'shared_table' ELSE 'table' END AS kind
+      FROM svv_all_tables
+      WHERE database_name = current_database() AND schema_name NOT IN ('information_schema', 'pg_catalog', 'pg_internal')
+      ORDER BY 1, 2
+    columns: |
+      SELECT column_name AS name,
+             CASE WHEN data_type = 'numeric'
+                  THEN 'numeric(' || CAST(numeric_precision AS VARCHAR) || ',' || CAST(numeric_scale AS VARCHAR) || ')'
+                  ELSE data_type END AS type,
+             is_nullable = 'YES' AS nullable, remarks AS comment
+      FROM svv_all_columns
+      WHERE database_name = current_database() AND schema_name = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    definition: |
+      SELECT pg_get_viewdef(c.oid) AS definition
+      FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind = 'v' AND n.nspname = :namespace AND c.relname = :table AND has_table_privilege(c.oid, 'SELECT')
+    history: |
+      SELECT CAST(query_id AS VARCHAR) AS id, TRIM(query_text) AS text, TRIM(username) AS principal, start_time AS started_at,
+             elapsed_time / 1000.0 AS duration_ms, returned_rows AS rows, returned_bytes AS bytes
+      FROM sys_query_history
+      WHERE start_time >= CAST(:since AS TIMESTAMP)
+    grants: |
+      SELECT identity_name AS principal,
+             CASE identity_type WHEN 'public' THEN 'group' ELSE identity_type END AS principal_kind, privilege_type AS privilege,
+             namespace_name AS namespace, relation_name AS name, CAST(NULL AS VARCHAR) AS "column"
+      FROM svv_relation_privileges
+      UNION ALL
+      SELECT identity_name, CASE identity_type WHEN 'public' THEN 'group' ELSE identity_type END, privilege_type,
+             namespace_name, relation_name, column_name
+      FROM svv_column_privileges
+    # row security shows nothing to whom no policy names, so each policy is listed with whom it lets see what
+    policies: |
+      SELECT CAST(NULL AS VARCHAR) AS principal, a.relschema AS namespace, a.relname AS name, CAST(NULL AS VARCHAR) AS "column",
+             'row' AS kind, a.granteekind || ' ' || a.grantee || ' (' || a.rls_conjunction_type || '): ' || p.polqual AS expression
+      FROM svv_rls_attached_policy a JOIN svv_rls_policy p ON p.polname = a.polname
+      WHERE a.is_rls_on AND a.is_pol_on
+      UNION ALL
+      SELECT CASE m.grantee WHEN 'public' THEN NULL ELSE m.grantee END, m.schema_name, m.table_name,
+             JSON_EXTRACT_ARRAY_ELEMENT_TEXT(m.output_columns, n.i), 'mask', e.policy_expression
+      FROM svv_attached_masking_policy m JOIN svv_masking_policy e ON e.policy_name = m.policy_name
+      JOIN (SELECT ROW_NUMBER() OVER (ORDER BY table_name) - 1 AS i FROM svv_all_tables LIMIT 64) n
+        ON n.i < JSON_ARRAY_LENGTH(m.output_columns)
+    privileges:
+      - USAGE on each schema and SELECT on each table to read. There are no read-only sessions, so grant nothing that writes
+      - SYSLOG ACCESS UNRESTRICTED for the query history
+      - SYSLOG ACCESS UNRESTRICTED, ACCESS SYSTEM TABLE and the role sys:secadmin for the grants and policies
+  limits: {concurrency: 8}
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

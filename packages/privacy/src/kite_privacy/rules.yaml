@@ -1,0 +1,36 @@
+# What a fresh installation starts with, beside its purposes. A document of the same kind and name in the IR repository
+# takes the place of one here; a deprecated one switches it off. Whether a disclosure is exempt is a legal judgement:
+# these are proposals for the privacy office.
+DisclosureRule:
+  authorized:
+    bases: [authorization]
+    kind: authorized
+    because: 45 CFR 164.528(a)(1)(iv)
+  care-payment-operations:
+    bases: [health_operations]
+    purposes: [care, payment, operations]
+    kind: care_payment_operations
+    because: 45 CFR 164.528(a)(1)(i)
+RetentionPolicy:
+  disclosures:
+    sources: [kite.disclosures]
+    at_least_days: 2192
+    because: 45 CFR 164.528(a)(1) and 164.530(j), six years
+EffectClock:
+  commercial-email:
+    of: [withdrawn, refused]
+    purposes: [marketing]
+    channels: [email]
+    regions: [us]
+    within: 10
+    unit: business_days
+    because: 15 USC 7704(a)(4)(A)
+    url: https://www.law.cornell.edu/uscode/text/15/7704
+  sale-and-sharing:
+    of: [withdrawn, refused]
+    purposes: [marketing.sale, marketing.advertising]
+    regions: [us-ca]
+    within: 15
+    unit: business_days
+    because: 11 CCR 7026(f)(1)
+    url: https://www.law.cornell.edu/regulations/california/11-CCR-7026

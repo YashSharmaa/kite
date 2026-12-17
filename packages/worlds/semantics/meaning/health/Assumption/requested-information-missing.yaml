@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: requested-information-missing
+  namespace: health
+  description: The document an approval waits for is on file nowhere in the group.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#AuthorizationRequest
+  holds: documentationComplete = FALSE
+  via:
+  - https://quillmark.example/health#subject
+  quantifier: some

@@ -1,0 +1,110 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: adobe-customer-journey-analytics
+  namespace: connectors
+  title: Adobe Customer Journey Analytics
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Adobe
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [client_id, data_view, organization, scope, since], secrets: [client_secret]}
+  driver_options:
+    base_url: https://cja.adobe.io
+    sign_in:
+      oauth_client:
+        url: https://ims-na1.adobelogin.com/ims/token/v3
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: "{scope}"  # as the Adobe Developer Console lists it for the project
+    headers: {Accept: application/json, x-api-key: "{client_id}", x-gw-ims-org-id: "{organization}"}
+    problem: $.errorCode
+    ping: /data/dataviews?limit=1
+  endpoints:
+    - &suites
+      name: data_views
+      path: /data/dataviews
+      params: {limit: "{limit}", page: 0}
+      records: $.content
+      fields:
+        - {name: id, path: $.id}
+        - {name: name}
+      key: [id]
+      pagination: page
+      next_param: page
+      total: $.totalElements
+      page_size: 1000
+    - &components
+      name: dimensions
+      path: /data/dataviews/{data_view}/dimensions
+      records: $.content
+      fields: &component
+        - {name: id}
+        - {name: name}
+        - {name: type}
+        - {name: category}
+        - {name: description}
+      key: [id]
+    - {<<: *components, name: metrics, path: "/data/dataviews/{data_view}/metrics"}
+    - {<<: *suites, name: filters, path: /filters, params: {dataIds: "{data_view}", limit: "{limit}", page: 0}, fields: *component}
+    - &report
+      name: daily  # what Adobe itself reports, to check sums of the datasets against
+      path: /reports
+      method: POST
+      body:
+        dataId: "{data_view}"
+        globalFilters: [{type: dateRange, dateRange: "{from}T00:00:00.000/{to}T23:59:59.999"}]
+        metricContainer:
+          metrics:
+            - {columnId: "0", id: metrics/occurrences}
+            - {columnId: "1", id: metrics/visits}
+            - {columnId: "2", id: metrics/visitors}
+        dimension: variables/daterangeday
+        settings: {limit: "{limit}", page: 0}
+      records: $.rows
+      fields: &figures
+        - {name: day, path: $._in.from, type: "date32[day]"}
+        - {name: events, path: "$.data[0]", type: double}
+        - {name: visits, path: "$.data[1]", type: double}
+        - {name: visitors, path: "$.data[2]", type: double}
+      key: [day]
+      cursor: day
+      windows: {field: day, restates: 3}
+    - <<: *report
+      name: by_dimension
+      body:
+        dataId: "{data_view}"
+        globalFilters: [{type: dateRange, dateRange: "{from}T00:00:00.000/{to}T23:59:59.999"}]
+        metricContainer:
+          metrics:
+            - {columnId: "0", id: metrics/occurrences}
+            - {columnId: "1", id: metrics/visits}
+            - {columnId: "2", id: metrics/visitors}
+        settings: {limit: "{limit}", page: 0}
+      fields:
+        - {name: day, path: $._in.from, type: "date32[day]"}
+        - {name: dimension, path: $._in.dimension}
+        - {name: item_id, path: $.itemId}
+        - {name: item, path: $.value}
+        - {name: events, path: "$.data[0]", type: double}
+        - {name: visits, path: "$.data[1]", type: double}
+        - {name: visitors, path: "$.data[2]", type: double}
+      key: []
+      requires: [dimension]  # such as variables/page
+      filters: {dimension: body.dimension}
+      pagination: page
+      next_param: body.settings.page
+      total: $.totalElements
+      page_size: 400
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [date, text_equality]
+  introspection:
+    privileges: [a product profile with the data view]
+  limits: {requests_per_second: 2, concurrency: 2}  # 120 requests a minute for each user
+  terms: {reference: "https://www.adobe.com/legal/developer-terms.html"}

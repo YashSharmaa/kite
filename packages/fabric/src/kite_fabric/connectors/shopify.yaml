@@ -1,0 +1,109 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: shopify
+  namespace: connectors
+  title: Shopify
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Shopify
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [shop, client_id], secrets: [client_secret]}  # shop: such as acme.myshopify.com
+    - {method: token, options: [shop], secrets: [token]}
+  driver_options:
+    base_url: https://{shop}/admin/api/2026-10
+    sign_in:
+      oauth_client:
+        headers: {X-Shopify-Access-Token: "{token}"}
+        url: https://{shop}/admin/oauth/access_token
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+      token: {headers: {X-Shopify-Access-Token: "{token}"}}
+    language: shopify
+    problem: $.errors
+    throttled: THROTTLED
+    ping: /shop.json?fields=id
+  endpoints:
+    - &connection
+      name: customers
+      path: /graphql.json
+      method: POST
+      body:
+        query: "query ($first: Int!, $after: String, $query: String) { customers(first: $first, after: $after, query: $query, \
+          sortKey: ID) { nodes { {columns} } pageInfo { hasNextPage endCursor } } }"
+        variables: {first: "{limit}", query: "{where}"}
+      records: $.data.customers.nodes
+      fields:
+        - {name: id, literal: none}
+        - {name: first_name, path: $.firstName, ask: [firstName], literal: none}
+        - {name: last_name, path: $.lastName, ask: [lastName], literal: none}
+        - {name: email, path: $.defaultEmailAddress.emailAddress, ask: [&email "defaultEmailAddress { emailAddress \
+            marketingState marketingOptInLevel marketingUpdatedAt }"], literal: none}
+        - {name: email_marketing, path: $.defaultEmailAddress.marketingState, ask: [*email], literal: none}
+        - {name: email_marketing_at, path: $.defaultEmailAddress.marketingUpdatedAt, ask: [*email], type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: phone, path: $.defaultPhoneNumber.phoneNumber, ask: [&phone "defaultPhoneNumber { phoneNumber marketingState }"],
+           literal: none}
+        - {name: sms_marketing, path: $.defaultPhoneNumber.marketingState, ask: [*phone], literal: none}
+        - {name: orders, path: $.numberOfOrders, ask: [numberOfOrders], type: int64, literal: none}
+        - {name: tags, literal: none}
+        - {name: created_at, path: $.createdAt, ask: [createdAt], type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: updated_at, path: $.updatedAt, ask: [updatedAt], type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: cursor
+      next: $.data.customers.pageInfo.endCursor
+      next_param: body.variables.after
+      more: $.data.customers.pageInfo.hasNextPage
+      page_size: 250
+    - <<: *connection
+      name: orders
+      body:
+        query: "query ($first: Int!, $after: String, $query: String) { orders(first: $first, after: $after, query: $query, \
+          sortKey: ID) { nodes { {columns} } pageInfo { hasNextPage endCursor } } }"
+        variables: {first: "{limit}", query: "{where}"}
+      records: $.data.orders.nodes
+      fields:
+        - {name: id, literal: none}
+        - {name: name, literal: none}
+        - {name: customer, path: $.customer.id, ask: ["customer { id }"], literal: none}
+        - {name: email, literal: none}
+        - {name: financial_status, path: $.displayFinancialStatus, ask: [displayFinancialStatus], literal: none}
+        - {name: fulfillment_status, path: $.displayFulfillmentStatus, ask: [displayFulfillmentStatus], literal: none}
+        - {name: total, path: $.totalPriceSet.shopMoney.amount, ask: [&total "totalPriceSet { shopMoney { amount currencyCode } }"],
+           type: "decimal128(38, 4)", literal: none}
+        - {name: currency, path: $.totalPriceSet.shopMoney.currencyCode, ask: [*total], literal: none}
+        - {name: cancelled_at, path: $.cancelledAt, ask: [cancelledAt], type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: processed_at, path: $.processedAt, ask: [processedAt], type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: created_at, path: $.createdAt, ask: [createdAt], type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: updated_at, path: $.updatedAt, ask: [updatedAt], type: "timestamp[us, tz=UTC]"}
+      next: $.data.orders.pageInfo.endCursor
+      more: $.data.orders.pageInfo.hasNextPage
+    - <<: *connection
+      name: products
+      body:
+        query: "query ($first: Int!, $after: String, $query: String) { products(first: $first, after: $after, query: $query, \
+          sortKey: ID) { nodes { {columns} } pageInfo { hasNextPage endCursor } } }"
+        variables: {first: "{limit}", query: "{where}"}
+      records: $.data.products.nodes
+      fields:
+        - {name: id, literal: none}
+        - {name: title, literal: none}
+        - {name: handle, literal: none}
+        - {name: status, literal: none}
+        - {name: vendor, literal: none}
+        - {name: product_type, path: $.productType, ask: [productType], literal: none}
+        - {name: updated_at, path: $.updatedAt, ask: [updatedAt], type: "timestamp[us, tz=UTC]"}
+      next: $.data.products.pageInfo.endCursor
+      more: $.data.products.pageInfo.hasNextPage
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [timestamptz]
+  introspection:
+    privileges:
+      - read_customers, read_orders and read_products
+      - read_all_orders, without which Shopify only shows the orders of the last 60 days and says nothing
+      - approval for protected customer data
+  limits: {requests_per_second: 2, concurrency: 2}
+  terms: {reference: "https://www.shopify.com/legal/api-terms"}

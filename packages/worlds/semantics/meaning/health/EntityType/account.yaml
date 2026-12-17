@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: account
+  namespace: health
+  description: 'A health savings or spending account at the group''s bank. Behind the wall: never a source for health inferences.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Account
+  properties:
+  - name: kind
+    type: String
+    iri: qh:kind
+  - name: currentBalance
+    type: money
+    iri: qh:currentBalance
+  - name: investmentBalance
+    type: money
+    iri: qh:investmentBalance
+  - name: status
+    type: String
+    iri: qh:status
+  relationships:
+  - name: holder
+    iri: qh:holder
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: accounts

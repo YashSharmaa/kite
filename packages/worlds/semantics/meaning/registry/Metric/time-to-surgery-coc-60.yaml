@@ -1,0 +1,59 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: time-to-surgery-coc-60
+  namespace: registry
+  title: Surgery within 60 days of diagnosis (CoC BCSdx)
+  owners:
+  - steward.registry
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.registry
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.facs.org/for-medical-professionals/news-publications/news-and-articles/cancer-programs-news/022025/coc-standard-71-quality-measures-update/
+    - system: web
+      uri: https://apps.naaccr.org/data-dictionary/data-dictionary/version=25/data-item-view/item-number=390
+    - system: web
+      uri: https://seer.cancer.gov/manuals/2026/SPCSM_2026_MainDoc.pdf
+    - system: web
+      uri: https://pubmed.ncbi.nlm.nih.gov/24322987/
+    - system: web
+      uri: https://pubmed.ncbi.nlm.nih.gov/37796197/
+    - system: web
+      uri: https://healthcaredelivery.cancer.gov/seermedicare/considerations/date.html
+spec:
+  name: time_to_surgery_coc_60
+  display_name: Surgery within 60 days of diagnosis (CoC BCSdx)
+  description: Analytic cases of AJCC clinical stage I to III breast cancer diagnosed in 2025 whose first treatment is surgery
+    (neoadjuvant therapy excluded), with that surgery within and including 60 days of the registry date of diagnosis (NAACCR
+    item 390, which can be the imaging date). Counted by patient, since a patient has one breast cancer episode in a diagnosis
+    year's cohort, so patients and analytic cases are the same number, and a total over people can be published; a
+    patient with two primaries diagnosed in one year would count once.
+  expression: within / NULLIF(surgery_first, 0)
+  inputs:
+  - metric: treatments.patients
+    alias: within
+    filter: DATEDIFF(treatments.treatment_date, episodes.diagnosis_date) <= 60
+  - metric: treatments.patients
+    alias: surgery_first
+  filter: treatments.kind = 'SURGERY' AND treatments.status = 'GIVEN' AND treatments.treatment_date = episodes.treatment_start_date
+    AND episodes.stage IN ('I', 'II', 'III') AND episodes.diagnosis_date >= DATE '2025-01-01' AND episodes.diagnosis_date
+    < DATE '2026-01-01'
+  datatype: Decimal
+  spec:
+    publisher: American College of Surgeons Commission on Cancer
+    measure: BCSdx
+    publication: Standard 7.1 quality measures, accreditation requirement from 2026 site visits
+    measurement_year: 2025
+    url: https://www.facs.org/for-medical-professionals/news-publications/news-and-articles/cancer-programs-news/022025/coc-standard-71-quality-measures-update/
+    cites:
+    - NAACCR item 390 date of diagnosis
+    - SEER 2026 rule 1a on ambiguous terms
+    unconfirmed:
+    - Standard 7.1 performance threshold
+    - BCSdx effective date

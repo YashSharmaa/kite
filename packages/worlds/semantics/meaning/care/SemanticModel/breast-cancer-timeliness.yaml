@@ -1,0 +1,170 @@
+apiVersion: kite.dev/v1
+kind: SemanticModel
+metadata:
+  name: breast-cancer-timeliness
+  namespace: care
+  owners:
+  - steward.care
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.care
+    at: '2026-12-17T00:00:00Z'
+spec:
+  description: Time from a breast cancer diagnosis to first treatment in the group's clinics, as the tumour registry reports
+    it to the Commission on Cancer and as the breast surgery service measures it. The same patients give two right numbers
+    because the clock starts and stops on different events.
+  datasets:
+  - name: episodes
+    binding: EntityBinding/quillmark/care-warehouse-care-prod-core-fct-cancer-episode
+    description: Cancer episodes as the care warehouse keeps them for the registry.
+    fields:
+    - name: episode_id
+      expression: EPISODE_ID
+    - name: patient_id
+      expression: PATIENT_ID
+    - name: diagnosis_date
+      expression: DIAGNOSIS_DATE
+      property: https://quillmark.example/health#registryDiagnosisDate
+      description: 'NAACCR item 390: the first clinical or microscopic diagnosis, which can be the date of an imaging report
+        that uses reportable ambiguous terms.'
+    - name: stage
+      expression: STAGE
+      property: https://quillmark.example/health#stage
+    - name: subtype
+      expression: SUBTYPE
+      property: https://quillmark.example/health#subtype
+    - name: treatment_start_date
+      expression: TREATMENT_START_DATE
+      property: https://quillmark.example/health#treatmentStartDate
+    - name: status
+      expression: STATUS
+      property: https://quillmark.example/health#status
+    - name: facility_id
+      expression: FACILITY_ID
+    measures:
+    - name: episodes
+      expression: COUNT(DISTINCT episode_id)
+    time: diagnosis_date
+    person: patient_id
+    person_records:
+      source: care_warehouse
+      namespace:
+      - CARE_PROD
+      - CORE
+      name: DIM_PATIENT
+  - name: treatments
+    binding: EntityBinding/quillmark/care-warehouse-care-prod-core-fct-treatment
+    description: Treatments given in the clinics, by kind.
+    fields:
+    - name: treatment_id
+      expression: TREATMENT_ID
+    - name: episode_id
+      expression: EPISODE_ID
+    - name: patient_id
+      expression: PATIENT_ID
+    - name: treatment_date
+      expression: TREATMENT_DATE
+      property: https://quillmark.example/health#treatmentDate
+    - name: kind
+      expression: KIND
+      property: https://quillmark.example/health#kind
+    - name: status
+      expression: STATUS
+      property: https://quillmark.example/health#status
+    measures:
+    - name: episodes
+      expression: COUNT(DISTINCT episode_id)
+    - name: patients
+      expression: COUNT(DISTINCT patient_id)
+      description: Patients, each with one breast cancer episode in a diagnosis year's cohort (encounter_episode), so as
+        many as analytic cases; a total over people counts people.
+    person: patient_id
+    person_records:
+      source: care_warehouse
+      namespace:
+      - CARE_PROD
+      - CORE
+      name: DIM_PATIENT
+  - name: encounters
+    binding: EntityBinding/quillmark/care-warehouse-care-prod-core-fct-encounter
+    description: Visits; with a procedure in the breast biopsy value set, a diagnostic biopsy.
+    fields:
+    - name: visit_id
+      expression: VISIT_ID
+    - name: patient_id
+      expression: PATIENT_ID
+    - name: service_date
+      expression: SERVICE_DATE
+      property: https://quillmark.example/health#serviceDate
+    - name: procedure_code
+      expression: PRIMARY_PROCEDURE_CODE
+      property: https://quillmark.example/health#procedureCode
+    measures:
+    - name: patients
+      expression: COUNT(DISTINCT patient_id)
+    person: patient_id
+    person_records:
+      source: care_warehouse
+      namespace:
+      - CARE_PROD
+      - CORE
+      name: DIM_PATIENT
+  - name: biopsy_codes
+    source:
+      source: kite
+      namespace:
+      - semantic
+      name: code_groups
+    description: Procedure codes in the breast biopsy value set.
+    primary_key:
+    - system
+    - code
+    - valid_from
+    filter: value_set = 'breast-biopsy'
+    reference: true
+    fields:
+    - name: system
+      expression: system
+    - name: code
+      expression: code
+    - name: value_set
+      expression: value_set
+    - name: valid_from
+      expression: valid_from
+    - name: valid_to
+      expression: valid_to
+  relationships:
+  - name: treatment_episode
+    from: treatments
+    to: episodes
+    from_columns:
+    - episode_id
+    to_columns:
+    - episode_id
+    cardinality: ManyToOne
+    assurance: enforced
+  - name: encounter_episode
+    from: encounters
+    to: episodes
+    from_columns:
+    - patient_id
+    to_columns:
+    - patient_id
+    cardinality: ManyToOne
+    assurance: declared
+    description: A patient has one breast cancer episode in a diagnosis year's cohort.
+  - name: encounter_biopsy
+    from: encounters
+    to: biopsy_codes
+    from_columns:
+    - procedure_code
+    to_columns:
+    - code
+    cardinality: ManyToOne
+    assurance: declared
+  imports:
+  - Metric/registry/time-to-surgery-coc-60
+  - Metric/care/time-to-treatment-from-biopsy-60

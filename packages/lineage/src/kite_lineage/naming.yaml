@@ -1,0 +1,15 @@
+# How OpenLineage names the tables of a source (openlineage.io/docs/spec/naming), by connector and from its options.
+# `prefix` goes in front of the namespace and name that the source lists, unless it is there already.
+snowflake: {namespace: "snowflake://{account}", prefix: "{database}"}
+bigquery: {namespace: bigquery, prefix: "{project}"}
+databricks: {namespace: "unitycatalog://{host}", prefix: "{catalog}"}
+unity-catalog: {namespace: "unitycatalog://{host}", prefix: "{catalog}"}
+postgres: {namespace: "postgres://{host}:{port}", prefix: "{database}", defaults: {port: "5432"}}
+mysql: {namespace: "mysql://{host}:{port}", defaults: {port: "3306"}}
+sqlserver: {namespace: "mssql://{host}:{port}", prefix: "{database}", defaults: {port: "1433"}}
+synapse: {namespace: "sqlserver://{host}:{port}", defaults: {port: "1433"}}
+oracle: {namespace: "oracle://{host}:{port}", prefix: "{service}", defaults: {port: "1521"}}
+db2: {namespace: "db2://{host}:{port}", prefix: "{database}", defaults: {port: "50000"}}
+teradata: {namespace: "teradata://{host}:{port}", defaults: {port: "1025"}}
+trino: {namespace: "trino://{host}:{port}", prefix: "{catalog}", defaults: {port: "8080"}}
+kafka: {namespace: "kafka://{bootstrap_servers}"}

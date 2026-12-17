@@ -1,0 +1,78 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: gmail
+  namespace: connectors
+  title: Gmail
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Google
+  category: documents
+  driver: documents
+  auth:
+    # mailbox: addresses, separated by spaces, that domain-wide delegation lets the service account read
+    - {method: key_pair, options: [client_email, mailbox], secrets: [private_key]}
+  driver_options:
+    base_url: https://gmail.googleapis.com
+    sign_in:
+      key_pair:
+        url: https://oauth2.googleapis.com/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims:
+            iss: "{client_email}"
+            sub: "{mailbox}"
+            scope: https://www.googleapis.com/auth/gmail.readonly
+            aud: https://oauth2.googleapis.com/token
+    ping: /gmail/v1/users/{mailbox}/profile
+    throttled: rateLimitExceeded|userRateLimitExceeded
+    feed:
+      uri: https://gmail.googleapis.com/gmail/v1/users/{mailbox}/messages/{id}
+      walk: [mailbox]
+      detail: /gmail/v1/users/{mailbox}/messages/{id}?format=minimal
+      contents:
+        "*":
+          path: /gmail/v1/users/{mailbox}/messages/{id}?format=raw
+          field: $.raw
+          mime: message/rfc822
+      readers:
+        fixed:
+          - {principal: "user:{mailbox}"}
+  endpoints:
+    - name: messages
+      path: /gmail/v1/users/{mailbox}/messages
+      params: {maxResults: "{limit}"}
+      records: $.messages?
+      fields:
+        - {name: id}
+        - {name: thread, path: $.threadId}
+        - {name: modified_at, path: $.internalDate, type: "timestamp[us, tz=UTC]"}
+      pagination: cursor
+      next: $.nextPageToken
+      next_param: pageToken
+      page_size: 500
+      changes:
+        path: /gmail/v1/users/{mailbox}/history
+        params: {maxResults: "{limit}", historyTypes: [messageAdded, messageDeleted]}
+        records: "$.history?[*].messagesAdded?[*].message"
+        removed: "$.history?[*].messagesDeleted?[*].message"
+        start: /gmail/v1/users/{mailbox}/profile
+        next: $.nextPageToken
+        next_param: pageToken
+        resume: $.historyId
+        resume_param: startHistoryId
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [gmail.readonly through domain-wide delegation to a service account]
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms:
+    # APIs terms: no permanent copies unless the owner of the content permits; AI tools addendum: user data only for
+    # active tasks that a user authorized. Whether an index fits is a question for counsel; this is the stricter reading
+    storage: forbidden
+    agents: gateway  # a tool that an AI model drives has to use Google's MCP servers
+    programme: verification for restricted scopes, unless the customer owns the Cloud project
+    reference: https://workspace.google.com/terms/ai-tools

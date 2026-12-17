@@ -1,0 +1,193 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: snowflake
+  namespace: connectors
+  title: Snowflake
+  description: One database of a Snowflake account.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Snowflake
+  category: warehouse
+  driver: adbc
+  driver_options:
+    driver: snowflake
+    install: run `dbc install snowflake` (ADBC Driver Foundry, Apache-2.0) or put its driver manifest on ADBC_DRIVER_PATH
+    options:
+      adbc.snowflake.sql.account: "{account}"
+      adbc.snowflake.sql.db: "{database}"
+      adbc.snowflake.sql.warehouse: "{warehouse}"
+      adbc.snowflake.sql.role: "{role}"
+      adbc.snowflake.sql.uri.host: "{host}"
+      adbc.snowflake.sql.client_option.app_name: kite
+      adbc.snowflake.sql.client_option.disable_telemetry: "true"
+      # whole numbers of nanoseconds cannot reach the year 9999, which many tables use for "no end"
+      adbc.snowflake.sql.client_option.max_timestamp_precision: microseconds
+    auth:
+      key_pair:
+        adbc.snowflake.sql.auth_type: auth_jwt
+        username: "{user}"
+        adbc.snowflake.sql.client_option.jwt_private_key_pkcs8_value: "{private_key}"
+        adbc.snowflake.sql.client_option.jwt_private_key_pkcs8_password: "{passphrase}"
+      workload_identity:
+        adbc.snowflake.sql.auth_type: auth_wif
+        adbc.snowflake.sql.client_option.identity_provider: "{identity_provider}"
+        adbc.snowflake.sql.client_option.auth_token: "{token}"
+      oauth_client:
+        adbc.snowflake.sql.auth_type: auth_oauth
+        adbc.snowflake.sql.client_option.auth_token: "{token}"
+      token:
+        adbc.snowflake.sql.auth_type: auth_pat
+        username: "{user}"
+        adbc.snowflake.sql.client_option.auth_token: "{token}"
+    statement: {adbc.snowflake.statement.query_tag: kite}
+    session: [ALTER SESSION SET TIMEZONE = 'UTC']
+    timeout: ALTER SESSION SET STATEMENT_TIMEOUT_IN_SECONDS = {s}
+    explain:
+      sql: EXPLAIN USING JSON {sql}
+      bytes: [GlobalStats, bytesAssigned]
+    types:
+      boolean: bool
+      number(p,s): decimal128({p}, {s})
+      float: double
+      text: string
+      date: date32[day]
+      timestamp_ntz: timestamp[us]
+      timestamp_ltz: timestamp[us, tz=UTC]
+  dialect: snowflake
+  reaches: ["{account}.snowflakecomputing.com", "*.snowflakecomputing.com"]
+  auth:
+    - method: key_pair
+      options: [account, database, role, user, warehouse]
+      secrets: [private_key]
+    # identity_provider is AWS, AZURE, GCP or OIDC; the last one also needs the secret `token`
+    - method: workload_identity
+      options: [account, database, identity_provider, role, warehouse]
+    # an access token of an identity provider, such as Entra ID, that Snowflake trusts
+    - method: oauth_client
+      options: [account, database, role, warehouse]
+      secrets: [token]
+    - method: token
+      options: [account, database, role, user, warehouse]
+      secrets: [token]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # arithmetic stays here: Snowflake cuts the scale of a product to 12 digits
+    exact: [boolean, date, date_trunc, decimal, float, integer, text_equality, text_like, text_order, timestamp, timestamptz]
+    estimates: true
+  introspection:
+    tables: |
+      SELECT t.table_catalog AS "catalog", t.table_schema AS "namespace", t.table_name AS "name", t.row_count AS "rows",
+             t.bytes AS "bytes", t.last_altered AS "updated_at", t.comment AS "comment",
+             CASE WHEN d.name IS NOT NULL THEN 'dynamic_table' WHEN t.table_type = 'MATERIALIZED VIEW' THEN 'materialized_view'
+                  WHEN t.table_type = 'VIEW' AND v.is_secure = 'YES' THEN 'secure_view' WHEN t.table_type = 'VIEW' THEN 'view'
+                  WHEN s.type = 'IMPORTED DATABASE' THEN 'shared_table' WHEN t.table_type = 'EXTERNAL TABLE' THEN 'external_table'
+                  ELSE 'table' END AS "kind",
+             d.target_lag_sec AS "target_delay_s", DATEDIFF('second', d.latest_data_timestamp, CURRENT_TIMESTAMP()) AS "delay_s"
+      FROM {database}.INFORMATION_SCHEMA.TABLES t
+      LEFT JOIN {database}.INFORMATION_SCHEMA.VIEWS v ON v.table_schema = t.table_schema AND v.table_name = t.table_name
+      LEFT JOIN TABLE({database}.INFORMATION_SCHEMA.DYNAMIC_TABLES()) d
+        ON d.database_name = t.table_catalog AND d.schema_name = t.table_schema AND d.name = t.table_name
+      LEFT JOIN {database}.INFORMATION_SCHEMA.DATABASES s ON s.database_name = t.table_catalog
+      WHERE t.table_schema <> 'INFORMATION_SCHEMA'
+      ORDER BY 2, 3
+    # DuckDB keeps microseconds, so a column that may hold less than one is not compared at the source; nor is text
+    # with a collation of its own
+    columns: |
+      SELECT column_name AS "name",
+             CASE WHEN data_type = 'NUMBER' THEN 'NUMBER(' || numeric_precision || ',' || numeric_scale || ')'
+                  WHEN datetime_precision > 6 THEN data_type || ' nanoseconds'
+                  WHEN collation_name IS NOT NULL THEN data_type || ' collate ' || collation_name
+                  ELSE data_type END AS "type",
+             is_nullable = 'YES' AS "nullable", comment AS "comment"
+      FROM {database}.INFORMATION_SCHEMA.COLUMNS
+      WHERE table_schema = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    keys: |
+      SHOW PRIMARY KEYS IN DATABASE {database} ->>
+      SELECT "constraint_name" AS "key", "column_name" AS "column", TRUE AS "is_primary", FALSE AS "enforced"
+      FROM $1 WHERE "schema_name" = :namespace AND "table_name" = :table ORDER BY "constraint_name", "key_sequence"
+    # the text of a secure view only comes to its owner
+    definition: |
+      SELECT view_definition AS "definition" FROM {database}.INFORMATION_SCHEMA.VIEWS
+      WHERE table_schema = :namespace AND table_name = :table
+    # up to three hours late
+    bases: |
+      SELECT DISTINCT referenced_database AS "catalog", referenced_schema AS "namespace", referenced_object_name AS "name"
+      FROM SNOWFLAKE.ACCOUNT_USAGE.OBJECT_DEPENDENCIES
+      WHERE referencing_database = :catalog AND referencing_schema = :namespace AND referencing_object_name = :table
+    # up to 45 minutes late, kept for one year
+    history: |
+      SELECT query_id AS "id", query_text AS "text", user_name AS "principal", start_time AS "started_at",
+             execution_time AS "duration_ms", rows_written_to_result AS "rows", bytes_scanned AS "bytes"
+      FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+      WHERE start_time >= CAST(:since || ' +00:00' AS TIMESTAMP_TZ)
+    grants: |
+      SELECT grantee_name AS "principal", 'role' AS "principal_kind", privilege AS "privilege",
+             table_catalog AS "catalog", table_schema AS "namespace", name AS "name", NULL AS "column"
+      FROM SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_ROLES
+      WHERE deleted_on IS NULL AND table_catalog = UPPER('{database}') AND table_schema IS NOT NULL
+        AND granted_on IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'EXTERNAL TABLE', 'ICEBERG TABLE', 'DYNAMIC TABLE')
+    # up to two hours late. Policies of other kinds also limit what a query may return, and count as row policies
+    policies: |
+      SELECT NULL AS "principal", r.ref_database_name AS "catalog", r.ref_schema_name AS "namespace",
+             r.ref_entity_name AS "name", r.ref_column_name AS "column",
+             IFF(r.ref_column_name IS NULL, 'row', 'mask') AS "kind",
+             COALESCE(a.policy_body, m.policy_body, r.policy_kind || ' ' || r.policy_name) AS "expression"
+      FROM SNOWFLAKE.ACCOUNT_USAGE.POLICY_REFERENCES r
+      LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.ROW_ACCESS_POLICIES a ON a.policy_id = r.policy_id AND a.deleted IS NULL
+      LEFT JOIN SNOWFLAKE.ACCOUNT_USAGE.MASKING_POLICIES m ON m.policy_id = r.policy_id AND m.deleted IS NULL
+      WHERE r.ref_database_name = UPPER('{database}')
+    privileges:
+      - USAGE on the warehouse, the database and its schemas, and SELECT on the tables to read. There are no read-only sessions,
+        so grant the role nothing that writes
+      - database role SNOWFLAKE.GOVERNANCE_VIEWER for the query history and the policies
+      - database role SNOWFLAKE.SECURITY_VIEWER for the grants
+  limits: {concurrency: 8}
+  access:
+    approver: ACCOUNTADMIN
+    minutes: 5
+    forms:
+      role: '(?i)[a-z_][a-z0-9_]*kite[a-z0-9_]*|kite[a-z0-9_]*'
+      user: '(?i)[a-z_][a-z0-9_]*kite[a-z0-9_]*|kite[a-z0-9_]*'
+      warehouse: '[A-Za-z_][A-Za-z0-9_]{0,62}'
+      database: '[A-Za-z_][A-Za-z0-9_]{0,62}'
+    steps:
+      - right: sign_in
+        why: A user of its own for Kite, with a role that can only read
+        script: |
+          USE ROLE ACCOUNTADMIN;
+          CREATE ROLE IF NOT EXISTS {role};
+          CREATE USER IF NOT EXISTS {user} TYPE = SERVICE DEFAULT_ROLE = {role} DEFAULT_WAREHOUSE = {warehouse};
+          GRANT ROLE {role} TO USER {user};
+          GRANT USAGE ON WAREHOUSE {warehouse} TO ROLE {role};
+        revoke: |
+          DROP USER IF EXISTS {user};
+          DROP ROLE IF EXISTS {role};
+      - right: catalogue
+        why: Names, columns and sizes of tables and views. No rows
+        script: |
+          GRANT USAGE ON DATABASE {database} TO ROLE {role};
+          GRANT USAGE ON ALL SCHEMAS IN DATABASE {database} TO ROLE {role};
+          GRANT REFERENCES ON ALL TABLES IN DATABASE {database} TO ROLE {role};
+          GRANT REFERENCES ON ALL VIEWS IN DATABASE {database} TO ROLE {role};
+        revoke: |
+          REVOKE REFERENCES ON ALL TABLES IN DATABASE {database} FROM ROLE {role};
+          REVOKE REFERENCES ON ALL VIEWS IN DATABASE {database} FROM ROLE {role};
+      - right: rows
+        each: table
+        why: The rows of the tables that the question needs, and of no other
+        script: GRANT SELECT ON {database}.{schema}.{table} TO ROLE {role};
+        revoke: REVOKE SELECT ON {database}.{schema}.{table} FROM ROLE {role};
+      - right: history
+        optional: true
+        why: How people query the tables shows which ones count and how they belong together
+        script: GRANT DATABASE ROLE SNOWFLAKE.GOVERNANCE_VIEWER TO ROLE {role};
+        revoke: REVOKE DATABASE ROLE SNOWFLAKE.GOVERNANCE_VIEWER FROM ROLE {role};
+      - right: grants
+        optional: true
+        why: Who may read what, so that Kite shows nobody more than Snowflake does
+        script: GRANT DATABASE ROLE SNOWFLAKE.SECURITY_VIEWER TO ROLE {role};
+        revoke: REVOKE DATABASE ROLE SNOWFLAKE.SECURITY_VIEWER FROM ROLE {role};
+  terms: {reference: "https://www.snowflake.com/legal/"}

@@ -1,0 +1,64 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mixpanel
+  namespace: connectors
+  title: Mixpanel
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Mixpanel
+  category: saas
+  driver: rest
+  auth:
+    - {method: password, options: [project, since, user], secrets: [secret]}  # a service account
+  driver_options:
+    base_url: https://data.mixpanel.com
+    hosts: [mixpanel.com]
+    sign_in:
+      password: {basic: "{user}:{secret}", headers: {Authorization: "Basic {basic}"}}
+    ping: https://mixpanel.com/api/app/me
+  endpoints:
+    - name: events
+      path: /api/2.0/export
+      params: {project_id: "{project}", from_date: "{from}", to_date: "{to}"}
+      format: jsonl
+      fields:
+        - {name: id, path: "$.properties['$insert_id']"}
+        - {name: event}
+        # for projects from before 2023 that were set to a zone, seconds since 1970 in that zone rather than in UTC
+        - {name: at, path: $.properties.time, type: "timestamp[us, tz=UTC]"}
+        - {name: received_at, path: $.properties.mp_processing_time_ms, type: "timestamp[us, tz=UTC]"}
+        - {name: distinct_id, path: $.properties.distinct_id}
+        - {name: user_id, path: "$.properties['$user_id']"}
+        - {name: device_id, path: "$.properties['$device_id']"}
+        - {name: properties}
+      key: [event, distinct_id, at, id]
+      cursor: at
+      settle_s: 86400
+      windows: {field: at, restates: 5}  # events may arrive up to five days late, or later when they are imported
+      limits: {requests_per_second: 0.016, concurrency: 1}
+    - name: profiles
+      path: https://mixpanel.com/api/query/engage
+      method: POST
+      params: {project_id: "{project}", page: 0}
+      records: $.results
+      fields:
+        - {name: distinct_id, path: "$['$distinct_id']"}
+        - {name: email, path: "$['$properties']['$email']"}
+        - {name: name, path: "$['$properties']['$name']"}
+        - {name: properties, path: "$['$properties']"}
+      key: [distinct_id]
+      pagination: page
+      next_param: page
+      carry: {session_id: $.session_id}
+      total: $.total
+      page_size: 1000
+      limits: {requests_per_second: 0.016, concurrency: 1}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [a service account with the role Consumer or higher on the project]
+  limits: {requests_per_second: 1, concurrency: 1}
+  terms: {reference: "https://mixpanel.com/legal/terms-of-use/"}

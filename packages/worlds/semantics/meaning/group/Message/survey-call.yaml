@@ -1,0 +1,41 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: survey-call
+  namespace: group
+  title: How are we doing
+  description: The contact centre's satisfaction survey call, scheduled at dinner time.
+  owners:
+  - steward.contact-centre
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.contact-centre
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: SURV-CALL
+spec:
+  topics:
+  - health/satisfaction-survey
+  assumptions:
+  - health/no-open-cancer-episode
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - phone
+  sender:
+    line: group
+    team: contact-centre
+    system: call_centre
+  purpose: operations.member-survey
+  languages:
+  - en
+  - es
+  schedule:
+    from: '2026-12-17T18:30:00Z'
+    to: '2026-12-17T19:30:00Z'
+  sender_learns: withheld

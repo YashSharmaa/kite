@@ -1,0 +1,1006 @@
+# The long tail of real columns: further attributes of an entity or relation, each computed from the truth, so that two
+# systems that hold the same one agree. `*n` repeats with a number (`~`), `*months` once for each month of the history (`@`).
+# `$k` is the row's number. one(): a fixed choice for a row; maybe(p, ...): present in a share p of the rows.
+entities:
+  person:
+    nickname: name P $.nick
+    address_line2: text P "maybe(0.14, $k, 'unit', 'Apt ' || (1 + mix($k, 'flat') % 40))"
+    county: text L $.city || ' County'
+    former_last_name: name P $.prev_last ?renamed_on NULL
+    former_address_line1: text P $.prev_line1 ?moved_on NULL
+    former_city: text P $.prev_city ?moved_on NULL
+    former_zip: text P $.prev_zip ?moved_on NULL
+    address_change_date: date P $.moved_on ?moved_on NULL
+    name_change_date: date P $.renamed_on ?renamed_on NULL
+    marital_status: text P $.marital
+    age: int P "date_diff('year', $.born, today())"
+    birth_year: int P year($.born)
+    deceased: flag P $.died IS NOT NULL
+    interpreter_needed: flag P "$.language <> 'english' AND chance($k, 'interp') < 0.6"
+    secondary_phone: text P "maybe(0.31, $k, 'phone2', phone_of($k, 'second', $.state))"
+    work_phone: text P "maybe(0.22, $k, 'phone3', phone_of($k, 'work', $.state))"
+    preferred_contact_time: text P "one($k, 'calltime', ['morning', 'midday', 'afternoon', 'evening', 'any'])"
+    time_zone: text - "CASE $.state WHEN 'WA' THEN 'America/Los_Angeles' WHEN 'AZ' THEN 'America/Phoenix' WHEN 'CO' THEN 'America/Denver' WHEN 'TX' THEN 'America/Chicago' WHEN 'IL' THEN 'America/Chicago' WHEN 'MN' THEN 'America/Chicago' ELSE 'America/New_York' END"
+    emergency_contact_name: name P "maybe(0.72, $k, 'ice', $.kin)"
+    emergency_contact_relation: text P "maybe(0.72, $k, 'ice', one($k, 'icerel', ['spouse', 'parent', 'child', 'sibling', 'friend']))"
+    emergency_contact_phone: text P "maybe(0.69, $k, 'ice', phone_of($k, 'kin', $.state))"
+    email_verified: flag P chance($k, 'emailok') < 0.83
+    phone_type: text P "one($k, 'phonetype', ['mobile', 'mobile', 'mobile', 'landline', 'work'])"
+    text_messages_allowed: flag P chance($k, 'sms') < 0.64
+    do_not_call: flag P chance($k, 'dnc') < 0.11
+    paperless: flag P chance($k, 'paperless') < 0.47
+    large_print: flag P "$.born < DATE '1950-01-01' AND chance($k, 'print') < 0.12"
+    veteran: flag P "$.sex = 'male' AND $.born < DATE '1995-01-01' AND chance($k, 'vet') < 0.13"
+    household_role: text P $.role
+    record_created_date: date - $.known_from
+    address_verified_date: date - "day_after($k, 'verified', DATE '2025-01-01', 0, 700)"
+    tobacco_use: text H "one($k, 'smoke', ['never', 'never', 'never', 'never', 'former', 'former', 'current'])"
+    alcohol_use: text H "one($k, 'drink', ['none', 'none', 'occasional', 'occasional', 'weekly', 'daily'])"
+    blood_type: text H "one($k, 'blood', ['O+', 'O+', 'O+', 'A+', 'A+', 'A+', 'B+', 'O-', 'A-', 'AB+'])"
+    allergy: text H "maybe(0.26, $k, 'allergic', one($k, 'allergy', ['penicillin', 'sulfa drugs', 'latex', 'peanuts', 'contrast dye', 'codeine']))"
+    advance_directive: flag P "$.born < DATE '1961-01-01' AND chance($k, 'directive') < 0.41"
+    religion: text P "maybe(0.2, $k, 'faith', one($k, 'faith2', ['christian', 'catholic', 'jewish', 'muslim', 'hindu', 'none']))"
+    employment_status: text P "CASE WHEN $.born > DATE '2008-12-17' THEN 'minor' WHEN $.born < DATE '1959-12-17' THEN 'retired' ELSE one($k, 'work', ['employed', 'employed', 'employed', 'self employed', 'unemployed', 'student']) END"
+    education: text P "maybe(0.55, $k, 'edu', one($k, 'edu2', ['high school', 'some college', 'college', 'graduate', 'less than high school']))"
+  provider:
+    middle_initial: name P "chr(65 + (mix($k, 'mi') % 26)::INTEGER)"
+    credential: text - "CASE WHEN $.specialty IN ('nurse_practitioner', 'home_nursing') THEN 'NP' WHEN $.specialty = 'physical_therapy' THEN 'PT' ELSE one($k, 'cred', ['MD', 'MD', 'MD', 'MD', 'DO']) END"
+    sex: code:sex P $.sex
+    birth_date: date P $.born
+    fax: text - "phone_of($k, 'fax', $.state)"
+    license_number: text - "$.state || 'X' || lpad((mix($k, 'lic') % 1000000)::VARCHAR, 6, '0')"
+    license_expiry_date: date - "day_after($k, 'licexp', today(), -20, 700)"
+    board_certified: flag - chance($k, 'board') < 0.86
+    board_expiry_date: date - "day_after($k, 'boardexp', today(), 30, 2900)"
+    medical_school_year: int - year($.born) + 27
+    languages: text - "CASE WHEN chance($k, 'lang') < 0.3 THEN 'english, spanish' ELSE 'english' END"
+    telehealth: flag - chance($k, 'tele') < 0.58
+    evening_hours: flag - chance($k, 'late') < 0.21
+    hospital_privileges: flag - chance($k, 'priv') < 0.52
+    malpractice_expiry_date: date - "day_after($k, 'mal', today(), 10, 360)"
+    credentialed_date: date - "day_after($k, 'credon', $.started_on, 20, 120)"
+    recredential_due_date: date - "day_after($k, 'recred', today(), -30, 1080)"
+    network_tier: text - "one($k, 'tier', ['preferred', 'preferred', 'standard', 'standard', 'limited'])"
+    panel_size: int - $.popularity
+    patient_rating: num - round(3.1 + 1.9 * chance($k, 'rating'), 1)
+    review_count: int - (mix($k, 'reviews') % 240)::INTEGER
+    payment_method: text F "one($k, 'paym', ['electronic', 'electronic', 'electronic', 'check', 'virtual card'])"
+    fee_schedule: text F "'FS-' || $.state || '-' || one($k, 'fee', ['STD', 'STD', 'PLUS', 'CASE'])"
+    contracted: flag - $.contracted
+    region: text - $.region
+  org:
+    doing_business_as: name - "maybe(0.3, $k, 'dba', $.short_name)"
+    former_name: name - $.prev_name
+    name_change_date: date - $.renamed_on
+    address_line2: text - "maybe(0.33, $k, 'suite', 'Suite ' || (100 + mix($k, 'suite') % 800))"
+    fax: text - "maybe(0.6, $k, 'fax', phone_of($k, 'fax', $.state))"
+    website: text - "'www.' || $.domain"
+    legal_form: text - $.form
+    founded_year: int - 1925 + (mix($k, 'founded') % 95)::INTEGER
+    annual_revenue: money F $.employees * (90000 + mix($k, 'rev') % 210000)
+    credit_limit: money F "round($.employees * 45, -3) + 5000"
+    credit_rating: text F "one($k, 'credit', ['A', 'A', 'A', 'B', 'B', 'C', 'D'])"
+    payment_terms: text F "one($k, 'terms', ['net 30', 'net 30', 'net 45', 'net 60', 'due on receipt'])"
+    bank_routing_number: text F "'99' || lpad((mix($k, 'aba') % 10000000)::VARCHAR, 7, '0')"
+    bank_account_ending: text F "lpad((mix($k, 'bank') % 10000)::VARCHAR, 4, '0')"
+    renewal_month: int - 1 + (CASE WHEN chance($k, 'renew') < 0.62 THEN 0 ELSE mix($k, 'renewm') % 12 END)::INTEGER
+    contact_name: name P $.contact
+    contact_email: text P "lower(replace(strip_accents($.contact), ' ', '.')) || '@' || $.domain"
+    contact_title: text - "one($k, 'ctitle', ['Benefits Manager', 'Office Manager', 'Controller', 'Owner', 'HR Director', 'Contracting Lead'])"
+    account_manager: text - "'qmk' || lpad((mix($k, 'am') % 400)::VARCHAR, 4, '0')"
+    region: text - $.region
+    woman_owned: flag - chance($k, 'wo') < 0.18
+    small_business: flag - $.employees < 100
+    public_company: flag - $.employees > 3000 AND chance($k, 'pub') < 0.5
+    union_workforce: flag - chance($k, 'union') < 0.14
+    multi_state: flag - $.employees > 500
+    stop_loss_amount: money F "CASE WHEN $.funding = 'self_funded' THEN 50000 + 25000 * (mix($k, 'sl') % 9) END"
+    commission_percent: num F round(1.5 + 4 * chance($k, 'comm'), 2)
+    risk_category: text - "one($k, 'risk', ['low', 'low', 'low', 'medium', 'medium', 'high'])"
+    insurance_certificate_date: date - "maybe(0.7, $k, 'coi', day_after($k, 'coid', today(), -300, 300))"
+    w9_received_date: date - "day_after($k, 'w9', $.started_on, 0, 60)"
+    last_review_date: date - "day_after($k, 'lastrev', DATE '2025-06-01', 0, 520)"
+    currency: text F 'USD'
+    latitude: num L $.lat
+    longitude: num L $.lon
+  facility:
+    fax: text - "phone_of($k, 'fax', $.state)"
+    opening_time: text - "one($k, 'open', ['07:00', '07:30', '08:00', '08:00', '09:00'])"
+    closing_time: text - "one($k, 'close', ['16:30', '17:00', '17:00', '18:00', '20:00'])"
+    saturday: flag - chance($k, 'sat') < 0.24
+    wheelchair_access: flag - chance($k, 'wheel') < 0.97
+    parking: flag - chance($k, 'park') < 0.88
+    license_number: text - "$.state || '-F' || lpad((mix($k, 'flic') % 100000)::VARCHAR, 5, '0')"
+    accredited_until_date: date - "day_after($k, 'accr', today(), -60, 1000)"
+    latitude: num L $.lat
+    longitude: num L $.lon
+  plan:
+    family_deductible: money F $.deductible * 2
+    family_out_of_pocket_max: money F $.oop_max * 2
+    specialist_copay: money F $.copay + 25
+    emergency_copay: money F $.copay * 8
+    urgent_care_copay: money F $.copay + 35
+    hospital_coinsurance_percent: num F $.coinsurance
+    generic_drug_copay: money F 10
+    brand_drug_copay: money F 45
+    specialty_drug_percent: num F 30
+    referral_required: flag - "$.network = 'hmo'"
+    network_type: text - $.network
+    health_account_eligible: flag - $.deductible >= 1700
+    actuarial_value: num F round(0.95 - $.deductible / 16000.0, 3)
+    effective_date: date - make_date($.year, 1, 1)
+  drug:
+    maker_labeler_code: text - left($.ndc, 5)
+    package_code: text - right($.ndc, 2)
+    package_size: int - "CASE $.form WHEN 'injection' THEN 1 WHEN 'inhaler' THEN 1 WHEN 'cream' THEN 45 ELSE 90 END"
+    billing_code: text - $.billing
+    billing_unit: text - $.billing_unit
+    route: text - "CASE $.form WHEN 'injection' THEN 'injected' WHEN 'inhaler' THEN 'inhaled' WHEN 'cream' THEN 'skin' ELSE 'by mouth' END"
+    storage: text - "CASE WHEN $.form = 'injection' THEN 'refrigerated' ELSE 'room temperature' END"
+    schedule: text - "CASE WHEN $.controlled THEN 'II' ELSE 'none' END"
+    formulary_tier: int - $.tier
+    prior_authorization: flag - $.specialty OR $.price > 500
+    step_therapy: flag - $.price > 450 AND NOT $.specialty
+    quantity_limit: int - "CASE WHEN $.controlled THEN 60 WHEN $.specialty THEN 28 END"
+    average_wholesale_price: money F round($.price * 1.2, 2)
+    acquisition_cost: money F round($.price * 0.83, 2)
+    maximum_allowable_cost: money F "CASE WHEN NOT $.brand THEN round($.price * 0.9, 2) END"
+    price_2024: money F round($.price * 0.91, 2)
+    price_2025: money F round($.price * 0.955, 2)
+    rebate_eligible: flag F $.brand AND $.price > 200
+    discontinued_date: date - $.ended_on
+    short_supply_from_date: date - $.short_from
+    short_supply_to_date: date - $.short_to
+    black_box_warning: flag - "$.class IN ('Opioid Agonist', 'Tumor Necrosis Factor Blocker', 'Serotonin Reuptake Inhibitor', 'Aminoketone')"
+    pregnancy_category: text - "one($k, 'preg', ['B', 'C', 'C', 'D', 'X'])"
+    half_life_hours: int - 4 + (mix($.generic, 'half') % 60)::INTEGER
+    monograph_title: text - $.name || ' (' || $.generic || ') ' || $.strength || ' ' || $.form
+
+relations:
+  claim:
+    patient_account_number: text - "'PA' || lpad((mix($k, 'acct') % 100000000)::VARCHAR, 8, '0')"
+    claim_type: text - "CASE WHEN $.setting IN ('inpatient', 'outpatient', 'emergency') THEN 'institutional' ELSE 'professional' END"
+    bill_frequency: text - "CASE WHEN $.status = 'adjusted' THEN '7' ELSE '1' END"
+    submission_channel: text - "one($k, 'chan', ['electronic', 'electronic', 'electronic', 'electronic', 'electronic', 'electronic', 'portal', 'paper'])"
+    batch_number: int - "(date_diff('day', DATE '2023-01-01', $.received_on) * 10 + mix($k, 'batch') % 8)::INTEGER"
+    examiner: text - "CASE WHEN $.status <> 'paid' OR chance($k, 'manual') < 0.14 THEN 'qmk' || lpad((mix($k, 'exam') % 180)::VARCHAR, 4, '0') END"
+    automatic_decision: flag - "$.status = 'paid' AND chance($k, 'manual') >= 0.14"
+    days_to_decision: int - "date_diff('day', $.received_on, $.adjudicated_on)"
+    days_to_submission: int - "date_diff('day', $.until, $.received_on)"
+    processing_system: text - $.sys
+    state_of_service: text - $.state
+    admission_type: text H "CASE WHEN $.setting = 'inpatient' THEN one($k, 'adm', ['emergency', 'urgent', 'elective', 'elective']) END"
+    admission_source: text H "CASE WHEN $.setting = 'inpatient' THEN one($k, 'asrc', ['emergency room', 'physician referral', 'transfer', 'clinic']) END"
+    discharge_status: text H "CASE WHEN $.setting = 'inpatient' THEN one($k, 'dis', ['home', 'home', 'home', 'home health', 'nursing facility', 'expired']) END"
+    length_of_stay: int H "CASE WHEN $.setting = 'inpatient' THEN date_diff('day', $.on_date, $.until) END"
+    case_group: text H $.drg
+    case_weight: num H "CASE WHEN $.setting = 'inpatient' THEN round(0.5 + $.allowed / 14000.0, 4) END"
+    outlier: flag F $.allowed > 60000
+    principal_procedure_code: text H $.procs[1]
+    principal_procedure_date: date H "CASE WHEN $.setting IN ('inpatient', 'outpatient') THEN $.on_date END"
+    other_diagnosis_code*21: text H $.dxs[~ + 3]
+    present_on_admission*24: text H "CASE WHEN $.setting = 'inpatient' AND len($.dxs) >= ~ THEN CASE WHEN chance($k, 'poa~') < 0.9 THEN 'Y' ELSE 'N' END END"
+    other_procedure_code*24: text H $.procs[~ + 1]
+    other_procedure_date*24: date H "CASE WHEN $.procs[~ + 1] IS NOT NULL THEN least($.until, $.on_date + (~) // 3) END"
+    external_cause_code*3: text H "CASE WHEN $.dx1[1] = 'S' AND ~ = 1 THEN one($k, 'cause', ['W19.XXXA', 'W18.30XA', 'W01.0XXA', 'V43.52XA', 'W22.8XXA', 'W26.0XXA']) END"
+    accident_related: flag H $.dx1[1] = 'S' AND chance($k, 'acc') < 0.5
+    accident_date: date H "CASE WHEN $.dx1[1] = 'S' AND chance($k, 'acc') < 0.5 THEN $.on_date - (mix($k, 'accd') % 3)::INTEGER END"
+    work_related: flag H $.dx1[1] = 'S' AND chance($k, 'wc') < 0.08
+    occurrence_code*8: text H "CASE WHEN $.setting = 'inpatient' AND chance($k, 'occ') < 0.6 / ~ THEN 'Q' || (10 + ~) END"
+    occurrence_date*8: date H "CASE WHEN $.setting = 'inpatient' AND chance($k, 'occ') < 0.6 / ~ THEN $.on_date - (~)::INTEGER END"
+    value_code*8: text F "CASE WHEN $.setting = 'inpatient' AND chance($k, 'val') < 0.7 / ~ THEN 'V' || (20 + ~) END"
+    value_amount*8: money F "CASE WHEN $.setting = 'inpatient' AND chance($k, 'val') < 0.7 / ~ THEN round($.billed * 0.03 / ~, 2) END"
+    condition_code*6: text H "CASE WHEN $.setting IN ('inpatient', 'outpatient') AND chance($k, 'cnd') < 0.3 / ~ THEN 'K' || (30 + ~) END"
+    contractual_discount_amount: money F $.billed - $.allowed
+    member_responsibility_amount: money F $.deductible + $.copay + $.coinsurance
+    other_payer_paid_amount: money F "CASE WHEN chance($k, 'cob') < 0.05 THEN round($.paid * 0.4, 2) END"
+    other_payer_name: text - "CASE WHEN chance($k, 'cob') < 0.05 THEN one($k, 'cobn', ['Dravik Mutual Health', 'Selmark Benefit Trust', 'Wexmere Health Insurance']) END"
+    other_payer_is_first: flag - chance($k, 'cob') < 0.03
+    subrogation: flag - chance($k, 'subro') < 0.008
+    interest_amount: money F "CASE WHEN date_diff('day', $.received_on, $.adjudicated_on) > 30 THEN round($.paid * 0.0005 * date_diff('day', $.received_on, $.adjudicated_on), 2) END"
+    withhold_amount: money F "CASE WHEN $.lob = 'medicare' THEN round($.paid * 0.02, 2) END"
+    not_covered_amount: money F "CASE WHEN $.status = 'denied' THEN $.billed END"
+    remark_code*5: text - "CASE WHEN $.status IN ('denied', 'adjusted') AND chance($k, 'rem') < 1.2 / ~ THEN 'R' || lpad(((mix($.denial, 'r~')) % 90)::VARCHAR, 3, '0') END"
+    adjustment_group*4: text F "CASE ~ WHEN 1 THEN 'contractual' WHEN 2 THEN CASE WHEN $.deductible > 0 THEN 'patient' END WHEN 3 THEN CASE WHEN $.status = 'denied' THEN 'payer' END END"
+    adjustment_amount*4: money F "CASE ~ WHEN 1 THEN $.billed - $.allowed WHEN 2 THEN CASE WHEN $.deductible > 0 THEN $.deductible END WHEN 3 THEN CASE WHEN $.status = 'denied' THEN $.allowed END END"
+    check_number: int F "CASE WHEN $.paid_on IS NOT NULL THEN (7000000 + mix($.oid, $.paid_on) % 900000)::INTEGER END"
+    payment_method: text F "CASE WHEN $.paid_on IS NOT NULL THEN one($.oid, 'paym', ['electronic', 'electronic', 'electronic', 'check', 'virtual card']) END"
+    remittance_date: date F $.paid_on
+    fee_schedule: text F "'FS-' || $.state || '-' || one($.prid, 'fee', ['STD', 'STD', 'PLUS', 'CASE'])"
+    in_network: flag - $.in_network
+    referral_number: text - "maybe(0.11, $k, 'ref', 'RF' || (100000 + mix($k, 'refn') % 900000))"
+    referring_npi: text - "maybe(0.18, $k, 'refnpi', npi_of((mix($.pid, 'refdoc') % 400)::BIGINT))"
+    audit_selected: flag - chance($k, 'audit') < 0.013
+    payment_integrity_score: num - round(chance($k, 'integrity') * CASE WHEN $.fraud THEN 1 ELSE 0.7 END, 3)
+    high_cost: flag F $.paid > 10000
+    duplicate_check_result: text - "CASE WHEN $.denial = 'duplicate' THEN 'match' ELSE 'clear' END"
+    timely_filing_days: int - 180
+    plan_year: int - year($.on_date)
+    paid_month: text F "strftime($.paid_on, '%Y-%m')"
+    incurred_month: text H "strftime($.on_date, '%Y-%m')"
+    deductible_met: flag F $.deductible = 0 AND $.allowed > 0
+    place_of_service_name: text H "CASE $.setting WHEN 'office' THEN 'Office' WHEN 'telehealth' THEN 'Telehealth' WHEN 'home' THEN 'Home' WHEN 'inpatient' THEN 'Hospital stay' WHEN 'emergency' THEN 'Emergency room' ELSE 'Outpatient' END"
+    attachment_count: int - "CASE WHEN chance($k, 'att') < 0.07 THEN 1 + (mix($k, 'attn') % 3)::INTEGER ELSE 0 END"
+    appeal_filed: flag - $.appealed
+  claim_line:
+    modifier*4: text H "CASE WHEN chance($k, 'mod') < 0.34 / ~ THEN 'M' || (1 + mix($k, 'm~') % 9) END"
+    diagnosis_pointer*4: int H "CASE WHEN ~ = 1 OR chance($k, 'ptr') < 0.4 / ~ THEN ~ END"
+    place_of_service: code:setting H $.setting
+    procedure_description: text H $.proc_text
+    allowed_per_unit: money F "round($.allowed / greatest($.units, 1), 2)"
+    contract_discount_amount: money F $.billed - $.allowed
+    deductible_amount: money F "round(least($.member_amount, $.member_amount * 0.6), 2)"
+    copay_amount: money F "CASE WHEN $.ln = 1 AND $.setting = 'office' THEN least(25, $.member_amount) END"
+    denial_reason: code:denial F $.denial
+    remark_code*3: text - "CASE WHEN $.status = 'denied' AND chance($k, 'rem') < 1.0 / ~ THEN 'R' || lpad((mix($.denial, 'r~') % 90)::VARCHAR, 3, '0') END"
+    pricing_method: text F "CASE WHEN $.setting = 'inpatient' THEN 'case rate' ELSE one($.prid, 'pricing', ['fee schedule', 'fee schedule', 'percent of charge']) END"
+    fee_schedule_amount: money F $.allowed
+    usual_charge_amount: money F round($.billed * 1.08, 2)
+    service_year: int - year($.on_date)
+    ndc: text H $.ndc
+    ndc_units: num H "CASE WHEN $.ndc IS NOT NULL THEN $.units END"
+    manual_price: flag - chance($k, 'manual') < 0.03
+    bundled: flag - $.allowed = 0
+    capitated: flag F chance($.prid, 'cap') < 0.06
+    emergency: flag H "$.setting = 'emergency'"
+    in_network: flag - $.in_network
+    rendering_location_zip: text - $.service_zip
+    adjudicated_date: date - $.adjudicated_on
+    paid_date: date F $.paid_on
+  exchange_claim:
+    client_claim_number: text - "'X' || lpad((mix($k, 'client') % 10000000000)::VARCHAR, 10, '0')"
+    claim_type: text - "CASE WHEN $.setting IN ('inpatient', 'outpatient', 'emergency') THEN 'institutional' ELSE 'professional' END"
+    setting: code:setting H $.setting
+    service_to_date: date H $.until
+    other_diagnosis_code*11: text H $.dxs[~ + 1]
+    other_procedure_code*11: text H $.procs[~ + 1]
+    transmission_number: text - "'TX' || strftime($.received_on, '%Y%m%d') || lpad((mix($k, 'tx') % 1000)::VARCHAR, 3, '0')"
+    accepted: flag - chance($k, 'accept') < 0.96
+    rejection_reason: text - "CASE WHEN chance($k, 'accept') >= 0.96 THEN one($k, 'rej', ['member not found', 'invalid code', 'missing date', 'duplicate']) END"
+    forwarded_date: date - $.received_on + 1
+    response_date: date - $.received_on + 4 + (mix($k, 'resp') % 9)::INTEGER
+    clearing_fee: money F 0.19
+    format_version: text - '5010'
+    member_amount: money F round($.allowed - $.paid, 2)
+    incurred_month: text H "strftime($.on_date, '%Y-%m')"
+    state_of_service: text - $.state
+  coverage:
+    enrollment_source: text - "one($k, 'src', ['employer file', 'employer file', 'employer file', 'online', 'broker', 'paper', 'state file'])"
+    enrollment_reason: text - "one($k, 'why', ['open enrollment', 'open enrollment', 'new hire', 'life event', 'new group', 'transfer'])"
+    coverage_tier: text - $.tier
+    employee_contribution: money F round($.premium * 0.24, 2)
+    employer_contribution: money F "CASE WHEN $.lob = 'commercial' THEN round($.premium * 0.76, 2) END"
+    subsidy_amount: money F "CASE WHEN $.lob = 'individual' THEN round($.premium * 0.4, 2) END"
+    continuation_coverage: flag - chance($k, 'cobra') < 0.012
+    waiting_period_days: int - "one($k, 'wait', [0, 0, 0, 30, 60, 90])"
+    dental: flag - chance($k, 'dental') < 0.58
+    vision: flag - chance($k, 'vision') < 0.49
+    pharmacy: flag - $.has_rx
+    card_mailed_date: date - "day_after($k, 'card', $.valid_from, -12, 6)"
+    primary_care_required: flag - chance($.plan_id, 'pcpreq') < 0.3
+    benefit_year: int - year($.valid_from)
+    state_of_issue: text - $.state
+    months_covered: int - "1 + date_diff('month', $.valid_from, coalesce($.valid_to - 1, today()))"
+    retroactive_days: int - "greatest(0, date_diff('day', $.valid_from, $.recorded_on))"
+    group_division: text - "CASE WHEN $.lob = 'commercial' THEN 'D' || (1 + mix($.eid, $.pid) % 6) END"
+    member_class: text - "CASE WHEN $.lob = 'commercial' THEN one($k, 'class', ['salaried', 'salaried', 'hourly', 'hourly', 'executive', 'retiree']) END"
+    other_insurance: flag - chance($k, 'cob') < 0.06
+  member:
+    dependent_number: int P $.dependent_no
+    coverage_tier: text - $.tier
+    original_member_id_system: text - "CASE WHEN $.was_b THEN 'B' ELSE 'A' END"
+    customer_since_year: int - year($.first_from)
+    registered_online: flag P $.registered
+    last_login_date: date P "CASE WHEN $.registered THEN day_after($k, 'login', today(), -240, 0) END"
+    card_number_ending: text P "lpad((mix($k, 'card') % 10000)::VARCHAR, 4, '0')"
+    primary_care_since_date: date - $.valid_from
+    benefit_class: text - "one($k, 'class', ['salaried', 'salaried', 'hourly', 'hourly', 'executive', 'retiree'])"
+    dental: flag - chance($k, 'dental') < 0.58
+    vision: flag - chance($k, 'vision') < 0.49
+    health_account: flag F $.has_account
+    paid_year_to_date: money F $.paid_2026
+    paid_last_year: money F $.paid_2025
+    pharmacy_paid_year_to_date: money F $.rx_2026
+    pharmacy_paid_last_year: money F $.rx_2025
+    deductible_used: money F $.ded_2026
+    emergency_visits_12_months: int H $.er_12
+    inpatient_stays_12_months: int H $.ip_12
+    office_visits_12_months: int H $.office_12
+    distinct_prescribers_12_months: int H $.prescribers_12
+    distinct_drugs_12_months: int H $.drugs_12
+    last_visit_date: date H $.last_visit
+    last_fill_date: date H $.last_fill
+    has_diabetes: flag H $.conds & 1 > 0
+    has_hypertension: flag H $.conds & 2 > 0
+    has_asthma: flag H $.conds & 4 > 0
+    has_lung_disease: flag H $.conds & 8 > 0
+    has_heart_failure: flag H $.conds & 16 > 0
+    has_kidney_disease: flag H $.conds & 32 > 0
+    has_depression: flag H $.conds & 64 > 0
+    has_arthritis: flag H $.conds & 128 > 0
+    has_thyroid_disease: flag H $.conds & 256 > 0
+    has_high_cholesterol: flag H $.conds & 512 > 0
+    has_cancer_history: flag H $.cancer
+    risk_tier: text H "CASE WHEN $.risk > 3 THEN 'high' WHEN $.risk > 1.5 THEN 'rising' ELSE 'low' END"
+    expected_cost_next_year: money F round(2400 * $.risk * 1.07, 0)
+    readmission_risk: num H round(least(0.9, $.risk / 14.0), 3)
+    leaving_probability: num - "round(0.03 + 0.25 * chance($k, 'churn'), 3)"
+    care_program_eligible: flag H $.risk > 3
+    care_program_enrolled: flag H $.in_program
+    flu_vaccine_this_season: flag H chance($k, 'flu26') < 0.46
+    wellness_visit_this_year: flag H chance($k, 'well26') < 0.55
+    open_care_gaps: int H $.gaps
+    calls_12_months: int - $.calls_12
+    enrolled_@*months: flag - $.enrolled_m[~]
+    medical_paid_@*months: money F $.paid_m[~]
+    pharmacy_paid_@*months: money F $.rx_m[~]
+    visits_@*months: int H $.visits_m[~]
+  patient:
+    registration_date: date - $.first_visit
+    portal_active: flag P $.portal
+    portal_activated_date: date P "CASE WHEN $.portal THEN day_after($k, 'portal', $.first_visit, 0, 200) END"
+    primary_coverage_name: text F $.payer_name
+    financial_class: text F $.lob
+    balance_due: money F "CASE WHEN chance($k, 'owes') < 0.22 THEN round(20 + 600 * chance($k, 'owe'), 2) ELSE 0 END"
+    bad_debt: flag F chance($k, 'bad') < 0.02
+    last_weight: num H $.weight
+    last_height: num H $.height
+    last_systolic_bp: int H $.systolic
+    last_diastolic_bp: int H $.diastolic
+    body_mass_index: num H "round($.weight / pow($.height / 100.0, 2), 1)"
+    problem_count: int H bit_count($.conds)
+    active_medication_count: int H $.drugs_12
+    no_show_count: int H $.no_shows
+    next_appointment_date: date H $.next_visit
+    home_care: flag H $.home_care
+    research_contact_allowed: flag P chance($k, 'research') < 0.38
+    last_flu_vaccine_date: date H "maybe(0.46, $k, 'flu26', day_after($k, 'fluday', DATE '2026-09-10', 0, 80))"
+    last_mammogram_date: date H $.last_mammogram
+    has_diabetes: flag H $.conds & 1 > 0
+    has_hypertension: flag H $.conds & 2 > 0
+    has_asthma: flag H $.conds & 4 > 0
+    has_heart_failure: flag H $.conds & 16 > 0
+    has_depression: flag H $.conds & 64 > 0
+    has_cancer_history: flag H $.cancer
+    fall_risk: text H "CASE WHEN $.born < DATE '1946-01-01' THEN one($k, 'fall', ['low', 'medium', 'medium', 'high']) ELSE 'low' END"
+    care_team: text - "'Team ' || one($k, 'team', ['Maple', 'River', 'Summit', 'Harbor', 'Cedar'])"
+    visits_@*months: int H $.visits_m[~]
+  visit:
+    check_in_time: ts H "CASE WHEN $.setting IN ('office', 'outpatient') THEN $.moment - to_minutes((mix($k, 'early') % 25)::INTEGER) END"
+    room_time: ts H "CASE WHEN $.setting IN ('office', 'outpatient') THEN $.moment + to_minutes((mix($k, 'room') % 20)::INTEGER) END"
+    check_out_time: ts H $.moment + to_minutes($.minutes + (mix($k, 'out') % 15)::INTEGER)
+    signed_time: ts H $.moment + to_hours(1 + (mix($k, 'sign') % 60)::INTEGER)
+    visit_type: text H "CASE WHEN $.setting = 'telehealth' THEN 'Video visit' WHEN $.reason = 'preventive' THEN 'Yearly examination' WHEN $.setting = 'emergency' THEN 'Emergency' WHEN $.setting = 'inpatient' THEN 'Hospital stay' ELSE one($k, 'vt', ['Follow up', 'Follow up', 'New problem', 'Same day']) END"
+    chief_complaint: text H $.complaint
+    department: text - "replace($.reason, '_', ' ') || ' clinic'"
+    level_of_service: int H "CASE WHEN $.setting = 'office' THEN 2 + (mix($k, 'los') % 4)::INTEGER END"
+    body_mass_index: num H "round($.weight / pow($.height / 100.0, 2), 1)"
+    respiratory_rate: int H "12 + (mix($k, 'resp') % 8)::INTEGER + CASE WHEN $.reason = 'respiratory' THEN 4 ELSE 0 END"
+    oxygen_saturation: int H "99 - (mix($k, 'ox') % 4)::INTEGER - CASE WHEN $.conds & 8 > 0 THEN 4 ELSE 0 END"
+    pain_score: int H "CASE WHEN $.reason IN ('injury', 'musculoskeletal', 'surgery') THEN 3 + (mix($k, 'pain') % 7)::INTEGER ELSE (mix($k, 'pain') % 4)::INTEGER END"
+    depression_score: int H "CASE WHEN $.conds & 64 > 0 THEN 8 + (mix($k, 'phq') % 14)::INTEGER WHEN chance($k, 'phqd') < 0.4 THEN (mix($k, 'phq') % 6)::INTEGER END"
+    anxiety_score: int H "CASE WHEN $.reason = 'mental' THEN 5 + (mix($k, 'gad') % 15)::INTEGER END"
+    tobacco_asked: flag H chance($k, 'tob') < 0.8
+    medication_reviewed: flag H chance($k, 'medrev') < 0.86
+    allergy_reviewed: flag H chance($k, 'allrev') < 0.84
+    fall_risk_asked: flag H "$.reason <> 'injury' AND chance($k, 'fallask') < 0.4"
+    vaccine_given: flag H "$.reason = 'preventive' AND chance($k, 'vac') < 0.5"
+    referral_made: flag H chance($k, 'referral') < 0.14
+    referral_specialty: code:specialty H "CASE WHEN chance($k, 'referral') < 0.14 THEN one($k, 'refsp', ['cardiology', 'orthopedics', 'dermatology', 'neurology', 'gastroenterology', 'endocrinology']) END"
+    lab_ordered: flag H $.has_lab
+    imaging_ordered: flag H chance($k, 'img') < 0.12
+    prescription_written: flag H chance($k, 'rxw') < 0.48
+    follow_up_in_days: int H "one($k, 'fu', [7, 14, 30, 90, 90, 180, 365])"
+    follow_up_date: date H "CASE WHEN $.reason = 'chronic' THEN $.on_date + 90 END"
+    interpreter_used: flag P chance($k, 'interp') < 0.05
+    arrived_by: text H "CASE WHEN $.setting = 'emergency' THEN one($k, 'arr', ['car', 'car', 'ambulance', 'walk in']) END"
+    triage_level: int H "CASE WHEN $.setting = 'emergency' THEN 2 + (mix($k, 'triage') % 4)::INTEGER END"
+    wait_minutes: int - "CASE WHEN $.setting = 'emergency' THEN 15 + (mix($k, 'wait') % 200)::INTEGER WHEN $.setting = 'office' THEN (mix($k, 'wait') % 35)::INTEGER END"
+    admit_reason: text H "CASE WHEN $.setting = 'inpatient' THEN $.complaint END"
+    bed_type: text H "CASE WHEN $.setting = 'inpatient' THEN one($k, 'bed', ['medical', 'medical', 'surgical', 'intensive care']) END"
+    length_of_stay: int H "CASE WHEN $.setting = 'inpatient' THEN date_diff('day', $.on_date, $.until) END"
+    discharged_to: text H "CASE WHEN $.setting = 'inpatient' THEN one($k, 'dis', ['home', 'home', 'home', 'home health', 'nursing facility', 'expired']) END"
+    other_diagnosis_code*9: text H $.dxs[~ + 3]
+    charge_amount: money F $.billed
+    expected_payment: money F $.allowed
+    copay_collected: money F "CASE WHEN $.setting = 'office' THEN 25 END"
+    charge_posted_date: date F $.on_date + 1 + (mix($k, 'post') % 4)::INTEGER
+    claim_status_text: text F "one($k, 'cs', ['paid', 'paid', 'paid', 'sent', 'denied'])"
+    self_pay: flag F $.payer_oid IS NULL
+    cancelled_reason: text - $.cancelled
+    satisfaction_score: int - "maybe(0.21, $k, 'sat', 1 + (mix($k, 'satv') % 5)::INTEGER)"
+    modified_time: ts - $.moment + to_hours(20 + (mix($k, 'modt') % 200)::INTEGER)
+  fill:
+    pharmacy_claim_version: int - 1
+    daw_choice: text H "CASE WHEN $.brand_kept THEN 'brand requested' ELSE 'substitution allowed' END"
+    compound: flag H chance($k, 'cmp') < 0.004
+    diagnosis_code: text H $.dx1
+    quantity_prescribed: int H $.quantity
+    refills_authorized: int H "CASE WHEN $.acute THEN 0 ELSE 5 END"
+    refills_left: int H "CASE WHEN $.acute THEN 0 ELSE 5 - $.refill % 6 END"
+    days_since_last_fill: int H "CASE WHEN $.refill > 0 THEN $.days + (mix($k, 'late') % 12)::INTEGER - 3 END"
+    unit_cost: money F "round($.cost / greatest($.quantity, 1), 2)"
+    average_wholesale_amount: money F round($.cost * 1.2, 2)
+    usual_charge_amount: money F round($.cost * 1.35 + 4, 2)
+    gross_amount: money F $.cost + $.fee
+    member_percent: num F "round(100.0 * $.copay / greatest($.cost + $.fee, 0.01), 1)"
+    deductible_amount: money F "CASE WHEN month($.filled_on) <= 2 AND $.cost > 50 THEN $.copay ELSE 0 END"
+    coverage_phase: text F "CASE WHEN $.lob = 'medicare' THEN CASE WHEN month($.filled_on) <= 2 THEN 'deductible' WHEN $.cost > 4000 THEN 'catastrophic' ELSE 'initial' END END"
+    sales_tax: money F 0
+    admin_fee: money F 1.15
+    network_spread_amount: money F "CASE WHEN $.channel = 'retail' THEN round($.cost * 0.02, 2) ELSE 0 END"
+    formulary_tier: int - $.tier
+    formulary_status: text - "CASE WHEN $.tier <= 2 THEN 'preferred' WHEN $.tier = 3 THEN 'non preferred' ELSE 'specialty' END"
+    prior_authorization_needed: flag - $.cost > 500
+    prior_authorization_number: text - "CASE WHEN $.cost > 500 AND chance($k, 'panum') < 0.86 THEN 'A' || lpad((mix($.pid, $.did) % 10000000)::VARCHAR, 7, '0') END"
+    reject_code*3: text - "CASE WHEN $.status = 'rejected' AND chance($k, 'rj') < 1.0 / ~ THEN one($k, 'rj~', ['70 not covered', '75 authorization needed', '79 refill too soon', '88 drug review']) END"
+    drug_review_message: text H "CASE WHEN chance($k, 'dur') < 0.03 THEN one($k, 'durm', ['interaction with another drug', 'high dose', 'therapy duplication', 'early refill']) END"
+    controlled: flag H $.controlled
+    specialty: flag - $.specialty
+    brand: flag - $.brand
+    maintenance: flag H NOT $.acute
+    transmitted_time: ts - "$.filled_on::TIMESTAMP + to_seconds(30000 + (mix($k, 'time') % 38000)::INTEGER)"
+    picked_up_date: date H "CASE WHEN $.status = 'paid' THEN $.filled_on + (mix($k, 'pick') % 5)::INTEGER END"
+    shipped_date: date - "CASE WHEN $.channel <> 'retail' THEN $.filled_on + 1 END"
+    delivered_date: date - "CASE WHEN $.channel <> 'retail' THEN $.filled_on + 3 + (mix($k, 'ship') % 3)::INTEGER END"
+    cold_chain: flag - "$.channel = 'specialty'"
+    carrier: text - "CASE WHEN $.channel <> 'retail' THEN one($k, 'carrier', ['Northway Courier', 'Parcelline', 'Swiftlane']) END"
+    pharmacist: text P "'rph' || lpad((mix($.oid, $.filled_on) % 700)::VARCHAR, 4, '0')"
+    counselled: flag H chance($k, 'couns') < 0.7
+    copay_assistance_amount: money F "CASE WHEN $.specialty AND chance($k, 'assist') < 0.35 THEN round($.copay * 0.8, 2) END"
+    paid_to_pharmacy_date: date F $.filled_on + 14
+    rebate_expected_amount: money F "CASE WHEN $.brand THEN round($.cost * 0.22, 2) END"
+    plan_year: int - year($.filled_on)
+    fill_month: text H "strftime($.filled_on, '%Y-%m')"
+    adherence_percent: int H "maybe(0.8, $k, 'pdc', 60 + (mix($.pid, 'adh') % 41)::INTEGER)"
+  auth:
+    received_time: ts - $.received_at
+    due_time: ts - $.due_at
+    decided_time: ts - $.decided_at
+    clock_paused_hours: int - $.paused_hours
+    information_requested: flag - $.paused_hours > 0
+    denial_reason: code:pa_reason H $.reason
+    policy_code: text - $.policy
+    policy_version: int - $.version
+    requested_units: int H $.requested_units
+    valid_from_date: date H $.valid_from
+    valid_to_date: date H $.valid_to
+    review_level: text - "CASE WHEN $.decision = 'denied' THEN 'physician' ELSE one($k, 'lvl', ['nurse', 'nurse', 'automatic']) END"
+    delegated_vendor: flag - $.vendor
+    benefit: code:benefit - $.benefit
+    peer_to_peer: flag - $.peer
+    retrospective: flag - $.retro
+    in_network: flag - $.in_network
+    setting: code:setting H $.setting
+    expected_cost: money F $.cost
+    request_count: int - $.request_count
+    turnaround_hours: num - "round(date_diff('minute', $.received_at, $.decided_at) / 60.0, 1)"
+    on_time: flag - $.decided_at <= $.due_at
+    letter_sent_date: date - "CAST($.decided_at AS DATE) + 1"
+    appealed: flag - chance($k, 'apl') < 0.11 AND $.decision = 'denied'
+    claim_found: flag - $.used
+  pa_request:
+    submitted_by: text - "one($k, 'by', ['clinic staff', 'clinic staff', 'pharmacy', 'physician', 'vendor'])"
+    page_count: int - "CASE WHEN $.channel = 'fax' THEN 2 + (mix($k, 'pages') % 14)::INTEGER END"
+    attachments: int - (mix($k, 'att') % 4)::INTEGER
+    fax_number: text - "CASE WHEN $.channel = 'fax' THEN phone_of($.prid, 'fax', 'OH') END"
+    read_confidence: num - "CASE WHEN $.channel = 'fax' THEN round(0.55 + 0.44 * chance($k, 'ocr'), 2) END"
+    transaction_set: text - "CASE WHEN $.channel = 'edi_278' THEN '278' END"
+    service_from_date: date H $.needed_on
+    service_to_date: date H $.needed_on + 180
+    benefit: code:benefit - $.benefit
+    clinical_note: text H $.note
+    strength_text: text H $.strength
+    entered_by: text - "'qmk' || lpad((mix($k, 'clerk') % 60)::VARCHAR, 4, '0')"
+    linked_time: ts - "$.moment + to_minutes(3 + (mix($k, 'link') % 300)::INTEGER)"
+  vendor_case:
+    case_status: text - "CASE WHEN $.decided_at IS NULL THEN 'open' ELSE 'closed' END"
+    regimen_name: text H $.regimen
+    pathway_followed: flag H chance($k, 'path') < 0.81
+    stage_text: text H $.stage
+    reviewer_specialty: text - 'medical oncology'
+    returned_time: ts - $.decided_at + INTERVAL 3 HOUR
+    turnaround_hours: num - "round(date_diff('minute', $.moment, $.decided_at) / 60.0, 1)"
+    fee_amount: money F 38
+  order:
+    priority: text H "CASE WHEN $.urgent THEN 'urgent' ELSE 'routine' END"
+    order_type: text H $.kind
+    frequency: text H "CASE WHEN $.kind IN ('chemotherapy', 'targeted', 'immunotherapy') THEN 'every 21 days' WHEN $.kind = 'hormone' THEN 'daily' END"
+    planned_cycles: int H $.planned
+    route: text H "CASE WHEN $.kind IN ('chemotherapy', 'targeted', 'immunotherapy', 'supportive') THEN 'into a vein' WHEN $.kind = 'hormone' THEN 'by mouth' END"
+    start_date: date H $.needed_on
+    end_date: date H $.ends_on
+    authorization_needed: flag - $.auid IS NOT NULL
+    authorization_note: text - $.auth_note
+    signed_time: ts H $.ordered_on::TIMESTAMP + to_hours(9 + (mix($k, 'sign') % 9)::INTEGER)
+    comment: text H $.comment
+  treatment:
+    scheduled_date: date H "$.on_date - CASE WHEN $.status = 'delayed' THEN 7 ELSE 0 END"
+    start_time: ts H $.on_date::TIMESTAMP + to_minutes(500 + (mix($k, 'st') % 400)::INTEGER)
+    end_time: ts H $.on_date::TIMESTAMP + to_minutes(590 + (mix($k, 'st') % 400)::INTEGER + (mix($k, 'len') % 150)::INTEGER)
+    body_surface: num H round(1.5 + 0.6 * chance($.pid, 'bsa'), 2)
+    white_cell_count: num H "round(CASE WHEN $.kind = 'chemotherapy' THEN 2.1 ELSE 4.2 END + 4 * chance($k, 'wbc'), 1)"
+    reaction: text H "CASE WHEN $.toxicity >= 3 THEN one($k, 'react', ['fever', 'rash', 'low blood pressure', 'nausea']) END"
+    chair: text - "CASE WHEN $.kind IN ('chemotherapy', 'targeted', 'immunotherapy') THEN 'C' || (1 + mix($k, 'chair') % 24) END"
+    wasted_dose: num H "CASE WHEN $.unit = 'mg' THEN round(20 * chance($k, 'waste'), 0) END"
+    lot_number: text - "CASE WHEN $.did IS NOT NULL THEN 'L' || upper(left(md5($.did || strftime($.on_date, '%Y%m')), 6)) END"
+    given_by: text P "'rn' || lpad((mix($k, 'nurse') % 500)::VARCHAR, 4, '0')"
+  episode:
+    tumor_size_mm: int H $.size_mm
+    positive_nodes: int H $.nodes
+    grade: int H $.grade
+    histology: code:histology H $.histology
+    estrogen_receptor: code:receptor H $.er
+    progesterone_receptor: code:receptor H $.pr
+    growth_receptor: code:receptor H $.her2
+    stage_corrected_date: date H $.corrected_on
+    days_to_treatment: int H "date_diff('day', $.diagnosed_on, $.treated_on)"
+    intent: text H "CASE WHEN $.stage = 'IV' THEN 'control' ELSE 'cure' END"
+    last_contact_date: date H $.last_contact
+    distance_miles: num L round($.drive_minutes * 0.8, 0)
+  imaging:
+    ordered_date: date H $.on_date - 3 - (mix($k, 'ord') % 20)::INTEGER
+    body_part: text H 'breast'
+    contrast: flag H "$.modality IN ('mri', 'ct')"
+    exam_status: text H "CASE WHEN $.reported_at IS NULL THEN 'performed' ELSE 'final' END"
+    recommendation: text H "CASE WHEN $.category = 0 THEN 'further imaging' WHEN $.category >= 4 THEN 'biopsy' WHEN $.category = 3 THEN 'repeat in six months' ELSE 'routine screening' END"
+    finding: text H $.finding
+    finding_size_mm: int H $.size_mm
+    prior_exam_date: date H $.prior_on
+    comparison_available: flag H $.prior_on IS NOT NULL
+    family_history: flag G chance($.pid, 'famhist') < 0.14
+    radiation_dose: num H "CASE WHEN $.modality = 'mammogram' THEN round(2.4 + 2 * chance($k, 'dose'), 2) END"
+    technologist: text P "'rt' || lpad((mix($k, 'tech') % 300)::VARCHAR, 4, '0')"
+    machine: text - "'MX-' || (1 + mix($.fid, $k % 3) % 9)"
+    letter_sent_date: date H CAST($.reported_at AS DATE) + 2
+    read_by_software: flag - chance($k, 'cad') < 0.4
+    software_score: num H "CASE WHEN chance($k, 'cad') < 0.4 THEN round(CASE WHEN $.category >= 4 THEN 0.6 ELSE 0.05 END + 0.35 * chance($k, 'cadv'), 2) END"
+  pathology:
+    received_date: date H $.collected_on + 1
+    specimen: text H "one($k, 'spec', ['needle biopsy', 'needle biopsy', 'surgical specimen'])"
+    specimen_count: int H 1 + (mix($k, 'sc') % 4)::INTEGER
+    growth_rate_percent: int H $.ki67
+    margins: text H "CASE WHEN $.malignant THEN one($k, 'marg', ['clear', 'clear', 'close', 'involved']) END"
+    vessel_invasion: flag H $.malignant AND chance($k, 'lvi') < 0.25
+    amended_reason: text H "CASE WHEN $.status = 'amended' THEN 'receptor test repeated' END"
+    pathologist: text P "'path' || lpad((mix($k, 'path') % 80)::VARCHAR, 3, '0')"
+    signed_time: ts H $.reported_at
+  lab:
+    ordered_date: date H $.collected_on - (mix($k, 'ord') % 5)::INTEGER
+    specimen: text H "CASE WHEN $.test = '718-7' THEN 'whole blood' ELSE 'serum' END"
+    status: text H 'final'
+    flag_text: text H "CASE WHEN $.value > $.high THEN 'high' WHEN $.value < $.low THEN 'low' ELSE 'normal' END"
+    fasting: flag H "$.test = '13457-7' AND chance($k, 'fast') < 0.7"
+    analyzer: text - "'AN-' || (1 + mix($.fid, 'an') % 12)"
+    previous_value: num H $.prev_value
+    critical: flag H $.value > $.high * 2.2
+  care_case:
+    referral_source: text H "one($k, 'rs', ['risk score', 'risk score', 'physician', 'self', 'hospital discharge', 'authorization'])"
+    consent_received: flag P chance($k, 'cons') < 0.94
+    contact_attempts: int - 1 + (mix($k, 'att') % 6)::INTEGER
+    last_contact_date: date H $.last_contact
+    next_contact_date: date H "CASE WHEN $.closed_on IS NULL THEN today() + (mix($k, 'next') % 30)::INTEGER END"
+    goal: text H $.goal
+    goal_met: flag H $.closed_on IS NOT NULL AND chance($k, 'goal') < 0.62
+    closing_reason: text H "CASE WHEN $.closed_on IS NOT NULL THEN one($k, 'cr', ['goals met', 'goals met', 'declined', 'lost contact', 'coverage ended']) END"
+    days_open: int H "date_diff('day', $.opened_on, coalesce($.closed_on, today()))"
+    minutes_spent: int - 60 + (mix($k, 'min') % 900)::INTEGER
+    risk_level: text H "CASE WHEN $.acuity >= 4 THEN 'high' WHEN $.acuity >= 3 THEN 'medium' ELSE 'low' END"
+    caregiver_name: name P "maybe(0.3, $k, 'cg', $.caregiver)"
+  need:
+    urgency: text P "one($k, 'urg', ['low', 'medium', 'medium', 'high'])"
+    referred_date: date P $.on_date + 1
+    resolved_date: date P "CASE WHEN $.status = 'closed' THEN $.on_date + 5 + (mix($k, 'res') % 40)::INTEGER END"
+    funding: text F "one($k, 'fund', ['charity', 'plan benefit', 'state program', 'self'])"
+  ride:
+    pickup_town: text L $.town
+    vehicle: text - "one($k, 'veh', ['car', 'car', 'wheelchair van', 'volunteer'])"
+    return_trip: flag P true
+    partner: text - "one($k, 'ridep', ['Harborlift', 'Meadow Rides', 'Goodturn Drivers'])"
+  trial:
+    recruitment_target: int - 60 + 20 * (mix($k, 'n') % 12)::INTEGER
+    enrolled_count: int - $.enrolled
+    principal_investigator: text P "'Dr. ' || $.lead"
+    status: text - "CASE WHEN $.closes_on < today() THEN 'closed' ELSE 'recruiting' END"
+    exclusion_text: text - $.exclusions
+    maximum_distance_miles: int - 100
+  appeal:
+    received_channel: text - "one($k, 'ch', ['mail', 'fax', 'phone', 'portal'])"
+    filed_by: text - "one($k, 'by', ['member', 'member', 'provider', 'provider', 'representative'])"
+    expedited: flag - $.expedited
+    due_date: date - "$.filed_on + CASE WHEN $.expedited THEN 3 ELSE 30 END"
+    on_time: flag - "coalesce($.resolved_on, today()) <= $.filed_on + CASE WHEN $.expedited THEN 3 ELSE 30 END"
+    denial_reason: code:denial F $.denial
+    authorization_id: id:auth - $.auid
+    assigned_to: text - "'qmk' || lpad((mix($k, 'asg') % 40)::VARCHAR, 4, '0')"
+    category: text - "CASE WHEN $.auid IS NOT NULL THEN 'authorization' ELSE 'payment' END"
+    summary: text H $.summary
+    priority: text - "CASE WHEN $.expedited THEN '1 - High' ELSE '3 - Moderate' END"
+    state: text - "CASE WHEN $.resolved_on IS NULL THEN 'Open' ELSE 'Closed' END"
+    external_review: flag - $.level >= 3
+    days_open: int - "date_diff('day', $.filed_on, coalesce($.resolved_on, today()))"
+    overturned_team: text - "CASE WHEN $.outcome = 'overturned' THEN $.team END"
+  call:
+    end_time: ts - $.moment + to_seconds($.seconds)
+    queue: text - "one($.reason, 'queue', ['member services', 'claims help', 'pharmacy help', 'enrollment'])"
+    transferred: flag - chance($k, 'transfer') < 0.17
+    repeat_within_7_days: flag - $.repeated
+    language_line: flag P chance($k, 'll') < 0.04
+    caller: text P "one($k, 'caller', ['member', 'member', 'member', 'spouse', 'parent', 'provider'])"
+    caller_number: text P $.number
+    identity_checked: flag P chance($k, 'idc') < 0.97
+    sentiment: text P "CASE WHEN $.score IS NULL THEN 'neutral' WHEN $.score <= 2 THEN 'negative' ELSE 'positive' END"
+    after_call_seconds: int - 20 + (mix($k, 'acw') % 160)::INTEGER
+    wrap_up: text P $.summary
+    follow_up_date: date - "CASE WHEN NOT $.resolved THEN $.on_date + 2 END"
+    recording_uri: text P "'recordings/' || strftime($.on_date, '%Y/%m/%d/') || ($k)::VARCHAR || '.wav'"
+    abandoned: flag - $.seconds < 20
+    menu_path: text - "one($k, 'ivr', ['1', '1-2', '1-4', '2', '3-1', '0'])"
+  contact:
+    sending_tool: text - $.tool
+    topic: text - $.topic
+    test_group: text - "one($.cmid, $k, ['A', 'B', 'control'])"
+    open_time: ts P "CASE WHEN $.opened THEN $.sent_at + to_minutes((mix($k, 'open') % 2000)::INTEGER) END"
+    click_time: ts P "CASE WHEN $.clicked THEN $.sent_at + to_minutes(2001 + (mix($k, 'click') % 60)::INTEGER) END"
+    bounce_reason: text - "CASE WHEN $.status = 'bounced' THEN one($k, 'bounce', ['mailbox full', 'unknown address', 'blocked']) END"
+    reminder_number: int - (mix($k, 'rem') % 3)::INTEGER
+    sent_month: text - "strftime($.sent_at, '%Y-%m')"
+    cost_amount: money F "CASE $.channel WHEN 'mail' THEN 0.92 WHEN 'phone' THEN 3.4 WHEN 'text_message' THEN 0.02 ELSE 0.001 END"
+  session:
+    end_time: ts - $.moment + to_seconds($.pages * 45)
+    country: text - 'US'
+    region: text L $.state
+    city: text L $.city
+    operating_system: text - "CASE $.device WHEN 'desktop' THEN one($k, 'os', ['desktop system a', 'desktop system b']) ELSE one($k, 'os', ['mobile system a', 'mobile system b']) END"
+    screen_width: int - "CASE $.device WHEN 'mobile' THEN 390 WHEN 'tablet' THEN 820 ELSE 1440 END"
+    bounced: flag - $.pages = 1
+    converted: flag - $.converted
+    campaign_name: text - $.campaign
+    referrer: text - "CASE $.medium WHEN 'organic' THEN 'search.example' WHEN 'social' THEN 'social.example' WHEN 'referral' THEN 'news.example' END"
+    consent_string: text P "CASE WHEN chance($.visitor, 'cookie') < 0.7 THEN 'all' ELSE 'necessary' END"
+    new_visitor: flag - $.first
+  web_event:
+    page_title: text - $.title
+    page_section: text - "split_part($.page, '/', 2)"
+    search_text: text H $.query
+    link_target: text - "CASE WHEN $.event = 'click' THEN one($k, 'link', ['find-care', 'pay-bill', 'id-card', 'chat']) END"
+    operating_system: text - "CASE $.device WHEN 'desktop' THEN 'desktop system a' ELSE 'mobile system a' END"
+    scroll_percent: int - 10 * (mix($k, 'scroll') % 11)::INTEGER
+    site: text - "CASE WHEN $.device = 'mobile' THEN 'app' ELSE 'www' END"
+    region: text L $.state
+    consent_string: text P "CASE WHEN chance($.visitor, 'cookie') < 0.7 THEN 'all' ELSE 'necessary' END"
+    signed_in: flag P $.signed_in
+    campaign_id: id:campaign - $.cmid
+    medium: code:medium - $.medium
+  profile:
+    crm_lead_status: text - "one($k, 'lead', ['new', 'known', 'known', 'customer', 'customer', 'former'])"
+    lifecycle_stage: text - "CASE WHEN $.member THEN 'member' ELSE one($k, 'life', ['visitor', 'prospect', 'lead']) END"
+    lead_score: int - (mix($k, 'score') % 100)::INTEGER
+    email_status: text P "one($k, 'es', ['deliverable', 'deliverable', 'deliverable', 'deliverable', 'bounced', 'unsubscribed'])"
+    last_open_date: date P $.last_open
+    open_count_90_days: int P $.opens_90
+    click_count_90_days: int P $.clicks_90
+    contact_count_90_days: int P $.contacts_90
+    visit_count_90_days: int P $.visits_90
+    last_page_section: text P $.last_section
+    first_medium: code:medium - $.medium
+    device: code:device - $.device
+    household_size: int P $.household
+    income_band: text F "one($.person_key, 'income', ['below 35k', '35 to 60k', '60 to 100k', '100 to 150k', 'above 150k'])"
+    life_stage: text P "one($.person_key, 'stage', ['young single', 'young family', 'family', 'empty nest', 'retired'])"
+    likely_to_buy: num - round(chance($k, 'p1'), 2)
+    likely_to_leave: num - round(chance($k, 'p2'), 2)
+    likely_to_open: num - round(0.1 + 0.6 * chance($k, 'p3'), 2)
+    newsletter: flag P chance($k, 'news') < 0.35
+    wellness_interest: flag P chance($k, 'well') < 0.28
+    consent_updated_date: date P $.consent_on
+    hashed_email: text P sha256($.email)
+    identity_count: int P $.identities
+    preferred_language: code:language P $.language
+    acquisition_campaign_id: id:campaign - $.cmid
+    cookie_days: int - "date_diff('day', $.seen_on, $.last_on)"
+  campaign:
+    objective: text - $.objective
+    audience_size: int - $.audience
+    sent_count: int - $.sent
+    target_open_percent: int - 20 + (mix($k, 'to') % 20)::INTEGER
+    owner: text - "'qmk' || lpad((mix($k, 'own') % 30)::VARCHAR, 4, '0')"
+    status: text - "CASE WHEN $.ends_on < today() THEN 'finished' ELSE 'running' END"
+    approved_by_compliance: flag - chance($k, 'cmp') < 0.95
+    line: code:unit - $.unit
+    spent_amount: money F round($.budget * (0.6 + 0.5 * chance($k, 'spent')), 0)
+    language: code:language - 'english'
+  opportunity:
+    probability_percent: int - "CASE $.stage WHEN 'won' THEN 100 WHEN 'lost' THEN 0 WHEN 'negotiation' THEN 70 WHEN 'proposal' THEN 45 ELSE 15 END"
+    expected_amount: money F "round($.amount * CASE $.stage WHEN 'won' THEN 1 WHEN 'lost' THEN 0 WHEN 'negotiation' THEN 0.7 WHEN 'proposal' THEN 0.45 ELSE 0.15 END, 0)"
+    kind: text - "one($k, 'type', ['new business', 'renewal', 'renewal', 'expansion'])"
+    lives: int - "greatest(5, ($.amount / 5200)::INTEGER)"
+    lost_reason: text - "CASE WHEN $.stage = 'lost' THEN one($k, 'lost', ['price', 'network', 'no decision', 'incumbent kept']) END"
+    competitor: text - "maybe(0.5, $k, 'comp', one($k, 'compn', ['Dravik Mutual Health', 'Selmark Benefit Trust', 'Wexmere Health Insurance']))"
+    broker_involved: flag - chance($k, 'brk') < 0.6
+    next_step: text - "one($k, 'ns', ['send quote', 'meet finance', 'await census file', 'legal review', 'sign'])"
+    next_step_date: date - "CASE WHEN $.stage NOT IN ('won', 'lost') THEN today() + (mix($k, 'nsd') % 40)::INTEGER END"
+    forecast_quarter: text - "year($.closed_on) || '-Q' || quarter($.closed_on)"
+    lead_source: text - "one($k, 'ls', ['broker', 'broker', 'referral', 'web', 'event'])"
+    age_days: int - "date_diff('day', $.opened_on, least($.closed_on, today()))"
+  account:
+    employer_contribution_yearly: money F "CASE WHEN $.eid IS NOT NULL THEN 500 + 250 * (mix($.eid, 'seed') % 4) END"
+    payroll_contribution: money F $.monthly
+    card_active: flag F chance($k, 'card') < 0.91
+    card_ending: text F "lpad((mix($k, 'pan') % 10000)::VARCHAR, 4, '0')"
+    joint_holder_name: name P "maybe(0.18, $k, 'joint', $.joint)"
+    beneficiary_named: flag P chance($k, 'ben') < 0.44
+    paperless_statement: flag F chance($k, 'ppl') < 0.7
+    statement_day: int F 1 + (mix($k, 'stmt') % 28)::INTEGER
+    overdraft: flag F $.balance < 0
+    investment_balance: money F "CASE WHEN $.balance > 2000 THEN round(($.balance - 1000) * 0.6, 2) END"
+    interest_rate: num F 0.35
+    monthly_fee: money F "CASE WHEN $.balance > 2500 THEN 0 ELSE 2.75 END"
+    last_activity_date: date F $.last_txn
+    year_to_date_deposits: money F $.deposits
+    year_to_date_payments: money F $.payments
+    risk_rating: text F "one($k, 'rr', ['low', 'low', 'low', 'low', 'medium', 'high'])"
+    status: text F "CASE WHEN $.closed_on IS NULL THEN 'open' ELSE 'closed' END"
+    branch: text F 'ONLINE'
+  txn:
+    description: text F $.text
+    merchant_category_code: text F "CASE $.category WHEN 'pharmacy' THEN 'Q912' WHEN 'physician' THEN 'Q011' WHEN 'hospital' THEN 'Q062' WHEN 'dental' THEN 'Q021' WHEN 'vision' THEN 'Q042' END"
+    card_present: flag F "$.kind = 'card_purchase' AND chance($k, 'present') < 0.74"
+    authorization_code: text F "CASE WHEN $.kind = 'card_purchase' THEN upper(left(md5(($k)::VARCHAR), 6)) END"
+    declined: flag F $.declined
+    decline_reason: text F "CASE WHEN $.declined THEN one($k, 'dr', ['insufficient funds', 'not a medical expense', 'card blocked']) END"
+    receipt_needed: flag F "$.kind = 'card_purchase' AND $.amount > 150"
+    balance_after: money F $.balance_after
+    posting_month: text F "strftime($.on_date, '%Y-%m')"
+    debit_credit: code:dc F "CASE WHEN $.kind IN ('card_purchase', 'fee', 'reimbursement') THEN 'debit' ELSE 'credit' END"
+    currency: text F 'USD'
+    channel: text F "CASE WHEN $.kind = 'card_purchase' THEN 'card' ELSE one($k, 'ch', ['payroll file', 'online', 'transfer']) END"
+    statement_period: text F "strftime($.on_date, '%Y%m')"
+  consent:
+    version: int P 1 + (mix($.on_date, 'v') % 3)::INTEGER
+    withdrawn_date: date P $.withdrawn_on
+    text_shown: text P "'Form ' || $.purpose || ' v' || (1 + mix($.on_date, 'v') % 3)"
+    captured_by: text P "CASE WHEN $.captured = 'call' THEN 'qmk' || lpad((mix($k, 'cb') % 300)::VARCHAR, 4, '0') END"
+    language: code:language P $.language
+  premium:
+    billing_period: text F "strftime($.billed_on, '%Y-%m')"
+    subscriber_count: int - "greatest(1, ($.lives / 2.1)::INTEGER)"
+    rate_per_member: money F "round($.amount / greatest($.lives, 1), 2)"
+    adjustment_amount: money F "CASE WHEN chance($.eid, 'adj' || $.due_on) < 0.2 THEN round($.amount * (chance($.eid, 'adjv' || $.due_on) - 0.5) * 0.04, 2) ELSE 0 END"
+    administrative_fee: money F round($.lives * 4.5, 2)
+    commission_amount: money F round($.amount * 0.03, 2)
+    days_late: int F "greatest(0, date_diff('day', $.due_on, coalesce($.paid_on, today())))"
+    balance_amount: money F $.amount - $.paid
+    payment_method: text F "one($.eid, 'pm', ['bank transfer', 'bank transfer', 'check', 'direct debit'])"
+    grace_period_end_date: date F $.due_on + 30
+    state: text - $.state
+    funding_type: code:funding F $.funding
+  payment:
+    payment_number: text F "'PY' || strftime($.paid_on, '%y%m%d') || lpad((mix($k, 'pn') % 10000)::VARCHAR, 4, '0')"
+    bank_account_ending: text F "lpad((mix($.oid, 'bank') % 10000)::VARCHAR, 4, '0')"
+    cleared_date: date F "CASE WHEN $.paid_on + 3 < today() THEN $.paid_on + 1 + (mix($k, 'clr') % 9)::INTEGER END"
+    voided: flag F chance($k, 'void') < 0.004
+    withheld_tax: money F 0
+    interest_amount: money F $.interest
+    remittance_format: text - "CASE WHEN $.method = 'electronic' THEN '835' ELSE 'paper' END"
+    company_code: text F 'QP01'
+    posting_period: text F "strftime($.paid_on, '%Y-%m')"
+    line_of_business: code:lob - $.lob
+    payment_run: text F "'R' || strftime($.paid_on, '%Y%V')"
+    currency: text F 'USD'
+  contract:
+    title: text - $.title
+    auto_renews: flag - chance($k, 'renew') < 0.6
+    notice_days: int - "one($k, 'notice', [30, 60, 90, 90, 120])"
+    service_hours: int - $.sla_hours
+    liability_cap: money F $.value * 2
+    governing_state: text - $.state
+    amendment_count: int - $.amendments
+    last_amended_date: date - $.amended_on
+    amended_rate_percent: num F $.amended_rate
+    status: text - "CASE WHEN $.valid_to < today() THEN 'expired' ELSE 'active' END"
+    confidentiality_years: int - 3
+    data_sharing_agreement: flag - "$.kind IN ('payer_client', 'provider')"
+    health_data_agreement_date: date - "CASE WHEN $.kind <> 'supplier' OR chance($k, 'baa') < 0.4 THEN $.signed_on END"
+    renewal_reminder_date: date - $.valid_to - 120
+    department: code:department - "CASE $.kind WHEN 'provider' THEN 'network' WHEN 'supplier' THEN 'procurement' ELSE 'sales' END"
+    signed_by: name P $.signer
+    risk_score: int - 1 + (mix($k, 'rs') % 5)::INTEGER
+  rebate:
+    contract_reference: text - "'MR-' || (1000 + $.maker_oid % 9000)"
+    gross_sales: money F $.sales
+    tier_reached: int F 1 + (mix($k, 'tier') % 3)::INTEGER
+    invoiced_date: date F $.quarter + 120
+    received_date: date F "CASE WHEN $.quarter + 190 < today() THEN $.quarter + 150 + (mix($k, 'rcv') % 60)::INTEGER END"
+    passed_to_client_amount: money F round($.amount * 0.9, 2)
+    retained_amount: money F round($.amount * 0.1, 2)
+    price_protection_amount: money F round($.amount * 0.06, 2)
+    disputed_amount: money F "CASE WHEN chance($k, 'disp') < 0.08 THEN round($.amount * 0.2, 2) ELSE 0 END"
+  stock:
+    reorder_point: int - "greatest(5, ($.demand * 0.8)::INTEGER)"
+    safety_stock: int - "greatest(3, ($.demand * 0.5)::INTEGER)"
+    days_of_supply: num - "round(7.0 * $.on_hand / greatest($.demand, 1), 1)"
+    unit_cost: money F $.unit_cost
+    stock_value: money F round($.on_hand * $.unit_cost, 2)
+    expired_units: int - "CASE WHEN chance($k, 'exp') < 0.05 THEN 1 + (mix($k, 'expn') % 4)::INTEGER ELSE 0 END"
+    received_units: int - $.received
+    stockout: flag - $.on_hand = 0
+    supplier_lead_days: int - 2 + (mix($.did, 'lead') % 9)::INTEGER
+    storage_location: text - "one($.did, 'bin', ['A', 'B', 'C', 'COLD']) || (1 + mix($.did, 'binn') % 30)"
+    counted_date: date - $.week - (mix($k, 'cnt') % 30)::INTEGER
+    maker_allocation_percent: int - "CASE WHEN $.backorder > 0 THEN 40 ELSE 100 END"
+  employee:
+    job_level: int P $.level
+    cost_center: text F "'CC' || lpad((mix($.department, $.unit) % 900)::VARCHAR, 4, '0')"
+    work_location: text - $.city
+    remote: flag P chance($k, 'remote') < 0.44
+    full_time: flag P chance($k, 'ft') < 0.91
+    weekly_hours: int P "CASE WHEN chance($k, 'ft') < 0.91 THEN 40 ELSE 24 END"
+    hourly: flag P $.salary < 52000
+    bonus_target_percent: int F $.level * 3
+    last_raise_date: date F "day_after($k, 'raise', DATE '2026-03-01', 0, 30)"
+    last_raise_percent: num F round(1.5 + 3.5 * chance($k, 'raisep'), 1)
+    performance_rating: text P "one($k, 'perf', ['meets', 'meets', 'meets', 'exceeds', 'exceeds', 'partly meets'])"
+    original_hire_date: date P $.hired_on
+    leave_reason: text P "CASE WHEN $.left_on IS NOT NULL THEN one($k, 'leave', ['resigned', 'resigned', 'retired', 'role ended', 'dismissed']) END"
+    on_leave: flag P chance($k, 'loa') < 0.03
+    vacation_days_left: int P (mix($k, 'vac') % 25)::INTEGER
+    sick_days_used: int H (mix($k, 'sick') % 9)::INTEGER
+    health_plan_enrolled: flag P chance($k, 'hp') < 0.82
+    retirement_percent: int F (mix($k, '401') % 11)::INTEGER
+    union_member: flag P chance($k, 'un') < 0.05
+    privacy_training_date: date - "day_after($k, 'ptrain', DATE '2026-01-05', 0, 120)"
+    privacy_training_overdue: flag - chance($k, 'pover') < 0.04
+    background_check_date: date P $.hired_on - 10
+    visa_sponsored: flag P chance($k, 'visa') < 0.05
+    disability_accommodation: flag H chance($k, 'acc') < 0.04
+    badge_active: flag - $.left_on IS NULL
+    laptop_tag: text - "'LT' || (100000 + mix($k, 'lt') % 900000)"
+    pay_group: text F "one($k, 'pg', ['biweekly', 'biweekly', 'monthly'])"
+    license_number: text P "CASE WHEN $.department IN ('clinical', 'pharmacy') THEN $.state || 'N' || lpad((mix($k, 'lic') % 100000)::VARCHAR, 5, '0') END"
+    license_expiry_date: date P "CASE WHEN $.department IN ('clinical', 'pharmacy') THEN day_after($k, 'licx', today(), -10, 700) END"
+    direct_report_count: int - $.reports
+    last_day_worked_date: date P $.left_on
+  payroll:
+    pay_period_start_date: date F $.paid_on - 18
+    pay_period_end_date: date F $.paid_on - 5
+    regular_hours: num P 80
+    retirement_amount: money F round($.gross * 0.05, 2)
+    health_premium_amount: money F 142.5
+    health_account_amount: money F $.hsa
+    federal_tax: money F round($.tax * 0.62, 2)
+    state_tax: money F round($.tax * 0.16, 2)
+    social_tax: money F round($.tax * 0.22, 2)
+    bonus_amount: money F $.bonus
+  ledger:
+    company_code: text F "CASE $.unit WHEN 'insurance' THEN 'QP01' WHEN 'care' THEN 'QC01' WHEN 'pharmacy' THEN 'QR01' WHEN 'services' THEN 'QI01' WHEN 'bank' THEN 'QB01' ELSE 'QG01' END"
+    fiscal_year: int F year($.posted_on)
+    fiscal_period: int F month($.posted_on)
+    document_type: text F $.doctype
+    header_text: text F $.text
+    entry_date: date F $.posted_on + (mix($k, 'entry') % 3)::INTEGER
+    created_by: text - "'qmk' || lpad((mix($.doc, 'user') % 90)::VARCHAR, 4, '0')"
+    currency_code: text F 'USD'
+    amount_in_document_currency: money F $.amount
+    signed_amount: money F "CASE WHEN $.side = 'debit' THEN $.amount ELSE -$.amount END"
+    tax_code: text F "CASE WHEN $.account LIKE '6%' THEN 'I0' END"
+    profit_center: text F "'PC' || lpad((mix($.cost_center, 'pc') % 200)::VARCHAR, 4, '0')"
+    trading_partner: text F "maybe(0.12, $k, 'tp', one($k, 'tpc', ['QP01', 'QC01', 'QR01', 'QI01']))"
+    intercompany: flag F chance($k, 'tp') < 0.12
+    reversed: flag F chance($.doc, 'rev') < 0.006
+    reference_document: text F $.reference
+    clearing_date: date F "CASE WHEN $.account LIKE '2%' THEN $.posted_on + 30 END"
+    quantity: int F 1
+    segment: text F $.unit
+    account_group: text F "CASE left($.account, 1) WHEN '1' THEN 'assets' WHEN '2' THEN 'liabilities' WHEN '4' THEN 'revenue' ELSE 'expenses' END"
+  payable:
+    invoice_number: text F "'INV-' || (10000 + mix($k, 'inv') % 900000)"
+    received_date: date F $.invoiced_on + 2 + (mix($k, 'rc') % 5)::INTEGER
+    approved_date: date F $.invoiced_on + 6 + (mix($k, 'ap') % 9)::INTEGER
+    approver: text - "'qmk' || lpad((mix($k, 'apr') % 120)::VARCHAR, 4, '0')"
+    terms: text F "$.pay_days || ' days'"
+    discount_amount: money F "CASE WHEN chance($.oid, 'disc') < 0.15 THEN round($.amount * 0.02, 2) ELSE 0 END"
+    tax_amount: money F round($.amount * 0.06, 2)
+    open_amount: money F "CASE WHEN $.paid_on IS NULL THEN $.amount ELSE 0 END"
+    days_overdue: int F "greatest(0, date_diff('day', $.due_on, coalesce($.paid_on, today())))"
+    payment_block: flag F chance($k, 'block') < 0.02
+    fiscal_year: int F year($.invoiced_on)
+    matched_to_order: flag F $.poid IS NOT NULL
+    currency: text F 'USD'
+    match_difference: money F "CASE WHEN chance($k, 'md') < 0.07 THEN round($.amount - $.amount / 1.03, 2) ELSE 0 END"
+  purchase:
+    item_description: text - $.item
+    quantity: int - 1 + (mix($k, 'q') % 40)::INTEGER
+    unit_price: money F "round($.amount / (1 + mix($k, 'q') % 40), 2)"
+    approval_level: int - "CASE WHEN $.amount > 50000 THEN 3 WHEN $.amount > 5000 THEN 2 ELSE 1 END"
+    approved_date: date - $.ordered_on - 1
+    ship_to_state: text - $.state
+    contract_covered: flag - chance($.oid, 'cc') < 0.7
+    expected_date: date - $.ordered_on + 14
+    late_delivery: flag - $.delivered_on > $.ordered_on + 14
+    cost_center: text F "'CC' || lpad((mix($.empid, 'cc') % 900)::VARCHAR, 4, '0')"
+    currency: text F 'USD'
+    invoice_received: flag - "$.status IN ('received', 'closed')"
+  risk:
+    submission_date: date - make_date($.year, 3, 1) + (mix($k, 'sub') % 25)::INTEGER
+    model_version: text - "'V' || (26 + $.year - 2024)"
+    demographic_score: num H "round(0.3 + date_diff('year', $.born, make_date($.year, 1, 1)) / 160.0, 3)"
+    disease_score: num H "round(greatest(0, $.score - 0.3 - date_diff('year', $.born, make_date($.year, 1, 1)) / 160.0), 3)"
+    open_condition_count: int H "greatest(0, $.condition_count - 1 - (mix($k, 'open') % 3)::INTEGER)"
+    chart_reviewed: flag H chance($k, 'chart') < 0.22
+    home_assessment: flag H chance($k, 'home') < 0.17
+    previous_year_score: num H $.prev_score
+  gap:
+    measure_name: text H $.name
+    due_date: date H make_date($.year, 12, 31)
+    closed_by: text H "CASE WHEN $.met THEN one($k, 'cb', ['claim', 'claim', 'clinic record', 'member report']) END"
+    outreach_count: int - "CASE WHEN $.met THEN 0 ELSE (mix($k, 'out') % 4)::INTEGER END"
+    excluded: flag H chance($k, 'excl') < 0.03
+    star_weight: int - "one($.measure, 'w', [1, 1, 3, 3, 5])"
+  project:
+    status: text - "CASE WHEN $.ends_on < today() THEN 'closed' ELSE 'active' END"
+    service_type: text - "one($k, 'svc', ['analytics', 'analytics', 'utilization review', 'data platform', 'advisory'])"
+    margin_percent: num F round(12 + 24 * chance($k, 'margin'), 1)
+    planned_hours: int - ($.hours * 1.1)::INTEGER
+    hourly_rate: money F 140 + 10 * (mix($k, 'rate') % 12)
+    invoiced_amount: money F $.hours * (140 + 10 * (mix($k, 'rate') % 12))
+    risk: text - "one($k, 'risk', ['green', 'green', 'green', 'amber', 'red'])"
+    data_needed: text - "one($k, 'data', ['claims', 'claims and pharmacy', 'benchmarks', 'none'])"
+    wall_reviewed: flag - chance($k, 'wall') < 0.93
+    next_milestone_date: date - "CASE WHEN $.ends_on >= today() THEN today() + (mix($k, 'ms') % 60)::INTEGER END"
+  ticket:
+    assignment_group: text - "one($.category, 'grp', ['service desk', 'identity team', 'data platform', 'network team', 'security operations'])"
+    assigned_to: text - "'qmk' || lpad((mix($k, 'as') % 80)::VARCHAR, 4, '0')"
+    state: text - "CASE WHEN $.resolved_on IS NULL THEN 'In Progress' ELSE 'Closed' END"
+    impact: text - "CASE WHEN $.priority <= 2 THEN '1 - High' ELSE '3 - Low' END"
+    reopened_count: int - "CASE WHEN chance($k, 're') < 0.06 THEN 1 ELSE 0 END"
+    close_code: text - "CASE WHEN $.resolved_on IS NOT NULL THEN one($k, 'cc', ['solved', 'solved', 'workaround', 'not reproducible', 'duplicate']) END"
+    target_date: date - $.on_date_due
+    within_target: flag - coalesce($.resolved_on, today()) <= $.on_date_due
+    contact_channel: text - "one($k, 'ch', ['portal', 'portal', 'phone', 'email', 'chat'])"
+    affected_users: int - "CASE WHEN $.priority = 1 THEN 50 + (mix($k, 'au') % 900)::INTEGER ELSE 1 END"
+    description: text - $.description
+    business_unit: code:unit - $.unit
+
+named:  # only in the tables that ask for them by name
+  # An address that the person confirmed by a code, a link or at enrolment, as it was on that day: some have given the
+  # number up since, and somebody else has it now. Nobody has ever confirmed the number of person 57.
+  person:
+    member_number: text P $.pid  # as the plans gave it; written by `estate`, with gaps and a placeholder
+    birth_date_given: date P "CASE WHEN $k = 48 OR chance($k, 'given') < 0.55 THEN $.born END"  # on a form that need not be filled in
+    confirmed_email: text P "CASE WHEN CASE WHEN $k < 8000 THEN true ELSE chance($k, 'emailok') < 0.64 END AND $.email IS NOT NULL THEN $.email END"
+    confirmed_email_date: date P "CASE WHEN CASE WHEN $k < 8000 THEN true ELSE chance($k, 'emailok') < 0.64 END AND $.email IS NOT NULL THEN DATE '2021-03-01' + (mix($k, 'emailon') % 2050)::INTEGER END"
+    confirmed_phone: text P "CASE WHEN CASE WHEN $k < 8000 THEN $k <> 57 ELSE chance($k, 'phoneok') < 0.46 END AND $.phone IS NOT NULL THEN CASE WHEN $.phone_changed_on > DATE '2022-01-10' + (mix($k, 'phoneokon') % 1750)::INTEGER THEN $.prev_phone ELSE $.phone END END"
+    confirmed_phone_date: date P "CASE WHEN CASE WHEN $k < 8000 THEN $k <> 57 ELSE chance($k, 'phoneok') < 0.46 END AND $.phone IS NOT NULL THEN DATE '2022-01-10' + (mix($k, 'phoneokon') % 1750)::INTEGER END"
+    app_confirmed_phone: text P "CASE WHEN CASE WHEN $k < 8000 THEN $k <> 57 ELSE chance($k, 'appcode') < 0.71 END AND $.phone IS NOT NULL THEN CASE WHEN $.phone_changed_on > DATE '2023-05-02' + (mix($k, 'appcodeon') % 1300)::INTEGER THEN $.prev_phone ELSE $.phone END END"
+    app_confirmed_phone_date: date P "CASE WHEN CASE WHEN $k < 8000 THEN $k <> 57 ELSE chance($k, 'appcode') < 0.71 END AND $.phone IS NOT NULL THEN DATE '2023-05-02' + (mix($k, 'appcodeon') % 1300)::INTEGER END"
+    confirmed_address_line1: text P "CASE WHEN CASE WHEN $k < 8000 THEN true ELSE chance($k, 'homeok') < 0.7 END THEN CASE WHEN $.moved_on > DATE '2026-11-02' + (mix($k, 'homeon') % 28)::INTEGER - 364 * (chance($k, 'homeold') < 0.2 AND $k >= 8000)::INTEGER THEN $.prev_line1 ELSE $.line1 END END"
+    confirmed_address_date: date P "CASE WHEN CASE WHEN $k < 8000 THEN true ELSE chance($k, 'homeok') < 0.7 END THEN DATE '2026-11-02' + (mix($k, 'homeon') % 28)::INTEGER - 364 * (chance($k, 'homeold') < 0.2 AND $k >= 8000)::INTEGER END"
+  contact:
+    answered_by: text P "CASE WHEN $.status = 'sent' THEN CASE WHEN $.pid = 57 THEN 'somebody else' ELSE one($k, 'answer', ['nobody', 'nobody', 'nobody', 'voice mail', 'voice mail', 'the member', 'the member', 'the member', 'somebody else']) END END"
+    talk_seconds: int P "CASE WHEN $.status = 'sent' AND one($k, 'answer', ['nobody', 'nobody', 'nobody', 'voice mail', 'voice mail', 'the member', 'the member', 'the member', 'somebody else']) NOT IN ('nobody', 'voice mail') THEN 20 + (mix($k, 'talk') % 600)::INTEGER END"
+    reply_text: text P "CASE WHEN $.status = 'sent' AND $.channel = 'text_message' AND chance($k, 'replies') < 0.21 THEN one($k, 'reply', ['YES', 'YES', 'Y', 'OK', 'REFILL', 'WRONG NUMBER', 'WHO IS THIS']) END"
+  episode:
+    diagnosis_code: text H $.dx1
+  claim:  # an original and all its replacements
+    claim_family_id: id:claim - coalesce($.replaces_cid, $.cid)
+  pa_request:
+    documentation_complete: flag H $.complete
+    assigned_reviewer_id: id:employee - $.empid
+groups:
+  audit:  # when and by whom the row was written
+    created_time: ts - "$seen::TIMESTAMP + to_seconds(28800 + (mix($k, 'cre') % 30000)::INTEGER)"
+    created_by: text - "'qmk' || lpad((mix($k, 'creby') % 60)::VARCHAR, 4, '0')"
+    updated_time: ts - "least($seen::TIMESTAMP + to_hours(30 + (mix($k, 'upd') % 900)::INTEGER), today()::TIMESTAMP)"
+    updated_by: text - "'qmk' || lpad((mix($k, 'updby') % 60)::VARCHAR, 4, '0')"
+    load_number: int - "date_diff('day', DATE '2023-01-01', $seen)"
+    record_version: int - 1 + (mix($k, 'ver') % 3)::INTEGER
+  event:  # the envelope a stream or file adds
+    partition_number: int - (mix($k, 'part') % 12)::INTEGER
+    event_time: ts - "$seen::TIMESTAMP + to_seconds((mix($k, 'sec') % 86400)::INTEGER)"
+    delivered_time: ts - "$seen::TIMESTAMP + to_seconds((mix($k, 'sec') % 86400 + mix($k, 'lag') % 300)::INTEGER)"
+    schema_version: int - "CASE WHEN $seen < DATE '2026-02-01' THEN 1 ELSE 2 END"
+    producer: text - "'node-' || (1 + mix($k, 'node') % 6)"
+    event_type: text - "'{relation}.recorded'"
+    file_name: text - "'{table}/' || strftime($seen, '%Y/%m/%d') || '.avro'"
+    trace_code: text - "left(md5(($k)::VARCHAR || '{table}'), 16)"

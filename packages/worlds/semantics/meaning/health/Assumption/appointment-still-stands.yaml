@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: appointment-still-stands
+  namespace: health
+  description: 'An appointment of hers is still booked for a time after the reminder goes out.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#Encounter
+  holds: startTime >= CURRENT_TIMESTAMP
+  via:
+  - https://quillmark.example/health#subject
+  quantifier: some

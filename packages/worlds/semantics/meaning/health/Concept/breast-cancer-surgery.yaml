@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer-surgery
+  namespace: health
+  title: breast cancer surgery
+  description: 'An operation that removes a breast cancer: part of the breast or all of it.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: breast cancer surgery
+    es: cirugía de cáncer de mama
+  alt_labels:
+  - text: lumpectomy
+    language: en
+  - text: mastectomy
+    language: en
+  - text: mastectomía
+    language: es
+  - text: tumorectomía
+    language: es
+  definition: 'An operation that removes a breast cancer: part of the breast or all of it.'
+  broader:
+  - cancer-treatment
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-cancer-surgery
+  denotes: https://quillmark.example/health#Treatment
+  iri: https://quillmark.example/health/concepts#breast-cancer-surgery

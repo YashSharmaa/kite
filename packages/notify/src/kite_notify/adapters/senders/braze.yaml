@@ -1,0 +1,15 @@
+# Braze. Campaigns leave out everybody whose attribute `kite_held` names the message; that is one filter per campaign.
+# Braze takes up attributes within moments but not at once, so the export is asked until it shows them.
+verified: none
+headers: {Authorization: "Bearer {api_key}"}
+acts:
+  remove: {method: POST, path: /users/track, body: {attributes: [{external_id: "{person}", kite_held: {add: ["{list}"]}}]}}
+  restore: {method: POST, path: /users/track, body: {attributes: [{external_id: "{person}", kite_held: {remove: ["{list}"]}}]}}
+  pause: {method: POST, path: /campaigns/trigger/schedule/delete, body: {campaign_id: "{campaign}", schedule_id: "{list}"}}
+check:
+  method: POST
+  path: /users/export/ids
+  body: {external_ids: ["{person}"], fields_to_export: [custom_attributes]}
+  find: users.0.custom_attributes.kite_held
+  gone: ["{list}"]
+  there: ["None"]

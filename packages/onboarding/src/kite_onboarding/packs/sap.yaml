@@ -1,0 +1,59 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: sap-erp
+  namespace: packs
+  title: SAP ERP tables
+  lifecycle: active
+spec:
+  product: SAP ERP
+  connectors: [saphana, snowflake, databricks, bigquery, postgres, oracle, db2, sqlserver]
+  tables:
+    - match: [kna1]
+      requires: [KUNNR, NAME1, LAND1]
+      rows: entity
+      title: A customer, as accounting and sales share it
+      entity_type: Organization
+      key: [KUNNR]
+      features: [{column: NAME1, feature: name}, {column: LAND1, feature: country}, {column: ORT01, feature: city},
+                 {column: STCEG, feature: tax_id}, {column: TELF1, feature: phone}, {column: STRAS, feature: address}]
+      relations: [{relation: accountGroup, column: KTOKD}]
+    - match: [lfa1]
+      requires: [LIFNR, NAME1, LAND1]
+      rows: entity
+      title: A supplier
+      entity_type: Organization
+      key: [LIFNR]
+      features: [{column: NAME1, feature: name}, {column: LAND1, feature: country}, {column: ORT01, feature: city},
+                 {column: STCEG, feature: tax_id}, {column: TELF1, feature: phone}, {column: STRAS, feature: address}]
+    - match: [knvk]
+      requires: [PARNR, KUNNR, NAME1]
+      rows: entity
+      title: A contact person at a customer
+      entity_type: Person
+      key: [PARNR]
+      features: [{column: NAMEV, feature: first_name}, {column: NAME1, feature: last_name}, {column: TELF1, feature: phone}]
+      relations: [{relation: worksFor, column: KUNNR, target: Organization, feature: employer}, {relation: department, column: ABTNR}]
+    - match: [vbak]
+      requires: [VBELN, KUNNR, ERDAT]
+      rows: entity
+      title: The head of a sales order
+      entity_type: SalesOrder
+      key: [VBELN]
+      relations: [{relation: customer, column: KUNNR, target: Organization}, {relation: netValue, column: NETWR},
+                  {relation: orderedOn, column: ERDAT}, {relation: currency, column: WAERK}]
+    - match: [likp]
+      requires: [VBELN]
+      rows: entity
+      title: The head of a delivery
+      entity_type: Delivery
+      key: [VBELN]
+      relations: [{relation: shipTo, column: KUNNR, target: Organization}, {relation: plannedDate, column: LFDAT},
+                  {relation: deliveredDate, column: WADAT_IST}]
+    - match: [mara]
+      requires: [MATNR, MTART]
+      rows: entity
+      title: A material
+      entity_type: Product
+      key: [MATNR]
+      relations: [{relation: materialType, column: MTART}, {relation: materialGroup, column: MATKL}]

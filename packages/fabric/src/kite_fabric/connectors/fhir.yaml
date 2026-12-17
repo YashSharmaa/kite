@@ -1,0 +1,678 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: fhir
+  namespace: connectors
+  title: FHIR R4
+  description: "Clinical and claims systems: patients, diagnoses, results, examinations, orders, medication, coverage, claims and approvals, from a server, its bulk export, or exported files."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: HL7 International
+  category: saas
+  driver: fhir
+  driver_options:
+    base_url: "{url}"
+    ping: /metadata
+    headers: {Accept: application/fhir+json}
+    timeout_s: 120
+    sign_in:
+      token: {}
+      password: {headers: {Authorization: "Basic {basic}"}, basic: "{user}:{password}"}
+      oauth_client:
+        url: "{token_url}"
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}", scope: "{scope}"}
+      key_pair:
+        url: "{token_url}"
+        form:
+          grant_type: client_credentials
+          scope: "{scope}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+        assertion:
+          into: client_assertion
+          algorithm: RS384
+          headers: {kid: "{key_id}"}
+          claims: {iss: "{client_id}", sub: "{client_id}", aud: "{token_url}"}
+    files: {format: fhir, suffixes: [json, ndjson, fhir]}
+  auth:
+    # url: https://server/r4 and then options such as export, or a place of files, as the connector files takes it
+    - {method: none, options: [url]}
+    - {method: oauth_client, options: [client_id, scope, token_url, url], secrets: [client_secret]}
+    - {method: key_pair, options: [url]}  # SMART: options client_id, key_id, token_url, scope, and secret private_key
+    - {method: token, options: [url]}  # server: secret token; files: secret sas_token
+    - {method: password, options: [url, user], secrets: [password]}
+    - {method: workload_identity, options: [url]}  # files
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}  # files
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+    max_in_list: 50
+  introspection:
+    privileges:
+      - "system/*.read, or the same right for each kind of resource"
+  # path: a kind of resource. cursor: when what a row tells happened. filters: search parameters that narrow a read
+  endpoints:
+    - name: patient
+      path: Patient
+      key: [id]
+      filters: {id: _id, updated_at: _lastUpdated, birth_date: birthdate}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: family, path: "$.name[0].family"}
+        - {name: given, path: "$.name[0].given[0]"}
+        - {name: birth_date, type: "date32[day]", path: $.birthDate}
+        - {name: sex, path: $.gender}
+        - {name: died_at, type: "timestamp[us, tz=UTC]", path: $.deceasedDateTime}
+        - {name: died, type: bool, path: $.deceasedBoolean}
+        - {name: phone, path: "$.telecom[0].value"}
+        - {name: street, path: "$.address[0].line[0]"}
+        - {name: city, path: "$.address[0].city"}
+        - {name: region, path: "$.address[0].state"}
+        - {name: postcode, path: "$.address[0].postalCode"}
+        - {name: country, path: "$.address[0].country"}
+        - {name: language, path: "$.communication[0].language.coding[0].code"}
+        - {name: practitioner_id, path: "$.generalPractitioner[0].reference", literal: "reference:Practitioner"}
+        - {name: organization_id, path: $.managingOrganization.reference, literal: "reference:Organization"}
+        - {name: active, type: bool, path: $.active}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # medical record, member and other numbers of a person, by which sources are matched
+    - name: patient_identifier
+      path: Patient
+      records: "$.identifier[*]"
+      key: [patient_id, place]
+      filters: {patient_id: _id}
+      page_size: 200
+      fields:
+        - {name: patient_id, path: "$['^'].id", literal: "reference:Patient"}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: id, path: $.value}
+        - {name: system, path: $.system}
+        - {name: type, path: "$.type.coding[0].code"}
+        - {name: assigner, path: $.assigner.display}
+    - name: practitioner
+      path: Practitioner
+      key: [id]
+      filters: {id: _id, updated_at: _lastUpdated}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: family, path: "$.name[0].family"}
+        - {name: given, path: "$.name[0].given[0]"}
+        - {name: identifier, path: "$.identifier[0].value"}
+        - {name: identifier_system, path: "$.identifier[0].system"}
+        - {name: active, type: bool, path: $.active}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: organization
+      path: Organization
+      key: [id]
+      filters: {id: _id, updated_at: _lastUpdated}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: name, path: $.name}
+        - {name: identifier, path: "$.identifier[0].value"}
+        - {name: identifier_system, path: "$.identifier[0].system"}
+        - {name: type, path: "$.type[0].coding[0].code"}
+        - {name: part_of, path: $.partOf.reference, literal: "reference:Organization"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: coverage
+      path: Coverage
+      key: [id]
+      cursor: starts_on
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: member_id, path: "$.subscriberId|$.identifier[0].value"}
+        - {name: payer_id, path: "$.payor[0].reference", literal: "reference:Organization"}
+        - {name: payer, path: "$.payor[0].display"}
+        - {name: relationship, path: "$.relationship.coding[0].code"}
+        - {name: starts_on, type: "date32[day]", path: $.period.start}
+        - {name: ends_on, type: "date32[day]", path: $.period.end}
+        - {name: class_type, path: "$.class[0].type.coding[0].code"}
+        - {name: class_value, path: "$.class[0].value"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: encounter
+      path: Encounter
+      key: [id]
+      cursor: began_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, began_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: class, path: $.class.code}
+        - {name: code, path: "$.type[0].coding[0].code"}
+        - {name: text, path: "$.type[0].text|$.type[0].coding[0].display"}
+        - {name: system, path: "$.type[0].coding[0].system"}
+        - {name: reason_code, path: "$.reasonCode[0].coding[0].code"}
+        - {name: reason_text, path: "$.reasonCode[0].text|$.reasonCode[0].coding[0].display"}
+        - {name: reason_system, path: "$.reasonCode[0].coding[0].system"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: $.period.start}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: $.period.end}
+        - {name: practitioner_id, path: "$.participant[0].individual.reference", literal: "reference:Practitioner"}
+        - {name: organization_id, path: $.serviceProvider.reference, literal: "reference:Organization"}
+        - {name: disposition, path: "$.hospitalization.dischargeDisposition.coding[0].code"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: condition
+      path: Condition
+      key: [id]
+      cursor: began_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: clinical_status, path: "$.clinicalStatus.coding[0].code"}
+        - {name: verification, path: "$.verificationStatus.coding[0].code"}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: stage, path: "$.stage[0].summary.text|$.stage[0].summary.coding[0].display"}
+        - {name: body_site, path: "$.bodySite[0].text|$.bodySite[0].coding[0].display"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: $.onsetDateTime|$.onsetPeriod.start}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: $.abatementDateTime|$.abatementPeriod.start}
+        - {name: recorded_at, type: "timestamp[us, tz=UTC]", path: $.recordedDate}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: observation
+      path: Observation
+      key: [id]
+      cursor: observed_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, observed_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: observed_at, type: "timestamp[us, tz=UTC]", path: $.effectiveDateTime|$.effectivePeriod.start|$.effectiveInstant}
+        - {name: issued_at, type: "timestamp[us, tz=UTC]", path: $.issued}
+        - {name: value, type: "decimal128(38, 9)", path: $.valueQuantity.value|$.valueInteger}
+        - {name: unit, path: $.valueQuantity.code|$.valueQuantity.unit}
+        - {name: comparator, path: $.valueQuantity.comparator}
+        - {name: value_code, path: "$.valueCodeableConcept.coding[0].code"}
+        - {name: value_text, path: "$.valueString|$.valueCodeableConcept.text|$.valueCodeableConcept.coding[0].display"}
+        - {name: value_bool, type: bool, path: $.valueBoolean}
+        - {name: absent, path: "$.dataAbsentReason.coding[0].code"}
+        - {name: interpretation, path: "$.interpretation[0].coding[0].code"}
+        - {name: low, type: "decimal128(38, 9)", path: "$.referenceRange[0].low.value"}
+        - {name: high, type: "decimal128(38, 9)", path: "$.referenceRange[0].high.value"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: specimen, path: $.specimen.reference}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # parts of one observation, such as the two numbers of a blood pressure
+    - name: observation_component
+      path: Observation
+      records: "$.component[*]"
+      key: [observation_id, place]
+      filters: {observation_id: _id, patient_id: patient}
+      page_size: 200
+      fields:
+        - {name: observation_id, path: "$['^'].id", literal: "reference:Observation"}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: patient_id, path: "$['^'].subject.reference", literal: "reference:Patient"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: value, type: "decimal128(38, 9)", path: $.valueQuantity.value|$.valueInteger}
+        - {name: unit, path: $.valueQuantity.code|$.valueQuantity.unit}
+        - {name: value_code, path: "$.valueCodeableConcept.coding[0].code"}
+        - {name: value_text, path: "$.valueString|$.valueCodeableConcept.text|$.valueCodeableConcept.coding[0].display"}
+    - name: diagnostic_report
+      path: DiagnosticReport
+      key: [id]
+      cursor: examined_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, examined_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: examined_at, type: "timestamp[us, tz=UTC]", path: $.effectiveDateTime|$.effectivePeriod.start}
+        - {name: issued_at, type: "timestamp[us, tz=UTC]", path: $.issued}
+        - {name: conclusion, path: $.conclusion}
+        - {name: conclusion_code, path: "$.conclusionCode[0].coding[0].code"}
+        - {name: order_id, path: "$.basedOn[0].reference", literal: "reference:ServiceRequest"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: document_url, path: "$.presentedForm[0].url"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: imaging_study
+      path: ImagingStudy
+      key: [id]
+      cursor: began_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, began_at: started}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: study_uid, path: "$.identifier[0].value"}
+        - {name: modality, path: "$.modality[0].code|$.series[0].modality.code"}
+        - {name: began_at, type: "timestamp[us, tz=UTC]", path: $.started}
+        - {name: description, path: $.description}
+        - {name: body_site, path: "$.series[0].bodySite.display|$.series[0].bodySite.code"}
+        - {name: side, path: "$.series[0].laterality.code"}
+        - {name: series, type: int64, path: $.numberOfSeries}
+        - {name: instances, type: int64, path: $.numberOfInstances}
+        - {name: order_id, path: "$.basedOn[0].reference", literal: "reference:ServiceRequest"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: procedure
+      path: Procedure
+      key: [id]
+      cursor: done_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, done_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: reason_code, path: "$.reasonCode[0].coding[0].code"}
+        - {name: reason_text, path: "$.reasonCode[0].text|$.reasonCode[0].coding[0].display"}
+        - {name: reason_system, path: "$.reasonCode[0].coding[0].system"}
+        - {name: done_at, type: "timestamp[us, tz=UTC]", path: $.performedDateTime|$.performedPeriod.start}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: $.performedPeriod.end}
+        - {name: body_site, path: "$.bodySite[0].text|$.bodySite[0].coding[0].display"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: order_id, path: "$.basedOn[0].reference", literal: "reference:ServiceRequest"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: medication_request
+      path: MedicationRequest
+      key: [id]
+      cursor: ordered_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, ordered_at: authoredon}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: intent, path: $.intent}
+        - {name: code, path: "$.medicationCodeableConcept.coding[0].code"}
+        - {name: text, path: "$.medicationCodeableConcept.text|$.medicationCodeableConcept.coding[0].display"}
+        - {name: system, path: "$.medicationCodeableConcept.coding[0].system"}
+        - {name: medication, path: $.medicationReference.reference}
+        - {name: ordered_at, type: "timestamp[us, tz=UTC]", path: $.authoredOn}
+        - {name: requester_id, path: $.requester.reference, literal: "reference:Practitioner"}
+        - {name: dosage, path: "$.dosageInstruction[0].text"}
+        - {name: route, path: "$.dosageInstruction[0].route.text|$.dosageInstruction[0].route.coding[0].display"}
+        - {name: refills, type: int64, path: $.dispenseRequest.numberOfRepeatsAllowed}
+        - {name: quantity, type: "decimal128(38, 9)", path: $.dispenseRequest.quantity.value}
+        - {name: reason_code, path: "$.reasonCode[0].coding[0].code"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: medication_administration
+      path: MedicationAdministration
+      key: [id]
+      cursor: given_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, given_at: effective-time}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: code, path: "$.medicationCodeableConcept.coding[0].code"}
+        - {name: text, path: "$.medicationCodeableConcept.text|$.medicationCodeableConcept.coding[0].display"}
+        - {name: system, path: "$.medicationCodeableConcept.coding[0].system"}
+        - {name: medication, path: $.medicationReference.reference}
+        - {name: given_at, type: "timestamp[us, tz=UTC]", path: $.effectiveDateTime|$.effectivePeriod.start}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]", path: $.effectivePeriod.end}
+        - {name: dose, type: "decimal128(38, 9)", path: $.dosage.dose.value}
+        - {name: unit, path: $.dosage.dose.unit}
+        - {name: request_id, path: $.request.reference, literal: "reference:MedicationRequest"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: immunization
+      path: Immunization
+      key: [id]
+      cursor: given_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, given_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: code, path: "$.vaccineCode.coding[0].code"}
+        - {name: text, path: "$.vaccineCode.text|$.vaccineCode.coding[0].display"}
+        - {name: system, path: "$.vaccineCode.coding[0].system"}
+        - {name: given_at, type: "timestamp[us, tz=UTC]", path: $.occurrenceDateTime}
+        - {name: lot, path: $.lotNumber}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: allergy
+      path: AllergyIntolerance
+      key: [id]
+      cursor: recorded_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: clinical_status, path: "$.clinicalStatus.coding[0].code"}
+        - {name: verification, path: "$.verificationStatus.coding[0].code"}
+        - {name: criticality, path: $.criticality}
+        - {name: reaction, path: "$.reaction[0].manifestation[0].text|$.reaction[0].manifestation[0].coding[0].display"}
+        - {name: recorded_at, type: "timestamp[us, tz=UTC]", path: $.recordedDate}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: family_history
+      path: FamilyMemberHistory
+      key: [id]
+      cursor: recorded_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: relationship, path: "$.relationship.coding[0].code"}
+        - {name: name, path: $.name}
+        - {name: died, type: bool, path: $.deceasedBoolean}
+        - {name: code, path: "$.condition[0].code.coding[0].code"}
+        - {name: text, path: "$.condition[0].code.text|$.condition[0].code.coding[0].display"}
+        - {name: age_at_onset, type: "decimal128(38, 9)", path: "$.condition[0].onsetAge.value"}
+        - {name: recorded_at, type: "timestamp[us, tz=UTC]", path: $.date}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # orders, also of examinations and referrals
+    - name: service_request
+      path: ServiceRequest
+      key: [id]
+      cursor: ordered_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, code: code, ordered_at: authored}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: intent, path: $.intent}
+        - {name: priority, path: $.priority}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: reason_code, path: "$.reasonCode[0].coding[0].code"}
+        - {name: reason_text, path: "$.reasonCode[0].text|$.reasonCode[0].coding[0].display"}
+        - {name: reason_system, path: "$.reasonCode[0].coding[0].system"}
+        - {name: ordered_at, type: "timestamp[us, tz=UTC]", path: $.authoredOn}
+        - {name: planned_at, type: "timestamp[us, tz=UTC]", path: $.occurrenceDateTime|$.occurrencePeriod.start}
+        - {name: requester_id, path: $.requester.reference, literal: "reference:Practitioner"}
+        - {name: performer, path: "$.performer[0].reference"}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: coverage_id, path: "$.insurance[0].reference", literal: "reference:Coverage"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: appointment
+      path: Appointment
+      key: [id]
+      cursor: starts_at
+      filters: {id: _id, updated_at: _lastUpdated, starts_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: "$.participant[0].actor.reference", literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: service, path: "$.serviceType[0].text|$.serviceType[0].coding[0].display"}
+        - {name: starts_at, type: "timestamp[us, tz=UTC]", path: $.start}
+        - {name: ends_at, type: "timestamp[us, tz=UTC]", path: $.end}
+        - {name: reason, path: "$.reasonCode[0].text|$.reasonCode[0].coding[0].display"}
+        - {name: order_id, path: "$.basedOn[0].reference", literal: "reference:ServiceRequest"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: $.created}
+        - {name: cancelled_for, path: "$.cancelationReason.text|$.cancelationReason.coding[0].display"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # actor: the patient, the people and the rooms, as type/id
+    - name: appointment_participant
+      path: Appointment
+      records: "$.participant[*]"
+      key: [appointment_id, place]
+      cursor: starts_at
+      filters: {appointment_id: _id, starts_at: date}
+      page_size: 200
+      fields:
+        - {name: appointment_id, path: "$['^'].id", literal: "reference:Appointment"}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: actor, path: $.actor.reference}
+        - {name: name, path: $.actor.display}
+        - {name: status, path: $.status}
+        - {name: starts_at, type: "timestamp[us, tz=UTC]", path: "$['^'].start"}
+    # use: claim, or preauthorization for a request for approval
+    - name: claim
+      path: Claim
+      key: [id]
+      cursor: created_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, created_at: created, use: use}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: use, path: $.use}
+        - {name: type, path: "$.type.coding[0].code"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: $.created}
+        - {name: priority, path: "$.priority.coding[0].code"}
+        - {name: insurer_id, path: $.insurer.reference, literal: "reference:Organization"}
+        - {name: provider, path: $.provider.reference}
+        - {name: coverage_id, path: "$.insurance[0].coverage.reference", literal: "reference:Coverage"}
+        - {name: authorization, path: "$.insurance[0].preAuthRef[0]"}
+        - {name: diagnosis, path: "$.diagnosis[0].diagnosisCodeableConcept.coding[0].code"}
+        - {name: related_claim_id, path: "$.related[0].claim.reference", literal: "reference:Claim"}
+        - {name: from_date, type: "date32[day]", path: $.billablePeriod.start}
+        - {name: to_date, type: "date32[day]", path: $.billablePeriod.end}
+        - {name: total, type: "decimal128(38, 2)", path: $.total.value}
+        - {name: currency, path: $.total.currency}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: claim_item
+      path: Claim
+      records: "$.item[*]"
+      key: [claim_id, line]
+      cursor: from_date
+      filters: {claim_id: _id}
+      page_size: 200
+      fields:
+        - {name: claim_id, path: "$['^'].id", literal: "reference:Claim"}
+        - {name: line, type: int64, path: $.sequence}
+        - {name: code, path: "$.productOrService.coding[0].code"}
+        - {name: text, path: "$.productOrService.text|$.productOrService.coding[0].display"}
+        - {name: system, path: "$.productOrService.coding[0].system"}
+        - {name: modifier, path: "$.modifier[0].coding[0].code"}
+        - {name: quantity, type: "decimal128(38, 9)", path: $.quantity.value}
+        - {name: unit_price, type: "decimal128(38, 2)", path: $.unitPrice.value}
+        - {name: net, type: "decimal128(38, 2)", path: $.net.value}
+        - {name: from_date, type: "date32[day]", path: $.servicedDate|$.servicedPeriod.start}
+        - {name: to_date, type: "date32[day]", path: $.servicedDate|$.servicedPeriod.end}
+    # authorization: the number of an approval
+    - name: claim_response
+      path: ClaimResponse
+      key: [id]
+      cursor: decided_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, claim_id: request, decided_at: created}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: use, path: $.use}
+        - {name: outcome, path: $.outcome}
+        - {name: disposition, path: $.disposition}
+        - {name: authorization, path: $.preAuthRef}
+        - {name: valid_from, type: "date32[day]", path: $.preAuthPeriod.start}
+        - {name: valid_to, type: "date32[day]", path: $.preAuthPeriod.end}
+        - {name: claim_id, path: $.request.reference, literal: "reference:Claim"}
+        - {name: insurer_id, path: $.insurer.reference, literal: "reference:Organization"}
+        - {name: decided_at, type: "timestamp[us, tz=UTC]", path: $.created}
+        - {name: paid_on, type: "date32[day]", path: $.payment.date}
+        - {name: paid, type: "decimal128(38, 2)", path: $.payment.amount.value}
+        - {name: error, path: "$.error[0].code.coding[0].code"}
+        - {name: note, path: "$.processNote[0].text"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # the first decision on each line
+    - name: claim_response_item
+      path: ClaimResponse
+      records: "$.item[*]"
+      key: [claim_response_id, place]
+      filters: {claim_response_id: _id}
+      page_size: 200
+      fields:
+        - {name: claim_response_id, path: "$['^'].id", literal: "reference:ClaimResponse"}
+        - {name: line, type: int64, path: $.itemSequence}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: category, path: "$.adjudication[0].category.coding[0].code"}
+        - {name: reason, path: "$.adjudication[0].reason.coding[0].code"}
+        - {name: amount, type: "decimal128(38, 2)", path: "$.adjudication[0].amount.value"}
+        - {name: value, type: "decimal128(38, 9)", path: "$.adjudication[0].value"}
+    - name: explanation_of_benefit
+      path: ExplanationOfBenefit
+      key: [id]
+      cursor: created_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, created_at: created}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: use, path: $.use}
+        - {name: outcome, path: $.outcome}
+        - {name: type, path: "$.type.coding[0].code"}
+        - {name: claim_id, path: $.claim.reference, literal: "reference:Claim"}
+        - {name: claim_response_id, path: $.claimResponse.reference, literal: "reference:ClaimResponse"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: $.created}
+        - {name: from_date, type: "date32[day]", path: $.billablePeriod.start}
+        - {name: to_date, type: "date32[day]", path: $.billablePeriod.end}
+        - {name: insurer_id, path: $.insurer.reference, literal: "reference:Organization"}
+        - {name: provider, path: $.provider.reference}
+        - {name: diagnosis, path: "$.diagnosis[0].diagnosisCodeableConcept.coding[0].code"}
+        - {name: paid_on, type: "date32[day]", path: $.payment.date}
+        - {name: paid, type: "decimal128(38, 2)", path: $.payment.amount.value}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: benefit_total
+      path: ExplanationOfBenefit
+      records: "$.total[*]"
+      key: [benefit_id, place]
+      filters: {benefit_id: _id}
+      page_size: 200
+      fields:
+        - {name: benefit_id, path: "$['^'].id", literal: "reference:ExplanationOfBenefit"}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: category, path: "$.category.coding[0].code"}
+        - {name: amount, type: "decimal128(38, 2)", path: $.amount.value}
+        - {name: currency, path: $.amount.currency}
+    - name: document
+      path: DocumentReference
+      key: [id]
+      cursor: created_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, created_at: date}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: code, path: "$.type.coding[0].code"}
+        - {name: text, path: "$.type.text|$.type.coding[0].display"}
+        - {name: system, path: "$.type.coding[0].system"}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: $.date}
+        - {name: author, path: "$.author[0].reference"}
+        - {name: title, path: "$.content[0].attachment.title|$.description"}
+        - {name: media_type, path: "$.content[0].attachment.contentType"}
+        - {name: url, path: "$.content[0].attachment.url"}
+        - {name: encounter_id, path: "$.context.encounter[0].reference", literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: communication
+      path: Communication
+      key: [id]
+      cursor: sent_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, sent_at: sent}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: topic, path: "$.topic.text|$.topic.coding[0].display"}
+        - {name: medium, path: "$.medium[0].coding[0].code"}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: $.sent}
+        - {name: received_at, type: "timestamp[us, tz=UTC]", path: $.received}
+        - {name: sender, path: $.sender.reference}
+        - {name: recipient, path: "$.recipient[0].reference"}
+        - {name: content, path: "$.payload[0].contentString"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: consent
+      path: Consent
+      key: [id]
+      cursor: given_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: scope, path: "$.scope.coding[0].code"}
+        - {name: category, path: "$.category[0].coding[0].code"}
+        - {name: given_at, type: "timestamp[us, tz=UTC]", path: $.dateTime}
+        - {name: rule, path: $.provision.type}
+        - {name: purpose, path: "$.provision.purpose[0].code"}
+        - {name: valid_from, type: "timestamp[us, tz=UTC]", path: $.provision.period.start}
+        - {name: valid_to, type: "timestamp[us, tz=UTC]", path: $.provision.period.end}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: task
+      path: Task
+      key: [id]
+      cursor: changed_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, created_at: authored-on, changed_at: modified}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.for.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: intent, path: $.intent}
+        - {name: priority, path: $.priority}
+        - {name: code, path: "$.code.coding[0].code"}
+        - {name: text, path: "$.code.text|$.code.coding[0].display"}
+        - {name: system, path: "$.code.coding[0].system"}
+        - {name: focus, path: $.focus.reference}
+        - {name: owner, path: $.owner.reference}
+        - {name: created_at, type: "timestamp[us, tz=UTC]", path: $.authoredOn}
+        - {name: changed_at, type: "timestamp[us, tz=UTC]", path: $.lastModified}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    - name: questionnaire_response
+      path: QuestionnaireResponse
+      key: [id]
+      cursor: answered_at
+      filters: {id: _id, updated_at: _lastUpdated, patient_id: patient, answered_at: authored}
+      page_size: 200
+      fields:
+        - {name: id, path: $.id}
+        - {name: patient_id, path: $.subject.reference|$.patient.reference|$.beneficiary.reference, literal: "reference:Patient"}
+        - {name: status, path: $.status}
+        - {name: questionnaire, path: $.questionnaire}
+        - {name: answered_at, type: "timestamp[us, tz=UTC]", path: $.authored}
+        - {name: encounter_id, path: $.encounter.reference, literal: "reference:Encounter"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]", path: $.meta.lastUpdated}
+    # questions at the top of a form, such as those a payer asks before it approves
+    - name: questionnaire_answer
+      path: QuestionnaireResponse
+      records: "$.item[*]"
+      key: [response_id, place]
+      filters: {response_id: _id}
+      page_size: 200
+      fields:
+        - {name: response_id, path: "$['^'].id", literal: "reference:QuestionnaireResponse"}
+        - {name: place, type: int64, path: "$['#']"}
+        - {name: question, path: $.linkId}
+        - {name: text, path: $.text}
+        - {name: answer, path: "$.answer[0].valueString|$.answer[0].valueCoding.code|$.answer[0].valueBoolean|$.answer[0].valueDate|$.answer[0].valueInteger|$.answer[0].valueDecimal"}
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms: {reference: "https://www.hl7.org/fhir/R4/license.html"}

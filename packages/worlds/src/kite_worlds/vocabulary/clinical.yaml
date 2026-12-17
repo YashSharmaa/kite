@@ -1,0 +1,255 @@
+# Diagnoses are in icd10cm.tsv. Codes that start with Z and four digits stand in for CPT, which may not be copied: they
+# and their texts are ours. The others are HCPCS Level II, with the short texts CMS gives them. See code_sets.yaml.
+conditions: {diabetes: 1, hypertension: 2, asthma: 4, lung_disease: 8, heart_failure: 16, kidney_disease: 32,
+             depression: 64, arthritis: 128, thyroid: 256, cholesterol: 512}
+# code, text, reason ("" any), setting, list price, weight
+procedures:
+  - [Z1101, Office visit short, "", office, 92, 24]
+  - [Z1102, Office visit standard, "", office, 138, 44]
+  - [Z1103, Office visit long, "", office, 206, 22]
+  - [Z1104, New patient visit, "", office, 244, 10]
+  - [Z1110, Yearly examination, preventive, office, 178, 80]
+  - [G0439, "Ppps, subseq visit", preventive, office, 134, 16]
+  - [G0438, "Ppps, initial visit", preventive, office, 172, 4]
+  - [Z1120, Video visit, "", telehealth, 84, 100]
+  - [Z1201, Emergency visit moderate, "", emergency, 690, 55]
+  - [Z1202, Emergency visit severe, "", emergency, 1480, 45]
+  - [Z1301, Hospital stay medical, "", inpatient, 11800, 70]
+  - [Z1302, Hospital stay surgical, "", inpatient, 24600, 30]
+  - [Z1303, Delivery, maternity, inpatient, 13900, 100]
+  - [Z1401, Outpatient procedure minor, "", outpatient, 820, 62]
+  - [Z1402, Outpatient surgery, "", outpatient, 4700, 22]
+  - [Z1403, Diagnostic endoscopy, "", outpatient, 1650, 16]
+  - [G0121, Colon ca scrn not hi rsk ind, screening, outpatient, 1480, 72]
+  - [G0105, Colorectal scrn; hi risk ind, screening, outpatient, 1480, 28]
+  - [Z1404, Joint replacement, surgery, inpatient, 31800, 100]
+  - [G0299, Hhs/hospice of rn ea 15 min, "", home, 148, 60]
+  - [G0300, Hhs/hospice of lpn ea 15 min, "", home, 112, 25]
+  - [G0151, "Hhcp-serv of pt,ea 15 min", "", home, 126, 15]
+  - [Z1601, Laboratory panel, "", laboratory, 64, 100]
+  - [Z1701, Psychotherapy session, mental, office, 142, 100]
+  - [Z1702, Prenatal visit, maternity, office, 128, 100]
+addons:  # lines beside the main one
+  - [Z2001, Blood count, 18, "office outpatient emergency inpatient", 30]
+  - [Z2002, Metabolic panel, 27, "office outpatient emergency inpatient", 28]
+  - [Z2003, Blood sugar average, 22, "office outpatient", 12]
+  - [Z2004, Lipid panel, 31, "office", 12]
+  - [Z2005, Urine test, 9, "office emergency", 12]
+  - [Z2010, Chest x-ray, 96, "emergency inpatient outpatient", 14]
+  - [Z2011, Computed tomography, 610, "emergency inpatient outpatient", 8]
+  - [Z2012, Magnetic resonance imaging, 890, "outpatient inpatient", 5]
+  - [G0008, Admin influenza virus vac, 32, "office", 10]
+  - [G0009, Admin pneumococcal vaccine, 34, "office", 4]
+  - [J1885, Ketorolac tromethamine inj, 12, "office emergency outpatient", 5]
+  - [J0696, Ceftriaxone sodium injection, 18, "office emergency inpatient outpatient", 4]
+  - [G0378, Hospital observation per hr, 64, "emergency outpatient", 5]
+  - [Z2022, Heart tracing, 58, "office emergency inpatient", 11]
+  - [Z2030, Anesthesia, 980, "outpatient inpatient", 9]
+  - [Z2031, Operating room hour, 3100, "outpatient inpatient", 6]
+  - [Z2032, Room and board day, 2350, "inpatient", 40]
+  - [Z2033, Physical therapy, 74, "inpatient home office", 8]
+oncology_procedures:
+  mammogram: [Z3001, Screening mammogram, 210]
+  diagnostic: [Z3002, Diagnostic breast imaging, 320]
+  biopsy: [Z3003, Breast biopsy, 2150]
+  pathology: [Z3004, Tissue examination, 480]
+  genetic: [Z3005, Hereditary cancer gene panel, 1900]
+  mri: [Z3006, Breast magnetic resonance imaging, 1350]
+  surgery: [Z3010, Breast cancer surgery, 19800]
+  chemotherapy: [Z3020, Chemotherapy infusion, 5900]
+  targeted: [Z3021, Targeted therapy infusion, 9400]
+  immunotherapy: [Z3022, Immunotherapy infusion, 14200]
+  radiation: [Z3030, Radiation treatment, 690]
+  visit: [Z3040, Oncology visit, 265]
+  hormone: [Z3041, Hormone therapy review, 160]
+  supportive: [Z3050, Supportive infusion, 620]
+# reason: yearly visits by age (0-1, 2-17, 18-44, 45-64, 65+), factor for women, months (Jan..Dec), setting shares, specialty
+reasons:
+  chronic: {rate: [0, 0.1, 0.3, 0.8, 1.2], women: 1.0, months: [1.1, 1, 1, 1, 1, 0.95, 0.9, 0.95, 1, 1.05, 1.05, 1], settings: {office: 72, telehealth: 12, outpatient: 8.5, emergency: 4, inpatient: 1.5, home: 2}, specialty: internal_medicine}
+  preventive: {rate: [4.5, 0.9, 0.35, 0.55, 0.8], women: 1.2, months: [1.2, 1.1, 1.1, 1, 1, 1, 1.1, 1.4, 1, 0.9, 0.7, 0.6], settings: {office: 100}, specialty: family_medicine}
+  respiratory: {rate: [2.2, 1.1, 0.45, 0.45, 0.6], women: 1.05, months: [2.0, 1.9, 1.3, 0.9, 0.7, 0.45, 0.4, 0.5, 0.8, 0.95, 1.15, 1.7], settings: {office: 66, telehealth: 18, emergency: 14.8, inpatient: 1.2}, specialty: family_medicine}
+  injury: {rate: [0.2, 0.35, 0.25, 0.22, 0.35], women: 0.9, months: [0.9, 0.85, 0.9, 1, 1.1, 1.2, 1.25, 1.2, 1.1, 1, 0.8, 0.8], settings: {emergency: 49, office: 41, outpatient: 7, inpatient: 3}, specialty: orthopedics}
+  maternity: {rate: [0, 0, 0.42, 0, 0], women: 2.0, months: [1, 1, 1, 1, 1, 1, 1.05, 1.1, 1.05, 1, 0.95, 0.9], settings: {office: 84, outpatient: 9, inpatient: 7}, specialty: obstetrics}
+  mental: {rate: [0, 0.3, 0.4, 0.3, 0.2], women: 1.25, months: [1.1, 1.05, 1.05, 1, 1, 0.95, 0.85, 0.9, 1.05, 1.1, 1, 0.95], settings: {office: 46, telehealth: 50.8, emergency: 2, inpatient: 1.2}, specialty: psychiatry}
+  cardiac: {rate: [0, 0.01, 0.05, 0.2, 0.6], women: 0.85, months: [1.15, 1.1, 1.05, 1, 0.95, 0.9, 0.9, 0.9, 0.95, 1, 1.05, 1.15], settings: {office: 60, emergency: 20, outpatient: 13, inpatient: 7}, specialty: cardiology}
+  digestive: {rate: [0.2, 0.12, 0.15, 0.25, 0.35], women: 1.0, months: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], settings: {office: 62, outpatient: 19, emergency: 16, inpatient: 3}, specialty: gastroenterology}
+  musculoskeletal: {rate: [0, 0.1, 0.35, 0.65, 0.7], women: 1.05, months: [1, 1, 1.05, 1.05, 1.05, 1.05, 1, 1, 1, 1, 0.95, 0.85], settings: {office: 84, outpatient: 12, telehealth: 4}, specialty: orthopedics}
+  skin: {rate: [0.25, 0.2, 0.16, 0.2, 0.35], women: 1.1, months: [0.9, 0.9, 1, 1.05, 1.15, 1.2, 1.2, 1.1, 1, 0.95, 0.85, 0.8], settings: {office: 90, telehealth: 10}, specialty: dermatology}
+  urinary: {rate: [0.05, 0.06, 0.12, 0.13, 0.25], women: 1.7, months: [0.95, 0.95, 1, 1, 1.05, 1.1, 1.1, 1.1, 1, 1, 0.95, 0.9], settings: {office: 74, telehealth: 12, emergency: 12, inpatient: 2}, specialty: urology}
+  screening: {rate: [0, 0, 0.01, 0.16, 0.14], women: 1.0, months: [0.9, 1, 1.3, 1.05, 1, 1, 0.95, 1, 1, 1.05, 1.05, 1], settings: {outpatient: 100}, specialty: gastroenterology}
+  neurologic: {rate: [0, 0.04, 0.1, 0.14, 0.3], women: 1.35, months: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], settings: {office: 80, emergency: 16, inpatient: 4}, specialty: neurology}
+  eye: {rate: [0.02, 0.15, 0.08, 0.16, 0.45], women: 1.05, months: [1, 1, 1, 1, 1, 1, 1.1, 1.2, 1, 1, 1, 0.9], settings: {office: 90, outpatient: 10}, specialty: ophthalmology}
+  surgery: {rate: [0, 0.01, 0.02, 0.05, 0.08], women: 1.0, months: [0.85, 0.9, 0.95, 1, 1, 1, 0.95, 0.95, 1, 1.1, 1.2, 1.3], settings: {outpatient: 62, inpatient: 38}, specialty: general_surgery}
+# generic, brand (ours), class as the FDA names it, use, form, strength, price of 30 days, specialty, controlled, weight,
+# RxNorm concept, HCPCS code and its unit for drugs given by a clinic
+drugs:
+  - [metformin, Glucora, Biguanide, diabetes, tablet, 500 mg, 9, 0, 0, 55, 6809, "", ""]
+  - [semaglutide, Zelvanta, GLP-1 Receptor Agonist, diabetes, injection, 1 mg, 980, 0, 0, 22, 1991302, "", ""]
+  - [insulin glargine, Basalyn, Insulin Analog, diabetes, injection, 100 unit, 310, 0, 0, 23, 274783, "", ""]
+  - [lisinopril, Corvane, Angiotensin Converting Enzyme Inhibitor, hypertension, tablet, 10 mg, 6, 0, 0, 50, 29046, "", ""]
+  - [amlodipine, Presova, Dihydropyridine Calcium Channel Blocker, hypertension, tablet, 5 mg, 7, 0, 0, 35, 17767, "", ""]
+  - [losartan, Arbentis, Angiotensin 2 Receptor Blocker, hypertension, tablet, 50 mg, 8, 0, 0, 30, 52175, "", ""]
+  - [albuterol, Breathora, beta2-Adrenergic Agonist, asthma, inhaler, 90 mcg, 58, 0, 0, 60, 435, "", ""]
+  - [fluticasone, Airenza, Corticosteroid, asthma, inhaler, 110 mcg, 240, 0, 0, 40, 41126, "", ""]
+  - [tiotropium, Pulmanda, Anticholinergic, lung_disease, inhaler, 18 mcg, 480, 0, 0, 100, 69120, "", ""]
+  - [metoprolol, Betarest, beta-Adrenergic Blocker, heart_failure, tablet, 25 mg, 8, 0, 0, 60, 6918, "", ""]
+  - [sacubitril, Cardentis, Neprilysin Inhibitor, heart_failure, tablet, 49 mg, 620, 0, 0, 40, 1656328, "", ""]
+  - [empagliflozin, Nefrilan, Sodium-Glucose Cotransporter 2 Inhibitor, kidney_disease, tablet, 10 mg, 540, 0, 0, 100, 1545653, "", ""]
+  - [sertraline, Moodara, Serotonin Reuptake Inhibitor, depression, tablet, 50 mg, 8, 0, 0, 60, 36437, "", ""]
+  - [bupropion, Elevyn, Aminoketone, depression, tablet, 150 mg, 14, 0, 0, 40, 42347, "", ""]
+  - [naproxen, Flexanor, Nonsteroidal Anti-inflammatory Drug, arthritis, tablet, 500 mg, 11, 0, 0, 85, 7258, "", ""]
+  - [adalimumab, Artrivex, Tumor Necrosis Factor Blocker, arthritis, injection, 40 mg, 5900, 1, 0, 8, 327361, J0139, 1 mg]
+  - [levothyroxine, Thyrenal, l-Thyroxine, thyroid, tablet, 75 mcg, 10, 0, 0, 100, 10582, "", ""]
+  - [atorvastatin, Lipiclar, HMG-CoA Reductase Inhibitor, cholesterol, tablet, 20 mg, 9, 0, 0, 100, 83367, "", ""]
+  - [oseltamivir, Fluvane, Neuraminidase Inhibitor, respiratory, capsule, 75 mg, 88, 0, 0, 22, 260101, "", ""]
+  - [amoxicillin, Bactryl, Penicillin-class Antibacterial, respiratory, capsule, 500 mg, 12, 0, 0, 78, 723, "", ""]
+  - [nitrofurantoin, Uriclear, Nitrofuran Antibacterial, urinary, capsule, 100 mg, 21, 0, 0, 100, 7454, "", ""]
+  - [oxycodone, Dolorex, Opioid Agonist, injury, tablet, 5 mg, 19, 0, 1, 35, 7804, "", ""]
+  - [ibuprofen, Mendalin, Nonsteroidal Anti-inflammatory Drug, injury, tablet, 600 mg, 8, 0, 0, 65, 5640, "", ""]
+  - [methylphenidate, Attentra, Central Nervous System Stimulant, mental, tablet, 20 mg, 62, 0, 1, 100, 6901, "", ""]
+  - [sumatriptan, Migranil, Serotonin-1b and Serotonin-1d Receptor Agonist, neurologic, tablet, 50 mg, 24, 0, 0, 100, 37418, "", ""]
+  - [omeprazole, Acidora, Proton Pump Inhibitor, digestive, capsule, 20 mg, 11, 0, 0, 100, 7646, "", ""]
+  - [hydrocortisone, Dermalis, Corticosteroid, skin, cream, 1 percent, 14, 0, 0, 100, 5492, "", ""]
+  - [cyclobenzaprine, Musclara, Muscle Relaxant, musculoskeletal, tablet, 10 mg, 9, 0, 0, 100, 21949, "", ""]
+  - [anastrozole, Estrelan, Aromatase Inhibitor, hormone, tablet, 1 mg, 18, 0, 0, 62, 84857, "", ""]
+  - [tamoxifen, Tamorel, Estrogen Agonist/Antagonist, hormone, tablet, 20 mg, 16, 0, 0, 38, 10324, "", ""]
+  - [palbociclib, Cyclarix, Kinase Inhibitor, oral_targeted, capsule, 125 mg, 13900, 1, 0, 100, 1601374, "", ""]
+  - [trastuzumab, Herzivia, HER2/neu Receptor Antagonist, targeted, injection, 420 mg, 5200, 1, 0, 100, 224905, J9355, 10 mg]
+  - [pembrolizumab, Immunova, Programmed Death Receptor-1 Blocking Antibody, immunotherapy, injection, 200 mg, 10800, 1, 0, 100, 1547545, J9271, 1 mg]
+  - [paclitaxel, Taxorel, Microtubule Inhibitor, chemotherapy, injection, 100 mg, 640, 1, 0, 55, 56946, J9267, 1 mg]
+  - [doxorubicin, Rubriana, Anthracycline Topoisomerase Inhibitor, chemotherapy, injection, 50 mg, 380, 1, 0, 45, 3639, J9000, 10 mg]
+  - [filgrastim, Neutrova, Leukocyte Growth Factor, supportive, injection, 480 mcg, 2900, 1, 0, 60, 68442, J1442, 1 mcg]
+  - [ondansetron, Nausora, Serotonin-3 Receptor Antagonist, supportive, tablet, 8 mg, 22, 0, 0, 40, 26225, "", ""]
+  - [estradiol, Menovia, Estrogen, menopause, tablet, 1 mg, 12, 0, 0, 100, 4083, "", ""]
+labs:  # LOINC code, name, unit, low, high, usual mean, spread, condition, mean with it
+  - ["4548-4", Hemoglobin A1c, percent, 4.0, 5.6, 5.4, 0.35, diabetes, 7.6]
+  - ["98979-8", Glomerular filtration rate, mL/min, 60, 120, 92, 14, kidney_disease, 41]
+  - ["13457-7", LDL cholesterol, mg/dL, 0, 130, 108, 26, cholesterol, 151]
+  - ["3016-3", Thyrotropin, mU/L, 0.4, 4.5, 2.1, 0.8, thyroid, 5.9]
+  - ["718-7", Hemoglobin, g/dL, 12.0, 17.0, 13.9, 1.2, kidney_disease, 11.2]
+  - ["6690-2", Leukocytes, K/uL, 4.0, 11.0, 7.2, 1.9, "", 7.2]
+  - ["30934-4", Natriuretic peptide B, pg/mL, 0, 125, 60, 30, heart_failure, 890]
+measures:  # code, what, who
+  - [QM-SUG, Blood sugar controlled, diabetes]
+  - [QM-BPC, Blood pressure controlled, hypertension]
+  - [QM-MAM, Mammogram within two years, women_40_74]
+  - [QM-COL, Bowel cancer screening, adults_45_75]
+  - [QM-MED, Medicine taken 80 percent of days, any_condition]
+  - [QM-DEP, Depression followed up, depression]
+# code, title, usual days, relative weight
+ms_drg:
+  "004": ["Tracheostomy With MV >96 Hours or Principal Diagnosis Except Face, Mouth and Neck Without Major O.R. Procedures", 35.4, 12.0592]
+  "023": ["Craniotomy With Major Device Implant or Acute Complex CNS Principal Diagnosis With MCC or Chemotherapy Implant or Epil", 11.6, 4.9106]
+  "025": ["Craniotomy and Endovascular Intracranial Procedures With MCC", 7.0, 3.475]
+  "057": ["Degenerative Nervous System Disorders Without MCC", 7.1, 1.5167]
+  "064": ["Intracranial Hemorrhage or Cerebral Infarction With MCC", 6.8, 1.7622]
+  "065": ["Intracranial Hemorrhage or Cerebral Infarction With CC or TPA in 24 Hours", 4.0, 0.9981]
+  "066": ["Intracranial Hemorrhage or Cerebral Infarction Without CC/MCC", 2.0, 0.6645]
+  "069": ["Transient Ischemia Without Thrombolytic", 2.2, 0.7229]
+  "087": ["Traumatic Stupor and Coma <1 Hour Without CC/MCC", 1.4, 0.4574]
+  "101": ["Seizures Without MCC", 2.3, 0.6295]
+  "103": ["Headaches Without MCC", 2.2, 0.6875]
+  "177": ["Respiratory Infections and Inflammations With MCC", 5.0, 1.44]
+  "189": ["Pulmonary Edema and Respiratory Failure", 2.9, 0.8963]
+  "190": ["Chronic Obstructive Pulmonary Disease With MCC", 3.8, 0.9966]
+  "191": ["Chronic Obstructive Pulmonary Disease With CC", 2.6, 0.7965]
+  "192": ["Chronic Obstructive Pulmonary Disease Without CC/MCC", 2.1, 0.7076]
+  "193": ["Simple Pneumonia and Pleurisy With MCC", 4.1, 1.096]
+  "194": ["Simple Pneumonia and Pleurisy With CC", 3.2, 0.7921]
+  "195": ["Simple Pneumonia and Pleurisy Without CC/MCC", 2.1, 0.5284]
+  "202": ["Bronchitis and Asthma With CC/MCC", 2.6, 0.7106]
+  "203": ["Bronchitis and Asthma Without CC/MCC", 2.0, 0.4994]
+  "207": ["Respiratory System Diagnosis With Ventilator Support >96 Hours", 14.8, 5.8542]
+  "216": ["Cardiac Valve and Other Major Cardiothoracic Procedures With Cardiac Catheterization With MCC", 15.5, 9.0407]
+  "219": ["Cardiac Valve and Other Major Cardiothoracic Procedures Without Cardiac Catheterization With MCC", 7.9, 5.245]
+  "235": ["Coronary Bypass Without Cardiac Catheterization With MCC", 6.8, 3.7848]
+  "280": ["Acute Myocardial Infarction, Discharged Alive With MCC", 4.9, 1.3798]
+  "281": ["Acute Myocardial Infarction, Discharged Alive With CC", 2.3, 0.8302]
+  "287": ["Circulatory Disorders Except AMI, With Cardiac Catheterization Without MCC", 2.1, 0.9243]
+  "291": ["Heart Failure and Shock With MCC", 4.6, 1.148]
+  "292": ["Heart Failure and Shock With CC", 2.9, 0.7556]
+  "303": ["Atherosclerosis Without MCC", 1.9, 0.5579]
+  "304": ["Hypertension With MCC", 2.8, 0.8687]
+  "305": ["Hypertension Without MCC", 2.6, 0.6795]
+  "308": ["Cardiac Arrhythmia and Conduction Disorders With MCC", 4.3, 1.0839]
+  "309": ["Cardiac Arrhythmia and Conduction Disorders With CC", 2.4, 0.657]
+  "310": ["Cardiac Arrhythmia and Conduction Disorders Without CC/MCC", 1.8, 0.4797]
+  "313": ["Chest Pain", 1.9, 0.5261]
+  "321": ["Percutaneous Cardiovascular Procedures With Intraluminal Device With MCC Or 4+ Arteries/Intraluminal Devices", 2.9, 2.146]
+  "322": ["Percutaneous Cardiovascular Procedures With Intraluminal Device Without MCC", 1.6, 1.4826]
+  "329": ["Major Small and Large Bowel Procedures With MCC", 9.6, 3.1241]
+  "330": ["Major Small and Large Bowel Procedures With CC", 5.4, 1.9608]
+  "331": ["Major Small and Large Bowel Procedures Without CC/MCC", 3.5, 1.4112]
+  "355": ["Hernia Procedures Except Inguinal and Femoral Without CC/MCC", 2.0, 1.2299]
+  "378": ["Gastrointestinal Hemorrhage With CC", 3.4, 1.0209]
+  "389": ["Gastrointestinal Obstruction With CC", 3.5, 0.8004]
+  "390": ["Gastrointestinal Obstruction Without CC/MCC", 2.1, 0.5064]
+  "392": ["Esophagitis, Gastroenteritis and Miscellaneous Digestive Disorders Without MCC", 2.6, 0.6545]
+  "418": ["Laparoscopic Cholecystectomy Without C.D.E. With CC", 3.5, 1.4592]
+  "419": ["Laparoscopic Cholecystectomy Without C.D.E. Without CC/MCC", 2.2, 1.118]
+  "439": ["Disorders of Pancreas Except Malignancy With CC", 3.6, 0.8398]
+  "469": ["Major Hip and Knee Joint Replacement or Reattachment of Lower Extremity With MCC or Total Ankle Replacement", 2.1, 2.0602]
+  "470": ["Major Hip and Knee Joint Replacement or Reattachment of Lower Extremity Without MCC", 2.2, 2.0602]
+  "480": ["Hip and Femur Procedures Except Major Joint With MCC", 4.6, 2.2297]
+  "481": ["Hip and Femur Procedures Except Major Joint With CC", 4.3, 2.1717]
+  "482": ["Hip and Femur Procedures Except Major Joint Without CC/MCC", 1.9, 1.2268]
+  "483": ["Major Joint or Limb Reattachment Procedures of Upper Extremities", 1.4, 2.1057]
+  "494": ["Lower Extremity and Humerus Procedures Except Hip, Foot and Femur Without CC/MCC", 2.3, 1.5453]
+  "522": ["Hip Replacement With Principal Diagnosis of Hip Fracture Without MCC", 4.7, 2.2554]
+  "552": ["Medical Back Problems Without MCC", 3.2, 0.8524]
+  "554": ["Bone Diseases and Arthropathies Without MCC", 4.1, 0.9071]
+  "563": ["Fracture, Sprain, Strain and Dislocation Except Femur, Hip, Pelvis and Thigh Without MCC", 2.9, 0.7814]
+  "582": ["Mastectomy for Malignancy With CC/MCC", 2.3, 1.4852]
+  "583": ["Mastectomy for Malignancy Without CC/MCC", 2.1, 1.4852]
+  "597": ["Malignant Breast Disorders With MCC", 7.3, 1.5692]
+  "598": ["Malignant Breast Disorders With CC", 3.3, 1.079]
+  "605": ["Trauma to the Skin, Subcutaneous Tissue and Breast Without MCC", 2.4, 0.7483]
+  "621": ["O.R. Procedures for Obesity Without CC/MCC", 1.2, 1.2026]
+  "637": ["Diabetes With MCC", 3.9, 1.1446]
+  "638": ["Diabetes With CC", 2.5, 0.7406]
+  "639": ["Diabetes Without CC/MCC", 1.9, 0.6088]
+  "644": ["Endocrine Disorders With CC", 3.9, 0.911]
+  "645": ["Endocrine Disorders Without CC/MCC", 3.4, 0.7432]
+  "669": ["Transurethral Procedures With CC", 3.5, 1.0523]
+  "682": ["Renal Failure With MCC", 5.4, 1.3189]
+  "683": ["Renal Failure With CC", 3.0, 0.7452]
+  "684": ["Renal Failure Without CC/MCC", 1.9, 0.5554]
+  "689": ["Kidney and Urinary Tract Infections With MCC", 4.4, 1.0538]
+  "690": ["Kidney and Urinary Tract Infections Without MCC", 3.3, 0.7558]
+  "694": ["Urinary Stones Without MCC", 1.8, 0.5187]
+  "743": ["Uterine and Adnexa Procedures for Non-malignancy Without CC/MCC", 1.7, 0.8704]
+  "786": ["Cesarean Section Without Sterilization With MCC", 3.5, 1.0816]
+  "787": ["Cesarean Section Without Sterilization With CC", 3.1, 0.9647]
+  "788": ["Cesarean Section Without Sterilization Without CC/MCC", 2.8, 0.8255]
+  "805": ["Vaginal Delivery Without Sterilization or D&C With MCC", 2.6, 0.6504]
+  "806": ["Vaginal Delivery Without Sterilization or D&C With CC", 2.3, 0.5873]
+  "807": ["Vaginal Delivery Without Sterilization or D&C Without CC/MCC", 1.9, 0.5195]
+  "833": ["Other Antepartum Diagnoses Without O.R. Procedures Without CC/MCC", 2.0, 0.415]
+  "853": ["Infectious and Parasitic Diseases With O.R. Procedures With MCC", 11.5, 3.6459]
+  "871": ["Septicemia or Severe Sepsis Without MV >96 Hours With MCC", 5.4, 1.5474]
+  "872": ["Septicemia or Severe Sepsis Without MV >96 Hours Without MCC", 3.7, 0.8603]
+  "881": ["Depressive Neuroses", 2.9, 0.4569]
+  "885": ["Psychoses", 4.4, 0.6476]
+  "897": ["Alcohol, Drug Abuse or Dependence Without Rehabilitation Therapy Without MCC", 4.0, 0.6553]
+  "955": ["Craniotomy for Multiple Significant Trauma", 17.3, 6.5853]
+  "957": ["Other O.R. Procedures for Multiple Significant Trauma With MCC", 13.4, 5.3783]
+ms_drg_shares:
+  diabetes: "637:20 638:55 639:25"
+  hypertension: "304:20 305:70 065:10"
+  asthma: "202:35 203:65"
+  lung_disease: "190:45 191:35 192:20"
+  heart_failure: "291:68 292:32"
+  kidney_disease: "682:30 683:55 684:15"
+  arthritis: "554:50 552:50"
+  thyroid: "644:60 645:40"
+  cholesterol: "303:70 313:30"
+  respiratory: "193:28 194:26 195:14 177:8 189:14 871:10 207:2 853:2 004:0.3"
+  injury: "481:22 482:16 480:8 522:12 494:10 563:14 087:10 605:8 955:1 957:1"
+  maternity: "807:52 806:14 805:3 788:15 787:9 786:4 833:3"
+  mental: "885:55 881:12 897:33"
+  cardiac: "310:20 309:14 308:8 281:10 280:10 322:14 321:8 313:10 287:6 216:3 235:4 219:2"
+  digestive: "392:40 378:14 390:8 389:6 419:10 418:8 439:8 331:4 330:2 329:2"
+  urinary: "690:50 689:18 694:14 669:8 872:10"
+  neurologic: "065:26 064:12 066:18 101:14 103:10 057:10 069:10 025:2 023:1"
+  surgery: "470:48 469:4 483:8 419:8 621:6 743:10 355:6 330:6 329:3"
+  oncology: "583:60 582:25 598:10 597:5"

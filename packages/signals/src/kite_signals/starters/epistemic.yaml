@@ -1,0 +1,111 @@
+- name: source-loses-authority
+  title: A source is contradicted more and more
+  says: >-
+    Other sources contradict what this one says, and are believed, clearly more often than in the weeks before. Its
+    authority should be reviewed before decisions rest on it.
+  needs: {topic: epistemic, type: dev.kite.source.judged, from: the graph}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: source-loses-authority, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: epistemic
+          type: dev.kite.source.judged
+          fields: {source: string, against: string, property: string, compared: number, contradicted: number, lost: number}
+        attach: {node: source}
+        every: 1d
+        features:
+          judged: sum(compared, 7d)
+          wrong: sum(lost, 7d) / judged
+          usual: ago(sum(lost, 28d) / sum(compared, 28d), 7d)
+          falling: if(judged >= 20, clamp((wrong - usual) / (0.1 + usual), 0, 1), 0)
+          wide: if(judged >= 20, clamp(distinct(property, 7d) / 5, 0, 1), 0)
+        weights: {falling: {value: 0.9, bounds: [0.5, 1.0]}, wide: {value: 0.1, bounds: [0.0, 0.2]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.3}, {name: critical, enter: 0.85, exit: 0.6}]
+        cooldown: 7d
+        holds: [internal]
+- name: systems-disagree-more
+  title: Two systems suddenly contradict each other
+  says: >-
+    Two systems that say the same things about the same records disagree far more often than on the same weekday of the
+    weeks before. Usually one of them was changed, loaded twice or filled from a wrong file.
+  needs: {topic: epistemic, type: dev.kite.source.judged, from: the graph}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: systems-disagree-more, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: epistemic
+          type: dev.kite.source.judged
+          fields: {source: string, against: string, property: string, compared: number, contradicted: number, lost: number}
+        attach: {from: source, to: against, relation: contradicts}
+        every: 1d
+        features:
+          today: sum(contradicted, 1d)
+          chance: p_value(today, 91d, 7d)
+          usual: ago(sum(contradicted, 28d), 1d) / 28
+          rise: today / greatest(usual, 1)
+          spike: if(chance < 0.05, clamp(rise / 5, 0, 1), 0)
+        weights: {spike: {value: 1.0, bounds: [0.5, 1.0]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.2}, {name: critical, enter: 1.0, exit: 0.5}]
+        cooldown: 2d
+        holds: [internal]
+- name: words-drift-apart
+  title: The words of two departments drift apart
+  says: >-
+    Two departments agree less than a month ago about what their shared words mean, or disagree about several more of
+    them. Numbers that both report under one name may no longer be the same numbers.
+  needs: {topic: epistemic, type: dev.kite.definitions.compared, from: the semantic layer}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: words-drift-apart, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: epistemic
+          type: dev.kite.definitions.compared
+          fields: {first: string, second: string, concept: string, disputed: string, agreement: number}
+        attach: {from: first, to: second, relation: disagreesWith}
+        every: 1d
+        features:
+          now: mean(agreement, 14d)
+          before: ago(mean(agreement, 28d), 14d)
+          apart: clamp((before - now) / 0.2, 0, 1)
+          more: clamp((distinct(disputed, 14d) - ago(distinct(disputed, 28d), 14d)) / 3, 0, 1)
+        weights: {apart: {value: 0.6, bounds: [0.3, 0.8]}, more: {value: 0.4, bounds: [0.2, 0.6]}}
+        levels: [{name: warning, enter: 0.4, exit: 0.2}, {name: critical, enter: 0.8, exit: 0.5}]
+        cooldown: 14d
+        holds: [internal]
+- name: rule-misread-again
+  title: A business rule is misread again and again
+  says: >-
+    The same person or agent got the same rule wrong several times in four weeks, or several of them did. The rule needs
+    clearer words, or the agent a better prompt or context.
+  needs: {topic: epistemic, type: dev.kite.rule.misread, from: the improvement loop}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: rule-misread-again, namespace: standard, owners: [data-governance]}
+      spec:
+        "on": {topic: epistemic, type: dev.kite.rule.misread, fields: {rule: string, reader: string, pattern: string, how: string}}
+        attach: {from: reader, to: rule, relation: misreads}
+        every: 1h
+        features: {again: "clamp((count(28d) - 1) / 4, 0, 1)"}
+        weights: {again: {value: 1.0, bounds: [0.5, 1.0]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.2}, {name: critical, enter: 1.0, exit: 0.5}]
+        cooldown: 7d
+        holds: [internal, personal]
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: rule-misread-by-many, namespace: standard, owners: [data-governance]}
+      spec:
+        "on": {topic: epistemic, type: dev.kite.rule.misread, fields: {rule: string, reader: string, pattern: string, how: string}}
+        attach: {node: rule}
+        every: 1h
+        features: {readers: "clamp((distinct(reader, 28d) - 1) / 4, 0, 1)"}
+        weights: {readers: {value: 1.0, bounds: [0.5, 1.0]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.2}, {name: critical, enter: 1.0, exit: 0.5}]
+        cooldown: 7d
+        holds: [internal]

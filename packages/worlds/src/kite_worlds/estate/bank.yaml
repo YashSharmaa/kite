@@ -1,0 +1,72 @@
+line: bank
+sources:
+  hsa_core:
+    title: Core banking of health accounts
+    product: Db2
+    kind: database
+    style: mainframe
+    docs: 0.15
+    lag: 0
+    authority: 0.95
+    flaws: {null: 0.02, typo: 0.003, dup: 0.001, stale: 0.15}
+    views: 10
+    summaries: 4
+    databases:
+      HSAPRD:
+        ACCT:
+          ACCT_MSTR: {of: account, cols: "* person(id)", more: 80}
+          CUST_MSTR: {of: account, where: "t.first_account", cols: "person(id ssn first_name middle_name last_name birth_date address_line1 city state zip phone email)", entity: Person, key: person.id, about: 44}
+          CUST_MSG: {of: contact, where: "t.tool = 'bank'", cols: "*"}
+          TXN_POST: {of: txn, cols: "*", more: 32}
+  card_stream:
+    title: Card authorisations of health accounts
+    product: Event Hubs
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.25
+    lag: 0
+    authority: 0.7
+    flaws: {null: 0.01, dup: 0.015}
+    ids: {account: hsa_core, txn: hsa_core, person: hsa_core}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          card.authorization.v2: {of: txn, where: "t.kind = 'card_purchase' AND t.on_date >= DATE '2025-06-01'", cols: "* merchant(name city state)", event: 12}
+  bank_compliance:
+    title: Identity checks and money laundering control
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.3
+    lag: 1
+    authority: 0.8
+    flaws: {null: 0.03, typo: 0.004, dup: 0.004, stale: 0.2}
+    ids: {account: hsa_core}
+    views: 8
+    summaries: 3
+    databases:
+      compliance:
+        kyc:
+          kyc_profile: {of: account, where: "t.first_account", cols: "kyc_status opened_date person(id ssn first_name last_name birth_date address_line1 city state zip phone)", entity: Person, key: person.id, about: 24}
+          transaction_alert: {of: txn, where: "t.flagged", cols: "id account_id posted_date amount kind person(id)", more: 24}
+  bank_warehouse:
+    title: Warehouse of the bank
+    product: Snowflake
+    kind: warehouse
+    style: warehouse
+    docs: 0.4
+    lag: 1
+    authority: 0.6
+    flaws: {null: 0.02, dup: 0.001, stale: 0.15}
+    ids: {account: hsa_core, person: hsa_core, txn: hsa_core}
+    views: 24
+    summaries: 16
+    databases:
+      BANK_PROD:
+        CORE:
+          DIM_CUSTOMER: {of: account, where: "t.first_account", cols: "person(id first_name last_name birth_date city state zip email)", entity: Person, key: person.id, about: 48, audit: 8}
+          DIM_ACCOUNT: {of: account, cols: "*", audit: 8}
+          FCT_TRANSACTION: {of: txn, cols: "*", more: 20, audit: 4}

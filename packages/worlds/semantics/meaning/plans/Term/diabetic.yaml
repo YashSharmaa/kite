@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: diabetic
+  namespace: plans
+  description: A person living with diabetes, as care management lists say.
+  owners:
+  - steward.plans
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.plans
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: diabetic
+  kind: synonym
+  language: en
+  denotes:
+  - https://quillmark.example/health/concepts#diabetes
+  - https://quillmark.example/health#hasDiabetes

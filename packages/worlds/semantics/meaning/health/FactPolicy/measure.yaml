@@ -1,0 +1,19 @@
+apiVersion: kite.dev/v1
+kind: FactPolicy
+metadata:
+  name: measure
+  namespace: health
+  title: The quality measure a care gap is counted in
+  description: Each care gap is stated by the system that keeps it and seldom restated by another, so one source's word is enough to accept it.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  predicate: https://quillmark.example/health#measure
+  accept_at: 0.6

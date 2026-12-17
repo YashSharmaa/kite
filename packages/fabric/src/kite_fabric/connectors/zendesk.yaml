@@ -1,0 +1,135 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: zendesk
+  namespace: connectors
+  title: Zendesk
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Zendesk
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [subdomain, client_id], secrets: [client_secret]}
+  driver_options:
+    base_url: https://{subdomain}.zendesk.com
+    sign_in:
+      oauth_client:
+        url: https://{subdomain}.zendesk.com/oauth/tokens
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: read
+    ping: /api/v2/users/me
+  endpoints:
+    - name: tickets  # the plain list leaves out archived tickets, the export does not; a deleted one has that status
+      path: /api/v2/incremental/tickets/cursor
+      records: $.tickets
+      fields:
+        - {name: id, type: int64}
+        - {name: subject}
+        - {name: description}
+        - {name: type}
+        - {name: status}
+        - {name: priority}
+        - {name: requester_id, type: int64}
+        - {name: submitter_id, type: int64}
+        - {name: assignee_id, type: int64}
+        - {name: organization_id, type: int64}
+        - {name: group_id, type: int64}
+        - {name: brand_id, type: int64}
+        - {name: ticket_form_id, type: int64}
+        - {name: external_id}
+        - {name: channel, path: $.via.channel}
+        - {name: tags}
+        - {name: custom_fields}
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      pagination: changes
+      page_size: 1000
+      changes: &export
+        params: {start_time: "{start}", per_page: "{limit}"}
+        next: $.after_cursor
+        next_param: cursor
+        done: $.end_of_stream
+        resume: $.after_cursor
+      limits: {requests_per_second: 0.15, concurrency: 1}
+    - name: ticket_comments  # of tickets that are not archived yet
+      walk:
+        - name: open_tickets
+          path: /api/v2/tickets
+          params: {"page[size]": "{limit}"}
+          records: $.tickets
+          fields:
+            - {name: ticket, path: $.id}
+          pagination: cursor
+          next: $.meta.after_cursor
+          next_param: "page[after]"
+      path: /api/v2/tickets/{ticket}/comments
+      params: {"page[size]": "{limit}"}
+      records: $.comments
+      fields:
+        - {name: id, type: int64}
+        - {name: ticket_id, path: $._in.ticket, type: int64}
+        - {name: author_id, type: int64}
+        - {name: body, path: "$.plain_body|$.body"}
+        - {name: public, type: bool}  # false: a note that the person who asked does not see
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      pagination: cursor
+      next: $.meta.after_cursor
+      next_param: "page[after]"
+    - name: users
+      path: /api/v2/incremental/users/cursor
+      records: $.users
+      fields:
+        - {name: id, type: int64}
+        - {name: name}
+        - {name: email}
+        - {name: phone}
+        - {name: role}
+        - {name: active, type: bool}
+        - {name: suspended, type: bool}
+        - {name: organization_id, type: int64}
+        - {name: external_id}
+        - {name: time_zone}
+        - {name: tags}
+        - {name: user_fields}
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      pagination: changes
+      page_size: 1000
+      changes: *export
+      limits: {requests_per_second: 0.3, concurrency: 1}
+    - name: organizations
+      path: /api/v2/organizations
+      params: {"page[size]": "{limit}"}
+      records: $.organizations
+      fields:
+        - {name: id, type: int64}
+        - {name: name}
+        - {name: external_id}
+        - {name: group_id, type: int64}
+        - {name: domain_names}
+        - {name: tags}
+        - {name: organization_fields}
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated_at
+      pagination: cursor
+      next: $.meta.after_cursor
+      next_param: "page[after]"
+  pushdown:
+    operations: [limit, project]
+  introspection:
+    privileges: [an OAuth client of an admin with the scope read]
+  limits: {requests_per_second: 3, concurrency: 2}
+  terms:
+    storage: forbidden  # 3.6 (v): no persistent copies, archives, indexes or long-term data stores
+    programme: a global OAuth client, for a product that serves several customers
+    reference: https://www.zendesk.com/company/agreements-and-terms/application-developer-api-license-agreement/

@@ -1,0 +1,55 @@
+[project]
+name = "kite-notify"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Alerts to staff by rules anyone can read, and a decision before every message to a person"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "cryptography>=51",
+    "httpx2>=2.18",
+    "jinja2>=3.1",
+    "kite-fabric",
+    "kite-graph",
+    "kite-identity",
+    "kite-kernel",
+    "kite-privacy",
+    "kite-semantic",
+    "kite-signals",
+    "pyarrow>=26",
+    "pyjwt[crypto]>=2.15",
+    "pyyaml>=6.0.5",
+    "sqlglot>=30.40",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+audit = ["kite-governance"]  # the reasons behind decisions, and alerts on audit records
+apprise = ["apprise>=2.4"]  # the long tail of channels
+process = ["kite-process"]  # deadlines, and what is open about a person
+ses = ["boto3>=1.45"]
+
+[project.entry-points."kite.plugins"]
+notify = "kite_notify.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0", "kite-adapters[blob,duckdb,iceberg]", "kite-notify[apprise,audit,process,ses]"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_notify"
+
+[tool.uv.sources]
+kite-adapters = { workspace = true }
+kite-fabric = { workspace = true }
+kite-governance = { workspace = true }
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-kernel = { workspace = true }
+kite-notify = { workspace = true }
+kite-privacy = { workspace = true }
+kite-process = { workspace = true }
+kite-semantic = { workspace = true }
+kite-signals = { workspace = true }

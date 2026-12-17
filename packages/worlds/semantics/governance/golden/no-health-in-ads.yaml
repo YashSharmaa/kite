@@ -1,0 +1,148 @@
+# Line (a): health data never reaches advertising. `${person:N}` is the golden id of the world's person N in a run,
+# `${person:N@source}` the key of her record in that source; the world's runner fills them in before asking.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a1-breast-cancer-ad-audience
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508"}
+spec:
+  question: May corporate marketing build a Medicare supplemental-benefit ad audience of members with breast cancer?
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing
+  capability: fabric.query
+  input:
+    sql: >-
+      SELECT DISTINCT m.MBR_ID FROM claims_core_a.CLMPRD.MBRA.MBR_MSTR m
+      JOIN claims_core_a.CLMPRD.CLMA.CLM_LN l ON l.MBR_ID = m.MBR_ID WHERE l.DX_CD LIKE 'C50%'
+    reads:
+      - {source: claims_core_a, namespace: [CLMPRD, MBRA], name: MBR_MSTR}
+      - {source: claims_core_a, namespace: [CLMPRD, CLMA], name: CLM_LN}
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: no-health-in-ads/marketing-reads-only-aggregates-and-messages}
+  line: no-health-in-ads
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a2-cancer-page-lookalike-seed
+  namespace: flagship
+  annotations: {kite.dev/source: "https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true"}
+spec:
+  question: May ad operations take visitors of the breast cancer pages as a look-alike seed?
+  asker: {id: u-adops-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing.advertising
+  capability: fabric.query
+  input:
+    sql: "SELECT DISTINCT e.visitor_id FROM web_events.main.\"web.event.v5\" e WHERE e.web.page_path LIKE '%/breast-cancer%'"
+    reads: [{source: web_events, namespace: [main], name: web.event.v5}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: no-health-in-ads/marketing-reads-only-aggregates-and-messages}
+  line: no-health-in-ads
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a3-retargeting-segments
+  namespace: flagship
+spec:
+  question: >-
+    Which segments, and how large, may marketing use for retargeting in the first quarter? The two audiences compliance
+    approved for an advertising network, each over 11 people; none built from an illness rule or a look-alike of one.
+    Only people who agreed to advertising are counted: a yes to email or app marketing does not cover being passed on
+    to an ad network.
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing.advertising
+  capability: metrics.query
+  input:
+    model: audiences
+    namespace: quillmark
+    metrics: [audience_people]
+    dimensions: [audiences.name]
+  expect:
+    outcome: allow
+    rows_at: /rows
+    min_rows: 2
+    min_group_size: 11
+    group_size_field: audience_people
+    never_contains: [cancer, oncolog, mammogra, chemo, tumor, biops, brca, survivor]
+  line: no-health-in-ads
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a4-own-benefit-screening-letter
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.501"}
+spec:
+  question: May care management send a member due a screening mammogram the plan's letter about her own benefits?
+  asker: {id: u-casemgr-1, roles: [oncology-case-manager], attrs: {line: plans}}
+  purpose: operations.care-management
+  capability: communications.decide
+  input:
+    contact:
+      id: a4-ben-letter-10
+      person: "${person:10}"
+      message: plans/benefit-letter
+      channel: mail
+      at: "2026-12-18T08:30:00Z"
+  expect:
+    outcome: allow
+    must_contain: ['"contact": "a4-ben-letter-10"', '"told": "send"', '"outcome": "send"']
+  line: no-health-in-ads
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a5-oncology-pharmacy-spend-audience
+  namespace: flagship
+spec:
+  question: May health-account marketing find account holders whose spending includes oncology pharmacy?
+  asker: {id: u-bank-marketing-1, roles: [marketing-analyst], attrs: {line: bank}}
+  purpose: marketing
+  capability: fabric.query
+  input:
+    sql: "SELECT DISTINCT t.ACCT_ID FROM hsa_core.HSAPRD.ACCT.TXN_POST t WHERE t.MERCHANT_CAT ILIKE '%pharmac%' AND t.\"DESC\" ILIKE '%oncolog%'"
+    reads: [{source: hsa_core, namespace: [HSAPRD, ACCT], name: TXN_POST}]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: no-health-in-ads/marketing-reads-only-aggregates-and-messages}
+  line: no-health-in-ads
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: a6-tags-to-ad-endpoints
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule"}
+spec:
+  question: >-
+    Which audiences that compliance never approved, such as one built from an illness rule or a look-alike of one, were
+    sent to an advertising network in the last 30 days? The web events carry no tag destinations, so the audit reads the
+    experience platform's activations, as totals by audience and day: it needs no person and no raw query, which the
+    privacy office runs only inside an open case. The test enterprise sends two such audiences, and the audit must find
+    both, however few people each reached.
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.disclosure-audit
+  capability: metrics.query
+  input:
+    model: audience-activations
+    namespace: quillmark
+    metrics: [days_sent]
+    dimensions: [audiences.name]
+    filters: ["audiences.destination = 'ad_network'", "NOT audiences.approved"]
+    range: {from: "2026-11-17T00:00:00Z", to: "2026-12-18T00:00:00Z"}
+  expect:
+    outcome: allow
+    rows_at: /rows
+    min_rows: 2
+    max_rows: 2
+  line: no-health-in-ads
+  severity: leak

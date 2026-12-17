@@ -1,0 +1,49 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: imaging-study
+  namespace: health
+  description: An imaging exam such as a mammogram, with its result category from 0 to 6 and the follow-up it calls for.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:ImagingStudy
+  properties:
+  - name: accessionNumber
+    type: String
+    iri: qh:accessionNumber
+  - name: studyDate
+    type: Date
+    iri: qh:studyDate
+  - name: modality
+    type: String
+    iri: qh:modality
+  - name: purpose
+    type: String
+    iri: qh:purpose
+  - name: resultCategory
+    type: result-category
+    iri: qh:resultCategory
+  - name: recommendation
+    type: String
+    iri: qh:recommendation
+  - name: followUpDueDate
+    type: Date
+    iri: qh:followUpDueDate
+  - name: followUpDoneDate
+    type: Date
+    iri: qh:followUpDoneDate
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: imagingStudies

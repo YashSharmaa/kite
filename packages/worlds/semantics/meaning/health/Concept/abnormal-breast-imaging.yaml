@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: abnormal-breast-imaging
+  namespace: health
+  title: abnormal mammogram
+  description: Imaging of the breast that found something needing a closer look (ICD-10-CM R92); not yet a diagnosis.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: abnormal mammogram
+    es: mamografía anormal
+  alt_labels:
+  - text: abnormal breast imaging
+    language: en
+  - text: abnormal finding on breast imaging
+    language: en
+  - text: suspicious mammogram
+    language: en
+  - text: hallazgo anormal en la mamografía
+    language: es
+  definition: Imaging of the breast that found something needing a closer look (ICD-10-CM R92); not yet a diagnosis.
+  related:
+  - breast-cancer
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#abnormal-breast-imaging
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#abnormal-breast-imaging

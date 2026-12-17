@@ -1,0 +1,33 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: mongodb
+  namespace: connectors
+  title: MongoDB
+  description: One database of MongoDB, Atlas, or a server that speaks its protocol.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: MongoDB
+  category: database
+  driver: mongodb
+  driver_options:
+    auth:  # settings of the client, by sign-in
+      password: {}
+      mtls: {authMechanism: MONGODB-X509, tls: true}
+      workload_identity: {authMechanism: MONGODB-OIDC}
+  reaches: ["*.mongodb.net"]
+  ports: [27017]
+  auth:
+    - {method: password, options: [database], secrets: [uri]}
+    - {method: mtls, options: [database, tlsCertificateKeyFile], secrets: [uri]}
+    # option authMechanismProperties, such as "ENVIRONMENT:azure,TOKEN_RESOURCE:api://mongodb"
+    - {method: workload_identity, options: [authMechanismProperties, database], secrets: [uri]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # compared at the source to narrow what travels, and again here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+    max_in_list: 10000
+  introspection:
+    privileges: [the role `read` on the database]
+  terms: {reference: "https://www.mongodb.com/legal/licensing/community-edition"}

@@ -1,0 +1,25 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: call-record
+  namespace: health
+  description: A phone call or chat with the contact centre.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:CallRecord
+  properties:
+  - name: startTime
+    type: DateTime
+    iri: qh:startTime
+  - name: reason
+    type: String
+    iri: qh:reason
+  relationships: []

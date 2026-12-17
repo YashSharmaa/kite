@@ -1,0 +1,91 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: marketo
+  namespace: connectors
+  title: Adobe Marketo Engage
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Adobe
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [host, client_id, since], secrets: [client_secret]}  # host: 123-ABC-456.mktorest.com
+  driver_options:
+    base_url: https://{host}
+    sign_in:
+      oauth_client:
+        url: https://{host}/identity/oauth/token
+        sent_as: query
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+    problem: $.errors
+    throttled: "'(606|608|615)'"
+    expired: "'(601|602)'"
+    'null': 'null'
+    ping: /rest/v1/activities/types.json
+    columns:
+      name: fields
+      path: /rest/v1/leads/describe.json
+      records: $.result
+      fields:
+        - {name: name, path: $.rest.name}
+        - {name: type, path: $.dataType}
+    types:
+      "*": string
+      boolean: bool
+      integer: int64
+      float: double
+      percent: double
+      score: int64
+      date: "date32[day]"
+      datetime: timestamp[us, tz=UTC]
+  endpoints:
+    - name: leads
+      path: ""  # only as a job: the other interface finds leads that one already knows
+      key: [id]
+      cursor: updatedAt
+      settle_s: 900
+      windows: {field: updatedAt, span: 30, form: "%Y-%m-%dT00:00:00Z"}
+      export:
+        path: /bulk/v1/leads/export/create.json
+        body: {fields: "{names}", format: CSV, filter: {updatedAt: {startAt: "{from}", endAt: "{until}"}}}
+        id: "$.result[0].exportId"
+        then: ["/bulk/v1/leads/export/{job}/enqueue.json"]
+        status: /bulk/v1/leads/export/{job}/status.json
+        state: "$.result[0].status"
+        done: [Completed]
+        failed: [Failed, Cancelled]
+        results: /bulk/v1/leads/export/{job}/file.json
+    - name: deleted_leads
+      discovers: false
+      path: /rest/v1/activities/deletedleads.json
+      records: $.result?
+      fields:
+        - {name: activity, path: $.marketoGUID}
+        - {name: id, path: $.leadId, type: int64}
+        - {name: deleted_at, path: $.activityDate, type: "timestamp[us, tz=UTC]"}
+      key: [activity]
+      pagination: changes
+      more: $.moreResult
+      changes:
+        params: {}
+        start: /rest/v1/activities/pagingtoken.json?sinceDatetime={since}T00:00:00Z
+        next: $.nextPageToken
+        next_param: nextPageToken
+        resume: $.nextPageToken
+    - name: activity_types
+      discovers: false
+      path: /rest/v1/activities/types.json
+      records: $.result
+      fields: [{name: id, type: int64}, {name: name}, {name: description}, {name: primary, path: $.primaryAttribute.name}]
+      key: [id]
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - an API-only user with Read-Only Lead and Read-Only Activity
+      - the export filter updatedAt, which Marketo support switches on for a subscription
+  limits: {requests_per_second: 4, concurrency: 2}  # 100 calls in 20 seconds
+  terms: {reference: "https://www.adobe.com/legal/developer-terms.html"}

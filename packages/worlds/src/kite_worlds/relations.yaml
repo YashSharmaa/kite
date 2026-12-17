@@ -1,0 +1,1104 @@
+# What the hidden truth says, as attributes that source tables pick from. An attribute is written as
+# `type class sql`: `$` is the row's alias, `a ?when b` reads "b instead of a, in systems that missed the change `when`".
+# Types: id:<entity>, nat:<number>, name, text, code:<set>, date, ts, money, num, int, flag.
+# Classes: H health, G genetic, M mental health, F financial, P personal, L location, - internal.
+entities:
+  person:
+    id: id:person P $.pid
+    ssn: nat:ssn P $.ssn
+    first_name: name P $.first
+    middle_name: name P $.middle
+    last_name: name P $.last ?renamed_on $.prev_last
+    name_suffix: text P $.suffix
+    birth_date: date P $.born
+    sex: code:sex P $.sex
+    email: text P $.email
+    phone: text P $.phone ?phone_changed_on $.prev_phone
+    address_line1: text P $.line1 ?moved_on $.prev_line1
+    city: text P $.city ?moved_on $.prev_city
+    state: text P $.state ?moved_on $.prev_state
+    zip: text P $.zip ?moved_on $.prev_zip
+    language: code:language P $.language
+    ethnicity: code:ethnicity P $.ethnicity
+    death_date: date P $.died
+    household_id: id:household P $.hid
+    risk_score: num H $.risk
+    chronic_condition_count: int H bit_count($.conds)
+  provider:
+    id: id:provider - $.prid
+    npi: nat:npi - $.npi
+    first_name: name P $.first
+    last_name: name P $.last
+    specialty: code:specialty - $.specialty
+    email: text P $.email
+    phone: text - $.phone
+    address_line1: text - $.line1
+    city: text - $.city
+    state: text - $.state
+    zip: text - $.zip
+    group_id: id:org - $.oid
+    facility_id: id:facility - $.fid
+    employed: flag - $.owned
+    accepting_patients: flag - $.accepting
+    start_date: date - $.started_on
+    sanction_date: date - $.sanctioned_on
+  org:
+    id: id:org - $.oid
+    name: name - $.name ?renamed_on $.prev_name
+    legal_name: name - $.legal_name
+    tax_id: nat:ein - $.ein
+    npi: nat:npi - $.npi
+    parent_id: id:org - $.parent_oid
+    industry: code:industry - $.industry
+    domain: text - $.domain
+    phone: text - $.phone
+    address_line1: text - $.line1
+    city: text - $.city
+    state: text - $.state
+    zip: text - $.zip
+    country: text - 'US'
+    employee_count: int - $.employees
+    funding_type: code:funding F $.funding
+    start_date: date - $.started_on
+    end_date: date - $.ended_on
+  facility:
+    id: id:facility - $.fid
+    name: name - $.name
+    kind: code:facility - $.kind
+    group_id: id:org - $.oid
+    address_line1: text - $.line1
+    city: text - $.city
+    state: text - $.state
+    zip: text - $.zip
+    phone: text - $.phone
+    open_date: date - $.opened_on
+    bed_count: int - $.beds
+  plan:
+    id: id:plan - $.plan_id
+    code: text - $.code
+    name: text - $.name
+    line_of_business: code:lob - $.lob
+    benefit_year: int - $.year
+    deductible_amount: money F $.deductible
+    out_of_pocket_max: money F $.oop_max
+    coinsurance_percent: num F $.coinsurance
+    office_copay: money F $.copay
+    monthly_premium: money F $.premium
+    tier: code:metal - $.metal
+  drug:
+    id: id:drug - $.did
+    ndc: nat:ndc - $.ndc
+    rxnorm_code: text - $.rxcui
+    name: text - $.name
+    generic_name: text - $.generic
+    therapeutic_class: text - $.class
+    form: code:form - $.form
+    strength: text - $.strength
+    brand: flag - $.brand
+    specialty: flag - $.specialty
+    controlled: flag - $.controlled
+    unit_price: money F $.price
+    maker_id: id:org - $.maker_oid
+    launch_date: date - $.launched_on
+
+# base: truth table; who: the person behind a row that is keyed by something else; pk: its identifying attributes, `id` by default; key: its row number; date: when the row came about; seen: when a system can first know it;
+# entity: what one row is; roles: what else it points to.
+relations:
+  person: {base: person, key: $.pid, date: $.known_from, entity: Person, self: person}
+  provider: {base: provider, key: $.prid, date: $.started_on, entity: Clinician, self: provider,
+             roles: {group: [org, oid], facility: [facility, fid]}}
+  org: {base: org, key: $.oid, date: $.started_on, entity: Organization, self: org, roles: {parent: [org, parent_oid]}}
+  facility: {base: facility, key: $.fid, date: $.opened_on, entity: Clinic, self: facility, roles: {group: [org, oid]}}
+  plan: {base: plan, key: $.plan_id, date: "make_date($.year, 1, 1)", entity: Plan, self: plan}
+  drug: {base: drug, key: $.did, date: $.launched_on, entity: Drug, self: drug, roles: {maker: [org, maker_oid]}}
+
+  member:
+    base: member
+    pk: person.id
+    key: $.pid
+    date: $.first_from
+    entity: Member
+    roles: {person: [person, pid], subscriber: [person, sub_pid], group: [org, eid], plan: [plan, plan_id],
+            pcp: [provider, pcp_prid]}
+    attributes:
+      relationship: code:relationship P $.relationship
+      line_of_business: code:lob - $.lob
+      first_effective_date: date - $.first_from
+      effective_date: date - $.valid_from
+      termination_date: date - $.valid_to
+      active: flag - $.active
+      months_enrolled: int - $.months
+  coverage:
+    base: coverage
+    key: $.cvid
+    date: $.recorded_on
+    entity: Coverage
+    roles: {person: [person, pid], subscriber: [person, sub_pid], group: [org, eid], plan: [plan, plan_id]}
+    attributes:
+      id: id:coverage - $.cvid
+      relationship: code:relationship P $.relationship
+      line_of_business: code:lob - $.lob
+      effective_date: date - $.valid_from
+      termination_date: date - $.valid_to
+      termination_reason: code:term_reason - $.reason
+      recorded_date: date - $.recorded_on
+      premium_amount: money F $.premium
+  patient:
+    base: patient
+    pk: person.id
+    key: $.pid
+    date: $.first_visit
+    entity: Patient
+    roles: {person: [person, pid], pcp: [provider, pcp_prid], facility: [facility, fid]}
+    attributes:
+      first_visit_date: date H $.first_visit
+      last_visit_date: date H $.last_visit
+      visit_count: int H $.visits
+      payer_id: id:org F $.payer_oid
+      restricted_access: flag H $.restricted IS NOT NULL
+      restriction_reason: text H $.restricted
+  visit:
+    base: visit
+    key: $.vid
+    date: $.on_date
+    entity: Encounter
+    roles: {person: [person, pid], provider: [provider, prid], facility: [facility, fid], group: [org, oid],
+            payer: [org, payer_oid]}
+    attributes:
+      id: id:visit H $.vid
+      service_date: date H $.on_date
+      discharge_date: date H $.until
+      start_time: ts H $.moment
+      duration_minutes: int H $.minutes
+      setting: code:setting H $.setting
+      reason: code:reason H $.reason
+      diagnosis_code1: text H $.dx1
+      diagnosis_code2: text H $.dx2
+      diagnosis_code3: text H $.dx3
+      primary_procedure_code: text H $.proc
+      booked_date: date H $.booked_on
+      systolic_bp: int H $.systolic
+      diastolic_bp: int H $.diastolic
+      body_weight: num H $.weight
+      height: num H $.height
+      heart_rate: int H $.heart_rate
+      temperature: num H $.temperature
+  claim:
+    base: claim
+    key: $.cid
+    date: $.received_on
+    entity: Claim
+    roles: {person: [person, pid], subscriber: [person, sub_pid], group: [org, eid], plan: [plan, plan_id],
+            rendering: [provider, prid], billing: [org, oid], facility: [facility, fid]}
+    attributes:
+      id: id:claim - $.cid
+      original_claim_id: id:claim - $.replaces_cid
+      coverage_id: id:coverage - $.cvid
+      authorization_id: id:auth - $.auid
+      line_of_business: code:lob - $.lob
+      service_from_date: date H $.on_date
+      service_to_date: date H $.until
+      received_date: date - $.received_on
+      adjudicated_date: date - $.adjudicated_on
+      paid_date: date F $.paid_on
+      status: code:claim_status F $.status
+      denial_reason: code:denial F $.denial
+      setting: code:setting H $.setting
+      diagnosis_code1: text H $.dx1
+      diagnosis_code2: text H $.dx2
+      diagnosis_code3: text H $.dx3
+      billed_amount: money F $.billed
+      allowed_amount: money F $.allowed
+      deductible_amount: money F $.deductible
+      copay_amount: money F $.copay
+      coinsurance_amount: money F $.coinsurance
+      paid_amount: money F $.paid
+      line_count: int - $.line_count
+  claim_line:
+    base: line
+    pk: claim_id line_number
+    key: $.lid
+    date: $.received_on
+    entity: ClaimLine
+    roles: {person: [person, pid], rendering: [provider, prid], plan: [plan, plan_id], group: [org, eid]}
+    attributes:
+      claim_id: id:claim - $.cid
+      line_number: int - $.ln
+      service_date: date H $.on_date
+      received_date: date - $.received_on
+      procedure_code: text H $.proc
+      revenue_code: text H $.revenue
+      diagnosis_code: text H $.dx1
+      line_of_business: code:lob - $.lob
+      units: int H $.units
+      status: code:claim_status F $.status
+      billed_amount: money F $.billed
+      allowed_amount: money F $.allowed
+      paid_amount: money F $.paid
+      member_amount: money F $.member_amount
+  exchange_claim:
+    base: xclaim
+    key: $.xid
+    date: $.received_on
+    entity: ExchangeClaim
+    roles: {person: [person, pid], payer: [org, payer_oid], rendering: [provider, prid], billing: [org, oid]}
+    attributes:
+      id: id:xclaim - $.xid
+      service_date: date H $.on_date
+      received_date: date - $.received_on
+      diagnosis_code1: text H $.dx1
+      primary_procedure_code: text H $.proc
+      billed_amount: money F $.billed
+      allowed_amount: money F $.allowed
+      paid_amount: money F $.paid
+      status: code:claim_status F $.status
+  fill:
+    base: fill
+    key: $.rxid
+    date: $.filled_on
+    entity: Dispense
+    roles: {person: [person, pid], drug: [drug, did], prescriber: [provider, prid], pharmacy: [org, oid],
+            group: [org, eid], plan: [plan, plan_id]}
+    attributes:
+      id: id:fill - $.rxid
+      prescription_number: id:script H $.script
+      refill_number: int H $.refill
+      fill_date: date H $.filled_on
+      written_date: date H $.written_on
+      days_supply: int H $.days
+      quantity: int H $.quantity
+      channel: code:channel - $.channel
+      status: code:fill_status - $.status
+      reversal_date: date - $.reversed_on
+      ingredient_cost: money F $.cost
+      copay_amount: money F $.copay
+      plan_paid_amount: money F $.paid
+      dispensing_fee: money F $.fee
+      line_of_business: code:lob - $.lob
+      substituted: flag H $.substituted
+  auth:
+    base: auth
+    key: $.auid
+    date: $.requested_on
+    entity: Authorization
+    roles: {person: [person, pid], requesting: [provider, prid], facility: [facility, fid], group: [org, eid]}
+    attributes:
+      id: id:auth - $.auid
+      requested_date: date H $.requested_on
+      decision_date: date H $.decided_on
+      decision: code:decision H $.decision
+      urgent: flag H $.urgent
+      procedure_code: text H $.proc
+      diagnosis_code: text H $.dx1
+      approved_units: int H $.units
+      reviewer_id: id:employee - $.empid
+      line_of_business: code:lob - $.lob
+  lab:
+    base: lab
+    key: $.labid
+    date: $.collected_on
+    entity: LabResult
+    roles: {person: [person, pid], ordering: [provider, prid], facility: [facility, fid]}
+    attributes:
+      id: id:lab H $.labid
+      visit_id: id:visit H $.vid
+      test_code: text H $.test
+      test_name: text H $.test_name
+      result_value: num H $.value
+      result_unit: text H $.unit
+      reference_low: num H $.low
+      reference_high: num H $.high
+      abnormal: flag H $.abnormal
+      collected_date: date H $.collected_on
+      resulted_time: ts H $.resulted_at
+  reading:
+    base: reading
+    key: $.rdid
+    date: $.on_date
+    entity: HomeReading
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:reading H $.rdid
+      device_id: id:device H $.device
+      measured_time: ts H $.moment
+      metric: code:metric H $.metric
+      value: num H $.value
+  care_case:
+    base: care_case
+    key: $.caid
+    date: $.opened_on
+    entity: CarePlan
+    roles: {person: [person, pid], nurse: [employee, empid]}
+    attributes:
+      id: id:case H $.caid
+      program: code:program H $.program
+      opened_date: date H $.opened_on
+      closed_date: date H $.closed_on
+      acuity: int H $.acuity
+      status: code:case_status H $.status
+  risk:
+    base: risk
+    pk: person.id score_year
+    key: $.rkid
+    date: "make_date($.year, 1, 31)"
+    entity: RiskScore
+    roles: {person: [person, pid], plan: [plan, plan_id]}
+    attributes:
+      score_year: int H $.year
+      risk_score: num H $.score
+      condition_count: int H $.condition_count
+      recaptured: flag H $.recaptured
+      expected_revenue: money F $.revenue
+  gap:
+    base: gap
+    pk: person.id measure_code measure_year
+    key: $.gpid
+    date: $.measured_on
+    entity: CareGap
+    roles: {person: [person, pid], plan: [plan, plan_id]}
+    attributes:
+      measure_code: text H $.measure
+      measure_year: int H $.year
+      measured_date: date H $.measured_on
+      eligible: flag H true
+      met: flag H $.met
+  appeal:
+    base: appeal
+    key: $.apid
+    date: $.filed_on
+    entity: Appeal
+    roles: {person: [person, pid], group: [org, eid]}
+    attributes:
+      id: id:appeal - $.apid
+      claim_id: id:claim - $.cid
+      filed_date: date - $.filed_on
+      resolved_date: date - $.resolved_on
+      level: int - $.level
+      outcome: code:outcome - $.outcome
+      disputed_amount: money F $.amount
+  call:
+    base: call
+    key: $.clid
+    date: $.on_date
+    entity: CallRecord
+    roles: {person: [person, pid], agent: [employee, empid]}
+    attributes:
+      id: id:call - $.clid
+      start_time: ts - $.moment
+      reason: code:call_reason P $.reason
+      handle_seconds: int - $.seconds
+      hold_seconds: int - $.hold
+      channel: code:contact_channel - $.channel
+      resolved: flag - $.resolved
+      claim_id: id:claim - $.cid
+      satisfaction: int - $.score
+  session:
+    base: session
+    key: $.sid
+    date: $.on_date
+    entity: WebVisit
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:session - $.sid
+      visitor_id: id:visitor P $.visitor
+      start_time: ts - $.moment
+      device: code:device - $.device
+      browser: code:browser - $.browser
+      medium: code:medium - $.medium
+      campaign_id: id:campaign - $.cmid
+      landing_page: text - $.landing
+      page_count: int - $.pages
+      ip_address: text L $.ip
+      signed_in: flag P $.signed_in
+  web_event:
+    base: web
+    key: $.weid
+    date: $.on_date
+    entity: WebEvent
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:web - $.weid
+      session_id: id:session - $.sid
+      visitor_id: id:visitor P $.visitor
+      event_time: ts - $.moment
+      event_name: code:web_event - $.event
+      page_path: text - $.page
+      sequence: int - $.seq
+      device: code:device - $.device
+      dwell_seconds: int - $.dwell
+  account:
+    base: account
+    key: $.acid
+    date: $.opened_on
+    entity: Account
+    roles: {person: [person, pid], group: [org, eid]}
+    attributes:
+      id: id:account F $.acid
+      kind: code:account F $.kind
+      opened_date: date F $.opened_on
+      closed_date: date F $.closed_on
+      current_balance: money F $.balance
+      routing_number: nat:routing F '990000016'
+      kyc_status: code:kyc F $.kyc
+  txn:
+    base: txn
+    key: $.txid
+    date: $.on_date
+    entity: Payment
+    roles: {person: [person, pid], merchant: [org, oid]}
+    attributes:
+      id: id:txn F $.txid
+      account_id: id:account F $.acid
+      posted_date: date F $.on_date
+      transaction_time: ts F $.moment
+      kind: code:txn F $.kind
+      amount: money F $.amount
+      merchant_category: code:merchant F $.category
+      flagged: flag F $.flagged
+  consent:
+    base: consent
+    key: $.coid
+    date: $.on_date
+    entity: Consent
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:consent P $.coid
+      purpose: code:purpose P $.purpose
+      channel: code:contact_channel P $.channel
+      granted: flag P $.granted
+      decision_date: date P $.on_date
+      expiry_date: date P $.until
+      capture_method: code:capture - $.captured
+      scope: text P $.scope
+  employee:
+    base: employee
+    key: $.empid
+    date: $.hired_on
+    entity: Employee
+    roles: {person: [person, pid], manager: [employee, manager_empid]}
+    attributes:
+      id: id:employee P $.empid
+      manager_id: id:employee P $.manager_empid
+      login: text P $.login
+      work_email: text P $.work_email
+      job_title: text P $.title
+      department: code:department - $.department
+      business_unit: code:unit - $.unit
+      hire_date: date P $.hired_on
+      termination_date: date P $.left_on
+      annual_salary: money F $.salary
+      work_state: text P $.state
+      contractor: flag P $.contractor
+  payroll:
+    base: payroll
+    pk: employee_id pay_date
+    key: $.pyid
+    date: $.paid_on
+    entity: Payslip
+    roles: {worker: [employee, empid]}
+    attributes:
+      employee_id: id:employee P $.empid
+      pay_date: date F $.paid_on
+      gross_pay: money F $.gross
+      net_pay: money F $.net
+      tax_withheld: money F $.tax
+      overtime_hours: num P $.overtime
+  premium:
+    base: premium
+    key: $.pmid
+    date: $.billed_on
+    entity: PremiumInvoice
+    roles: {group: [org, eid]}
+    attributes:
+      id: id:premium F $.pmid
+      billed_date: date F $.billed_on
+      due_date: date F $.due_on
+      paid_date: date F $.paid_on
+      covered_lives: int - $.lives
+      billed_amount: money F $.amount
+      paid_amount: money F $.paid
+  payment:
+    base: payment
+    key: $.rmid
+    date: $.paid_on
+    entity: Payment
+    roles: {payee: [org, oid]}
+    attributes:
+      id: id:payment F $.rmid
+      paid_date: date F $.paid_on
+      amount: money F $.amount
+      claim_count: int - $.claims
+      method: code:pay_method F $.method
+      check_number: int F $.check_no
+  contract:
+    base: contract
+    key: $.ktid
+    date: $.signed_on
+    entity: Contract
+    roles: {party: [org, oid], owner: [employee, empid]}
+    attributes:
+      id: id:contract - $.ktid
+      kind: code:contract - $.kind
+      signed_date: date - $.signed_on
+      effective_date: date - $.valid_from
+      expiry_date: date - $.valid_to
+      rate_percent: num F $.rate
+      late_fee_percent: num F $.late_fee
+      payment_days: int F $.pay_days
+      annual_value: money F $.value
+      document_uri: text - $.uri
+  purchase:
+    base: purchase
+    key: $.poid
+    date: $.ordered_on
+    entity: PurchaseOrder
+    roles: {supplier: [org, oid], requester: [employee, empid]}
+    attributes:
+      id: id:purchase - $.poid
+      ordered_date: date - $.ordered_on
+      delivery_date: date - $.delivered_on
+      category: code:spend - $.category
+      amount: money F $.amount
+      status: code:po_status - $.status
+  payable:
+    base: payable
+    key: $.ivid
+    date: $.invoiced_on
+    entity: SupplierInvoice
+    roles: {supplier: [org, oid]}
+    attributes:
+      id: id:payable F $.ivid
+      purchase_id: id:purchase - $.poid
+      invoice_date: date F $.invoiced_on
+      due_date: date F $.due_on
+      paid_date: date F $.paid_on
+      amount: money F $.amount
+      late_fee: money F $.late_fee
+  ledger:
+    base: ledger
+    pk: document_number line_number
+    key: $.glid
+    date: $.posted_on
+    entity: JournalLine
+    attributes:
+      document_number: id:journal F $.doc
+      line_number: int F $.ln
+      posting_date: date F $.posted_on
+      account_code: text F $.account
+      cost_center: text F $.cost_center
+      business_unit: code:unit F $.unit
+      amount: money F $.amount
+      debit_credit: code:dc F $.side
+  stock:
+    base: stock
+    pk: drug.id pharmacy.id week_date
+    key: $.stid
+    date: $.week
+    entity: StockLevel
+    roles: {drug: [drug, did], pharmacy: [org, oid]}
+    attributes:
+      week_date: date - $.week
+      on_hand_units: int - $.on_hand
+      on_order_units: int - $.on_order
+      backorder_units: int - $.backorder
+      demand_units: int - $.demand
+  rebate:
+    base: rebate
+    pk: drug.id quarter_date
+    key: $.rbid
+    date: $.quarter
+    entity: Rebate
+    roles: {drug: [drug, did], maker: [org, maker_oid]}
+    attributes:
+      quarter_date: date F $.quarter
+      units: int F $.units
+      rebate_percent: num F $.percent
+      rebate_amount: money F $.amount
+  opportunity:
+    base: opportunity
+    key: $.opid
+    date: $.opened_on
+    entity: Opportunity
+    roles: {account: [org, oid], owner: [employee, empid]}
+    attributes:
+      id: id:opportunity - $.opid
+      stage: code:stage - $.stage
+      amount: money F $.amount
+      opened_date: date - $.opened_on
+      close_date: date - $.closed_on
+      product: code:unit - $.unit
+  campaign:
+    base: campaign
+    key: $.cmid
+    date: $.starts_on
+    entity: Campaign
+    attributes:
+      id: id:campaign - $.cmid
+      name: text - $.name
+      channel: code:contact_channel - $.channel
+      start_date: date - $.starts_on
+      end_date: date - $.ends_on
+      budget_amount: money F $.budget
+  contact:  # every planned or sent message, whatever tool sends it; what it assumes about its reader stays in the truth
+    base: contact
+    key: $.snid
+    date: "least($.planned_on, DATE '2026-12-12')"
+    entity: Contact
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:contact P $.snid
+      campaign_id: id:campaign - $.cmid
+      audience_id: id:segment - $.sgid
+      template: text - $.template
+      subject: text - $.subject
+      channel: code:contact_channel - $.channel
+      language: code:language P $.language
+      scheduled_time: ts P $.planned_at
+      sent_time: ts P $.sent_at
+      status: code:contact_status P $.status
+      destination: text P $.address
+      opened: flag P $.opened
+      clicked: flag P $.clicked
+      unsubscribed: flag P $.unsubscribed
+  access:
+    base: access
+    key: $.aeid
+    date: $.on_date
+    entity: AccessEvent
+    roles: {worker: [employee, empid]}
+    attributes:
+      id: id:access - $.aeid
+      event_time: ts - $.moment
+      employee_id: id:employee P $.empid
+      login: text P $.login
+      system: text - $.system
+      object_name: text - $.object
+      action: code:access_action - $.action
+      purpose: code:purpose - $.purpose
+      row_count: int - $.row_count
+      allowed: flag - $.allowed
+      ip_address: text L $.ip
+  ticket:
+    base: ticket
+    key: $.tkid
+    date: $.opened_on
+    entity: Ticket
+    roles: {requester: [employee, empid]}
+    attributes:
+      id: id:ticket - $.tkid
+      opened_time: ts - $.moment
+      resolved_date: date - $.resolved_on
+      priority: int - $.priority
+      category: code:ticket - $.category
+      short_description: text - $.summary
+      system: text - $.system
+  project:
+    base: project
+    key: $.prjid
+    date: $.starts_on
+    entity: Project
+    roles: {client: [org, oid], lead: [employee, empid]}
+    attributes:
+      id: id:project - $.prjid
+      name: text - $.name
+      start_date: date - $.starts_on
+      end_date: date - $.ends_on
+      budget_amount: money F $.budget
+      billed_hours: int F $.hours
+
+  # The oncology story: screening to survivorship.
+  imaging:
+    base: imaging
+    key: $.imid
+    date: $.on_date
+    entity: ImagingStudy
+    roles: {person: [person, pid], radiologist: [provider, prid], facility: [facility, fid]}
+    attributes:
+      id: id:imaging H $.imid
+      accession_number: id:accession H $.imid
+      study_date: date H $.on_date
+      reported_time: ts H $.reported_at
+      modality: code:modality H $.modality
+      purpose: code:imaging_purpose H $.purpose
+      result_category: int H $.category
+      density: code:density H $.density
+      laterality: code:side H $.side
+      follow_up_due_date: date H $.due_on
+      follow_up_done_date: date H $.followed_on
+      report_uri: text H $.uri
+  pathology:
+    base: pathology
+    key: $.ptid
+    date: $.collected_on
+    entity: PathologyReport
+    roles: {person: [person, pid], ordering: [provider, prid], facility: [facility, fid]}
+    attributes:
+      id: id:pathology H $.ptid
+      accession_number: id:accession H $.ptid
+      imaging_id: id:imaging H $.imid
+      collected_date: date H $.collected_on
+      reported_time: ts H $.reported_at
+      version: int H $.version
+      report_status: code:report_status H $.status
+      malignant: flag H $.malignant
+      histology: code:histology H $.histology
+      grade: int H $.grade
+      estrogen_receptor: code:receptor H $.er
+      progesterone_receptor: code:receptor H $.pr
+      growth_receptor: code:receptor H $.her2
+      tumor_size_mm: int H $.size_mm
+      positive_nodes: int H $.nodes
+      diagnosis_code: text H $.dx1
+      report_uri: text H $.uri
+  genetic:
+    base: genetic
+    key: $.gnid
+    date: $.collected_on
+    entity: GeneticTest
+    roles: {person: [person, pid], ordering: [provider, prid]}
+    attributes:
+      id: id:genetic G $.gnid
+      collected_date: date G $.collected_on
+      resulted_date: date G $.resulted_on
+      panel: code:panel G $.panel
+      gene: code:gene G $.gene
+      result: code:genetic_result G $.result
+      consented: flag P $.consented
+      counselled: flag G $.counselled
+  episode:
+    base: episode
+    key: $.epid
+    date: $.diagnosed_on
+    entity: Condition
+    roles: {person: [person, pid], oncologist: [provider, prid], facility: [facility, fid], navigator: [employee, empid]}
+    attributes:
+      id: id:episode H $.epid
+      diagnosis_date: date H $.diagnosed_on
+      stage: code:stage_group H $.stage
+      first_coded_stage: code:stage_group H $.first_stage
+      subtype: code:subtype H $.subtype
+      laterality: code:side H $.side
+      detected_by: code:detection H $.detected_by
+      treatment_start_date: date H $.treated_on
+      treatment_end_date: date H $.completed_on
+      recurrence_date: date H $.recurred_on
+      vital_status: code:vital H $.vital
+      status: code:episode_status H $.status
+      drive_minutes: int L $.drive_minutes
+  treatment:
+    base: treatment
+    key: $.trid
+    date: $.on_date
+    entity: Treatment
+    roles: {person: [person, pid], provider: [provider, prid], facility: [facility, fid], drug: [drug, did]}
+    attributes:
+      id: id:treatment H $.trid
+      episode_id: id:episode H $.epid
+      order_id: id:order H $.orid
+      treatment_date: date H $.on_date
+      kind: code:treatment H $.kind
+      cycle: int H $.cycle
+      planned_cycles: int H $.planned
+      dose: num H $.dose
+      dose_unit: text H $.unit
+      status: code:treatment_status H $.status
+      toxicity_grade: int H $.toxicity
+  order:
+    base: orders
+    key: $.orid
+    date: $.ordered_on
+    entity: ClinicalOrder
+    roles: {person: [person, pid], provider: [provider, prid], facility: [facility, fid], drug: [drug, did]}
+    attributes:
+      id: id:order H $.orid
+      episode_id: id:episode H $.epid
+      ordered_date: date H $.ordered_on
+      needed_date: date H $.needed_on
+      procedure_code: text H $.proc
+      diagnosis_code: text H $.dx1
+      dose: num H $.dose
+      dose_unit: text H $.unit
+      benefit: code:benefit - $.benefit
+      # what the clinic sees: it waits as long as the insurer has not decided, whatever the age of the order
+      status: code:order_status H (CASE WHEN $.status = 'completed' OR $.auid IS NULL THEN $.status ELSE coalesce((SELECT CASE a.decision WHEN 'pended' THEN 'awaiting_authorization' ELSE 'active' END FROM truth.auth a WHERE a.auid = $.auid), $.status) END)
+  symptom:
+    base: symptom
+    key: $.syid
+    date: $.on_date
+    entity: SymptomReport
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:symptom H $.syid
+      reported_time: ts H $.moment
+      symptom: code:symptom H $.symptom
+      severity: int H $.severity
+      escalated: flag H $.escalated
+      answered_time: ts H $.answered_at
+  need:
+    base: need
+    key: $.ndid
+    date: $.on_date
+    entity: SocialNeed
+    roles: {person: [person, pid], worker: [employee, empid]}
+    attributes:
+      id: id:need P $.ndid
+      screened_date: date P $.on_date
+      need: code:need P $.need
+      partner: text - $.partner
+      status: code:case_status P $.status
+      drive_minutes: int L $.drive_minutes
+  ride:
+    base: ride
+    key: $.rdeid
+    date: $.on_date
+    entity: Ride
+    roles: {person: [person, pid], facility: [facility, fid]}
+    attributes:
+      id: id:ride P $.rdeid
+      need_id: id:need P $.ndid
+      ride_date: date P $.on_date
+      pickup_time: ts P $.moment
+      distance_miles: num L $.miles
+      status: code:ride_status P $.status
+      cost: money F $.cost
+  trial:
+    base: trial
+    key: $.tlid
+    date: $.opens_on
+    entity: Trial
+    roles: {facility: [facility, fid], sponsor: [org, oid]}
+    attributes:
+      id: id:trial - $.tlid
+      registry_number: text - $.registry
+      title: text - $.title
+      phase: int - $.phase
+      subtype: code:subtype - $.subtype
+      minimum_age: int - $.min_age
+      maximum_age: int - $.max_age
+      stages: text - $.stages
+      open_date: date - $.opens_on
+      close_date: date - $.closes_on
+      protocol_uri: text - $.uri
+  trial_match:
+    base: trial_match
+    pk: person.id trial_id
+    key: $.tmid
+    date: $.on_date
+    entity: TrialMatch
+    roles: {person: [person, pid], trial: [trial, tlid]}
+    attributes:
+      trial_id: id:trial H $.tlid
+      screened_date: date H $.on_date
+      eligible: flag H $.eligible
+      failed_criterion: code:criterion H $.failed
+      research_consent: flag P $.consented
+      subject_number: text P $.subject
+      enrolled_date: date H $.enrolled_on
+
+  # One authorization request, scattered: order, request, evidence, case, vendor case, decision, letters, claim, appeal.
+  pa_request:
+    base: pa_request
+    key: $.rqid
+    date: $.on_date
+    entity: AuthorizationRequest
+    roles: {person: [person, pid], requesting: [provider, prid], group: [org, oid], facility: [facility, fid],
+            drug: [drug, did]}
+    attributes:
+      id: id:request - $.rqid
+      reference_number: text - $.reference
+      order_reference: text - $.order_reference
+      received_time: ts - $.moment
+      received_date: date - $.on_date
+      intake_channel: code:intake - $.channel
+      urgent_requested: flag H $.urgent
+      procedure_code: text H $.proc
+      drug_text: text H $.drug_text
+      diagnosis_code: text H $.dx1
+      requested_units: int H $.units
+      unit_basis: code:unit_basis H $.unit_basis
+      document_uri: text H $.uri
+      status: code:request_status H $.status
+  pa_event:
+    base: pa_event
+    key: $.pvid
+    date: $.on_date
+    entity: AuthorizationEvent
+    roles: {actor: [employee, empid]}
+    attributes:
+      id: id:pa_event - $.pvid
+      authorization_id: id:auth - $.auid
+      event_time: ts - $.moment
+      event: code:pa_event H $.event
+      clock: code:clock - $.clock
+      reason: code:pa_reason H $.reason
+      policy_code: text - $.policy
+      policy_version: int - $.version
+      note: text H $.note
+  vendor_case:
+    base: vendor_case
+    key: $.vcid
+    date: $.on_date
+    entity: VendorCase
+    roles: {person: [person, pid], requesting: [provider, prid]}
+    attributes:
+      id: id:vendor_case - $.vcid
+      payer_reference: text - $.payer_reference
+      received_time: ts - $.moment
+      decision: code:decision H $.decision
+      decided_time: ts - $.decided_at
+      pathway: code:subtype H $.subtype
+      policy_version: int - $.version
+      rationale: text H $.rationale
+  policy:
+    base: policy
+    key: $.plcid
+    date: $.valid_from
+    entity: AuthorizationRule
+    roles: {drug: [drug, did]}
+    attributes:
+      id: id:policy - $.plcid
+      code: text - $.code
+      version: int - $.version
+      title: text - $.title
+      line_of_business: code:lob - $.lob
+      effective_date: date - $.valid_from
+      end_date: date - $.valid_to
+      approval_required: flag - $.required
+      step_therapy: flag - $.step_therapy
+      gold_card_rate: num - $.gold_card_rate
+      standard_hours: int - $.standard_hours
+      urgent_hours: int - $.urgent_hours
+      document_uri: text - $.uri
+  exemption:
+    base: exemption
+    pk: group.id effective_date
+    key: $.exid
+    date: $.valid_from
+    entity: Exemption
+    roles: {group: [org, oid]}
+    attributes:
+      measured_from_date: date - $.measured_from
+      measured_to_date: date - $.measured_to
+      request_count: int - $.requests
+      approval_rate: num - $.rate
+      exempt: flag - $.exempt
+      effective_date: date - $.valid_from
+      end_date: date - $.valid_to
+  message:
+    base: message
+    key: $.msid
+    date: $.on_date
+    entity: Message
+    roles: {person: [person, pid]}
+    attributes:
+      id: id:message P $.msid
+      authorization_id: id:auth - $.auid
+      sent_time: ts P $.moment
+      channel: code:contact_channel - $.channel
+      template: code:template H $.template
+      body: text H $.body
+      delivered: flag - $.delivered
+      read_time: ts P $.read_at
+  note:
+    base: note
+    key: $.ntid
+    date: $.on_date
+    entity: Note
+    roles: {person: [person, pid], author: [employee, empid]}
+    attributes:
+      id: id:note H $.ntid
+      case_id: id:case H $.caid
+      written_time: ts H $.moment
+      kind: code:note H $.kind
+      body: text H $.body
+
+  # Marketing, where a diagnosis could leak.
+  profile:
+    base: profile
+    who: pid
+    pk: visitor_id
+    key: $.pfid
+    date: $.seen_on
+    entity: Consumer
+    roles: {person: [person, pid]}
+    attributes:
+      visitor_id: id:visitor P $.visitor
+      first_seen_date: date P $.seen_on
+      last_seen_date: date P $.last_on
+      marketing_allowed: flag P $.marketing
+      sharing_allowed: flag P $.sharing
+      preferred_channel: code:contact_channel P $.channel
+      signed_in: flag P $.signed_in
+  segment:
+    base: segment
+    key: $.sgid
+    date: $.made_on
+    entity: Audience
+    attributes:
+      id: id:segment - $.sgid
+      name: text H $.name
+      definition: text H $.rule
+      created_date: date - $.made_on
+      destination: code:destination - $.destination
+      look_alike: flag - $.look_alike
+      size: int - $.size
+      approved: flag - $.approved
+  segment_member:
+    base: segment_member
+    pk: segment_id visitor_id
+    key: $.smid
+    date: $.on_date
+    entity: AudienceMembership
+    roles: {person: [person, pid]}
+    attributes:
+      segment_id: id:segment H $.sgid
+      visitor_id: id:visitor P $.visitor
+      entered_date: date P $.on_date
+      exported: flag P $.exported
+  link:
+    base: link
+    key: $.lkid
+    date: $.since
+    entity: none
+    attributes:
+      party_id: master:person P $.pid
+      source_system: text - $.system
+      source_record_id: record:person P $.record_pid
+      id_type: text - $.kind
+      effective_date: date - $.since
+      end_date: date - $.until
+      match_score: num - $.score
+  merged:
+    base: merged
+    key: $.pid
+    date: $.merged_on
+    entity: none
+    attributes:
+      retired_party_id: retired:person P $.pid
+      surviving_party_id: id:person P $.pid
+      merged_date: date - $.merged_on
+  acting:
+    base: acting
+    key: $.agid
+    date: $.since
+    entity: none
+    attributes:
+      representative_party_id: id:person P $.rep_pid
+      patient_party_id: id:person P $.pid
+      relationship_type: text - $.role
+      permitted_scope: text - $.scope
+      effective_date: date - $.since
+      end_date: date - $.until
+  employer_report:
+    base: employer_report
+    pk: group.id month_date topic
+    key: $.erid
+    date: $.month
+    entity: EmployerTotal
+    roles: {group: [org, eid]}
+    attributes:
+      month_date: date - $.month
+      topic: code:topic H $.topic
+      member_count: int H $.members
+      paid_amount: money F $.paid
+      suppressed: flag - $.suppressed

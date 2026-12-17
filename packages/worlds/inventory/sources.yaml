@@ -1,0 +1,1682 @@
+claims_core_a:
+  title: Claims platform A, the system of record since the merger
+  line: plans
+  imitates: Db2
+  kind: database
+  connector: duckdb
+  authority: 0.9
+  days_behind: 1
+  share_documented: 0.1
+  databases:
+    CLMPRD:
+    - CLMA
+    - MBRA
+    - PRVA
+    - REFA
+    CLMRPT:
+    - RPT
+  tables: 40
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Appeal
+  - Claim
+  - ClaimLine
+  - Clinician
+  - Coverage
+  - Member
+  - Organization
+  - Payment
+  - Plan
+claims_core_b:
+  title: Claims platform B of the acquired insurer, read only since the merger
+  line: plans
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.6
+  days_behind: 1
+  share_documented: 0.05
+  databases:
+    BCLM:
+    - BCS_OWNER
+    - MIGR
+  tables: 27
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Claim
+  - ClaimLine
+  - Clinician
+  - Member
+  - Organization
+enrollment_hub:
+  title: Eligibility and enrolment
+  line: plans
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.95
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    ELIG:
+    - COB
+    - ENR
+  tables: 33
+  holds:
+  - children
+  - financial
+  - health
+  - location
+  - mental_health
+  - personal
+  entities:
+  - Coverage
+  - Member
+  - Organization
+  - Plan
+group_billing:
+  title: Employer accounts and premium billing
+  line: plans
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 1
+  share_documented: 0.25
+  databases:
+    GroupBilling:
+    - dbo
+    - reporting
+  tables: 24
+  holds:
+  - financial
+  - health
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  entities:
+  - EmployerTotal
+  - Organization
+  - PremiumInvoice
+employer_portal:
+  title: Employer reporting portal
+  line: plans
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.6
+  days_behind: 5
+  share_documented: 0.5
+  databases:
+    portal:
+    - public
+  tables: 15
+  holds:
+  - financial
+  - health
+  - mental_health
+  - reproductive
+  entities:
+  - EmployerTotal
+  - Organization
+  - PremiumInvoice
+edi_gateway:
+  title: Electronic data interchange gateway, files as received
+  line: plans
+  imitates: Parquet files
+  kind: lakehouse
+  connector: parquet
+  authority: 0.5
+  days_behind: 0
+  share_documented: 0.1
+  databases:
+    '-':
+    - main
+  tables: 17
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - AuthorizationRequest
+  - CallRecord
+  - Claim
+  - ClaimLine
+  - Coverage
+  - Payment
+provider_network:
+  title: Provider contracting and credentialing
+  line: plans
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 2
+  share_documented: 0.3
+  databases:
+    Network:
+    - contracting
+    - cred
+  tables: 27
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - Clinician
+  - Contract
+  - Exemption
+  - Organization
+provider_directory:
+  title: Public provider directory
+  line: plans
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.5
+  days_behind: 21
+  share_documented: 0.6
+  databases:
+    directory:
+    - public
+  tables: 19
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - Clinic
+  - Clinician
+  - Organization
+um_review:
+  title: Utilisation management and prior authorization
+  line: plans
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.9
+  days_behind: 0
+  share_documented: 0.35
+  databases:
+    UMReview:
+    - intake
+    - policy
+    - review
+  tables: 39
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Authorization
+  - AuthorizationEvent
+  - AuthorizationRequest
+  - AuthorizationRule
+  - Exemption
+  - Message
+um_vendor_files:
+  title: Files of the delegated oncology review vendor
+  line: plans
+  imitates: Parquet files
+  kind: lakehouse
+  connector: parquet
+  authority: 0.6
+  days_behind: 3
+  share_documented: 0.2
+  databases:
+    '-':
+    - main
+  tables: 6
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - AuthorizationRule
+  - VendorCase
+fax_archive:
+  title: Faxed requests as received
+  line: plans
+  imitates: SharePoint
+  kind: documents
+  connector: folder
+  authority: 0.6
+  days_behind: 0
+  share_documented: 0
+  documents:
+  - authorization request
+  databases: {}
+  tables: 0
+  holds: []
+  entities: []
+appeals:
+  title: Appeals and grievances
+  line: plans
+  imitates: ServiceNow
+  kind: saas
+  connector: duckdb
+  authority: 0.8
+  days_behind: 1
+  share_documented: 0.3
+  databases:
+    appeals:
+    - grievance
+  tables: 15
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - Appeal
+  - CallRecord
+member_crm:
+  title: Member and sales relationship management
+  line: plans
+  imitates: Salesforce
+  kind: saas
+  connector: duckdb
+  authority: 0.7
+  days_behind: 1
+  share_documented: 0.4
+  databases:
+    salesforce:
+    - crm
+  tables: 19
+  holds:
+  - children
+  - financial
+  - health
+  - location
+  - mental_health
+  - personal
+  entities:
+  - CallRecord
+  - Campaign
+  - Member
+  - Opportunity
+  - Organization
+member_app:
+  title: Member website and app backend
+  line: plans
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 0
+  share_documented: 0.4
+  databases:
+    member_app:
+    - public
+  tables: 22
+  holds:
+  - children
+  - health
+  - location
+  - mental_health
+  - personal
+  entities:
+  - Contact
+  - Member
+  - Message
+  - WebVisit
+medicare_ops:
+  title: Medicare operations and risk adjustment
+  line: plans
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.8
+  days_behind: 3
+  share_documented: 0.25
+  databases:
+    MCROPS:
+    - MCR
+    - RAPS
+  tables: 24
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Claim
+  - Coverage
+  - Member
+  - RiskScore
+medicaid_ops:
+  title: Medicaid state programmes
+  line: plans
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.7
+  days_behind: 4
+  share_documented: 0.2
+  databases:
+    medicaid:
+    - az
+    - fl
+    - mi
+    - oh
+    - shared
+    - tx
+    - wa
+  tables: 28
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Claim
+  - Coverage
+  - Member
+special_investigations:
+  title: Fraud investigations
+  line: plans
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.7
+  days_behind: 7
+  share_documented: 0.2
+  databases:
+    siu:
+    - cases
+  tables: 17
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Claim
+  - Clinician
+  - Dispense
+quality_measures:
+  title: Quality measures of the plans
+  line: plans
+  imitates: Azure Synapse
+  kind: warehouse
+  connector: duckdb
+  authority: 0.85
+  days_behind: 10
+  share_documented: 0.45
+  databases:
+    QualityDW:
+    - measure
+  tables: 24
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - CareGap
+  - ImagingStudy
+  - RiskScore
+actuarial:
+  title: Actuarial warehouse
+  line: plans
+  imitates: Redshift
+  kind: warehouse
+  connector: duckdb
+  authority: 0.6
+  days_behind: 14
+  share_documented: 0.2
+  databases:
+    act:
+    - pricing
+    - reserving
+  tables: 42
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - Claim
+  - Coverage
+  - Plan
+  - PremiumInvoice
+plans_edw:
+  title: Enterprise warehouse of the plans
+  line: plans
+  imitates: Snowflake
+  kind: warehouse
+  connector: duckdb
+  authority: 0.65
+  days_behind: 2
+  share_documented: 0.35
+  databases:
+    EDW_PROD:
+    - CORE
+    - MART_CLINICAL
+  tables: 135
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Authorization
+  - CareGap
+  - Claim
+  - ClaimLine
+  - Clinician
+  - Condition
+  - Coverage
+  - Drug
+  - Member
+  - Organization
+  - Plan
+  - PremiumInvoice
+plans_lake:
+  title: Lakehouse of the plans
+  line: plans
+  imitates: Databricks
+  kind: lakehouse
+  connector: duckdb
+  authority: 0.55
+  days_behind: 1
+  share_documented: 0.3
+  databases:
+    plans_prod:
+    - gold
+    - silver
+  tables: 86
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Authorization
+  - CallRecord
+  - Claim
+  - ClaimLine
+  - Member
+ehr_east:
+  title: Electronic health record, eastern clinics
+  line: care
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.9
+  days_behind: 0
+  share_documented: 0.2
+  databases:
+    EASTCHART:
+    - dbo
+  tables: 62
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Clinic
+  - ClinicalOrder
+  - Clinician
+  - Condition
+  - Encounter
+  - Note
+  - Patient
+  - Treatment
+ehr_west:
+  title: Electronic health record, western clinics
+  line: care
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 1
+  share_documented: 0.15
+  databases:
+    WestEHR:
+    - dbo
+  tables: 45
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - ClinicalOrder
+  - Clinician
+  - Condition
+  - Encounter
+  - Patient
+  - Treatment
+imaging:
+  title: Radiology and breast imaging
+  line: care
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 0
+  share_documented: 0.25
+  databases:
+    RIS:
+    - RAD
+  tables: 22
+  holds:
+  - children
+  - genetic
+  - health
+  - personal
+  entities:
+  - Clinician
+  - ImagingStudy
+  - Patient
+lab_results:
+  title: Laboratory, pathology and genetics results
+  line: care
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    lis:
+    - genetics
+    - results
+  tables: 25
+  holds:
+  - children
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - GeneticTest
+  - LabResult
+  - PathologyReport
+  - Patient
+lab_stream:
+  title: Laboratory result stream
+  line: care
+  imitates: Kafka
+  kind: stream
+  connector: parquet
+  authority: 0.7
+  days_behind: 0
+  share_documented: 0.4
+  databases:
+    '-':
+    - main
+  tables: 5
+  holds:
+  - children
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - PathologyReport
+pathology_docs:
+  title: Pathology and imaging report documents
+  line: care
+  imitates: SharePoint
+  kind: documents
+  connector: folder
+  authority: 0.8
+  days_behind: 0
+  share_documented: 0
+  documents:
+  - pathology
+  - imaging
+  - genetic
+  databases: {}
+  tables: 0
+  holds: []
+  entities: []
+care_mgmt:
+  title: Care management, navigation and social needs
+  line: care
+  imitates: Dynamics 365
+  kind: saas
+  connector: duckdb
+  authority: 0.7
+  days_behind: 0
+  share_documented: 0.35
+  databases:
+    caremgmt:
+    - dbo
+  tables: 26
+  holds:
+  - children
+  - financial
+  - health
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  entities:
+  - CarePlan
+  - Note
+  - Patient
+  - Ride
+  - SocialNeed
+home_monitoring:
+  title: Home monitoring devices and symptom reports
+  line: care
+  imitates: Kafka
+  kind: stream
+  connector: parquet
+  authority: 0.6
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    '-':
+    - main
+  tables: 4
+  holds:
+  - children
+  - health
+  - personal
+  entities:
+  - HomeReading
+  - SymptomReport
+home_health:
+  title: Home health visits
+  line: care
+  imitates: MySQL
+  kind: database
+  connector: duckdb
+  authority: 0.7
+  days_behind: 1
+  share_documented: 0.15
+  databases:
+    homehealth:
+    - hh
+  tables: 14
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Encounter
+  - Patient
+scheduling:
+  title: Appointment scheduling
+  line: care
+  imitates: SaaS export
+  kind: saas
+  connector: duckdb
+  authority: 0.9
+  days_behind: 0
+  share_documented: 0.4
+  databases:
+    Scheduling:
+    - api
+  tables: 13
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Clinic
+  - Encounter
+practice_billing:
+  title: Patient billing of the clinics
+  line: care
+  imitates: MySQL
+  kind: database
+  connector: duckdb
+  authority: 0.75
+  days_behind: 1
+  share_documented: 0.15
+  databases:
+    pm:
+    - billing
+  tables: 19
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Encounter
+  - Organization
+  - Patient
+care_warehouse:
+  title: Warehouse of the care line
+  line: care
+  imitates: Snowflake
+  kind: warehouse
+  connector: duckdb
+  authority: 0.6
+  days_behind: 2
+  share_documented: 0.35
+  databases:
+    CARE_PROD:
+    - CORE
+  tables: 96
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Clinic
+  - Clinician
+  - Condition
+  - Encounter
+  - ImagingStudy
+  - LabResult
+  - Patient
+  - Treatment
+rx_claims:
+  title: Pharmacy benefit claims
+  line: rx
+  imitates: Databricks
+  kind: lakehouse
+  connector: duckdb
+  authority: 0.9
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    rx_prod:
+    - adjudication
+    - reference
+  tables: 60
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - AuthorizationRequest
+  - AuthorizationRule
+  - Clinician
+  - Dispense
+  - Drug
+  - Member
+  - Organization
+mail_order:
+  title: Mail order pharmacy
+  line: rx
+  imitates: SAP
+  kind: database
+  connector: duckdb
+  authority: 0.75
+  days_behind: 1
+  share_documented: 0.05
+  databases:
+    P01:
+    - MAILOPS
+  tables: 17
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Dispense
+  - Drug
+  - Member
+  - StockLevel
+specialty_pharmacy:
+  title: Specialty pharmacy
+  line: rx
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 0
+  share_documented: 0.25
+  databases:
+    SPRX:
+    - SPRX_OWNER
+  tables: 26
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - location
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - AuthorizationRequest
+  - CallRecord
+  - Contact
+  - Dispense
+  - Member
+formulary:
+  title: Formulary and drug pricing
+  line: rx
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.85
+  days_behind: 3
+  share_documented: 0.35
+  databases:
+    FRMLRY:
+    - FRM
+  tables: 17
+  holds:
+  - financial
+  entities:
+  - AuthorizationRule
+  - Drug
+  - Organization
+rebates:
+  title: Manufacturer rebates
+  line: rx
+  imitates: SQL Server
+  kind: database
+  connector: duckdb
+  authority: 0.75
+  days_behind: 30
+  share_documented: 0.15
+  databases:
+    Rebates:
+    - dbo
+  tables: 14
+  holds:
+  - financial
+  - personal
+  entities:
+  - Contract
+  - Rebate
+rx_supply:
+  title: Pharmacy stock and replenishment
+  line: rx
+  imitates: SAP HANA
+  kind: database
+  connector: duckdb
+  authority: 0.8
+  days_behind: 0
+  share_documented: 0.05
+  databases:
+    H01:
+    - STKOWN
+  tables: 15
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - Drug
+  - Organization
+  - StockLevel
+rx_switch_stream:
+  title: Real-time pharmacy claim switch
+  line: rx
+  imitates: Kafka
+  kind: stream
+  connector: parquet
+  authority: 0.6
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    '-':
+    - main
+  tables: 4
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Dispense
+  - StockLevel
+rx_warehouse:
+  title: Warehouse of the pharmacy line
+  line: rx
+  imitates: BigQuery
+  kind: warehouse
+  connector: duckdb
+  authority: 0.6
+  days_behind: 1
+  share_documented: 0.4
+  databases:
+    rx-analytics:
+    - adherence
+    - core
+  tables: 59
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Dispense
+  - Drug
+  - Member
+claims_exchange:
+  title: Claims clearing house for other insurers
+  line: insight
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.8
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    exchange:
+    - gateway
+  tables: 26
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Contract
+  - ExchangeClaim
+  - Organization
+insight_lake:
+  title: Research and analytics lakehouse, de-identified
+  line: insight
+  imitates: Databricks
+  kind: lakehouse
+  connector: duckdb
+  authority: 0.5
+  days_behind: 7
+  share_documented: 0.45
+  databases:
+    insight_prod:
+    - deid
+    - features
+  tables: 78
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - Claim
+  - Condition
+  - Dispense
+  - Encounter
+client_shares:
+  title: Data shares with client insurers
+  line: insight
+  imitates: Snowflake
+  kind: warehouse
+  connector: duckdb
+  authority: 0.5
+  days_behind: 3
+  share_documented: 0.5
+  databases:
+    CLIENT_A:
+    - DELIVERY
+    CLIENT_B:
+    - DELIVERY
+    CLIENT_C:
+    - DELIVERY
+    CLIENT_D:
+    - DELIVERY
+  tables: 34
+  holds:
+  - children
+  - financial
+  - genetic
+  - health
+  - hiv
+  - mental_health
+  - personal
+  - reproductive
+  - substance_use
+  entities:
+  - ExchangeClaim
+benchmarks:
+  title: Benchmarks bought from outside
+  line: insight
+  imitates: Delta Sharing
+  kind: lakehouse
+  connector: duckdb
+  authority: 0.4
+  days_behind: 40
+  share_documented: 0.8
+  databases:
+    benchmark:
+    - market
+  tables: 13
+  holds:
+  - financial
+  - personal
+  entities: []
+trial_registry:
+  title: Clinical trials and matching
+  line: insight
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.7
+  days_behind: 1
+  share_documented: 0.5
+  databases:
+    trials:
+    - public
+  tables: 14
+  holds:
+  - children
+  - health
+  - personal
+  entities:
+  - Trial
+  - TrialMatch
+um_services:
+  title: Oncology review service sold to insurers
+  line: insight
+  imitates: Azure SQL
+  kind: database
+  connector: duckdb
+  authority: 0.8
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    OncReview:
+    - dbo
+  tables: 16
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - AuthorizationRule
+  - VendorCase
+consulting_projects:
+  title: Projects and time of the services business
+  line: insight
+  imitates: SaaS export
+  kind: saas
+  connector: duckdb
+  authority: 0.6
+  days_behind: 2
+  share_documented: 0.35
+  databases:
+    Projects:
+    - api
+  tables: 7
+  holds:
+  - financial
+  - personal
+  entities:
+  - Project
+hsa_core:
+  title: Core banking of health accounts
+  line: bank
+  imitates: Db2
+  kind: database
+  connector: duckdb
+  authority: 0.95
+  days_behind: 0
+  share_documented: 0.15
+  databases:
+    HSAPRD:
+    - ACCT
+  tables: 26
+  holds:
+  - financial
+  - health
+  - location
+  - personal
+  entities:
+  - Account
+  - Contact
+  - Payment
+  - Person
+card_stream:
+  title: Card authorisations of health accounts
+  line: bank
+  imitates: Event Hubs
+  kind: stream
+  connector: parquet
+  authority: 0.7
+  days_behind: 0
+  share_documented: 0.25
+  databases:
+    '-':
+    - main
+  tables: 3
+  holds:
+  - financial
+  - personal
+  entities:
+  - Payment
+bank_compliance:
+  title: Identity checks and money laundering control
+  line: bank
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.8
+  days_behind: 1
+  share_documented: 0.3
+  databases:
+    compliance:
+    - kyc
+  tables: 16
+  holds:
+  - financial
+  - health
+  - location
+  - personal
+  entities:
+  - Payment
+  - Person
+bank_warehouse:
+  title: Warehouse of the bank
+  line: bank
+  imitates: Snowflake
+  kind: warehouse
+  connector: duckdb
+  authority: 0.6
+  days_behind: 1
+  share_documented: 0.4
+  databases:
+    BANK_PROD:
+    - CORE
+  tables: 39
+  holds:
+  - financial
+  - health
+  - location
+  - personal
+  entities:
+  - Account
+  - Payment
+  - Person
+aep:
+  title: Adobe Experience Platform
+  line: group
+  imitates: Adobe Experience Platform
+  kind: lakehouse
+  connector: duckdb
+  authority: 0.5
+  days_behind: 0
+  share_documented: 0.4
+  databases:
+    aep_prod:
+    - events
+    - journeys
+    - profile
+    - segmentation
+  tables: 40
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - Audience
+  - AudienceMembership
+  - Consent
+  - Consumer
+  - Contact
+web_events:
+  title: Clickstream of websites and app
+  line: group
+  imitates: Parquet files
+  kind: stream
+  connector: parquet
+  authority: 0.4
+  days_behind: 0
+  share_documented: 0.3
+  databases:
+    '-':
+    - main
+  tables: 7
+  holds:
+  - location
+  - personal
+  entities:
+  - WebEvent
+  - WebVisit
+web_analytics:
+  title: Website analytics export
+  line: group
+  imitates: GA4 export
+  kind: warehouse
+  connector: duckdb
+  authority: 0.4
+  days_behind: 1
+  share_documented: 0.5
+  databases:
+    ga4-export:
+    - analytics
+  tables: 22
+  holds:
+  - health
+  - location
+  - personal
+  entities:
+  - WebEvent
+  - WebVisit
+marketing:
+  title: Marketing automation
+  line: group
+  imitates: Marketo
+  kind: saas
+  connector: duckdb
+  authority: 0.5
+  days_behind: 1
+  share_documented: 0.35
+  databases:
+    marketo:
+    - rest
+  tables: 19
+  holds:
+  - financial
+  - health
+  - personal
+  entities:
+  - Audience
+  - Campaign
+  - Consumer
+  - Contact
+call_centre:
+  title: Contact centre recordings and call records
+  line: group
+  imitates: SaaS export
+  kind: saas
+  connector: duckdb
+  authority: 0.6
+  days_behind: 0
+  share_documented: 0.25
+  databases:
+    ContactCentre:
+    - export
+  tables: 25
+  holds:
+  - children
+  - health
+  - mental_health
+  - personal
+  entities:
+  - CallRecord
+  - Contact
+  - Employee
+  - Note
+mail_house:
+  title: Printed letters, files of the mail house
+  line: group
+  imitates: Parquet files
+  kind: lakehouse
+  connector: parquet
+  authority: 0.5
+  days_behind: 0
+  share_documented: 0.15
+  databases:
+    '-':
+    - main
+  tables: 7
+  holds:
+  - children
+  - health
+  - mental_health
+  - personal
+  entities:
+  - Contact
+  - Message
+consent_portal:
+  title: Consent and preferences
+  line: group
+  imitates: Postgres
+  kind: database
+  connector: duckdb
+  authority: 0.95
+  days_behind: 0
+  share_documented: 0.7
+  databases:
+    consent:
+    - public
+  tables: 16
+  holds:
+  - children
+  - personal
+  entities:
+  - Consent
+  - Consumer
+master_data:
+  title: Master data of people, clinicians and organisations
+  line: group
+  imitates: Oracle
+  kind: database
+  connector: duckdb
+  authority: 0.7
+  days_behind: 2
+  share_documented: 0.4
+  databases:
+    MDM:
+    - GOLD
+    - XREF
+  tables: 26
+  holds:
+  - children
+  - financial
+  - health
+  - location
+  - personal
+  entities:
+  - Clinician
+  - Organization
+  - Person
+hr:
+  title: People system
+  line: group
+  imitates: Workday
+  kind: saas
+  connector: duckdb
+  authority: 0.95
+  days_behind: 1
+  share_documented: 0.45
+  databases:
+    workday:
+    - hcm
+    - recruiting
+  tables: 22
+  holds:
+  - financial
+  - health
+  - personal
+  entities:
+  - Employee
+  - Payslip
+finance:
+  title: General ledger and payables
+  line: group
+  imitates: SAP
+  kind: database
+  connector: duckdb
+  authority: 0.9
+  days_behind: 1
+  share_documented: 0.05
+  databases:
+    F01:
+    - FINOWN
+  tables: 31
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - JournalLine
+  - Organization
+  - Payment
+  - SupplierInvoice
+procurement:
+  title: Procurement and suppliers
+  line: group
+  imitates: NetSuite
+  kind: saas
+  connector: duckdb
+  authority: 0.8
+  days_behind: 1
+  share_documented: 0.3
+  databases:
+    netsuite:
+    - records
+  tables: 19
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - Organization
+  - PurchaseOrder
+  - SupplierInvoice
+contracts:
+  title: Contract documents
+  line: group
+  imitates: SharePoint
+  kind: documents
+  connector: folder
+  authority: 0.95
+  days_behind: 0
+  share_documented: 0
+  documents:
+  - contract
+  - policy
+  databases: {}
+  tables: 0
+  holds: []
+  entities: []
+contract_register:
+  title: Contract lifecycle management
+  line: group
+  imitates: SaaS export
+  kind: saas
+  connector: duckdb
+  authority: 0.85
+  days_behind: 1
+  share_documented: 0.4
+  databases:
+    CLM:
+    - api
+  tables: 15
+  holds:
+  - financial
+  - personal
+  entities:
+  - Contract
+  - Organization
+corporate_crm:
+  title: Relationship management of the group
+  line: group
+  imitates: Salesforce
+  kind: saas
+  connector: duckdb
+  authority: 0.65
+  days_behind: 1
+  share_documented: 0.35
+  databases:
+    salesforce:
+    - crm
+  tables: 14
+  holds:
+  - financial
+  - location
+  - personal
+  entities:
+  - Opportunity
+  - Organization
+access_logs:
+  title: Directory, sign-ins and data access log
+  line: group
+  imitates: Splunk export
+  kind: stream
+  connector: parquet
+  authority: 0.9
+  days_behind: 0
+  share_documented: 0.2
+  databases:
+    '-':
+    - main
+  tables: 6
+  holds:
+  - financial
+  - health
+  - location
+  - personal
+  entities:
+  - AccessEvent
+  - Employee
+service_desk:
+  title: Technology service desk
+  line: group
+  imitates: ServiceNow
+  kind: saas
+  connector: duckdb
+  authority: 0.7
+  days_behind: 0
+  share_documented: 0.4
+  databases:
+    servicenow:
+    - itsm
+  tables: 19
+  holds:
+  - financial
+  - health
+  - personal
+  entities:
+  - Employee
+  - Ticket
+group_warehouse:
+  title: Corporate warehouse
+  line: group
+  imitates: Microsoft Fabric
+  kind: warehouse
+  connector: duckdb
+  authority: 0.6
+  days_behind: 2
+  share_documented: 0.4
+  databases:
+    GROUP_DW:
+    - CORE
+  tables: 58
+  holds:
+  - children
+  - financial
+  - health
+  - personal
+  entities:
+  - CallRecord
+  - Contact
+  - Employee
+  - JournalLine
+  - Organization

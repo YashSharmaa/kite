@@ -1,0 +1,38 @@
+from collections.abc import Sequence
+from typing import Any
+
+from kite_kernel import RequestContext, adapter
+from kite_kernel.ports import NO_CIPHER, SubjectCipher
+from kite_kinetic.model import Approval
+from kite_kinetic.ports import ApprovalQueue
+from kite_kinetic.sealing import ActionSeal
+
+from .postgres import Postgres
+
+
+@adapter(ApprovalQueue, "postgres", vendor="PostgreSQL")
+class PostgresApprovalQueue:
+    def __init__(self, store: Postgres, cipher: SubjectCipher = NO_CIPHER) -> None:
+        self._store, self._seal = store, ActionSeal(cipher)
+
+    async def give(self, approval: Approval, ctx: RequestContext) -> None:
+        shut = await self._seal.approval(approval, ctx)
+
+        async def work(con: Any, tenant: int) -> None:
+            await con.execute(
+                """INSERT INTO kite.approvals (tenant, action, digest, body) SELECT $1, $2, $3, $4 WHERE NOT EXISTS (
+                    SELECT FROM kite.approvals WHERE tenant = $1 AND action = $2 AND digest = $3 AND body = $4)""",
+                tenant,
+                approval.action,
+                approval.digest,
+                shut.model_dump_json(),
+            )
+
+        await self._store.write(ctx.tenant, work, repeatable=True)
+
+    async def given(self, action: str, digest: str, ctx: RequestContext) -> Sequence[Approval]:
+        async def work(con: Any, tenant: int) -> list[Approval]:
+            sql = "SELECT body FROM kite.approvals WHERE tenant = $1 AND action = $2 AND digest = $3 ORDER BY seq"
+            return [Approval.model_validate_json(body) for (body,) in await con.fetch(sql, tenant, action, digest)]
+
+        return await self._seal.approvals(await self._store.read(ctx.tenant, work), ctx)

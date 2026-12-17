@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: clinical-order
+  namespace: health
+  description: An order for a treatment, drug or procedure.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:ClinicalOrder
+  properties:
+  - name: orderedDate
+    type: Date
+    iri: qh:orderedDate
+  - name: procedureCode
+    type: String
+    iri: qh:procedureCode
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: benefit
+    type: String
+    iri: qh:benefit
+    description: 'Which benefit pays for what is ordered: medical (given in a clinic, such as surgery, radiation or an
+      infusion) or pharmacy (a medicine dispensed to take at home).'
+  - name: authorizationNeeded
+    type: Boolean
+    iri: qh:authorizationNeeded
+  relationships:
+  - name: orderedFor
+    iri: qh:orderedFor
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: orders
+  - name: provider
+    iri: qh:provider
+    roles:
+    - concept: clinician
+    multiplicity: ManyToOne
+    inverse: ordersPlaced

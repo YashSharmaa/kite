@@ -1,0 +1,52 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: pa-expedited-hours-average
+  namespace: um
+  title: Expedited decision time, average (hours)
+  annotations:
+    kite.dev/cms-item: '9'
+  owners:
+  - steward.regulatory-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.regulatory-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-438/section-438.210
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-440/section-440.230
+    - system: web
+      uri: https://www.kff.org/medicare/issue-brief/prior-authorization-metrics-provide-new-insights-into-insurer-practices-but-gaps-remain/
+spec:
+  name: pa_expedited_hours_average
+  display_name: Expedited decision time, average (hours)
+  description: Average hours from submission to determination for expedited requests decided in 2025.
+  expression: seconds / 3600.0 / NULLIF(timed, 0)
+  inputs:
+  - metric: cases.seconds_to_decision
+    alias: seconds
+  - metric: cases.timed
+    alias: timed
+  filter: cases.benefit = 'Medical' AND NOT cases.retrospective AND cases.decision IN ('Approved', 'Denied', 'Partial') AND
+    cases.decided_time >= TIMESTAMP '2025-01-01 00:00:00' AND cases.decided_time < TIMESTAMP '2026-01-01 00:00:00' AND drug_codes.code IS NULL AND cases.urgent
+  datatype: Decimal
+  spec:
+    publisher: CMS
+    publication: CMS-0057-F
+    measurement_year: 2025
+    url: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    cites:
+    - 42 CFR 422.122(c)
+    - 42 CFR 438.210(f)
+    - 42 CFR 440.230(e)(3)
+    - 45 CFR 156.223(c)
+    unconfirmed:
+    - 'reporting template: clock stop for pended time and time units'
+    measure: 42 CFR 422.122(c)(9)

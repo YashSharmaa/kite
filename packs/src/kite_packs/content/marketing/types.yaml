@@ -1,0 +1,118 @@
+kind: ValueType
+metadata: {name: messagestatus, namespace: shared, title: State of a message, annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/also:
+      delivered: [sent, accepted, opened, clicked, complete]
+      bounced: [failed, undeliverable, undelivered, hard bounce, soft bounce, rejected]
+      planned: [scheduled, queued, pending, created]
+      held: [suppressed, stopped, blocked, cancelled, canceled]
+  extends: [String]
+  constraints:
+    - {type: rule, semantics: check, require: 'value IN (''delivered'', ''bounced'', ''planned'', ''held'')'}
+---
+kind: ValueType
+metadata: {name: salesstage, namespace: shared, title: Stage of a sale, annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/also:
+      open:
+        - prospecting
+        - prospect
+        - qualification
+        - qualified
+        - discovery
+        - needs analysis
+        - value proposition
+        - proposal
+        - quote
+        - negotiation
+        - negotiation review
+        - commit
+        - new
+        - pipeline
+      won: [closed won, signed]
+      lost: [closed lost, abandoned, no decision]
+  extends: [String]
+  constraints: [{type: rule, semantics: check, require: 'value IN (''open'', ''won'', ''lost'')'}]
+---
+kind: ValueType
+metadata: {name: consentpurpose, namespace: shared, title: What a consent is for, annotations: {kite.dev/from: dpv}}
+spec:
+  annotations:
+    kite.dev/also:
+      marketing: [promotion, promotions, advertising, newsletter, offers, marketing messages, email marketing]
+      service: [service messages, reminders, outreach, care outreach, support, transactional]
+      sharing: [data sharing, third party, third party sharing, sale]
+      analytics: [statistics, measurement, performance]
+      personalisation: [personalization, profiling, recommendations]
+  extends: [String]
+  constraints:
+    - {type: rule, semantics: check, require: 'value IN (''marketing'', ''service'', ''sharing'', ''analytics'', ''personalisation'')'}
+---
+kind: EntityType
+metadata: {name: campaign, namespace: shared, title: Campaign, description: 'A plan to tell many people something, with a beginning and an end.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/PublicationEvent'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: startDate, type: Date}
+    - {name: endDate, type: Date}
+    - {name: channel, type: String}
+    - {name: budget, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: status, type: String}
+---
+kind: EntityType
+metadata: {name: outreach, namespace: shared, title: Message sent, description: 'One message to one person: an email, a text, a letter or a call.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [personal]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Message'}]
+  properties:
+    - {name: sentTime, type: DateTime, annotations: {kite.dev/holds: [internal]}}
+    - {name: channel, type: String, annotations: {kite.dev/holds: [internal]}}
+    - {name: language, type: String, annotations: {kite.dev/holds: [internal]}}
+    - {name: status, type: messagestatus}
+    - {name: opened, type: Boolean}
+    - {name: clicked, type: Boolean}
+    - {name: unsubscribed, type: Boolean, description: Whether the person asked for no more}
+    - {name: cost, type: Decimal, annotations: {kite.dev/money: true, kite.dev/holds: [internal]}}
+  relationships:
+    - {name: person, roles: [{concept: person}], multiplicity: ManyToOne, title: Who got it}
+    - {name: campaign, roles: [{concept: campaign}], multiplicity: ManyToOne, title: What it belongs to}
+---
+kind: EntityType
+metadata: {name: consent, namespace: shared, title: Consent, description: 'What a person agreed to or refused: for which purpose and by which channel.', annotations: {kite.dev/from: dpv}}
+spec:
+  annotations:
+    kite.dev/holds: [personal]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://w3id.org/dpv#ConsentRecord'}]
+  properties:
+    - {name: purpose, type: consentpurpose, annotations: {kite.dev/holds: [internal]}}
+    - {name: channel, type: String, annotations: {kite.dev/holds: [internal]}}
+    - {name: granted, type: Boolean, description: Yes or no}
+    - {name: latest, type: Boolean, description: Whether it is the last word of this person for this purpose and channel}
+    - {name: decisionDate, type: Date, annotations: {kite.dev/holds: [internal]}}
+    - {name: expiryDate, type: Date, annotations: {kite.dev/holds: [internal]}}
+    - {name: captureMethod, type: String, description: Where they said it, annotations: {kite.dev/holds: [internal]}}
+  relationships: [{name: person, roles: [{concept: person}], multiplicity: ManyToOne, title: Who decided}]
+---
+kind: EntityType
+metadata: {name: opportunity, namespace: shared, title: Sales opportunity, description: A sale that may happen., annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Offer'}]
+  properties:
+    - {name: stage, type: salesstage}
+    - {name: amount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: closeDate, type: Date, description: The day it was or should be decided}
+    - {name: discount, type: Decimal}
+    - {name: source, type: String}
+  relationships:
+    - {name: customer, roles: [{concept: organization}], multiplicity: ManyToOne, title: Who may buy}

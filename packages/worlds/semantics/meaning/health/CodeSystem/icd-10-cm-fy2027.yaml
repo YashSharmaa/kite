@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: CodeSystem
+metadata:
+  name: icd-10-cm-fy2027
+  namespace: health
+  description: ICD-10-CM fiscal year 2027, in force from 1 October 2026.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.cdc.gov/nchs/icd/icd-10-cm/files.html
+spec:
+  name: ICD-10-CM
+  uri: http://hl7.org/fhir/sid/icd-10-cm
+  version: '2027'
+  effective:
+    from: '2026-10-01'
+    to: '2027-10-01'
+  licence: shipped

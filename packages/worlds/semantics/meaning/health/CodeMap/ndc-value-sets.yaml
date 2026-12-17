@@ -1,0 +1,116 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: ndc-value-sets
+  namespace: health
+  description: Which drug products are cancer drugs (endocrine, targeted, immune and chemotherapy), and of which kind, for
+    adherence, refills and the claims-based start of treatment. A set holds the codes of the narrower sets below it.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.federalregister.gov/documents/full_text/text/2026/03/05/2026-04368.txt
+spec:
+  source:
+    uri: http://hl7.org/fhir/sid/ndc
+  target:
+    uri: https://quillmark.example/health/value-sets
+    version: '2026.1'
+  version: '2026.1'
+  effective:
+    from: '2024-01-01'
+  groups:
+  - elements:
+    - code: 99492-0280-01
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: aromatase-inhibitor
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99072-0281-30
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: aromatase-inhibitor
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99917-0282-01
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: aromatase-inhibitor
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99244-0290-01
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: selective-estrogen-receptor-modulator
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99228-0291-30
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: selective-estrogen-receptor-modulator
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99372-0292-01
+      targets:
+      - code: endocrine-therapy
+        relationship: source-is-narrower-than-target
+      - code: selective-estrogen-receptor-modulator
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99994-0300-30
+      targets:
+      - code: cdk46-inhibitor
+        relationship: source-is-narrower-than-target
+      - code: targeted-therapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99943-0310-01
+      targets:
+      - code: her2-directed-therapy
+        relationship: source-is-narrower-than-target
+      - code: targeted-therapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99762-0320-01
+      targets:
+      - code: immunotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99202-0330-30
+      targets:
+      - code: chemotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99226-0340-01
+      targets:
+      - code: chemotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: 99772-0350-30
+      targets:
+      - code: supportive-care-drug
+        relationship: source-is-narrower-than-target

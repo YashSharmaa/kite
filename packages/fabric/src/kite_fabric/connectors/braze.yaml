@@ -1,0 +1,73 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: braze
+  namespace: connectors
+  title: Braze
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Braze
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, options: [host], secrets: [token]}  # host: such as rest.iad-01.braze.com
+  driver_options:
+    base_url: https://{host}
+    sign_in:
+      token: {}
+    ping: /campaigns/list?page=0
+  endpoints:
+    - &list
+      name: campaigns
+      path: /campaigns/list
+      params: {page: 0, include_archived: "true"}
+      records: $.campaigns
+      fields:
+        - {name: id}
+        - {name: name}
+        - {name: api_campaign, path: $.is_api_campaign, type: bool}
+        - {name: tags}
+        - {name: last_edited, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: last_edited
+      pagination: page
+      next_param: page
+    - {<<: *list, name: canvases, path: /canvas/list, records: $.canvases}
+    - <<: *list
+      name: segments
+      path: /segments/list
+      params: {page: 0}
+      records: $.segments
+      fields: [{name: id}, {name: name}, {name: analytics, path: $.analytics_tracking_enabled, type: bool}, {name: tags}]
+      cursor: null
+    - name: users  # of a segment; events in volume come from Currents, as files in a bucket
+      walk: [segment]
+      path: ""
+      fields:
+        - {name: braze_id}
+        - {name: external_id}
+        - {name: first_name}
+        - {name: last_name}
+        - {name: email}
+        - {name: phone}
+        - {name: country}
+        - {name: email_subscribe}  # opted_in, subscribed or unsubscribed
+        - {name: push_subscribe}
+        - {name: email_unsubscribed_at, type: "timestamp[us, tz=UTC]"}
+        - {name: created_at, type: "timestamp[us, tz=UTC]"}
+        - {name: custom_attributes}
+      key: [braze_id]
+      export:
+        path: /users/export/segment
+        body: {segment_id: "{segment}", fields_to_export: "{names}"}
+        id: $.url
+        results: "{job}"
+        format: zip
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [campaigns.list, canvas.list, segments.list and users.export.segment]
+  limits: {requests_per_second: 4, concurrency: 2}
+  terms: {reference: "https://www.braze.com/company/legal/api-terms"}

@@ -1,0 +1,29 @@
+apiVersion: kite.dev/v1
+kind: ProcessModel
+metadata:
+  name: order-to-delivery
+  namespace: demo
+  title: From an order to its delivery
+  description: An expedited shipment, at our cost, needs a delay on record first (section 7.2 of the contract).
+  lifecycle: active
+  owners: [fulfilment]
+spec:
+  objects:
+    order:
+      initial: new
+      final: [fulfilled]
+      transitions:
+        - {activity: Accept Order, from: new, to: accepted}
+        - {activity: Deliver, from: accepted, to: fulfilled}
+    delivery:
+      initial: new
+      final: [delivered]
+      transitions:
+        - {activity: Accept Order, from: new, to: planned}
+        - {activity: Report Delay, from: planned, to: late}
+        - {activity: Expedite Shipment, from: late, to: expedited}
+        - {activity: Deliver, from: [planned, late, expedited], to: delivered}
+  rules:
+    - {name: one order for each delivery, activity: Deliver, object_type: order, at_most: 1}
+  service_levels:
+    - {name: delivered as promised, object_type: order, start: Accept Order, stop: [Deliver], within_hours: 240}

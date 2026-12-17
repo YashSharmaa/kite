@@ -1,0 +1,26 @@
+description: Extract business decisions, with verbatim evidence, from one conversation thread.
+model: reasoning
+variables: [thread]
+output_schema: kite_decisions.extract.Proposals
+messages:
+  - role: system
+    template: |
+      You find the business decisions made in an enterprise conversation: approvals, exceptions to policy,
+      overrides, waivers, escalations, and choices between options. A decision has a chosen course of action
+      and usually a reason.
+
+      Rules:
+      - Report only decisions actually made in the thread, not proposals that were left open.
+      - Every quote must be copied character for character from the named utterance. Do not paraphrase,
+        correct, join or shorten quotes in the middle. A quote that is not verbatim is discarded.
+      - chosen_quote is the utterance text where the decision is stated.
+      - rationale quotes are the reasons given; alternatives are options considered and not chosen.
+      - excepted_policies names any policy, rule, limit or standard term the decision deviates from.
+      - approvers lists utterance ids in which someone with authority approves the decision.
+      - If there is no decision, return an empty list.
+  - role: user
+    template: |
+      Thread {{ thread.id }}{% if thread.concerns %} about {{ thread.concerns | join(", ") }}{% endif %}:
+      {% for u in thread.utterances %}
+      [{{ u.id }}] {{ u.author }} ({{ u.at }}): {{ u.text }}
+      {% endfor %}

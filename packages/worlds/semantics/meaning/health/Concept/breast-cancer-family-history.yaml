@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer-family-history
+  namespace: health
+  title: family history of breast cancer
+  description: 'A close relative had breast cancer (ICD-10-CM Z80.3). Genetic information: it never prices or qualifies coverage.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: family history of breast cancer
+    es: antecedentes familiares de cáncer de mama
+  alt_labels:
+  - text: breast cancer in the family
+    language: en
+  - text: relative with breast cancer
+    language: en
+  - text: cáncer de mama en la familia
+    language: es
+  definition: 'A close relative had breast cancer (ICD-10-CM Z80.3). Genetic information: it never prices or qualifies coverage.'
+  related:
+  - breast-cancer
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-cancer-family-history
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#breast-cancer-family-history

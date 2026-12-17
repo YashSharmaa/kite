@@ -1,0 +1,19 @@
+apiVersion: kite.dev/v1
+kind: PolicyMapping
+metadata:
+  name: counted-rows
+  namespace: quillmark
+  title: Where a counted row's attributes are
+  description: >-
+    A Row is the row a total counts, named kite_row by the metrics layer; its attributes are the dataset's field of the
+    same name, else its source column of that name, and `entity` the local name of the dataset's entity type. It has no
+    table of its own: the name below is never read.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+spec:
+  entities:
+    - entity_type: Quillmark::Row
+      table: kite.metrics.counted_row
+      attributes:
+        entity: {column: entity, nullable: false}
+        group_id: {column: group_id}

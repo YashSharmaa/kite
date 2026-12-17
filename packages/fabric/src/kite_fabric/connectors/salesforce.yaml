@@ -1,0 +1,116 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: salesforce
+  namespace: connectors
+  title: Salesforce
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Salesforce
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [instance, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [instance, client_id, username, audience], secrets: [private_key]}
+  driver_options:
+    base_url: https://{instance}  # the My Domain host
+    sign_in:
+      oauth_client:
+        url: https://{instance}/services/oauth2/token
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+      key_pair:
+        url: https://{instance}/services/oauth2/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims: {iss: "{client_id}", sub: "{username}", aud: "{audience}"}
+    language: soql
+    ping: /services/data/v66.0/limits
+    complete: true
+    tables:
+      name: sobjects
+      path: /services/data/v66.0/sobjects
+      records: $.sobjects
+      fields:
+        - {name: name}
+        - {name: comment, path: $.label}
+        - {name: queryable, type: bool}
+    columns:
+      name: fields
+      path: /services/data/v66.0/sobjects/{table}/describe
+      records: $.fields
+      fields:
+        - {name: name}
+        - {name: type}
+        - {name: filterable, type: bool}
+    types:
+      "*": string
+      address: null
+      location: null
+      base64: null
+      boolean: bool
+      int: int64
+      long: int64
+      double: double
+      currency: double
+      percent: double
+      date: date32[day]
+      datetime: timestamp[us, tz=UTC]
+  endpoints:
+    - name: "*"
+      path: /services/data/v66.0/query
+      params: {q: "SELECT {columns} FROM {table}[[ WHERE {where}]]"}
+      headers: {Sforce-Query-Options: batchSize=2000}
+      records: $.records
+      key: [Id]
+      cursor: SystemModstamp
+      pagination: next_url
+      next: $.nextRecordsUrl
+      page_size: 2000
+      changes:
+        path: /services/data/v66.0/queryAll
+        deleted: $.IsDeleted
+      export:
+        path: /services/data/v66.0/jobs/query
+        body: {operation: query, query: "SELECT {columns} FROM {table}"}
+        id: $.id
+        status: /services/data/v66.0/jobs/query/{job}
+        state: $.state
+        done: [JobComplete]
+        failed: [Failed, Aborted]
+        results: /services/data/v66.0/jobs/query/{job}/results
+        next: Sforce-Locator
+        next_param: locator
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, float, integer, text_equality, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges: [API Enabled, View All Data or read access to the objects and fields in use]
+  limits: {concurrency: 8}
+  access:
+    approver: System Administrator
+    minutes: 10
+    steps:
+      - right: sign_in
+        why: An integration user of its own for Kite, through an app that you can block at any time
+        do: >-
+          In Setup create an integration user with the Salesforce Integration licence, and an External Client App with the
+          client credentials flow that runs as this user, with the scope api. Hand over its consumer key and secret through
+          this page.
+        revoke: In Setup open the External Client App and block it. Its tokens end at once.
+      - right: catalogue
+        why: Names of objects and fields
+        do: Give the integration user a permission set with the system permission API Enabled.
+        revoke: Take the permission set away from the integration user.
+      - right: rows
+        each: table
+        why: The records of the objects that the question needs, and of no other
+        do: "In the permission set allow Read and View All Records on the object {table}."
+        revoke: "In the permission set clear the access to the object {table}."
+  terms:
+    storage: consent
+    agents: gateway  # the agent protocols ask agents to use the agent interfaces, such as MCP, instead of these APIs
+    programme: Salesforce ISV Partner Program
+    reference: https://www.salesforce.com/company/legal/sfdc-api-terms-of-service/

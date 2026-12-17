@@ -1,0 +1,57 @@
+{{- $v := .Values }}
+{{- $name := include "kite.account" . }}
+{{- if $v.serviceAccount.create }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations: {{- toYaml $v.serviceAccount.annotations | nindent 4 }}
+automountServiceAccountToken: false
+{{- if eq $v.mode "scaled" }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}-worker
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations: {{- toYaml ($v.serviceAccount.workerAnnotations | default $v.serviceAccount.annotations) | nindent 4 }}
+automountServiceAccountToken: false
+{{- end }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}-backup
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations: {{- toYaml $v.serviceAccount.backupAnnotations | nindent 4 }}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ $name }}-prepare
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+    {{- with $v.serviceAccount.ownerAnnotations }}{{ toYaml . | nindent 4 }}{{ end }}
+automountServiceAccountToken: false
+{{- end }}
+{{- range $what, $pem := dict "database-ca" $v.database.caPem "trust" $v.trust.caPem "known-hosts" $v.repository.knownHosts "file-servers" $v.trust.knownHosts }}
+{{- if $pem }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kite.name" $ }}-{{ $what }}
+  labels: {{- include "kite.labels" $ | nindent 4 }}
+  annotations:                   # the job before an installation reads it too
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+data:
+  {{ ternary "known_hosts" "ca.pem" (has $what (list "known-hosts" "file-servers")) }}: {{ $pem | toJson }}
+{{- end }}
+{{- end }}

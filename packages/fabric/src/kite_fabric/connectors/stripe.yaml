@@ -1,0 +1,123 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: stripe
+  namespace: connectors
+  title: Stripe
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Stripe
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, secrets: [token]}  # a restricted key that only reads
+  driver_options:
+    base_url: https://api.stripe.com
+    sign_in:
+      token: {}
+    headers: {Stripe-Version: 2026-09-30.endive}
+    ping: /v1/balance
+  endpoints:
+    - &list  # newest first, so what is created during a read does not move what is still to come
+      name: customers
+      path: /v1/customers
+      params: {limit: "{limit}"}
+      records: $.data
+      fields:
+        - {name: id}
+        - {name: email}
+        - {name: name}
+        - {name: phone}
+        - {name: country, path: $.address.country}
+        - {name: currency}
+        - {name: delinquent, type: bool}
+        - {name: metadata}
+        - &created {name: created, type: "timestamp[us, tz=UTC]", literal: epoch}
+      key: [id]
+      filters: &since {"created>=": "created[gte]", "created>": "created[gte]", "created<": "created[lt]"}
+      pagination: cursor
+      next: "$.data[-1].id"
+      next_param: starting_after
+      more: $.has_more
+    - <<: *list
+      name: events  # every change of the last 30 days, with the object as it was then: the way to follow what changed
+      path: /v1/events
+      fields:
+        - {name: id}
+        - {name: type}
+        - {name: object, path: $.data.object.object}
+        - {name: object_id, path: $.data.object.id}
+        - {name: data, path: $.data.object}
+        - {name: previous, path: $.data.previous_attributes}
+        - *created
+      cursor: created
+    - <<: *list
+      name: subscriptions
+      path: /v1/subscriptions
+      params: {limit: "{limit}", status: all}  # otherwise canceled ones are left out
+      fields:
+        - {name: id}
+        - {name: customer}
+        - {name: status}
+        - {name: currency}
+        - {name: start_date, type: "timestamp[us, tz=UTC]"}
+        - {name: trial_end, type: "timestamp[us, tz=UTC]"}
+        - {name: cancel_at, type: "timestamp[us, tz=UTC]"}
+        - {name: canceled_at, type: "timestamp[us, tz=UTC]"}
+        - {name: ended_at, type: "timestamp[us, tz=UTC]"}
+        - {name: items, path: $.items.data}
+        - *created
+    - <<: *list
+      name: invoices
+      path: /v1/invoices
+      fields:
+        - {name: id}
+        - {name: number}
+        - {name: customer}
+        - {name: status}
+        - {name: currency}
+        - {name: amount_due, type: int64}  # amounts are in the smallest unit of the currency
+        - {name: amount_paid, type: int64}
+        - {name: total, type: int64}
+        - {name: due_date, type: "timestamp[us, tz=UTC]"}
+        - *created
+    - <<: *list
+      name: charges
+      path: /v1/charges
+      fields:
+        - {name: id}
+        - {name: customer}
+        - {name: payment_intent}
+        - {name: status}
+        - {name: currency}
+        - {name: amount, type: int64}
+        - {name: amount_refunded, type: int64}
+        - {name: disputed, type: bool}
+        - *created
+    - <<: *list
+      name: refunds
+      path: /v1/refunds
+      fields: [{name: id}, {name: charge}, {name: payment_intent}, {name: status}, {name: reason}, {name: currency},
+               {name: amount, type: int64}, *created]
+    - <<: *list
+      name: disputes
+      path: /v1/disputes
+      fields: [{name: id}, {name: charge}, {name: payment_intent}, {name: status}, {name: reason}, {name: currency},
+               {name: amount, type: int64}, *created]
+    - <<: *list
+      name: products
+      path: /v1/products
+      fields: [{name: id}, {name: name}, {name: description}, {name: active, type: bool}, {name: updated, type: "timestamp[us, tz=UTC]"}, *created]
+    - <<: *list
+      name: prices
+      path: /v1/prices
+      fields: [{name: id}, {name: product}, {name: currency}, {name: unit_amount, type: int64}, {name: type},
+               {name: interval, path: $.recurring.interval}, {name: active, type: bool}, *created]
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [boolean, integer, text_equality, timestamptz]
+  introspection:
+    privileges: [a restricted key with read on the resources in use]
+  limits: {requests_per_second: 20, concurrency: 4}
+  terms: {reference: "https://stripe.com/legal/ssa"}

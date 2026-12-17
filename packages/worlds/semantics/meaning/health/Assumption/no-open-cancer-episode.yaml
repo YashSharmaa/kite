@@ -1,0 +1,25 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: no-open-cancer-episode
+  namespace: health
+  description: 'The person is not in the work-up or treatment of a cancer: nothing grave is happening to their health and
+    no large medical cost is expected.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#Condition
+  holds: status IN ('surveillance', 'closed')
+  via:
+  - https://quillmark.example/health#roleOf
+  - https://quillmark.example/health#subject
+  quantifier: every

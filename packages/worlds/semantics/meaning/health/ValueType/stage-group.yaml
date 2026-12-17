@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: ValueType
+metadata:
+  name: stage-group
+  namespace: health
+  description: An anatomic stage group of a cancer, as the clinic records it.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:StageGroup
+  extends:
+  - String
+  constraints:
+  - type: rule
+    semantics: check
+    require: value IN ('0', 'I', 'II', 'III', 'IV', 'unknown')

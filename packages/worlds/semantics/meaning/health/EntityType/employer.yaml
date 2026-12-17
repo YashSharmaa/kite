@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: employer
+  namespace: health
+  description: An organization that sponsors a group health plan for its employees.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Employer
+  properties:
+  - name: name
+    type: String
+    iri: qh:name
+  - name: taxId
+    type: String
+    iri: qh:taxId
+  - name: city
+    type: String
+    iri: qh:city
+  - name: state
+    type: String
+    iri: qh:state
+  - name: zip
+    type: String
+    iri: qh:zip
+  - name: industry
+    type: String
+    iri: qh:industry
+  - name: fundingType
+    type: String
+    iri: qh:fundingType
+  relationships:
+  - name: sponsors
+    iri: qh:sponsors
+    roles:
+    - concept: plan
+    multiplicity: ManyToMany
+    inverse: sponsor
+  title_property: name

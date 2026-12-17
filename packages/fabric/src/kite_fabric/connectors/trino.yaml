@@ -1,0 +1,94 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: trino
+  namespace: connectors
+  title: Trino
+  description: One catalog of a Trino cluster. It is also the open route to SQL Server, Redshift and Oracle.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Trino Software Foundation
+  category: warehouse
+  driver: adbc
+  driver_options:
+    driver: trino
+    install: run `dbc install trino` (ADBC Driver Foundry, Apache-2.0) or put its driver manifest on ADBC_DRIVER_PATH
+    auth:
+      none: {uri: "trino://{user}@{host}/{catalog}?SSL=false"}
+      password: {uri: "trino://{user}:{password}@{host}/{catalog}?SSL=true"}
+      token: {uri: "trino://{user}@{host}/{catalog}?SSL=true&accessToken={token}"}
+      mtls: {uri: "trino://{user}@{host}/{catalog}?SSL=true&SSLClientCertPath={sslcert}&SSLClientKeyPath={sslkey}"}
+    parameters: {SSLCertPath: "{sslrootcert}", source: kite}
+    session: [SET TIME ZONE 'UTC']
+    timeout: SET SESSION query_max_run_time = '{s}s'
+    explain:
+      sql: EXPLAIN (TYPE IO, FORMAT JSON) {sql}
+      rows: [estimate, outputRowCount]
+      cost: [estimate, cpuCost]
+      bytes: [inputTableColumnInfos, "*", estimate, outputSizeInBytes]
+    types:
+      boolean: bool
+      tinyint: int8
+      smallint: int16
+      integer: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      double: double
+      varchar: string
+      date: date32[day]
+      timestamp: timestamp[us]
+      timestamp with time zone: timestamp[us, tz=UTC]
+  dialect: trino
+  ports: [443, 8080, 8443]
+  auth:
+    - method: none
+      options: [catalog, host, user]
+    - method: password
+      options: [catalog, host, user]
+      secrets: [password]
+    - method: token
+      options: [catalog, host, user]
+      secrets: [token]
+    - method: mtls
+      options: [catalog, host, sslcert, sslkey, user]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    # DOUBLE stays here: in Trino NaN differs from itself
+    exact: [arithmetic, boolean, date, date_trunc, decimal, integer, text_equality, text_like, text_order, timestamp,
+            timestamptz]
+    estimates: true
+  introspection:
+    tables: |
+      SELECT t.table_schema AS namespace, t.table_name AS name, CAST(NULL AS bigint) AS "rows", CAST(NULL AS bigint) AS bytes,
+             c.comment, CASE WHEN m.name IS NOT NULL THEN 'materialized_view' WHEN t.table_type = 'VIEW' THEN 'view' ELSE 'table' END
+               AS kind, date_diff('second', m.last_fresh_time, current_timestamp) AS delay_s
+      FROM information_schema.tables t
+      LEFT JOIN system.metadata.table_comments c
+        ON c.catalog_name = t.table_catalog AND c.schema_name = t.table_schema AND c.table_name = t.table_name
+      LEFT JOIN system.metadata.materialized_views m
+        ON m.catalog_name = t.table_catalog AND m.schema_name = t.table_schema AND m.name = t.table_name
+      WHERE t.table_schema <> 'information_schema'
+      ORDER BY 1, 2
+    columns: |
+      SELECT column_name AS name, data_type AS type, is_nullable = 'YES' AS nullable, CAST(NULL AS varchar) AS comment
+      FROM information_schema.columns
+      WHERE table_schema = :namespace AND table_name = :table
+      ORDER BY ordinal_position
+    definition: |
+      SELECT view_definition AS definition FROM information_schema.views WHERE table_schema = :namespace AND table_name = :table
+      UNION ALL
+      SELECT definition FROM system.metadata.materialized_views
+      WHERE catalog_name = current_catalog AND schema_name = :namespace AND name = :table
+    # the coordinator remembers recent queries only, and shows those that the access control lets this user see
+    history: |
+      SELECT query_id AS id, query AS text, "user" AS principal, created AS started_at,
+             date_diff('millisecond', started, "end") AS duration_ms, CAST(NULL AS bigint) AS "rows",
+             CAST(NULL AS bigint) AS bytes
+      FROM system.runtime.queries
+      WHERE created >= CAST(:since || ' UTC' AS timestamp(6) with time zone)
+    # grants and policies live in the access control plugin of the cluster (OPA, Ranger, files), which SQL cannot read
+    privileges:
+      - SELECT on each table to read
+      - the right to view queries of other users, for the query history
+  terms: {reference: "https://github.com/trinodb/trino/blob/master/LICENSE"}

@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer-screening
+  namespace: health
+  title: breast cancer screening
+  description: Looking for breast cancer in women without symptoms, today by a screening mammogram.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: breast cancer screening
+    es: detección del cáncer de mama
+  alt_labels:
+  - text: breast screening
+    language: en
+  - text: screening for breast cancer
+    language: en
+  - text: tamizaje de cáncer de mama
+    language: es
+  definition: Looking for breast cancer in women without symptoms, today by a screening mammogram.
+  broader:
+  - screening
+  matches:
+  - relation: closeMatch
+    concept: https://quillmark.example/health/value-sets#breast-screening-encounter
+  - relation: narrowMatch
+    concept: https://quillmark.example/health/value-sets#screening-mammography
+  denotes: https://quillmark.example/health#Encounter
+  iri: https://quillmark.example/health/concepts#breast-cancer-screening

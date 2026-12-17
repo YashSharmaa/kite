@@ -1,0 +1,69 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: adobe-query-service
+  namespace: connectors
+  title: Adobe Experience Platform Query Service
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Adobe
+  category: warehouse
+  driver: parts  # without a limit of its own a query ends at 50,000 rows, and says nothing
+  driver_options:
+    through: adbc
+    rows: 50000
+    driver: postgresql
+    install: install the package adbc-driver-postgresql (Apache-2.0)
+    auth:
+      password: {uri: "postgresql://{user}:{password}@{host}:{port}/{database}?sslmode=require"}
+    statement: {adbc.postgresql.use_copy: "false"}
+    types:
+      boolean: bool
+      smallint: int16
+      integer: int32
+      bigint: int64
+      double precision: double
+      character varying: string
+      text: string
+      date: date32[day]
+      timestamp without time zone: timestamp[us]
+  dialect: postgres
+  ports: [80, 5432]
+  auth:
+    # database: such as prod:all, or prod:cja for the data views of Customer Journey Analytics. The user is the
+    # organization and the password a credential that does not expire, both from the page Credentials
+    - {method: password, options: [database, host, port, user], secrets: [password]}
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join]
+    exact: [boolean, date, integer, text_equality, timestamp]
+    max_in_list: 1000
+  introspection:
+    tables: |
+      SELECT table_schema AS namespace, table_name AS name FROM information_schema.tables
+      WHERE table_schema NOT IN ('information_schema', 'pg_catalog') ORDER BY 1, 2
+    columns: |
+      SELECT column_name AS name, data_type AS type, is_nullable = 'YES' AS nullable FROM information_schema.columns
+      WHERE table_schema = :namespace AND table_name = :table ORDER BY ordinal_position
+    privileges: [Manage Queries and Manage Query Service Integration in the sandbox]
+  limits: {concurrency: 1}  # queries that run at once are licensed, often one
+  access:
+    approver: System Administrator of the organization, or the administrator of the product profile
+    minutes: 15
+    steps:
+      - right: sign_in
+        why: A credential of its own for Kite, for one sandbox
+        do: >-
+          In Admin Console add a product profile for the sandbox with Manage Queries and Manage Query Service Integration.
+          Then open Queries, Credentials, Non-expiring credentials in Experience Platform and generate one for it.
+        revoke: In Queries, Credentials delete the credential.
+      - right: catalogue
+        why: Names and fields of the datasets
+        do: In the product profile allow View Schemas and View Datasets.
+        revoke: Take both permissions out of the product profile.
+      - right: rows
+        each: table
+        why: The records of the datasets that the question needs
+        do: "Leave access labels that forbid analysis on the dataset {table}, and Kite stays out of what they cover."
+        revoke: Delete the credential, which ends all reading.
+  terms: {reference: "https://www.adobe.com/legal/developer-terms.html"}

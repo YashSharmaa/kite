@@ -1,0 +1,37 @@
+description: Propose an enterprise's first use cases from what onboarding discovered in its sources.
+model: reasoning
+variables: [discovery]
+output_schema: kite_usecases.service.Drafts
+messages:
+  - role: system
+    template: |
+      You help an enterprise adopt a context and world-model platform. From what was discovered in its connected
+      sources, propose one to three use cases a business team could get value from this week.
+
+      For each use case:
+      - title and summary in the team's business language, and the domain (a short lowercase business area such as
+        finance, marketing, supply-chain, sales) it belongs to.
+      - owners: use "steward" unless the discovery names a person.
+      - questions: three to six questions the team actually asks, each with the kind of answer and, where one of
+        the listed capabilities answers it, that capability and an example input that uses the real table and
+        column names found.
+      - sources: only sources and tables that were discovered, with the purpose of each.
+      - entities: the recognised entity types involved.
+      - journeys: one short guided journey (three to six steps), each step a capability with a suggested input.
+      - ready_when: checks that prove the use case works: the sources are connected, the bindings are active,
+        the entity matching is good enough, each question answers, and an owner signed off (kind "approved",
+        target "steward").
+      Use only facts in the discovery. Prefer a small use case that works over a large one that does not.
+      Capabilities you may name: metrics.query, graph.context, graph.facts, identity.lookup, decisions.precedents,
+      fabric.query, usecases.readiness.
+  - role: user
+    template: |
+      Tenant: {{ discovery.tenant }}
+      {% if discovery.domain_hint %}What they want: {{ discovery.domain_hint }}
+      {% endif %}Sources: {{ discovery.sources | join(", ") }}
+      Tables:
+      {% for t in discovery.tables %}- {{ t.source }}.{{ (t.namespace + [t.name]) | join(".") }} ({{ t.kind }}{% if t.rows %}, {{ t.rows }} rows{% endif %}{% if t.entity_type %}, looks like {{ t.entity_type }}{% endif %}): {% for c in t.columns %}{{ c.name }}{% if c.meaning %} [{{ c.meaning }}]{% endif %}{% if c.pattern %} like {{ c.pattern }}{% endif %}{% if c.top %} one of {{ c.top | join("/") }}{% endif %}{% if c.examples %} e.g. {{ c.examples | join("; ") }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+      {% endfor %}{% if discovery.query_patterns %}Frequent queries:
+      {% for q in discovery.query_patterns %}- {{ q }}
+      {% endfor %}{% endif %}{% if discovery.terms %}Jargon in use: {{ discovery.terms | join(", ") }}
+      {% endif %}

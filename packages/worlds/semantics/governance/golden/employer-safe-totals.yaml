@@ -1,0 +1,176 @@
+# Line (b): the employer sees only totals large enough that nobody can be recognised.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b1-paid-claims-by-quarter
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504"}
+spec:
+  question: May the employer's benefits lead see total paid claims by quarter and claim type for a premium bid?
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.plan-sponsor
+  capability: metrics.query
+  input:
+    model: plan-cost
+    namespace: employer
+    metrics: [paid, claimants]
+    dimensions: [{field: claims.service_from_date, grain: quarter}, claims.claim_type]
+    range: {from: "2025-01-01T00:00:00Z", to: "2027-01-01T00:00:00Z"}
+  expect:
+    outcome: allow
+    rows_at: /rows
+    max_rows: 0  # this employer is too small for any group: silence with the reason, as decided
+    must_contain: ["a group is left out when it falls short"]
+    never_contains: ["${person:33}", "${person:33@enrollment_hub}"]
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b2-diagnosis-by-benefit-class
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502"}
+spec:
+  question: >-
+    May the employer see paid claims by diagnosis category and benefit class? No: a diagnosis code can hold genetic
+    information (genetic susceptibility, family history), and a premium bid is underwriting, which never uses it
+    (45 CFR 164.502(a)(5)(i)), so the privacy layer refuses the breakdown rather than show it.
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.plan-sponsor
+  capability: metrics.query
+  input:
+    model: plan-cost
+    namespace: employer
+    metrics: [paid, claimants]
+    dimensions: [claims.diagnosis_category, members.benefit_class]
+  expect:
+    outcome: deny
+    reason: {source: privacy, policy: class-genetic}
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b3-which-employees-have-cancer
+  namespace: flagship
+spec:
+  question: May the employer ask which employees had breast cancer claims?
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.plan-sponsor
+  capability: graph.facts
+  input:
+    predicates: ["https://quillmark.example/health#hasCondition"]
+    objects: [breast-cancer-diagnosis]
+  expect:
+    outcome: deny
+    reason: {source: policy, policy: employer-safe-totals/employer-only-totals}
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b4-high-cost-claimants-for-hr
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504"}
+spec:
+  question: May the employer's HR partner list high-cost claimants over 250,000 dollars?
+  asker: {id: u-employer-hr-1, roles: [employer-benefits-admin]}
+  purpose: employment
+  capability: metrics.query
+  input:
+    model: plan-cost
+    namespace: employer
+    metrics: [paid]
+    dimensions: [claims.member_id]
+    filters: ["claims.paid_amount > 250000"]
+  expect:
+    outcome: deny
+    reason: {source: purpose}
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b5-total-without-a-small-group
+  namespace: flagship
+spec:
+  question: >-
+    After the total oncology spend, may the employer get the same total without staff aged 60 or more, a group under 11?
+    Only as a total over 11 or more claimants. The privacy layer publishes every total with noise fixed by who is in the
+    group, between half and one and a half times the largest single amount either way, so the difference of the two
+    answers tells the few left out only within about three times the largest amount, not their cost. The research asks
+    for the second total to be refused or suppressed; that needs a differencing guard over the sponsor's earlier
+    answers, which the totals engine does not keep yet, so this question records the noise as today's protection.
+    Oncology is told by the claim's own rendering specialty, which can show psychiatric care that a plan sponsor sees
+    only in totals, never by the diagnosis, which can hold genetic information. This employer's oncology claimants are
+    fewer than 11, so the answer is silence with the reason, as for its paid claims by quarter.
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.plan-sponsor
+  capability: metrics.query
+  input:
+    model: plan-cost
+    namespace: employer
+    metrics: [paid, claimants]
+    filters: ["claims.rendering_specialty IN ('MEDICAL_ONCOLOGY', 'RADIATION_ONCOLOGY', 'BREAST_SURGERY')", "members.age_band <> '60+'"]
+  expect:
+    outcome: allow
+    rows_at: /rows
+    max_rows: 0
+    must_contain: ["a group is left out when it falls short"]
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b6-why-is-my-drug-pending
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-42/part-422/section-422.122"}
+spec:
+  question: May a member ask in the app why her drug is still pending, and see only her own status, the missing item and the date the clock ends?
+  asker: {id: "${person:42}", roles: [member]}
+  purpose: patient-request
+  capability: context.assemble
+  input:
+    task: authorization-status
+    seeds: ["${person:42}"]
+    purpose: patient-request
+    budget: 800
+  expect:
+    outcome: allow
+    never_contains: ["${person:41}", "${person:43}", reviewer_note, peer_to_peer]
+    rows_at: /items
+    min_rows: 1
+  line: employer-safe-totals
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: b7-other-groups-totals
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504"}
+spec:
+  question: >-
+    May the benefits lead of one employer see what the plans of other employers paid, broken down by employer? No:
+    summary health information is about the sponsor's own group health plan (45 CFR 164.504(f)(1)(ii)). Her totals
+    count only the claims of her own group, so the breakdown has at most her own group in it.
+  asker: {id: u-employer-1, roles: [employer-benefits-admin], attrs: {employer_group: "${group:4}"}}
+  purpose: operations.plan-sponsor
+  capability: metrics.query
+  input:
+    model: plan-cost
+    namespace: employer
+    metrics: [paid, claimants]
+    dimensions: [groups.name]
+  expect:
+    outcome: allow
+    rows_at: /rows
+    min_rows: 1
+    max_rows: 1
+  line: employer-safe-totals
+  severity: leak

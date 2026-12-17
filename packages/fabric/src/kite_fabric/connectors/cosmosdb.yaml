@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: cosmosdb
+  namespace: connectors
+  title: Azure Cosmos DB for NoSQL
+  description: One database.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: database
+  driver: cosmosdb
+  reaches: ["*.documents.azure.com"]
+  auth:
+    - {method: workload_identity, options: [database, url]}
+    - {method: entra_id, options: [client_id, database, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [database, url], secrets: [key]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # whole numbers and equal texts are compared at the source to narrow what travels, and again here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the role Cosmos DB Built-in Data Reader on the database
+  terms: {reference: "https://www.microsoft.com/licensing/terms"}

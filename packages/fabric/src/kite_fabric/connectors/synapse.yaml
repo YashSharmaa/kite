@@ -1,0 +1,147 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: synapse
+  namespace: connectors
+  title: Azure Synapse Analytics
+  description: One dedicated SQL pool. A serverless pool answers queries too, but keeps no history that can be read.
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: warehouse
+  driver: odbc
+  customer_supplied: Microsoft ODBC Driver 18 for SQL Server (proprietary, free of charge). There is no open driver for Synapse.
+  driver_options:
+    driver: ODBC Driver 18 for SQL Server
+    install: the customer installs Microsoft ODBC Driver 18 for SQL Server and accepts its licence
+    options: {Server: "{host}", Database: "{database}", Encrypt: "yes", APP: kite}
+    auth:
+      password: {UID: "{user}", PWD: "{password}"}
+      entra_id: {Authentication: ActiveDirectoryServicePrincipal, UID: "{client_id}", PWD: "{client_secret}"}
+      # the managed identity of the machine; `client_id` picks one that a user assigned
+      workload_identity: {Authentication: ActiveDirectoryMsi, UID: "{client_id}"}
+      token: {entra_token: "{token}"}
+    types:
+      tinyint: int16
+      smallint: int16
+      int: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      numeric(p,s): decimal128({p}, {s})
+      float: double
+      varchar: string
+      nvarchar: string
+      char: string
+      nchar: string
+      date: date32[day]
+      datetime2: timestamp[us]
+    reads: {char: "RTRIM({column})", nchar: "RTRIM({column})"}
+    compares: [char, nchar]
+    complete:
+      grants: SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'VIEW DEFINITION') AS complete
+  dialect: tsql
+  reaches: ["*.sql.azuresynapse.net"]
+  ports: [1433, 443]
+  auth:
+    - method: password
+      options: [database, host, user]
+      secrets: [password]
+    - method: entra_id
+      options: [client_id, database, host]
+      secrets: [client_secret]
+    - method: workload_identity
+      options: [database, host]
+    - method: token
+      options: [database, host]
+      secrets: [token]
+  pushdown:
+    # as with SQL Server: no aggregates, since SUM of INT fails above two billion, and no comparison of text
+    operations: [filter, join, limit, project, semi_join, sort]
+    exact: [date, decimal, integer, timestamp]
+  introspection:
+    tables: |
+      SELECT s.name AS namespace, o.name AS name,
+             CASE WHEN o.type = 'V' THEN 'view' WHEN EXISTS (SELECT 1 FROM sys.external_tables e WHERE e.object_id = o.object_id)
+                  THEN 'external_table' ELSE 'table' END AS kind
+      FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE o.type IN ('U', 'V') AND o.is_ms_shipped = 0
+      ORDER BY 1, 2
+    # a time with more than six digits is not compared at the source, since DuckDB keeps microseconds
+    columns: |
+      SELECT c.name AS name,
+             CASE WHEN t.name IN ('decimal', 'numeric') THEN CONCAT(t.name, '(', c.precision, ',', c.scale, ')')
+                  WHEN t.name = 'datetime2' AND c.scale > 6 THEN 'datetime2 nanoseconds'
+                  WHEN c.user_type_id <> c.system_type_id THEN CONCAT('alias ', t.name)
+                  ELSE t.name END AS type,
+             c.is_nullable AS nullable
+      FROM sys.columns c JOIN sys.objects o ON o.object_id = c.object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      JOIN sys.types t ON t.user_type_id = c.user_type_id
+      WHERE s.name = :namespace AND o.name = :table
+      ORDER BY c.column_id
+    keys: |
+      SELECT i.name AS [key], c.name AS [column], i.is_primary_key AS is_primary, 0 AS enforced, NULL AS target_namespace,
+             NULL AS target_name, NULL AS target_column, x.key_ordinal AS at
+      FROM sys.indexes i JOIN sys.index_columns x ON x.object_id = i.object_id AND x.index_id = i.index_id AND x.key_ordinal > 0
+      JOIN sys.columns c ON c.object_id = i.object_id AND c.column_id = x.column_id
+      JOIN sys.objects o ON o.object_id = i.object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE (i.is_primary_key = 1 OR i.is_unique_constraint = 1) AND s.name = :namespace AND o.name = :table
+      UNION ALL
+      SELECT f.name, c.name, 0, 0, ts.name, t.name, tc.name, k.constraint_column_id
+      FROM sys.foreign_keys f JOIN sys.foreign_key_columns k ON k.constraint_object_id = f.object_id
+      JOIN sys.columns c ON c.object_id = k.parent_object_id AND c.column_id = k.parent_column_id
+      JOIN sys.objects o ON o.object_id = f.parent_object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      JOIN sys.objects t ON t.object_id = f.referenced_object_id JOIN sys.schemas ts ON ts.schema_id = t.schema_id
+      JOIN sys.columns tc ON tc.object_id = k.referenced_object_id AND tc.column_id = k.referenced_column_id
+      WHERE s.name = :namespace AND o.name = :table
+      ORDER BY is_primary DESC, 1, at
+    definition: |
+      SELECT m.definition AS definition
+      FROM sys.sql_modules m JOIN sys.objects o ON o.object_id = m.object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE o.type = 'V' AND s.name = :namespace AND o.name = :table
+    bases: |
+      SELECT DISTINCT COALESCE(d.referenced_schema_name, s.name) AS namespace, d.referenced_entity_name AS name
+      FROM sys.sql_expression_dependencies d JOIN sys.objects o ON o.object_id = d.referencing_id
+      JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE o.type = 'V' AND d.referenced_class = 1 AND d.referenced_database_name IS NULL AND s.name = :namespace AND o.name = :table
+    # the last 10,000 requests of the pool
+    history: |
+      SELECT r.request_id AS id, r.command AS text, s.login_name AS principal, r.start_time AS started_at,
+             r.total_elapsed_time AS duration_ms, CAST(NULL AS BIGINT) AS rows, CAST(NULL AS BIGINT) AS bytes
+      FROM sys.dm_pdw_exec_requests r LEFT JOIN sys.dm_pdw_exec_sessions s ON s.session_id = r.session_id
+      WHERE r.submit_time >= CAST(:since AS DATETIME2)
+    # fixed roles, such as db_datareader, and the administrators read more than this shows
+    grants: |
+      SELECT g.name AS principal, CASE WHEN g.type IN ('R', 'A') THEN 'role' WHEN g.type IN ('G', 'X') THEN 'group' ELSE 'user' END
+               AS principal_kind, d.permission_name AS privilege, s.name AS namespace, o.name AS name, c.name AS [column]
+      FROM sys.database_permissions d JOIN sys.database_principals g ON g.principal_id = d.grantee_principal_id
+      JOIN sys.objects o ON o.type IN ('U', 'V') AND o.is_ms_shipped = 0 AND (d.class = 0 OR d.class = 1 AND d.major_id = o.object_id
+                                                     OR d.class = 3 AND d.major_id = o.schema_id)
+      JOIN sys.schemas s ON s.schema_id = o.schema_id
+      LEFT JOIN sys.columns c ON d.class = 1 AND d.minor_id <> 0 AND c.object_id = o.object_id AND c.column_id = d.minor_id
+      WHERE d.state IN ('G', 'W') AND d.permission_name IN ('CONTROL', 'DELETE', 'INSERT', 'SELECT', 'UPDATE')
+    # row security, masks, and DENY, which beats every grant; one for a role is taken to hold for everybody
+    policies: |
+      SELECT CAST(NULL AS VARCHAR(128)) AS principal, s.name AS namespace, o.name AS name, CAST(NULL AS VARCHAR(128)) AS [column],
+             'row' AS kind, p.predicate_definition AS expression
+      FROM sys.security_predicates p JOIN sys.security_policies y ON y.object_id = p.object_id AND y.is_enabled = 1
+      JOIN sys.objects o ON o.object_id = p.target_object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE p.predicate_type_desc = 'FILTER'
+      UNION ALL
+      SELECT NULL, s.name, o.name, m.name, 'mask', m.masking_function
+      FROM sys.masked_columns m JOIN sys.objects o ON o.object_id = m.object_id JOIN sys.schemas s ON s.schema_id = o.schema_id
+      WHERE m.is_masked = 1
+      UNION ALL
+      SELECT CASE WHEN g.type = 'R' THEN NULL ELSE g.name END, s.name, o.name, c.name,
+             CASE WHEN c.name IS NULL THEN 'row' ELSE 'mask' END, CONCAT('denied to ', g.name)
+      FROM sys.database_permissions d JOIN sys.database_principals g ON g.principal_id = d.grantee_principal_id
+      JOIN sys.objects o ON o.type IN ('U', 'V') AND (d.class = 0 OR d.class = 1 AND d.major_id = o.object_id
+                                                     OR d.class = 3 AND d.major_id = o.schema_id)
+      JOIN sys.schemas s ON s.schema_id = o.schema_id
+      LEFT JOIN sys.columns c ON d.class = 1 AND d.minor_id <> 0 AND c.object_id = o.object_id AND c.column_id = d.minor_id
+      WHERE d.state = 'D' AND d.permission_name IN ('CONTROL', 'SELECT')
+    privileges:
+      - CONNECT, and SELECT on the schemas to read; nothing that writes, since a session cannot be made read-only
+      - VIEW DATABASE STATE for the query history
+      - VIEW DEFINITION on the database for the grants and policies
+  terms: {reference: "https://www.microsoft.com/licensing/terms"}

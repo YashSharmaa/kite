@@ -1,0 +1,233 @@
+kind: SemanticModel
+metadata: {name: supply-chain, namespace: supply-chain, title: The numbers of the supply chain, annotations: {kite.dev/from: schema-org}}
+spec:
+  description: Orders, deliveries, purchases and stock.
+  datasets:
+    - name: orders
+      binding: salesorder
+      description: Orders from customers, without those cancelled.
+      entity_type: base:salesorder
+      time: orderDate
+      filter: status <> 'cancelled' AND status <> 'draft'
+      fields:
+        - {name: key, expression: key}
+        - {name: customer, expression: customer, property: 'base:salesorder/customer', ai_context: {synonyms: [account, sold to, buyer]}}
+        - {name: orderDate, expression: orderDate, property: 'base:salesorder/orderDate', datatype: Date, ai_context: {synonyms: [order placed date, ordered on, created date, document date]}}
+        - {name: amount, expression: amount, property: 'base:salesorder/amount', datatype: Decimal, ai_context: {synonyms: [net value, order amount, order value, total amount, net amount]}}
+        - {name: status, expression: status, property: 'base:salesorder/status', ai_context: {synonyms: [order status]}}
+        - {name: product, expression: product, property: 'base:salesorder/product', ai_context: {synonyms: [sku, material, item]}}
+      measures: [{name: count, expression: COUNT(*)}, {name: value, expression: SUM(amount)}]
+    - name: purchases
+      binding: purchaseorder
+      description: Orders to suppliers, without those cancelled.
+      entity_type: base:purchaseorder
+      time: orderDate
+      filter: status <> 'cancelled' AND status <> 'draft'
+      fields:
+        - {name: key, expression: key}
+        - {name: supplier, expression: supplier, property: 'base:purchaseorder/supplier', ai_context: {synonyms: [vendor, creditor]}}
+        - {name: orderDate, expression: orderDate, property: 'base:purchaseorder/orderDate', datatype: Date, ai_context: {synonyms: [ordered date, order placed date, document date]}}
+        - {name: approvedDate, expression: approvedDate, property: 'base:purchaseorder/approvedDate', datatype: Date, ai_context: {synonyms: [approval date]}}
+        - {name: expectedDate, expression: expectedDate, property: 'base:purchaseorder/expectedDate', datatype: Date, ai_context: {synonyms: [promised date, expected delivery date, due date]}}
+        - {name: deliveryDate, expression: deliveryDate, property: 'base:purchaseorder/deliveryDate', datatype: Date, ai_context: {synonyms: [delivered date, received date, receipt date]}}
+        - {name: amount, expression: amount, property: 'base:purchaseorder/amount', datatype: Decimal, ai_context: {synonyms: [order amount, total amount, net value]}}
+        - {name: onContract, expression: onContract, property: 'base:purchaseorder/onContract', datatype: Boolean, ai_context: {synonyms: [contract covered, under contract]}}
+        - {name: category, expression: category, property: 'base:purchaseorder/category', ai_context: {synonyms: [item category, commodity]}}
+        - {name: costCenter, expression: costCenter, property: 'base:purchaseorder/costCenter', ai_context: {synonyms: [cost centre, department]}}
+        - {name: status, expression: status, property: 'base:purchaseorder/status', ai_context: {synonyms: [order status]}}
+        - {name: daysLate, expression: 'DATE_DIFF(deliveryDate, expectedDate, DAY)', datatype: Integer}
+        - {name: daysToArrival, expression: 'DATE_DIFF(deliveryDate, orderDate, DAY)', datatype: Integer}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: spend, expression: SUM(amount)}
+        - {name: arrived, expression: COUNT(daysLate)}
+        - {name: days_late, expression: SUM(daysLate)}
+        - {name: days_to_arrival, expression: SUM(daysToArrival)}
+        - {name: came, expression: COUNT(daysToArrival)}
+    - name: deliveries
+      binding: delivery
+      description: Deliveries to customers.
+      entity_type: base:delivery
+      time: plannedDate
+      fields:
+        - {name: key, expression: key}
+        - {name: order, expression: order, property: 'base:delivery/order', ai_context: {synonyms: [sales order, reference document]}}
+        - {name: plannedDate, expression: plannedDate, property: 'base:delivery/plannedDate', datatype: Date, ai_context: {synonyms: [promised date, planned delivery date, requested date]}}
+        - {name: actualDate, expression: actualDate, property: 'base:delivery/actualDate', datatype: Date, ai_context: {synonyms: [actual delivery date, delivered date, arrival date]}}
+        - {name: status, expression: status, property: 'base:delivery/status', ai_context: {synonyms: [delivery status]}}
+        - {name: daysLate, expression: 'DATE_DIFF(actualDate, plannedDate, DAY)', datatype: Integer}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: arrived, expression: COUNT(daysLate)}
+        - {name: days_late, expression: SUM(daysLate)}
+    - name: stock
+      binding: stock
+      description: What lies in our warehouses.
+      entity_type: base:stock
+      time: stockDate
+      fields:
+        - {name: key, expression: key}
+        - {name: product, expression: product, property: 'base:stock/product', ai_context: {synonyms: [item, article, material, sku]}}
+        - {name: quantity, expression: quantity, property: 'base:stock/quantity', datatype: Decimal, ai_context: {synonyms: [on hand, quantity on hand, stock quantity]}}
+        - {name: unitCost, expression: unitCost, property: 'base:stock/unitCost', datatype: Decimal, ai_context: {synonyms: [cost, cost price]}}
+        - {name: stockDate, expression: stockDate, property: 'base:stock/stockDate', datatype: Date, ai_context: {synonyms: [as of date, count date]}}
+        - {name: reorderLevel, expression: reorderLevel, property: 'base:stock/reorderLevel', datatype: Decimal, ai_context: {synonyms: [reorder point, minimum stock]}}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: on_hand, expression: SUM(quantity), additivity: {over: stockDate, pick: last}}
+        - {name: value, expression: SUM(quantity * unitCost), additivity: {over: stockDate, pick: last}}
+        - {name: low, expression: SUM(CASE WHEN quantity < reorderLevel THEN 1 END), additivity: {over: stockDate, pick: last}}
+    - name: movements
+      binding: stockmovement
+      description: Goods that came in, went out or moved.
+      entity_type: base:stockmovement
+      time: movementDate
+      fields:
+        - {name: key, expression: key}
+        - {name: product, expression: product, property: 'base:stockmovement/product', ai_context: {synonyms: [item, article, material, sku]}}
+        - {name: movementDate, expression: movementDate, property: 'base:stockmovement/movementDate', datatype: Date, ai_context: {synonyms: [posting date, moved on, booking date]}}
+        - {name: quantity, expression: quantity, property: 'base:stockmovement/quantity', datatype: Decimal, ai_context: {synonyms: [moved quantity]}}
+        - {name: movementType, expression: movementType, property: 'base:stockmovement/movementType', ai_context: {synonyms: [type, direction]}}
+      measures: [{name: count, expression: COUNT(*)}, {name: moved, expression: SUM(quantity)}]
+  imports:
+    - Metric/supply-chain/orders-received
+    - Metric/supply-chain/orders-value
+    - Metric/supply-chain/order-average
+    - Metric/supply-chain/deliveries-on-time-share
+    - Metric/supply-chain/deliveries-days-late
+    - Metric/supply-chain/purchases-count
+    - Metric/supply-chain/purchases-spend
+    - Metric/supply-chain/purchases-on-time-share
+    - Metric/supply-chain/purchases-on-contract-share
+    - Metric/supply-chain/purchases-days-to-arrival
+    - Metric/supply-chain/purchase-average
+    - Metric/supply-chain/stock-value
+    - Metric/supply-chain/stock-low
+    - Metric/supply-chain/stock-movements
+---
+kind: Metric
+metadata: {name: orders-received, namespace: supply-chain, title: Orders from customers, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: orders_received
+  display_name: Orders from customers
+  description: Orders that customers placed and did not cancel.
+  expression: AGG(orders.count)
+---
+kind: Metric
+metadata: {name: orders-value, namespace: supply-chain, title: Value of customer orders, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: orders_value
+  display_name: Value of customer orders
+  description: What the orders of customers are worth.
+  expression: AGG(orders.value)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: order-average, namespace: supply-chain, title: Average order, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: order_average
+  display_name: Average order
+  description: What one order of a customer is worth, on average.
+  expression: AGG(orders.value) / NULLIF(AGG(orders.count), 0)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: deliveries-on-time-share, namespace: supply-chain, title: Delivered on time, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: deliveries_on_time_share
+  display_name: Delivered on time
+  description: Of the deliveries that arrived, the share that came by the promised day.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: deliveries.arrived, alias: part, filter: deliveries.daysLate <= 0}
+    - {metric: deliveries.arrived, alias: rest, filter: deliveries.daysLate > 0}
+---
+kind: Metric
+metadata: {name: deliveries-days-late, namespace: supply-chain, title: Days that deliveries are late, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: deliveries_days_late
+  display_name: Days that deliveries are late
+  description: Days from the promised day to the arrival, over late deliveries only.
+  expression: AGG(deliveries.days_late) / NULLIF(AGG(deliveries.arrived), 0)
+  filter: deliveries.daysLate > 0
+---
+kind: Metric
+metadata: {name: purchases-count, namespace: supply-chain, title: Orders to suppliers, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: purchases_count
+  display_name: Orders to suppliers
+  description: Orders that we placed with suppliers and did not cancel.
+  expression: AGG(purchases.count)
+---
+kind: Metric
+metadata: {name: purchases-spend, namespace: supply-chain, title: Ordered from suppliers, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: purchases_spend
+  display_name: Ordered from suppliers
+  description: What the orders to suppliers are worth that were not cancelled, by the day of the order.
+  expression: AGG(purchases.spend)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: purchases-on-time-share, namespace: supply-chain, title: Suppliers on time, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: purchases_on_time_share
+  display_name: Suppliers on time
+  description: Of the orders that arrived, the share that came by the promised day.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: purchases.arrived, alias: part, filter: purchases.daysLate <= 0}
+    - {metric: purchases.arrived, alias: rest, filter: purchases.daysLate > 0}
+---
+kind: Metric
+metadata: {name: purchases-on-contract-share, namespace: supply-chain, title: Bought under a contract, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: purchases_on_contract_share
+  display_name: Bought under a contract
+  description: Of the orders to suppliers, the share that a contract covers.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: purchases.count, alias: part, filter: purchases.onContract = TRUE}
+    - {metric: purchases.count, alias: rest, filter: purchases.onContract = FALSE}
+---
+kind: Metric
+metadata: {name: purchases-days-to-arrival, namespace: supply-chain, title: Days until goods arrive, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: purchases_days_to_arrival
+  display_name: Days until goods arrive
+  description: Days from an order to a supplier until the goods are here, on average.
+  expression: AGG(purchases.days_to_arrival) / NULLIF(AGG(purchases.came), 0)
+---
+kind: Metric
+metadata: {name: purchase-average, namespace: supply-chain, title: Average order to a supplier, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: purchase_average
+  display_name: Average order to a supplier
+  description: What one order to a supplier is worth, on average.
+  expression: AGG(purchases.spend) / NULLIF(AGG(purchases.count), 0)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: stock-value, namespace: supply-chain, title: Value of the stock, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: stock_value
+  display_name: Value of the stock
+  description: What the goods in our warehouses cost us, by the last count.
+  expression: AGG(stock.value)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: stock-low, namespace: supply-chain, title: Products that run low, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: stock_low
+  display_name: Products that run low
+  description: Products of which less is there, by the last count, than the level at which we order again.
+  expression: AGG(stock.low)
+---
+kind: Metric
+metadata: {name: stock-movements, namespace: supply-chain, title: Movements of stock, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: stock_movements
+  display_name: Movements of stock
+  description: How often goods came in, went out or moved.
+  expression: AGG(movements.count)

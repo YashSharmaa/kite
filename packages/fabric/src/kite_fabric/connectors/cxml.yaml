@@ -1,0 +1,114 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: cxml
+  namespace: connectors
+  title: cXML
+  description: "Orders, confirmations, shipping notices and invoices between buyers and suppliers."
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: SAP
+  category: documents
+  driver: files
+  driver_options:
+    format: xml
+    suffixes: [xml, cxml]
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # "/" begins at the message
+  endpoints:
+    - name: order
+      path: "cXML"
+      records: "$.Request[*].OrderRequest[*]"
+      key: [payload_id]
+      cursor: ordered_at
+      fields:
+        - {name: payload_id, path: /.payloadID}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: /.timestamp}
+        - {name: sender, path: "/.Header[0].From[0].Credential[0].Identity[0]._"}
+        - {name: order_number, path: "$.OrderRequestHeader[0].orderID"}
+        - {name: ordered_at, type: "timestamp[us, tz=UTC]", path: "$.OrderRequestHeader[0].orderDate"}
+        - {name: type, path: "$.OrderRequestHeader[0].type"}
+        - {name: total, type: "decimal128(38, 2)", path: "$.OrderRequestHeader[0].Total[0].Money[0]._"}
+        - {name: currency, path: "$.OrderRequestHeader[0].Total[0].Money[0].currency"}
+        - {name: ship_to, path: "$.OrderRequestHeader[0].ShipTo[0].Address[0].Name[0]._"}
+        - {name: bill_to, path: "$.OrderRequestHeader[0].BillTo[0].Address[0].Name[0]._"}
+    - name: order_line
+      path: "cXML"
+      records: "$.Request[*].OrderRequest[*].ItemOut[*]"
+      key: [payload_id, line]
+      cursor: sent_at
+      fields:
+        - {name: payload_id, path: /.payloadID}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: /.timestamp}
+        - {name: sender, path: "/.Header[0].From[0].Credential[0].Identity[0]._"}
+        - {name: order_number, path: "$['^'].OrderRequestHeader[0].orderID"}
+        - {name: line, path: $.lineNumber}
+        - {name: item, path: "$.ItemID[0].SupplierPartID[0]._"}
+        - {name: text, path: "$.ItemDetail[0].Description[0]._"}
+        - {name: quantity, type: "decimal128(38, 4)", path: $.quantity}
+        - {name: unit, path: "$.ItemDetail[0].UnitOfMeasure[0]._"}
+        - {name: price, type: "decimal128(38, 5)", path: "$.ItemDetail[0].UnitPrice[0].Money[0]._"}
+        - {name: wanted_at, type: "timestamp[us, tz=UTC]", path: $.requestedDeliveryDate}
+    - name: confirmation
+      path: "cXML"
+      records: "$.Request[*].ConfirmationRequest[*].ConfirmationItem[*]"
+      key: [payload_id, line]
+      cursor: sent_at
+      fields:
+        - {name: payload_id, path: /.payloadID}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: /.timestamp}
+        - {name: sender, path: "/.Header[0].From[0].Credential[0].Identity[0]._"}
+        - {name: order_number, path: "$['^'].OrderReference[0].orderID"}
+        - {name: state, path: "$['^'].ConfirmationHeader[0].type"}
+        - {name: line, path: $.lineNumber}
+        - {name: quantity, type: "decimal128(38, 4)", path: $.quantity}
+        - {name: item_state, path: "$.ConfirmationStatus[0].type"}
+        - {name: delivery_at, type: "timestamp[us, tz=UTC]", path: "$.ConfirmationStatus[0].deliveryDate"}
+    - name: shipment_line
+      path: "cXML"
+      records: "$.Request[*].ShipNoticeRequest[*].ShipNoticePortion[*].ShipNoticeItem[*]"
+      key: [payload_id, order_number, line]
+      cursor: shipped_at
+      fields:
+        - {name: payload_id, path: /.payloadID}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: /.timestamp}
+        - {name: sender, path: "/.Header[0].From[0].Credential[0].Identity[0]._"}
+        - {name: shipment, path: "$['^']['^'].ShipNoticeHeader[0].shipmentID"}
+        - {name: shipped_at, type: "timestamp[us, tz=UTC]", path: "$['^']['^'].ShipNoticeHeader[0].shipmentDate"}
+        - {name: delivery_at, type: "timestamp[us, tz=UTC]", path: "$['^']['^'].ShipNoticeHeader[0].deliveryDate"}
+        - {name: order_number, path: "$['^'].OrderReference[0].orderID"}
+        - {name: line, path: $.lineNumber}
+        - {name: quantity, type: "decimal128(38, 4)", path: $.quantity}
+    - name: invoice
+      path: "cXML"
+      records: "$.Request[*].InvoiceDetailRequest[*]"
+      key: [payload_id]
+      cursor: invoiced_at
+      fields:
+        - {name: payload_id, path: /.payloadID}
+        - {name: sent_at, type: "timestamp[us, tz=UTC]", path: /.timestamp}
+        - {name: sender, path: "/.Header[0].From[0].Credential[0].Identity[0]._"}
+        - {name: invoice_number, path: "$.InvoiceDetailRequestHeader[0].invoiceID"}
+        - {name: invoiced_at, type: "timestamp[us, tz=UTC]", path: "$.InvoiceDetailRequestHeader[0].invoiceDate"}
+        - {name: purpose, path: "$.InvoiceDetailRequestHeader[0].purpose"}
+        - {name: order_number, path: "$.InvoiceDetailOrder[0].InvoiceDetailOrderInfo[0].OrderReference[0].orderID|$.InvoiceDetailOrder[0].InvoiceDetailOrderInfo[0].OrderIDInfo[0].orderID"}
+        - {name: net, type: "decimal128(38, 2)", path: "$.InvoiceDetailSummary[0].SubtotalAmount[0].Money[0]._"}
+        - {name: tax, type: "decimal128(38, 2)", path: "$.InvoiceDetailSummary[0].Tax[0].Money[0]._"}
+        - {name: due, type: "decimal128(38, 2)", path: "$.InvoiceDetailSummary[0].DueAmount[0].Money[0]._|$.InvoiceDetailSummary[0].NetAmount[0].Money[0]._"}
+        - {name: currency, path: "$.InvoiceDetailSummary[0].SubtotalAmount[0].Money[0].currency"}
+  terms: {reference: "https://cxml.org/"}

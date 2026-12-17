@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: serm
+  namespace: oncology
+  description: Selective estrogen receptor modulator, as oncologists write it.
+  owners:
+  - steward.oncology
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.oncology
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: SERM
+  kind: acronym
+  language: en
+  expansion: selective estrogen receptor modulator
+  denotes:
+  - https://quillmark.example/health/concepts#selective-estrogen-receptor-modulator

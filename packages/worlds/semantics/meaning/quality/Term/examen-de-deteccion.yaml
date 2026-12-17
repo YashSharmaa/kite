@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: examen-de-deteccion
+  namespace: quality
+  description: A screening test, as the plan's Spanish letters call it.
+  owners:
+  - steward.quality
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.quality
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: examen de detección
+  kind: synonym
+  language: es
+  denotes:
+  - https://quillmark.example/health/concepts#screening

@@ -1,0 +1,56 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-r0321-v2-4
+  namespace: um
+  title: QMP-R0321 version 2, paragraph 4
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicare
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-r0321-v2.pdf
+spec:
+  policy:
+    code: QMP-R0321
+    version: '2'
+  paragraph:
+    document: contracts:policies/qmp-r0321-v2.pdf
+    locator: '4'
+    sha256: sha256:311ba6054cdaed10a18d88d356098eec8452ffb670756f3d86b1d7ae13f7c323
+    text: 4. Step therapy. A preferred drug was tried for 60 days, or there is a documented reason against it.
+  effective:
+    from: '2025-02-26'
+    to: '2026-11-16'
+  logic:
+    library: |
+      library QMPR0321v2P4 version '2'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      valueset "Preferred": 'https://quillmark.example/fhir/ValueSet/qmp-r0321-preferred'
+      parameter "Request Date" Date
+      parameter "Reason against the preferred drug" Boolean
+      context Patient
+      define "Preferred drug tried":
+        exists ([MedicationStatement: "Preferred"] S
+          where duration in days of FHIRHelpers.ToInterval(S.effective) >= 60
+            and start of FHIRHelpers.ToInterval(S.effective) before day of "Request Date")
+      define "Met": "Preferred drug tried" or Coalesce("Reason against the preferred drug", false)
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-r0321|2
+  evidence:
+  - link_id: preferred-trial
+    required: false
+  - link_id: reason-against-preferred
+    required: false
+  unmet: No preferred drug was tried for 60 days and no reason against it is documented.
+  status: draft

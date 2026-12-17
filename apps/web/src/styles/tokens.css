@@ -1,0 +1,95 @@
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/public-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/public-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  /* survey sheet */
+  --ground: #f9faf7;
+  --sheet: #ffffff;
+  --ink: #172124;
+  --ink-2: #47555a;
+  --ink-3: #5f6c70;
+  --contour: #dde2dd;
+  --contour-strong: #b7c0bb;
+  --wash: #f1f4f0;
+
+  /* basalt rail */
+  --basalt: #1e2a2f;
+  --basalt-2: #283840;
+  --basalt-3: #34474f;
+  --on-basalt: #eef2ef;
+  --on-basalt-2: #a9b8b5;
+
+  /* strata: colour only ever means depth */
+  --stratum-answer: #7fc64e;
+  --stratum-metric: #34b2c9;
+  --stratum-model: #812b92;
+  --stratum-sql: #cb8c37;
+  --stratum-tables: #f04028;
+  --stratum-rows: #67a599;
+
+  /* states sit above the strata, only where they carry meaning */
+  --critical: #b3261e;
+  --critical-wash: #fbe9e7;
+  --degraded: #8a5300;
+  --degraded-wash: #fbf0dc;
+  --changed: #1d5fb8;
+  --changed-wash: #e7effa;
+  --holds: #2c6a3a;
+  --focus: #1d5fb8;
+
+  /* type: one workhorse family, a fixed 1.2 scale, tabular numerals for every figure */
+  --font: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.875rem;
+  --t-base: 0.9375rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.375rem;
+  --t-2xl: 1.75rem;
+  --t-figure: 4rem;
+  --lh-tight: 1.15;
+  --lh: 1.45;
+
+  /* space: 4 px steps */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+
+  --rail: 15rem;
+  --panel: 26rem;
+  --header: 3.5rem;
+  --radius: 3px;
+  --shadow-panel: -12px 0 32px -18px rgb(23 33 36 / 0.28);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fast: 160ms;
+}

@@ -1,0 +1,34 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: hemoglobin
+  namespace: health
+  title: hemoglobin
+  description: The oxygen-carrying protein of red blood cells, measured in a volume of blood.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: hemoglobin
+    es: hemoglobina
+  alt_labels:
+  - text: haemoglobin
+    language: en
+  - text: hemoglobin level
+    language: en
+  - text: nivel de hemoglobina
+    language: es
+  definition: The oxygen-carrying protein of red blood cells, measured in a volume of blood.
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#hemoglobin
+  denotes: https://quillmark.example/health#LabResult
+  iri: https://quillmark.example/health/concepts#hemoglobin

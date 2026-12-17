@@ -1,0 +1,48 @@
+{{/* Writes two entries and a checkpoint after each, as Kite itself; records a restore first, if there was one. */}}
+{{- define "kite.checkContainer" -}}
+{{- $v := .Values -}}
+name: check
+image: {{ include "kite.image" . }}
+imagePullPolicy: {{ $v.image.pullPolicy }}
+command: [/opt/python/bin/python3, /app/prepare.py, audit]
+args: {{ concat (ternary (list "--protected") list (and $v.audit.protected (not (empty $v.audit.store)))) (ternary (list "--walled" (printf "%s.%s:80" (include "kite.name" .) .Release.Namespace)) list (and $v.network.policies (not $v.database.trial.enabled))) (ternary (list "--restored" $v.restore.reason) list (not (empty $v.restore.reason))) | toJson }}
+env: {{- include "kite.env" (dict "root" .) | nindent 2 }}
+  {{- with $v.restore.by }}
+  - {name: KITE_OPERATOR, value: {{ . | quote }}}
+  {{- end }}
+securityContext: {{- include "kite.containerSecurity" . | nindent 2 }}
+resources: {requests: {cpu: 100m, memory: 1Gi}, limits: {memory: 1Gi}}
+volumeMounts: {{- include "kite.mounts" . | nindent 2 }}
+  - {name: data, mountPath: /var/lib/kite}
+{{- end }}
+{{- $v := .Values }}
+{{- if not $v.database.trial.enabled }}
+# Runs as Kite itself after every installation and upgrade, and fails it when the audit log leaves no evidence.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "kite.name" . }}-check
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {{- include "kite.labels" . | nindent 8 }}
+        app.kubernetes.io/component: check
+        {{- with $v.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kite.account" . }}
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "kite.podSecurity" . | nindent 8 }}
+      {{- include "kite.placement" . | nindent 6 }}
+      containers:
+        - {{- include "kite.checkContainer" . | nindent 10 }}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+        - {name: data, emptyDir: {sizeLimit: 1Gi}}
+{{- end }}

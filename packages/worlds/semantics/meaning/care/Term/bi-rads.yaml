@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: bi-rads
+  namespace: care
+  description: The Breast Imaging Reporting and Data System, the assessment category 0 to 6 a radiologist gives a mammogram,
+    breast ultrasound or breast MRI.
+  owners:
+  - steward.care
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.care
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: BI-RADS
+  kind: acronym
+  language: en
+  expansion: Breast Imaging Reporting and Data System
+  denotes:
+  - https://quillmark.example/health#resultCategory

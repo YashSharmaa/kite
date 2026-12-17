@@ -1,0 +1,49 @@
+apiVersion: kite.dev/v1
+kind: ContextRecipe
+metadata:
+  name: authorization-status
+  namespace: plans
+  title: Where my request stands
+  description: What a member sees in the app about her own prior authorization request, through a door of her own (42 CFR
+    422.122, 45 CFR 164.524) - its status, what it still waits for, and when the decision is due. Never the reviewer's
+    work, never anybody else.
+  owners:
+  - steward.member-services
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.member-services
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+spec:
+  tasks:
+  - authorization status
+  - prior authorization status
+  - where is my request
+  - why is my drug pending
+  purposes:
+  - patient-request
+  own_door: true
+  parts:
+  - kind: fact
+    share: 1.0
+    most: 60
+    types:
+    - https://quillmark.example/health#AuthorizationRequest
+    - https://quillmark.example/health#Authorization
+    only:
+    - https://quillmark.example/health#referenceNumber
+    - https://quillmark.example/health#receivedTime
+    - https://quillmark.example/health#status
+    - https://quillmark.example/health#documentationComplete
+    - https://quillmark.example/health#drug
+    - https://quillmark.example/health#procedureCode
+    - https://quillmark.example/health#informationRequested
+    - https://quillmark.example/health#dueTime
+    - https://quillmark.example/health#decision
+    - https://quillmark.example/health#decidedTime
+    - https://quillmark.example/health#denialReason

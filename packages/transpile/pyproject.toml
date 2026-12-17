@@ -1,0 +1,45 @@
+[project]
+name = "kite-transpile"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Law 2: the enterprise brain exported to and imported from open standards and vendor formats"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "graphql-core>=3.3.2,<3.4",
+    "kite-graph",
+    "kite-identity",
+    "kite-improve",
+    "kite-kernel",
+    "kite-kinetic",
+    "kite-metrics",
+    "kite-process",
+    "kite-semantic",
+    "kite-signals",
+    "pyoxigraph>=0.5.14,<0.6",
+    "pyyaml>=6",
+    "sqlglot[c]>=30.40,<30.41",
+]
+
+[project.entry-points."kite.plugins"]
+transpile = "kite_transpile.plugin"
+
+[dependency-groups]
+dev = ["pyrudof>=0.3.49", "rdflib>=7.6"]  # other people's engines, which the tests ask whether we are right
+
+[tool.uv.sources]
+kite-graph = { workspace = true }
+kite-identity = { workspace = true }
+kite-improve = { workspace = true }
+kite-kinetic = { workspace = true }
+kite-process = { workspace = true }
+kite-signals = { workspace = true }
+kite-kernel = { workspace = true }
+kite-semantic = { workspace = true }
+kite-metrics = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_transpile"

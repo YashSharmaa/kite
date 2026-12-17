@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: CodeSystem
+metadata:
+  name: loinc-world-2026-12
+  namespace: health
+  description: The LOINC codes used in the test enterprise, read from the NLM clinical tables service on 2026-12-17; shipped
+    with the LOINC notice, without SNOMED-bearing files. The LOINC release number was not recorded.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://loinc.org/kb/license/
+spec:
+  name: LOINC
+  uri: http://loinc.org
+  version: world-2026-12
+  effective:
+    from: '2024-01-01'
+  licence: shipped

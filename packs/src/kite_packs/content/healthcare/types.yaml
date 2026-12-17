@@ -1,0 +1,242 @@
+kind: ValueType
+metadata: {name: claimstatus, namespace: shared, title: State of a claim, annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/also: {paid: [finalized, approved, settled], denied: [rejected, declined], pending: [pended, open, in process, suspended], adjusted: [corrected, replaced], void: [voided, reversed, cancelled, canceled]}}
+  extends: [String]
+  constraints: [{type: rule, semantics: check, require: "value IN ('paid', 'denied', 'pending', 'adjusted', 'void')"}]
+---
+kind: ValueType
+metadata: {name: authorizationdecision, namespace: shared, title: Decision on a prior authorization, annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  annotations: {kite.dev/also: {approved: [authorized, granted, certified], denied: [rejected, not certified], partial: [partially approved, modified], pended: [pending, open, in review], withdrawn: [cancelled, canceled]}}
+  extends: [String]
+  constraints: [{type: rule, semantics: check, require: "value IN ('approved', 'denied', 'partial', 'pended', 'withdrawn')"}]
+---
+kind: ValueType
+metadata: {name: appealoutcome, namespace: shared, title: Outcome of an appeal, annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  annotations: {kite.dev/also: {upheld: [affirmed, maintained], overturned: [reversed, favorable, granted], pending: [open, in review, pended], withdrawn: [dismissed, cancelled, canceled]}}
+  extends: [String]
+  constraints: [{type: rule, semantics: check, require: "value IN ('upheld', 'overturned', 'pending', 'withdrawn')"}]
+---
+kind: ValueType
+metadata: {name: dispensestatus, namespace: shared, title: State of a filled prescription, annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/also: {paid: [filled, dispensed, completed, picked up], reversed: [returned, cancelled, canceled], rejected: [denied]}}
+  extends: [String]
+  constraints: [{type: rule, semantics: check, require: "value IN ('paid', 'reversed', 'rejected')"}]
+---
+kind: EntityType
+metadata: {name: claim, namespace: shared, title: Claim, description: "A bill for care that a health plan is asked to pay.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/holds: [financial, health], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/Claim"}]}
+  properties:
+    - {name: receivedDate, type: Date, description: The day the plan got it}
+    - {name: serviceFromDate, type: Date, description: The first day of care}
+    - {name: adjudicatedDate, type: Date, description: The day it was decided}
+    - {name: paidDate, type: Date, description: The day the money went out}
+    - {name: daysToDecision, type: Integer, description: Days from its arrival to the decision}
+    - {name: daysToPayment, type: Integer, description: Days from its arrival to the payment}
+    - {name: status, type: claimstatus}
+    - {name: billedAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: allowedAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: paidAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: lineOfBusiness, type: String}
+  relationships:
+    - {name: member, roles: [{concept: person}], multiplicity: ManyToOne, title: Whose care it is}
+---
+kind: EntityType
+metadata: {name: coverage, namespace: shared, title: Coverage, description: "The time in which a person is insured under a plan.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/holds: [financial, personal], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/Coverage"}]}
+  properties:
+    - {name: effectiveDate, type: Date, description: The first day}
+    - {name: terminationDate, type: Date, description: The last day; empty while it goes on}
+    - {name: firstCover, type: Boolean, description: Whether the person was not covered before}
+    - {name: premiumAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: lineOfBusiness, type: String}
+  relationships:
+    - {name: member, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: authorization, namespace: shared, title: Prior authorization, description: "A request to approve care before it is given, with its decision.", annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  annotations: {kite.dev/holds: [health]}
+  properties:
+    - {name: receivedTime, type: DateTime, description: When the request arrived}
+    - {name: decidedTime, type: DateTime, description: When it was decided}
+    - {name: decision, type: authorizationdecision}
+    - {name: hoursToDecision, type: Decimal, description: Hours from its arrival to the decision}
+    - {name: urgent, type: Boolean, description: Whether it was asked for as expedited}
+    - {name: service, type: String, description: What was asked for}
+    - {name: reviewer, type: String, description: Who looks at it}
+    - {name: informationRequested, type: Boolean, description: Whether the clinic was asked for more papers}
+    - {name: lineOfBusiness, type: String}
+  relationships:
+    - {name: member, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: appeal, namespace: shared, title: Appeal, description: "Somebody asks that a decision of the plan is looked at again.", annotations: {kite.dev/from: cfr-422-122}}
+spec:
+  annotations: {kite.dev/holds: [health]}
+  properties:
+    - {name: filedDate, type: Date}
+    - {name: resolvedDate, type: Date}
+    - {name: outcome, type: appealoutcome}
+    - {name: level, type: String}
+  relationships:
+    - {name: member, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: dispense, namespace: shared, title: Filled prescription, description: "A medicine that a pharmacy has handed out.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/holds: [financial, health], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/MedicationDispense"}]}
+  properties:
+    - {name: fillDate, type: Date}
+    - {name: daysSupply, type: Integer}
+    - {name: quantity, type: Decimal}
+    - {name: status, type: dispensestatus}
+    - {name: planPaidAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: copayAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: channel, type: String}
+  relationships:
+    - {name: drug, roles: [{concept: drug}], multiplicity: ManyToOne}
+    - {name: member, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: drug, namespace: shared, title: Medicine, description: "A medicine as it is sold, with its strength and form.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/about: things, kite.dev/holds: [public], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/Medication"}]}
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: genericName, type: String}
+    - {name: therapeuticClass, type: String}
+    - {name: brand, type: Boolean, description: Whether it is sold under a brand}
+    - {name: specialty, type: Boolean}
+---
+kind: EntityType
+metadata: {name: appointment, namespace: shared, title: Appointment, description: "A visit that is planned.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/holds: [health], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/Appointment"}]}
+  properties:
+    - {name: startTime, type: DateTime}
+    - {name: bookedDate, type: Date, description: The day it was made}
+    - {name: attendance, type: attendance, description: What became of it}
+    - {name: cancelledReason, type: String, description: Why it did not take place; empty when it did}
+    - {name: waitMinutes, type: Integer}
+    - {name: department, type: String}
+  relationships:
+    - {name: patient, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: encounter, namespace: shared, title: Visit, description: "Care that was given, from a short visit to a stay in hospital.", annotations: {kite.dev/from: fhir}}
+spec:
+  annotations: {kite.dev/holds: [health], "http://www.w3.org/2000/01/rdf-schema#seeAlso": [{"@id": "http://hl7.org/fhir/Encounter"}]}
+  properties:
+    - {name: serviceDate, type: Date}
+    - {name: dischargeDate, type: Date, description: The day somebody left; empty for a visit of one day}
+    - {name: setting, type: String}
+    - {name: nights, type: Integer, description: Nights that somebody stayed}
+  relationships:
+    - {name: patient, roles: [{concept: person}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: grievance, namespace: shared, title: Complaint, description: 'Somebody is unhappy with the plan or with care, and it is not about a decision on coverage.', annotations: {kite.dev/from: cfr-422-561}}
+spec:
+  annotations: {kite.dev/holds: [health]}
+  properties:
+    - {name: filedDate, type: Date}
+    - {name: resolvedDate, type: Date}
+    - {name: daysToSettle, type: Integer, description: Days from the complaint to its answer}
+    - {name: category, type: String}
+    - {name: status, type: String}
+    - {name: source, type: String}
+  relationships: [{name: member, roles: [{concept: person}], multiplicity: ManyToOne, title: Who complains}]
+---
+kind: EntityType
+metadata: {name: condition, namespace: shared, title: Diagnosis, description: 'A disease or finding that a person has, by the day it was found.', annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/holds: [health]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'http://hl7.org/fhir/Condition'}]
+  properties:
+    - {name: code, type: String, description: 'The diagnosis code, such as ICD-10-CM'}
+    - {name: description, type: String}
+    - {name: onsetDate, type: Date}
+    - {name: status, type: String}
+  relationships: [{name: person, roles: [{concept: person}], multiplicity: ManyToOne}]
+---
+kind: EntityType
+metadata: {name: clinician, namespace: shared, title: Clinician, description: 'A doctor, a nurse or another professional who gives care.', annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/holds: [personal]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'http://hl7.org/fhir/Practitioner'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: firstName, type: String}
+    - {name: lastName, type: String}
+    - {name: providerNumber, type: String, description: The national provider number}
+    - {name: specialty, type: String}
+---
+kind: EntityType
+metadata: {name: prescription, namespace: shared, title: Prescription, description: What a clinician has ordered for a person to take., annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/holds: [health]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'http://hl7.org/fhir/MedicationRequest'}]
+  properties:
+    - {name: writtenDate, type: Date}
+    - {name: quantity, type: Decimal}
+    - {name: refills, type: Integer}
+    - {name: directions, type: String}
+  relationships:
+    - {name: person, roles: [{concept: person}], multiplicity: ManyToOne}
+    - {name: drug, roles: [{concept: drug}], multiplicity: ManyToOne}
+    - {name: clinician, roles: [{concept: clinician}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: claimline, namespace: shared, title: Line of a claim, description: One service on a claim., annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/holds: [financial, health]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'http://hl7.org/fhir/Claim'}]
+  properties:
+    - {name: lineNumber, type: Integer}
+    - {name: serviceDate, type: Date}
+    - {name: procedureCode, type: String}
+    - {name: quantity, type: Decimal}
+    - {name: billedAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: paidAmount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: denialReason, type: String}
+  relationships: [{name: claim, roles: [{concept: claim}], multiplicity: ManyToOne}]
+---
+kind: ValueType
+metadata: {name: attendance, namespace: shared, title: What became of an appointment, annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/also:
+      kept: [arrived, completed, fulfilled, checked in, checked out, seen]
+      missed: [no show, noshow, did not attend, did not come]
+      cancelled: [canceled]
+      planned: [booked, scheduled, pending, confirmed]
+  extends: [String]
+  constraints:
+    - {type: rule, semantics: check, require: 'value IN (''kept'', ''missed'', ''cancelled'', ''planned'')'}
+---
+kind: EntityType
+metadata: {name: labresult, namespace: shared, title: Laboratory result, description: 'What a laboratory found for a person, also in a genetic test.', annotations: {kite.dev/from: fhir}}
+spec:
+  annotations:
+    kite.dev/holds: [health]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'http://hl7.org/fhir/Observation'}]
+  properties:
+    - {name: name, type: String, description: What was tested}
+    - {name: value, type: String}
+    - {name: unit, type: String}
+    - {name: resultDate, type: Date}
+    - {name: status, type: String}
+  relationships:
+    - {name: patient, roles: [{concept: person}], multiplicity: ManyToOne, title: Whose sample it was}

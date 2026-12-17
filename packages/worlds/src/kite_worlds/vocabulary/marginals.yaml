@@ -1,0 +1,118 @@
+# What a professional looks at first: our value should lie in the band; the public figure and where it was read on
+# 2026-12-17. `checked: false` means that no public figure was found and the band is our judgement.
+monday_share:
+  about: {band: [0.18, 0.25], public: "about a fifth; 25.6 percent in one British study, highest of the week in one American plan", source: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6478479/table/table3 and https://dhr.delaware.gov/benefits/sebc/documents/2020/0217-er-uc-pcp.pdf", checked: true}
+  sql: >-
+    SELECT avg((isodow(on_date) = 1)::INTEGER) FROM visit WHERE NOT booked AND setting IN ('office', 'outpatient', 'telehealth')
+friday_share:
+  about: {band: [0.14, 0.2], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg((isodow(on_date) = 5)::INTEGER) FROM visit WHERE NOT booked AND setting IN ('office', 'outpatient', 'telehealth')
+weekend_share_office:
+  about: {band: [0.003, 0.03], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg((isodow(on_date) > 5)::INTEGER) FROM visit WHERE NOT booked AND setting = 'office'
+weekend_share_emergency:
+  about: {band: [0.26, 0.31], public: "two sevenths when spread evenly", source: judgement, checked: false}
+  sql: >-
+    SELECT avg((isodow(on_date) > 5)::INTEGER) FROM visit WHERE setting = 'emergency' AND reason <> 'oncology'
+emergency_per_100:
+  about: {band: [38, 56], public: 47.3, source: "https://www.cdc.gov/nchs/fastats/emergency-department.htm (2022)", checked: true}
+  sql: >-
+    SELECT count(*) / 3.0 / (SELECT count(*) FROM person) * 100 FROM visit WHERE setting = 'emergency'
+office_per_100:
+  about: {band: [270, 520], public: "267 with physicians in 2018; claims also hold nurses, therapists and others", source: "https://www.cdc.gov/nchs/products/databriefs/db408.htm", checked: true}
+  sql: >-
+    SELECT count(*) / 3.0 / (SELECT count(*) FROM person) * 100 FROM visit WHERE setting IN ('office', 'telehealth') AND NOT booked
+inpatient_per_1000:
+  about: {band: [80, 130], public: "about 100", source: "not confirmed at HCUP Fast Stats", checked: false}
+  sql: >-
+    SELECT count(*) / 3.0 / (SELECT count(*) FROM person) * 1000 FROM visit WHERE setting = 'inpatient'
+claims_per_member_year:
+  about: {band: [4.5, 9], public: none, source: "judgement; one claim for each visit, where real visits often make two or three", checked: false}
+  sql: >-
+    SELECT count(*) / (SELECT sum(months) / 12.0 FROM member) FROM claim WHERE replaces_cid IS NULL
+members_without_claim:
+  about: {band: [0.08, 0.25], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg((NOT EXISTS (FROM claim c WHERE c.pid = m.pid AND year(c.on_date) = 2025))::INTEGER) FROM (SELECT pid FROM coverage GROUP BY pid HAVING min(valid_from) <= DATE '2025-01-01' AND bool_or(valid_to IS NULL)) m
+top_1_percent_of_cost:
+  about: {band: [0.17, 0.28], public: 0.217, source: "https://meps.ahrq.gov/data_files/publications/st560/stat560.pdf (2022)", checked: true}
+  sql: >-
+    WITH cost AS (SELECT m.pid, coalesce((SELECT sum(allowed) FROM claim c WHERE c.pid = m.pid AND year(c.on_date) = 2025 AND c.status <> 'void'), 0) + coalesce((SELECT sum(f.cost) FROM fill f WHERE f.pid = m.pid AND year(f.filled_on) = 2025), 0) AS spent FROM (SELECT DISTINCT pid FROM coverage WHERE valid_from < DATE '2026-01-01' AND (valid_to IS NULL OR valid_to > DATE '2025-01-01')) m), placed AS (SELECT spent, percent_rank() OVER (ORDER BY spent DESC) AS place FROM cost) SELECT sum(spent) FILTER (WHERE place < 0.01) / sum(spent) FROM placed
+top_5_percent_of_cost:
+  about: {band: [0.42, 0.58], public: "nearly half", source: "https://meps.ahrq.gov/data_files/publications/st560/stat560.pdf (2022)", checked: true}
+  sql: >-
+    WITH cost AS (SELECT m.pid, coalesce((SELECT sum(allowed) FROM claim c WHERE c.pid = m.pid AND year(c.on_date) = 2025 AND c.status <> 'void'), 0) + coalesce((SELECT sum(f.cost) FROM fill f WHERE f.pid = m.pid AND year(f.filled_on) = 2025), 0) AS spent FROM (SELECT DISTINCT pid FROM coverage WHERE valid_from < DATE '2026-01-01' AND (valid_to IS NULL OR valid_to > DATE '2025-01-01')) m), placed AS (SELECT spent, percent_rank() OVER (ORDER BY spent DESC) AS place FROM cost) SELECT sum(spent) FILTER (WHERE place < 0.05) / sum(spent) FROM placed
+bottom_half_of_cost:
+  about: {band: [0.015, 0.06], public: 0.028, source: "https://meps.ahrq.gov/data_files/publications/st560/stat560.pdf (2022)", checked: true}
+  sql: >-
+    WITH cost AS (SELECT m.pid, coalesce((SELECT sum(allowed) FROM claim c WHERE c.pid = m.pid AND year(c.on_date) = 2025 AND c.status <> 'void'), 0) + coalesce((SELECT sum(f.cost) FROM fill f WHERE f.pid = m.pid AND year(f.filled_on) = 2025), 0) AS spent FROM (SELECT DISTINCT pid FROM coverage WHERE valid_from < DATE '2026-01-01' AND (valid_to IS NULL OR valid_to > DATE '2025-01-01')) m), placed AS (SELECT spent, percent_rank() OVER (ORDER BY spent DESC) AS place FROM cost) SELECT sum(spent) FILTER (WHERE place >= 0.5) / sum(spent) FROM placed
+denied_commercial:
+  about: {band: [0.07, 0.14], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg((status = 'denied')::INTEGER) FROM claim WHERE lob = 'commercial'
+denied_individual:
+  about: {band: [0.15, 0.23], public: 0.19, source: "https://www.kff.org/private-insurance/claims-denials-and-appeals-in-aca-marketplace-plans-in-2023/", checked: true}
+  sql: >-
+    SELECT avg((status = 'denied')::INTEGER) FROM claim WHERE lob = 'individual'
+days_service_to_payment:
+  about: {band: [12, 35], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg(paid_on - on_date) FROM claim WHERE status = 'paid'
+months_of_supply_per_member:
+  about: {band: [7, 14], public: "11.55 fills per person, all retail pharmacies", source: "https://www.kff.org/health-costs/state-indicator/retail-rx-drugs-per-capita/", checked: true}
+  sql: >-
+    SELECT sum(days) / 30.0 / (SELECT sum(months) / 12.0 FROM member) FROM fill WHERE status = 'paid'
+adults_with_diabetes:
+  about: {band: [0.09, 0.15], public: 0.121, source: &pcd "https://www.cdc.gov/pcd/issues/2025/24_0539.htm (2023)", checked: true}
+  sql: >-
+    SELECT avg((conds & 1 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_hypertension:
+  about: {band: [0.29, 0.40], public: 0.345, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 2 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_asthma:
+  about: {band: [0.07, 0.12], public: 0.098, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 4 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_lung_disease:
+  about: {band: [0.04, 0.08], public: 0.062, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 8 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_depression:
+  about: {band: [0.15, 0.24], public: 0.202, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 64 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_arthritis:
+  about: {band: [0.19, 0.30], public: 0.254, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 128 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_cholesterol:
+  about: {band: [0.24, 0.40], public: 0.353, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 512 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+adults_with_kidney_disease:
+  about: {band: [0.025, 0.06], public: 0.038, source: *pcd, checked: true}
+  sql: >-
+    SELECT avg((conds & 32 > 0)::INTEGER) FROM person WHERE age >= 18 AND pid >= 8000
+women_among_depressed:
+  about: {band: [0.55, 0.72], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT avg((sex = 'female')::INTEGER) FROM person WHERE conds & 64 > 0 AND age >= 18
+breast_cancer_per_100000_women:
+  about: {band: [85, 190], public: 132.5, source: "https://seer.cancer.gov/statfacts/html/breast.html, age-adjusted", checked: true}
+  sql: >-
+    SELECT count(*) / 15.0 / (SELECT count(*) FROM person WHERE sex = 'female') * 100000 FROM episode WHERE sex = 'female' AND stage <> '0' AND pid >= 8000
+breast_cancer_median_age:
+  about: {band: [57, 69], public: 64, source: "https://seer.cancer.gov/statfacts/html/breast.html", checked: true}
+  sql: >-
+    SELECT median(date_diff('year', born, diagnosed_on)) FROM episode WHERE pid >= 8000
+respiratory_january_to_july:
+  about: {band: [4, 9], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT count(*) FILTER (WHERE month(on_date) = 1) / count(*) FILTER (WHERE month(on_date) = 7) FROM visit WHERE reason = 'respiratory' AND NOT booked
+deductible_january_to_november:
+  about: {band: [2, 6], public: none, source: judgement, checked: false}
+  sql: >-
+    SELECT (sum(deductible) FILTER (WHERE month(on_date) = 1) / sum(allowed) FILTER (WHERE month(on_date) = 1)) / (sum(deductible) FILTER (WHERE month(on_date) = 11) / sum(allowed) FILTER (WHERE month(on_date) = 11)) FROM claim WHERE status = 'paid'

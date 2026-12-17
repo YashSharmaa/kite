@@ -1,0 +1,165 @@
+kind: Lexicon
+metadata: {name: supply-chain, namespace: lexicons, title: Words of the supply chain, annotations: {kite.dev/from: schema-org}}
+spec:
+  short:
+    suplr: supplier
+    splr: supplier
+    vndr: vendor
+    dlv: delivery
+    dlvry: delivery
+    shpmt: shipment
+    cntrct: contract
+    aprvd: approved
+    rcvd: received
+    ctgry: category
+    whse: warehouse
+    stk: stock
+    mov: movement
+  things:
+    - {type: Stock, words: [stock, inventory, inventory level, stock level, stock balance, on hand]}
+    - {type: StockMovement, words: [stock movement, inventory movement, goods movement, stock transaction, inventory transaction, material movement]}
+    - {type: Delivery, words: [goods issue, shipment, outbound delivery]}
+---
+kind: Purpose
+metadata: {name: operations.supply-chain, namespace: privacy, title: Running the supply chain, annotations: {kite.dev/from: schema-org}}
+spec:
+  dpv: https://w3id.org/dpv#FulfilmentOfContractualObligation
+  grounds: [{basis: contract, covers: [personal, financial]}]
+  treats: {personal: token, financial: allow}
+  children: as_adults
+---
+kind: Term
+metadata: {name: po, namespace: supply-chain, title: PO, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: PO
+  kind: acronym
+  expansion: purchase order
+  denotes: ['base:purchaseorder']
+---
+kind: Term
+metadata: {name: sku, namespace: supply-chain, title: SKU, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: SKU
+  kind: acronym
+  expansion: 'stock keeping unit: one product in one form'
+  denotes: ['base:product']
+---
+kind: Term
+metadata: {name: otif, namespace: supply-chain, title: OTIF, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: OTIF
+  kind: acronym
+  expansion: on time and in full
+  denotes: ['base:delivery']
+---
+kind: Term
+metadata: {name: eta, namespace: supply-chain, title: ETA, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: ETA
+  kind: acronym
+  expansion: estimated time of arrival
+  denotes: ['base:delivery/plannedDate']
+---
+kind: Term
+metadata: {name: backorder, namespace: supply-chain, title: backorder, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: backorder
+  kind: synonym
+  expansion: an order that waits until goods are there
+  denotes: ['base:salesorder']
+---
+kind: Term
+metadata: {name: vendor, namespace: supply-chain, title: vendor, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: vendor
+  kind: synonym
+  denotes: ['base:organization']
+---
+kind: Term
+metadata: {name: lead-time, namespace: supply-chain, title: lead time, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: lead time
+  kind: synonym
+  expansion: from the order until the goods are there
+  denotes: ['base:purchaseorder']
+---
+kind: Term
+metadata: {name: maverick, namespace: supply-chain, title: maverick buying, annotations: {kite.dev/from: schema-org}}
+spec:
+  text: maverick buying
+  kind: slang
+  expansion: buying without the contract
+  denotes: ['base:purchaseorder/onContract']
+---
+kind: Taxonomy
+metadata: {name: spend-categories, namespace: supply-chain, title: What we buy, description: How purchases are sorted when somebody asks what we buy., annotations: {kite.dev/from: schema-org}}
+spec:
+  facet: spend-categories
+  classifies: ['base:purchaseorder']
+---
+kind: Concept
+metadata: {name: goods-bought, namespace: supply-chain, title: Goods, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Goods}
+  definition: Things that arrive
+---
+kind: Concept
+metadata: {name: raw-materials, namespace: supply-chain, title: Raw materials, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Raw materials}
+  alt_labels: [{text: direct material}]
+  definition: What we make our products from
+  broader: [goods-bought]
+---
+kind: Concept
+metadata: {name: packaging, namespace: supply-chain, title: Packaging, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Packaging}
+  definition: What our products travel in
+  broader: [goods-bought]
+---
+kind: Concept
+metadata: {name: equipment, namespace: supply-chain, title: Equipment, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Equipment}
+  alt_labels: [{text: machines}, {text: tools}]
+  definition: What we work with
+  broader: [goods-bought]
+---
+kind: Concept
+metadata: {name: services-bought, namespace: supply-chain, title: Services, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Services}
+  definition: Work that others do for us
+---
+kind: Concept
+metadata: {name: transport, namespace: supply-chain, title: Transport, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Transport}
+  alt_labels: [{text: freight}, {text: logistics}]
+  definition: Moving goods
+  broader: [services-bought]
+---
+kind: Concept
+metadata: {name: it-bought, namespace: supply-chain, title: Computers and software, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Computers and software}
+  alt_labels: [{text: IT}]
+  definition: Machines, programs and what runs them
+  broader: [services-bought]
+---
+kind: Concept
+metadata: {name: consulting, namespace: supply-chain, title: Advice, annotations: {kite.dev/from: schema-org}}
+spec:
+  scheme: spend-categories
+  pref_label: {en: Advice}
+  alt_labels: [{text: consulting}, {text: professional services}]
+  definition: Experts by the hour
+  broader: [services-bought]

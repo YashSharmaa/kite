@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: medication-refill
+  namespace: health
+  title: refill
+  description: Another supply of a medicine already prescribed, dispensed when the last one runs out.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: contact
+  pref_label:
+    en: refill
+    es: resurtido
+  alt_labels:
+  - text: prescription refill
+    language: en
+  - text: medication refill
+    language: en
+  - text: refill of a prescription
+    language: en
+  - text: refill reminder
+    language: en
+  - text: resurtido de receta
+    language: es
+  - text: reposición de medicamento
+    language: es
+  definition: Another supply of a medicine already prescribed, dispensed when the last one runs out.
+  denotes: https://quillmark.example/health#Dispense
+  iri: https://quillmark.example/health/concepts#medication-refill

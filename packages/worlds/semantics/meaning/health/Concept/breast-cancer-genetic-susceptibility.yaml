@@ -1,0 +1,38 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-cancer-genetic-susceptibility
+  namespace: health
+  title: genetic susceptibility to breast cancer
+  description: 'A gene variant that raises the chance of breast cancer (ICD-10-CM Z15.01). Genetic information: it never prices
+    or qualifies coverage.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: conditions
+  pref_label:
+    en: genetic susceptibility to breast cancer
+    es: predisposición genética al cáncer de mama
+  alt_labels:
+  - text: hereditary breast cancer risk
+    language: en
+  - text: inherited breast cancer risk
+    language: en
+  - text: riesgo hereditario de cáncer de mama
+    language: es
+  definition: 'A gene variant that raises the chance of breast cancer (ICD-10-CM Z15.01). Genetic information: it never prices
+    or qualifies coverage.'
+  related:
+  - breast-cancer
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-cancer-genetic-susceptibility
+  denotes: https://quillmark.example/health#Condition
+  iri: https://quillmark.example/health/concepts#breast-cancer-genetic-susceptibility

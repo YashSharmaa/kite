@@ -1,0 +1,107 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: teams-chats
+  namespace: connectors
+  title: Microsoft Teams chats
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: documents
+  driver: documents
+  auth:
+    - {method: entra_id, options: [user, tenant_id, client_id], secrets: [client_secret]}
+    - {method: key_pair, options: [user, tenant_id, client_id, certificate_thumbprint], secrets: [private_key]}
+  driver_options:
+    base_url: https://graph.microsoft.com/v1.0
+    sign_in:
+      entra_id:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          scope: https://graph.microsoft.com/.default
+      key_pair:
+        url: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+        form:
+          grant_type: client_credentials
+          client_id: "{client_id}"
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+          scope: https://graph.microsoft.com/.default
+        assertion:
+          into: client_assertion
+          algorithm: PS256
+          headers: {"x5t#S256": "{certificate_thumbprint}"}
+          claims:
+            iss: "{client_id}"
+            sub: "{client_id}"
+            aud: https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token
+    ping: /users/{user}?$select=id
+    language: odata
+    feed:
+      uri: https://graph.microsoft.com/v1.0/chats/{chat}/messages/{id}
+      walk: [user]  # ids of users, separated by spaces
+      skip: {kind: "(?!message$).*"}
+      mimes: {text: text/plain, html: text/html}
+      readers:
+        endpoint:
+          name: members
+          path: /chats/{chat}/members
+          records: $.value
+          fields:
+            - {name: user, path: $.userId}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+        principals:
+          - {principal: "user:{user}"}
+      directory:
+        people:
+          name: users
+          path: /users
+          params: {$filter: "{where}", $select: "id,mail"}
+          records: $.value
+          fields:
+            - {name: id}
+            - {name: email, path: $.mail, ask: [mail]}
+        groups:
+          name: groups
+          path: /users/{id}/transitiveMemberOf/microsoft.graph.group
+          params: {$select: id}
+          records: $.value
+          fields:
+            - {name: id}
+          pagination: next_url
+          next: "$['@odata.nextLink']"
+  endpoints:
+    - name: messages  # reaches back eight months
+      path: /users/{user}/chats/getAllMessages/delta
+      records: $.value
+      fields:
+        - {name: id}
+        - {name: chat, path: $.chatId}
+        - {name: thread, path: $.chatId}
+        - {name: kind, path: $.messageType}
+        - {name: title, path: $.subject}
+        - {name: mime, path: $.body.contentType}
+        - {name: text, path: $.body.content}
+        - {name: author, path: $.from.user.displayName}
+        - {name: modified_at, path: "$.lastModifiedDateTime|$.createdDateTime", type: "timestamp[us, tz=UTC]"}
+      page_size: 50
+      changes:
+        params: {$top: "{limit}"}
+        next: "$['@odata.nextLink']"
+        deleted: $.deletedDateTime
+        resume: "$['@odata.deltaLink']"
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - User.ReadBasic.All and GroupMember.Read.All, to know who is asking
+      - Chat.Read.All, a protected API that Microsoft has to approve, and ChatMember.Read.All
+  limits: {requests_per_second: 4, concurrency: 2}
+  terms:
+    storage: consent  # copies only as far as a scenario of the customer needs them, and deleted when the source deletes
+    reference: https://learn.microsoft.com/en-us/legal/microsoft-apis/terms-of-use

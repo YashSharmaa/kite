@@ -1,0 +1,61 @@
+apiVersion: kite.dev/v1
+kind: CodeRanges
+metadata:
+  name: value-sets
+  namespace: privacy
+  title: What it tells of somebody that a code of theirs is in one of the group's value sets
+  description: >-
+    Read from the codes each set holds on every day its maps say, in ICD-10-CM, HCPCS, NDC, LOINC and the group's own
+    procedure codes. Two sets tell genetic information, one a genetic test; every other set holds ordinary care only.
+  owners: [privacy-office]
+  lifecycle: active
+  provenance:
+    method: authored
+    by: {kind: human, id: steward.privacy}
+    at: '2026-12-17T00:00:00Z'
+spec:
+  system: https://quillmark.example/health/value-sets
+  version: '2026.1'
+  sets: true
+  form: "[a-z0-9-]+"
+  because: >-
+    A metric that only compares a code with a set tells what the set tells, not all that the column could hold. A set
+    that is not here tells all that its code could
+  url: https://quillmark.example/health/value-sets
+  ranges:
+    - {codes: [breast-cancer-family-history], classes: [genetic, health], because: "family history of breast cancer (Z80.3): disease in family members is genetic information", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {codes: [breast-cancer-genetic-susceptibility], classes: [genetic, health], because: "genetic susceptibility to breast cancer (Z15.01): the result of a genetic test", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {codes: [hereditary-cancer-gene-panel], classes: [genetic, health], because: "a hereditary cancer gene panel (Z3005): that a genetic test was done", url: "https://www.ecfr.gov/current/title-45/section-160.103"}
+    - {codes: [abnormal-breast-imaging], classes: [health], because: "an abnormal finding on breast imaging (R92.8)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [antineoplastic-therapy-encounter], classes: [health], because: "a visit for chemotherapy or immunotherapy (Z51.11, Z51.12)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [breast-cancer-diagnosis], classes: [health], because: "malignant neoplasm of the breast (C50)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [breast-cancer-history], classes: [health], because: "her own earlier breast cancer (Z85.3), not her family's", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [breast-carcinoma-in-situ], classes: [health], because: "carcinoma in situ of the breast (D05.1)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [breast-screening-encounter], classes: [health], because: "a visit for breast cancer screening (Z12.31)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [diabetes], classes: [health], because: "type 1 and type 2 diabetes (E10, E11)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [malignant-neoplasm], classes: [health], because: "malignant neoplasms of the skin and the breast (C44, C50)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [radiation-therapy-encounter], classes: [health], because: "a visit for radiation therapy (Z51.0)", url: "https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/ICD10CM/2027/"}
+    - {codes: [breast-biopsy], classes: [health], because: "a breast biopsy (Z3003)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [breast-cancer-surgery], classes: [health], because: "breast cancer surgery (Z3010)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [breast-mri], classes: [health], because: "magnetic resonance imaging of the breast (Z3006)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [breast-pathology], classes: [health], because: "examination of breast tissue (Z3004)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [diagnostic-breast-imaging], classes: [health], because: "diagnostic breast imaging (Z3002)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [endocrine-therapy-review], classes: [health], because: "an ordered cancer treatment under review (Z3041)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [mammography], classes: [health], because: "screening and diagnostic mammograms (Z3001, Z3002)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [oncology-visit], classes: [health], because: "a visit at the oncology centre (Z3040)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [radiation-therapy], classes: [health], because: "radiation treatment (Z3030)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [screening-mammography], classes: [health], because: "a screening mammogram (Z3001)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [supportive-infusion], classes: [health], because: "a supportive infusion (Z3050)", url: "https://quillmark.example/health/codes/procedure"}
+    - {codes: [antineoplastic-agent], classes: [health], because: "cancer drugs, injected and taken by mouth (HCPCS J9000, J9267, J9271, J9355 and their NDCs)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [chemotherapy], classes: [health], because: "chemotherapy drugs and infusions (J9000, J9267, Z3020 and their NDCs)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [her2-directed-therapy], classes: [health], because: "trastuzumab (J9355 and its NDC)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [immunotherapy], classes: [health], because: "pembrolizumab and its infusion (J9271, Z3022 and its NDC)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [physician-administered-drug], classes: [health], because: "drugs a clinic gives (J1442, J9000, J9267, J9271, J9355)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [supportive-care-drug], classes: [health], because: "filgrastim (J1442 and its NDC)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [targeted-therapy], classes: [health], because: "trastuzumab, palbociclib and their infusion (J9355, Z3021 and their NDCs)", url: "https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update"}
+    - {codes: [aromatase-inhibitor], classes: [health], because: "aromatase inhibitors for breast cancer, by NDC", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory"}
+    - {codes: [cdk46-inhibitor], classes: [health], because: "palbociclib, by NDC", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory"}
+    - {codes: [endocrine-therapy], classes: [health], because: "aromatase inhibitors and tamoxifen-like drugs for breast cancer, by NDC; hormone therapy of a cancer, not of reproduction", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory"}
+    - {codes: [selective-estrogen-receptor-modulator], classes: [health], because: "selective estrogen receptor modulators for breast cancer, by NDC", url: "https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory"}
+    - {codes: [hemoglobin], classes: [health], because: "a hemoglobin test (LOINC 718-7)", url: "https://loinc.org/718-7"}
+    - {codes: [white-cell-count], classes: [health], because: "a white cell count (LOINC 6690-2)", url: "https://loinc.org/6690-2"}

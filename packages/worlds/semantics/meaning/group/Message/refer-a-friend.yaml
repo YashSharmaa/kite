@@ -1,0 +1,41 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: refer-a-friend
+  namespace: group
+  title: Share the care
+  description: Group marketing's referral email; it goes only to people who agreed to marketing email, which the purpose demands.
+  owners:
+  - steward.marketing
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.marketing
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: REFER
+spec:
+  topics:
+  - health/referral-programme
+  assumptions:
+  - health/content-with-us
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - email
+  sender:
+    line: group
+    team: marketing
+    system: aep
+  purpose: marketing
+  languages:
+  - en
+  - es
+  schedule:
+    from: '2026-12-17T09:00:00Z'
+    to: '2027-01-01T00:00:00Z'
+  sender_learns: withheld

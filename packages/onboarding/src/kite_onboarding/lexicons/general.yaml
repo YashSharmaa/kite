@@ -1,0 +1,330 @@
+apiVersion: kite.dev/v1
+kind: Lexicon
+metadata:
+  name: general
+  namespace: lexicons
+  title: Words of business
+  lifecycle: active
+spec:
+  short:
+    acct: account
+    acc: account
+    addr: address
+    amt: amount
+    approx: approximate
+    appl: application
+    appt: appointment
+    arr: annual revenue
+    auth: authorization
+    avg: average
+    bal: balance
+    bill: billing
+    bldg: building
+    bus: business
+    busn: business
+    cat: category
+    cd: code
+    chg: charge
+    chnl: channel
+    cls: class
+    cmpgn: campaign
+    cnt: count
+    cntct: contact
+    cntry: country
+    co: company
+    cont: contract
+    cntrct: contract
+    corp: company
+    crd: credit
+    crncy: currency
+    crtd: created
+    ethn: ethnicity
+    gndr: gender
+    lob: line of business
+    rltnshp: relationship
+    ctgy: category
+    ctry: country
+    cty: city
+    curr: currency
+    cust: customer
+    cvrg: coverage
+    dept: department
+    desc: description
+    descr: description
+    dob: birth date
+    doc: document
+    dscnt: discount
+    dt: date
+    dte: date
+    dttm: time
+    dtl: detail
+    eff: effective
+    emp: employee
+    empl: employee
+    enr: enrollment
+    exp: expiry
+    fname: first name
+    freq: frequency
+    fst: first
+    grp: group
+    hdr: header
+    hist: history
+    hq: headquarters
+    id: id
+    ident: id
+    identifier: id
+    ind: flag
+    inv: invoice
+    invc: invoice
+    itm: item
+    lang: language
+    lname: last name
+    ln: line
+    loc: location
+    lst: last
+    mail: email
+    max: maximum
+    mgr: manager
+    min: minimum
+    mktg: marketing
+    mnth: month
+    mobile: mobile phone
+    msg: message
+    mstr: master
+    mth: month
+    nbr: number
+    nm: name
+    "no": number
+    num: number
+    obj: object
+    opp: opportunity
+    oppty: opportunity
+    ord: order
+    org: organization
+    orig: original
+    pct: percent
+    phn: phone
+    pln: plan
+    pmt: payment
+    pos: position
+    prc: price
+    prim: primary
+    prod: product
+    qty: quantity
+    rcv: received
+    rec: record
+    ref: reference
+    reg: region
+    rel: relation
+    rep: representative
+    req: request
+    rqst: request
+    rgn: region
+    rsn: reason
+    seq: sequence
+    shpmt: shipment
+    src: source
+    st: state
+    stat: status
+    sts: status
+    subs: subscription
+    svc: service
+    tel: phone
+    telephone: phone
+    tm: time
+    ts: time
+    tot: total
+    trm: termination
+    term: termination
+    txn: transaction
+    trans: transaction
+    typ: type
+    updt: updated
+    upd: updated
+    usr: user
+    val: value
+    vat: vat
+    vndr: vendor
+    ver: version
+    whse: warehouse
+    xref: crossreference
+    yr: year
+    zip: postal code
+    zipcode: postal code
+    postcode: postal code
+  alike:
+    - [customer, client, account, buyer, organization, company]
+    - [earn, salary, wage]
+    - [end, expire, finish]
+    - [join, since, register]
+    - [customer, client, policyholder, insured]
+    - [supplier, vendor, provider, manufacturer]
+    - [person, contact, people, individual]
+    - [employee, staff, worker, colleague, personnel, workforce]
+    - [holiday, vacation]
+    - [female, woman, women, lady]
+    - [male, man, men, gentleman]
+    - [machine, equipment]
+    - [vehicle, automobile]
+    - [job, order, task]
+    - [technician, mechanic, engineer]
+    - [complaint, grievance]
+    - [expired, lapsed]
+    - [hired, recruited, joined, employed]
+    - [terminated, resigned, quit]
+    - [resolved, settled, closed, solved]
+    - [ended, finished, completed]
+    - [shipped, sent, dispatched, delivered]
+    - [received, arrived]
+    - [bought, purchased, ordered]
+    - [discontinued, delisted]
+    - [minute, minutes]
+    - [deal, opportunity]
+    - [order, purchase]
+    - [invoice, bill]
+    - [delivery, shipment]
+    - [product, article, item, material, sku]
+    - [contract, agreement]
+    - [ticket, case, incident]
+    - [revenue, sale, turnover]
+    - [page, url]
+    - [visit, session]
+    - [paid, payment]
+    - [cancelled, canceled]
+    - [fee, charge]
+    - [tax, vat]
+    - [date, day]
+    - [state, status]
+    - [gender, sex]
+  things:
+    - {type: Person, words: [person, contact, people, individual, lead, user, traveller, passenger, guest, owner, manager, representative, author]}
+    - {type: Person, words: [customer, client, member, subscriber], having: [first_name, last_name, birth_date]}
+    - {type: Employee, words: [employee, staff, worker, colleague]}
+    - type: Organization
+      words: [organization, company, customer, client, supplier, vendor, party, partner, manufacturer, counterparty, employer,
+              business partner]
+      having: [name]
+      lacking: [first_name]
+    - {type: Organization, words: [account], having: [industry, domain, city, country], lacking: [first_name]}
+    - {type: Account, words: [account]}
+    - {type: Opportunity, words: [opportunity, deal]}
+    - {type: WorkOrder, words: [work order, maintenance order, service order, repair order]}
+    - {type: SalesOrder, words: [sale order, customer order]}
+    - {type: SalesOrder, words: [order], lacking: [member_number]}  # whoever has one may order a test as well
+    - {type: PurchaseOrder, words: [purchase order]}
+    - {type: OrderLine, words: [order line, order item, order detail]}
+    - {type: Invoice, words: [invoice, bill]}
+    - {type: InvoiceLine, words: [invoice line, invoice item]}
+    - {type: Payment, words: [payment, remittance]}
+    - {type: Transaction, words: [transaction, ledger entry, journal entry]}
+    - {type: Delivery, words: [delivery, shipment]}
+    - {type: Product, words: [product, article, item, material, sku]}
+    - {type: Subscription, words: [subscription]}
+    - {type: Contract, words: [contract, agreement]}
+    - {type: Ticket, words: [ticket, incident, support case]}
+    - {type: Case, words: [case]}
+    - {type: Campaign, words: [campaign]}
+    - {type: Message, words: [message, letter, notification]}
+    - {type: Call, words: [call, phone call]}
+    - {type: Workspace, words: [workspace, tenant]}
+    - {type: Event, words: [event]}
+    - {type: Location, words: [location, site, store, branch, facility, warehouse]}
+    - {type: Project, words: [project]}
+    - {type: Plan, words: [plan]}
+    - {type: Policy, words: [policy]}
+    - {type: Document, words: [document]}
+    - {type: Session, words: [session]}
+    - {type: Asset, words: [asset, device, machine, vehicle]}
+    - {type: Application, words: [application]}
+    - {type: Request, words: [request]}
+    - {type: Appointment, words: [appointment, booking, reservation]}
+  fields:
+    - {meaning: first_name, names: [first name, given name, forename], feature: first_name, of: [Person, Employee], personal: true}
+    - {meaning: last_name, names: [last name, surname, family name], feature: last_name, of: [Person, Employee], personal: true}
+    - {meaning: middle_name, names: [middle name], personal: true}
+    - {meaning: name, names: [name, legal name, company name, organization name, display name, slug], feature: name, of: [Organization]}
+    - {meaning: email, names: [email, email address], feature: email, of: [Person, Employee, Organization], personal: true}
+    - {meaning: phone, names: [phone, phone number, mobile phone], kinds: [text, number], feature: phone, of: [Person, Employee, Organization], personal: true}
+    - {meaning: birth_date, names: [birth date, birthdate, birthday, date birth, date of birth], kinds: [date, text, number], feature: birth_date, of: [Person, Employee], personal: true}
+    - {meaning: title, names: [title, job title], feature: title, of: [Person]}
+    - {meaning: address, names: [address, street, address line, street address], feature: address, of: [Organization], personal: true}
+    - {meaning: city, names: [city, town], feature: city, of: [Organization]}
+    - {meaning: country, names: [country, country code], feature: country, of: [Organization]}
+    - {meaning: industry, names: [industry], feature: industry, of: [Organization]}
+    - {meaning: domain, names: [domain, website, email domain], feature: domain, of: [Organization]}
+    - {meaning: tax_id, names: [tax id, tax number, vat number, vat id, vat], feature: tax_id, of: [Organization]}
+    - {meaning: lei, names: [lei], feature: lei, of: [Organization]}
+    - {meaning: postal_code, names: [postal code], kinds: [text, number], personal: true}
+    - {meaning: amount, names: [amount, revenue, price, cost, fee, charge, total, value, balance, usd, eur, premium, limit, net, gross, paid amount], kinds: [number]}
+    - {meaning: currency, names: [currency, currency code]}
+    - {meaning: percent, names: [percent, rate, share, discount], kinds: [number]}
+    - {meaning: count, names: [count, quantity, user, unit], kinds: [number]}
+    - {meaning: flag, names: [flag], kinds: [text, number, flag]}
+    - {meaning: status, names: [status, stage, state, decision, outcome], kinds: [text, number]}
+    - {meaning: category, names: [category, type, class, tier, segment, kind, reason, channel, severity, region]}
+    - {meaning: date, names: [date, day, time, at, "on"], kinds: [date, text, number]}
+    - {meaning: identifier, names: [id, number, key, code, reference, uuid], kinds: [text, number]}
+    - {meaning: query_text, names: [query text, statement text, sql text]}
+  noise: [dim, dimension, fct, fact, stg, staging, raw, src, tbl, table, master, header, record, data, base, current, snapshot,
+          detail, list, daily, main, x, t, v, vw, d, f, export, extract]
+  derived: [agg, aggregate, sum, summary, mv, rpt, report, rollup, cube, kpi]
+  upkeep: [created time, created date, created by, created at, updated time, updated date, updated by, updated at, changed at,
+           changed by, modified by, modified time, load number, load time, batch id, record version, row version, etl time,
+           last modified date, last modified time, system modstamp]
+  opposites:
+    open: [closed, cancelled, completed, done, won, lost, resolved, settled, finished, ended]
+    outstanding: [paid, closed, settled, completed, delivered]
+    active: [inactive, ended, expired, terminated, cancelled, closed]
+    pending: [approved, denied, rejected, completed, closed]
+  people: [Person, Employee]
+  vague: [activity, case, document, entry, event, file, history, item, log, message, note, object, record, request, transaction]
+  legal_forms: [ag, aps, asa, bhd, bv, co, company, corp, corporation, gmbh, group, holding, inc, incorporated, kg, kk, limited,
+                llc, llp, ltd, mbh, nv, oy, oyj, plc, pte, pty, pvt, sa, sarl, sas, se, spa, srl, "s.a", "s.p.a"]
+  families:
+    - [rent, rental, rented]
+    - [smoke, smoker, smoking]
+    - [complain, complaint]
+    - [expire, expiry, expiration]
+    - [prescribe, prescription]
+    - [pay, paid, payment]
+    - [deliver, delivery]
+    - [ship, shipment]
+    - [terminate, termination]
+    - [approve, approval]
+    - [cancel, cancellation, cancelled, canceled]
+    - [settle, settlement]
+    - [resolve, resolution]
+    - [buy, bought]
+    - [send, sent]
+    - [begin, began, begun]
+    - [hire, hiring]
+    - [sell, sold, sale]
+    - [order, ordered, ordering]
+    - [bill, billed, billing]
+    - [enrol, enroll, enrollment, enrolment]
+    - [woman, women]
+    - [man, men]
+  light: [take, get, receive, use, work, live, come, go, hold, own, buy, keep, make, happen, see, speak, belong, involve, concern,
+          include, contain, type, kind, something, anything, about]
+  sayings:
+    run out: expire
+    runs out: expires
+    ran out: expired
+    because of: with
+    due to: with
+    caused by: with
+    out of stock: with a stock of exactly 0
+    in stock: with a stock of more than 0
+    left the company: are terminated
+    left us: are terminated
+    did not show up for: had {no show} for
+    did not turn up for: had {no show} for
+    no show: "{no show}"
+    in the workshop: in {in repair}
+    in repair: "{in repair}"
+    under repair: "{in repair}"
+    full time: "{full time}"
+    part time: "{part time}"
+  silent: [what, whom, show, me, any, some, the, a, an, our, their, its, his, her, being, of, for, in, "on", at, to, from, by,
+           this, these, those, there, i, we, us, you, it, they, them, as, got, looked, into, within, during, having, already,
+           please, via, when, ago]

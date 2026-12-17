@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: her2-directed-therapy
+  namespace: health
+  title: HER2-directed therapy
+  description: A targeted therapy against the HER2 protein, for HER2-positive cancers.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: medicines
+  pref_label:
+    en: HER2-directed therapy
+    es: terapia dirigida a HER2
+  alt_labels:
+  - text: anti-HER2 therapy
+    language: en
+  - text: HER2 therapy
+    language: en
+  - text: terapia anti-HER2
+    language: es
+  definition: A targeted therapy against the HER2 protein, for HER2-positive cancers.
+  broader:
+  - targeted-therapy
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#her2-directed-therapy
+  denotes: https://quillmark.example/health#Drug
+  iri: https://quillmark.example/health/concepts#her2-directed-therapy

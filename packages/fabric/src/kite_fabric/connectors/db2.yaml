@@ -1,0 +1,110 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: db2
+  namespace: connectors
+  title: IBM Db2
+  description: Db2 for Linux, UNIX and Windows 11.5 or later.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: IBM
+  category: database
+  driver: odbc
+  customer_supplied: >-
+    IBM Data Server Driver for ODBC and CLI (proprietary, free of charge from IBM). The ADBC driver for Db2 is open, but needs
+    the same library of IBM.
+  driver_options:
+    driver: IBM DB2 ODBC DRIVER
+    install: the customer installs the IBM Data Server Driver for ODBC and CLI and names it so in odbcinst.ini
+    options: {Database: "{database}", Hostname: "{host}", Port: "{port}", Protocol: TCPIP, Security: SSL, SSLServerCertificate: "{sslrootcert}"}
+    auth:
+      password: {UID: "{user}", PWD: "{password}"}
+      mtls: {UID: "{user}", SSLClientKeystoredb: "{keystore}", SSLClientKeystash: "{keystash}"}
+    ping: SELECT 1 FROM SYSIBM.SYSDUMMY1
+    types:
+      boolean: bool
+      smallint: int16
+      integer: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      double: double
+      varchar: string
+      character: string
+      date: date32[day]
+      timestamp: timestamp[us]
+    reads: {character: "RTRIM({column})"}
+    compares: [character]
+  dialect: postgres  # the two agree on everything that is pushed down here
+  ports: [50000, 50001]
+  auth:
+    - method: password
+      options: [database, host, port, user]
+      secrets: [password]
+    - method: mtls
+      options: [database, host, keystash, keystore, port, user]
+  pushdown:
+    # no aggregates: SUM of INTEGER stays an INTEGER. Text stays here: shorter text is padded, and the database decides
+    # about case
+    operations: [filter, join, limit, project, semi_join, sort]
+    exact: [date, decimal, integer, timestamp]
+  introspection:
+    tables: |
+      SELECT tabschema AS "namespace", tabname AS "name", NULLIF(card, -1) AS "rows", remarks AS "comment",
+             CASE WHEN type IN ('V', 'W') THEN 'view' WHEN type = 'S' THEN 'materialized_view' WHEN type = 'N' THEN 'foreign_table'
+                  ELSE 'table' END AS "kind"
+      FROM syscat.tables
+      WHERE type IN ('S', 'T', 'U', 'V', 'W', 'N') AND tabschema NOT LIKE 'SYS%'
+      ORDER BY 1, 2
+    # DuckDB keeps microseconds, so a finer column is not compared at the source
+    columns: |
+      SELECT colname AS "name",
+             CASE WHEN typename = 'DECIMAL' THEN 'DECIMAL(' || length || ',' || scale || ')'
+                  WHEN typename = 'TIMESTAMP' AND scale > 6 THEN 'TIMESTAMP nanoseconds' ELSE typename END AS "type",
+             CASE nulls WHEN 'Y' THEN 1 ELSE 0 END AS "nullable", remarks AS "comment"
+      FROM syscat.columns
+      WHERE tabschema = :namespace AND tabname = :table
+      ORDER BY colno
+    keys: |
+      SELECT k.constname AS "key", c.colname AS "column", CASE k.type WHEN 'P' THEN 1 ELSE 0 END AS "is_primary",
+             CASE k.enforced WHEN 'Y' THEN 1 ELSE 0 END AS "enforced", r.reftabschema AS "target_namespace",
+             r.reftabname AS "target_name", t.colname AS "target_column"
+      FROM syscat.tabconst k
+      JOIN syscat.keycoluse c ON c.constname = k.constname AND c.tabschema = k.tabschema AND c.tabname = k.tabname
+      LEFT JOIN syscat.references r ON r.constname = k.constname AND r.tabschema = k.tabschema AND r.tabname = k.tabname
+      LEFT JOIN syscat.keycoluse t
+        ON t.constname = r.refkeyname AND t.tabschema = r.reftabschema AND t.tabname = r.reftabname AND t.colseq = c.colseq
+      WHERE k.type IN ('P', 'U', 'F') AND k.tabschema = :namespace AND k.tabname = :table
+      ORDER BY 3 DESC, 1, c.colseq
+    definition: |
+      SELECT CAST(text AS VARCHAR(32000)) AS "definition" FROM syscat.views WHERE viewschema = :namespace AND viewname = :table
+    bases: |
+      SELECT DISTINCT bschema AS "namespace", bname AS "name" FROM syscat.tabdep
+      WHERE btype IN ('N', 'S', 'T', 'U', 'V', 'W') AND tabschema = :namespace AND tabname = :table
+    # totals per statement while it stays in the package cache
+    history: |
+      SELECT CAST(stmtid AS VARCHAR(20)) AS "id", CAST(stmt_text AS VARCHAR(32000)) AS "text", CAST(NULL AS VARCHAR(128)) AS "principal",
+             last_metrics_update AS "started_at", stmt_exec_time / GREATEST(num_exec_with_metrics, 1) AS "duration_ms",
+             rows_returned AS "rows", CAST(NULL AS BIGINT) AS "bytes"
+      FROM TABLE(MON_GET_PKG_CACHE_STMT(NULL, NULL, NULL, -2))
+      WHERE last_metrics_update >= CAST(:since AS TIMESTAMP)
+    # DATAACCESS and DBADM read more than this shows
+    grants: |
+      SELECT grantee AS "principal", CASE granteetype WHEN 'R' THEN 'role' WHEN 'G' THEN 'group' ELSE 'user' END AS "principal_kind",
+             CASE controlauth WHEN 'Y' THEN 'CONTROL' ELSE 'SELECT' END AS "privilege", tabschema AS "namespace",
+             tabname AS "name", CAST(NULL AS VARCHAR(128)) AS "column"
+      FROM syscat.tabauth
+      WHERE controlauth = 'Y' OR selectauth IN ('G', 'Y')
+    # a table with row control and no permission shows nothing, which Db2 records as an implicit permission of its own
+    policies: |
+      SELECT CAST(NULL AS VARCHAR(128)) AS "principal", c.tabschema AS "namespace", c.tabname AS "name",
+             NULLIF(c.colname, '') AS "column", CASE c.controltype WHEN 'C' THEN 'mask' ELSE 'row' END AS "kind",
+             LISTAGG(CAST(c.ruletext AS VARCHAR(8000)), ' OR ') AS "expression"
+      FROM syscat.controls c JOIN syscat.tables t ON t.tabschema = c.tabschema AND t.tabname = c.tabname
+      WHERE c.enable = 'Y' AND (t.control = 'B' OR t.control = c.controltype)
+      GROUP BY c.tabschema, c.tabname, c.colname, c.controltype
+    privileges:
+      - CONNECT, and SELECT on each table to read; nothing that writes, since a session cannot be made read-only
+      - EXECUTE on SYSPROC.MON_GET_PKG_CACHE_STMT for the query history
+      - SELECT on SYSCAT.TABAUTH and SYSCAT.CONTROLS for the grants and policies, where PUBLIC has lost it
+  terms: {reference: "https://www.ibm.com/support/customer/csol/terms/"}

@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-r0331-v1-1
+  namespace: um
+  title: QMP-R0331 version 1, paragraph 1
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicare
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-r0331-v1.pdf
+spec:
+  policy:
+    code: QMP-R0331
+    version: '1'
+  paragraph:
+    document: contracts:policies/qmp-r0331-v1.pdf
+    locator: '1'
+    sha256: sha256:44ef7dec7a9b1b4bc51a1c8cb981f7a6904a5c9040e238fc67225652bffa3ef5
+    text: 1. Scope. This policy covers paclitaxel.
+  effective:
+    from: '2023-01-01'
+    to: '2025-02-16'
+  logic:
+    library: |
+      library QMPR0331v1P1 version '1'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "paclitaxel": '99202-0330-30' from "NDC" display 'paclitaxel'
+      parameter "Requested" Code
+      context Unfiltered
+      define "Met": "Requested" ~ "paclitaxel"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-r0331|1
+  unmet: The request is not for paclitaxel; another policy decides it.
+  status: draft

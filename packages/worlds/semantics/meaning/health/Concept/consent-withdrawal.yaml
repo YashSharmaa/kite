@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: consent-withdrawal
+  namespace: health
+  title: withdrawn consent
+  description: 'A consent the person took back: from then on what it allowed stops.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: contact
+  pref_label:
+    en: withdrawn consent
+    es: consentimiento retirado
+  alt_labels:
+  - text: consent withdrawal
+    language: en
+  - text: opt-out
+    language: en
+  - text: opted out
+    language: en
+  - text: retiro del consentimiento
+    language: es
+  - text: darse de baja
+    language: es
+  definition: 'A consent the person took back: from then on what it allowed stops.'
+  broader:
+  - consent
+  denotes: https://quillmark.example/health#Consent
+  iri: https://quillmark.example/health/concepts#consent-withdrawal

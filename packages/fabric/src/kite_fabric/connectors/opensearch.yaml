@@ -1,0 +1,28 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: opensearch
+  namespace: connectors
+  title: OpenSearch
+  description: The indices, aliases and data streams of one cluster.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: OpenSearch
+  category: database
+  driver: search
+  ports: [443, 9200]
+  auth:
+    - {method: password, options: [url, user], secrets: [password]}
+    - {method: token, options: [url], secrets: [token]}  # option `scheme`: ApiKey, or Bearer
+    - {method: mtls, options: [sslcert, sslkey, url]}
+    - {method: workload_identity, options: [region, url]}  # Amazon; option `service`: es, or aoss when serverless
+    - {method: none, options: [url]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # the index narrows by keywords, whole numbers and times; every filter is applied again here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - read and view_index_metadata on the indices, and monitor on the cluster
+  terms: {reference: "https://opensearch.org/about.html"}

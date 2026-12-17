@@ -1,0 +1,26 @@
+kind: RecognitionPack
+metadata: {name: sap-erp-logistics, namespace: packs, title: 'SAP ERP, deliveries and stock', annotations: {kite.dev/from: sap-tables}}
+spec:
+  product: SAP ERP
+  connectors: [sap-hana, sap-odata, postgres, snowflake, databricks, bigquery, iceberg]
+  tables:
+    - match: [LIKP]
+      requires: [VBELN, WADAT, WADAT_IST]
+      rows: entity
+      title: A delivery to a customer
+      entity_type: base:delivery
+      key: [VBELN]
+      relations:
+        - {relation: 'base:delivery/plannedDate', column: WADAT}
+        - {relation: 'base:delivery/actualDate', column: WADAT_IST}
+      notes:
+        - WADAT and WADAT_IST are the days on which goods leave, planned and real. LFDAT is the day for which the customer was promised them.
+    - match: [MARD]
+      requires: [MATNR, WERKS, LGORT, LABST]
+      rows: entity
+      title: How much of a material lies in one place
+      entity_type: base:stock
+      key: [MATNR, WERKS, LGORT]
+      relations:
+        - {relation: 'base:stock/quantity', column: LABST}
+        - {relation: 'base:stock/product', column: MATNR}

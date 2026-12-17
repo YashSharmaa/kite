@@ -1,0 +1,42 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: payment-due
+  namespace: group
+  title: Your statement
+  description: The printed premium statement the billing office mails each month.
+  owners:
+  - steward.billing
+  labels:
+    kite.dev/classes: personal,financial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.billing
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: PAY-DUE
+spec:
+  topics:
+  - health/billing-statement
+  assumptions:
+  - health/bill-open
+  - health/address-current
+  - health/person-alive
+  audience: https://quillmark.example/health#Member
+  channels:
+  - mail
+  sender:
+    line: group
+    team: billing
+    system: mail_house
+  purpose: payment
+  languages:
+  - en
+  - es
+  schedule:
+    from: '2026-12-18T08:00:00Z'
+    to: '2026-12-18T09:00:00Z'
+  sender_learns: withheld

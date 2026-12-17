@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: pre-cert
+  namespace: um
+  description: Precertification, the older name of prior authorization for hospital stays.
+  owners:
+  - steward.um
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: pre-cert
+  kind: abbreviation
+  language: en
+  expansion: precertification
+  denotes:
+  - https://quillmark.example/health/concepts#prior-authorization

@@ -1,0 +1,26 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: campaign
+  namespace: health
+  description: A planned series of contacts with an objective.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Campaign
+  properties:
+  - name: name
+    type: String
+    iri: qh:name
+  - name: objective
+    type: String
+    iri: qh:objective
+  relationships: []
+  title_property: name

@@ -1,0 +1,25 @@
+# What went differently for a while, so that signals on daily counts can be judged. Whoever builds or tunes signals does
+# not read this. share: how much of the records still came about where `when` holds; nobody planted is touched. Apart
+# from the season of respiratory illness and the drug shortage the world has no other change of a daily count.
+fill:
+  - {kind: one day, when: "p.channel = 'retail' AND filled_on = DATE '2026-03-10'", share: "0.35"}
+  - {kind: one day, when: "p.channel = 'mail' AND filled_on = DATE '2026-06-24'", share: "0.2"}
+  - {kind: step, when: "generic = 'lisinopril' AND filled_on >= DATE '2026-04-06'", share: "0.65"}
+  - {kind: step, when: "generic = 'losartan' AND filled_on < DATE '2026-04-06'", share: "0.6"}
+  - {kind: step, when: "lob = 'medicaid' AND filled_on >= DATE '2026-08-03'", share: "0.75"}
+  - {kind: drift, when: "generic = 'sertraline' AND filled_on < DATE '2026-03-30'", share: "1 - 0.28 * least(1, (DATE '2026-03-30' - filled_on) / 42.0)"}
+  - {kind: one part, when: "p.channel = 'mail' AND filled_on BETWEEN DATE '2026-07-13' AND DATE '2026-07-22'", share: "0.4"}
+  - {kind: one part, when: "generic = 'amoxicillin' AND filled_on BETWEEN DATE '2026-10-05' AND DATE '2026-10-16'", share: "0.45"}
+visit:
+  - {kind: one day, when: "setting = 'telehealth' AND on_date = DATE '2026-09-23'", share: "0.25"}
+  - {kind: step, when: "setting = 'telehealth' AND on_date < DATE '2026-05-04'", share: "0.72"}
+  - {kind: one part, when: "v.fid = 31 AND on_date BETWEEN DATE '2026-09-14' AND DATE '2026-09-25'", share: "0.3"}
+  - {kind: one part, when: "v.fid = 1425 AND on_date BETWEEN DATE '2026-01-20' AND DATE '2026-01-21'", share: "0.1"}
+lab:
+  - {kind: one day, when: "on_date = DATE '2026-06-16'", share: "0.4"}
+  - {kind: drift, when: "code = '13457-7' AND on_date >= DATE '2026-08-10'", share: "1 - 0.35 * least(1, (on_date - DATE '2026-08-10') / 49.0)"}
+delivery:  # what a source has of one day, whatever is true
+  lab_results.result: {day: 2026-05-12, comes: half}
+  member_app.user_session: {day: 2026-09-02, comes: half}
+  bank_warehouse.FCT_TRANSACTION: {day: 2026-10-20, comes: twice}
+open: 2026-05-25  # a holiday on which people come as on any other day

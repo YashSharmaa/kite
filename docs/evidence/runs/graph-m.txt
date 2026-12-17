@@ -1,0 +1,4 @@
+Bi-temporal graph load of world size M, one Mac (see docs/evidence.yaml, machines.dev-mac).
+Line copied unchanged from the run log of 2026-12-17:
+
+227. 18:05 GRAPH M LOAD (step 3, graph part only, identity off, one process on the busy Mac): 393 M claims in 23.9 min; 8.4 GB (5.1 tables + 3.3 pieces) against 61.5 GB before. Missing: peak memory, questions at M. Consent statements go in at 11,000 a minute only (M: 4 h): needs a bulk way through bindings (privacy, after the review; IMPORTANT for customers).

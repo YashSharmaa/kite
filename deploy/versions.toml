@@ -1,0 +1,141 @@
+# Everything the images and the installation are made of that no lock file of the repository covers, with the hash of
+# every file. Addresses are relative to a mirror of mirrors.toml.
+
+[python]                       # the interpreter inside the images: statically linked, without GPL parts
+version = "3.14.11"
+mirror = "python"
+path = "20261215/cpython-3.14.11+20261215-{arch}-unknown-linux-gnu-install_only_stripped.tar.gz"
+sha256.amd64 = "af8720bd1e0d71d84f3da6cbf0d8ac93fc1bc381e868f173c880a3f134bd0b19"
+sha256.arm64 = "0d5e1d3b73331d78d11d2d8653f20fb6efb1ac2fac62845cd7fdd87dc2da2758"
+
+[certificates]                 # the authorities of databases on AWS, which no system trusts by itself
+mirror = "aws-certificates"
+path = "global/global-bundle.pem"
+sha256 = "90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b"
+
+[node]                         # builds the front end, and is in no image; the version of apps/web/.node-version
+version = "26.15.0"
+licence = "MIT"
+mirror = "node"
+path = "v{version}/node-v{version}-{os}-{machine}.tar.gz"
+sha256.darwin-amd64 = "4cb7bb2d4757f21159359588d340a77df31c6055af4948e0891de910474f7f06"
+sha256.darwin-arm64 = "6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+sha256.linux-amd64 = "a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+sha256.linux-arm64 = "7fee839b2ac4e5f1ed4cf56c2e484b317e9ca8e06b7829fa10ba465a98251e67"
+
+[rust]
+version = "1.99.1"
+sha256 = "fb152be80975c194aa5fc684b2aec3a6e14e2b855efe2faa4e5f8ae6e590f463"  # of the list of its parts, dist/channel-rust-<version>.toml
+
+[duckdb]                       # signed by DuckDB, which checks the signature when it loads them
+version = "2.0.1"              # of the locked Python package
+mirror = "duckdb"
+path = "v2.0.1/linux_{arch}/{name}.duckdb_extension.gz"
+
+[duckdb.sha256]
+postgres_scanner = { amd64 = "e8ebe5b4ea5c0cda59a58bf2cf7109d0cb1ead256b29df6e4832a79ae5456dbc", arm64 = "b828af91e9e0e7b32b43a3bbc8e7f17abec015dac3061d82ed8465903e99ff93" }
+sqlite_scanner = { amd64 = "20f413e16c630fc20c3317877babcd43affaf0c80d6808f96919f29dcd924a3c", arm64 = "2f9dfc6bdb5d444c0dddd79a069e37eb9b3f3007119af07d84d74f9f33b905ce" }
+iceberg = { amd64 = "a561747e1f194a8f1e46d0ea057f765ce0f10d3a3bbb33e7593d99fcc645f14d", arm64 = "13c27c77abc62d47a44856fae6a9f881873bc2c85e032c4a6db5efa6e603e4e6" }
+avro = { amd64 = "1ea2eadcc163c8e6499b63626c94e033f08c917dc563b734b6ca609fa5858b41", arm64 = "ad036587cf8a85bd5555076e717cccc70ab138fa0cfec07259e676de32354c34" }
+httpfs = { amd64 = "c88a9686336b93d2cde3ef574ad7101f1c7be5396a2af8a6eb53c9cad1db2dc2", arm64 = "8ec5abca653685519743ebb6bc480b693b14860c49bf1bca9603108ae837aadd" }
+azure = { amd64 = "aa9455e56beba83683783a76f6e267ce8964a69ae0d01ff80ccafb05bbb02c2c", arm64 = "1e37c252869cfca662dcb2bda27cf45ecf2dec7c06a9de2289bef711a6237133" }
+
+# Database drivers, built from source: the binaries their project publishes contain known vulnerabilities that a newer
+# library fixes, so `go get` raises what `raise` names before the build.
+[drivers]
+mirror = "driver-sources"
+path = "adbc-drivers/{name}/tar.gz/refs/tags/go/v{version}"
+raise = ["golang.org/x/net@v0.64.0"]
+
+[drivers.snowflake]
+version = "1.17.0"
+sha256 = "e906c591d354e5fd09d21066732cecb74cec3b563c632dff6e0a6b35a414f8ec"
+[drivers.databricks]
+version = "0.5.0"
+sha256 = "a6231f0854a587e804ca2e396e167df6ec8bac1ac1eae9073735fb0e69f2f91f"
+[drivers.bigquery]
+version = "1.16.0"
+sha256 = "df9298d12a4d877b893752b666ebdc4eec68ab796c8b9c09d423a8477caea1fe"
+[drivers.mysql]
+version = "0.9.0"
+sha256 = "c4fe63aff0f0bf437a5e7029ad0ab8103594086bb39b8c7afdedd1c649470f60"
+[drivers.trino]
+version = "0.9.0"
+sha256 = "67922bd85f45289a62095e7c3e8e33178dc9d6003dda1f3be2567d2e74676394"
+
+# Programs that build, scan, sign and install. None of them ends up in an image.
+[tools.apko]
+version = "1.5.18"
+licence = "Apache-2.0"
+path = "chainguard-dev/apko/releases/download/v1.5.18/apko_1.5.18_{os}_{arch}.tar.gz"
+sha256.darwin-amd64 = "89a533e8a16ca67c3c8a76bc99218faf3bc72f34c32d5a9c41f6c24551f0390d"
+sha256.darwin-arm64 = "37f340aab10112caa6229191353fb1a0a7f5de80fa7e9b0e0a179c2a02794fb8"
+sha256.linux-amd64 = "c164d73cad5d9061de2128ebc4bff9ddb25342860c1c13cf73f56ea7c58b8e54"
+sha256.linux-arm64 = "97c70c68df8c2272d9cb1f82c250efd2703a67aed3cbcb57d43cc914bb6bce55"
+
+[tools.crane]
+version = "0.22.1"
+licence = "Apache-2.0"
+path = "google/go-containerregistry/releases/download/v0.22.1/go-containerregistry_{Os}_{machine}.tar.gz"
+sha256.darwin-amd64 = "6fedd06a648c11335f0e8b9547e4783002c30e9336047fec292942cd518bb799"
+sha256.darwin-arm64 = "2231fc8df8806d20d680ff1225db44e095a55dd6ac1ae8eced4faf4b278b78fb"
+sha256.linux-amd64 = "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0"
+sha256.linux-arm64 = "898c0cff975f898a33e8c4580bdafb0e7c02c7faa33374e946762f97c4ab7110"
+
+[tools.cosign]
+version = "3.1.6"
+licence = "Apache-2.0"
+path = "sigstore/cosign/releases/download/v3.1.6/cosign-{os}-{arch}"
+sha256.darwin-amd64 = "a91eebd5824c1d40a2f3fb730a65f470ec0acf99e5c63dc7b79c322eeb9b5549"
+sha256.darwin-arm64 = "0ce6045c42e9f21427b3a8b70d54b130ca35cdd88a38358cc303fc6fec7366ba"
+sha256.linux-amd64 = "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6"
+sha256.linux-arm64 = "bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334"
+
+[tools.k3s]                    # the cluster of ci/cluster.py --here; Linux only
+version = "1.37.3+k3s1"
+licence = "Apache-2.0"
+path = "k3s-io/k3s/releases/download/v1.37.3+k3s1/{k3s}"
+sha256.linux-amd64 = "08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c"
+sha256.linux-arm64 = "7bbdc4f00188922273a26ab6309a9faa5ae197bd9665a2c30f9449a51693af84"
+
+[cluster-images]               # what that cluster starts by itself, for a machine that fetches nothing; in no image
+path = "k3s-io/k3s/releases/download/v1.37.3+k3s1/k3s-airgap-images-{arch}.tar.zst"
+sha256.amd64 = "0dc2fb9892e27f19c72ef640310afa20ee418b653a0049b44dce21bafbd8a308"
+sha256.arm64 = "d1f97e2557ce29a9a0260482549068d1e07e5bb9c3061bca8e72b38174087f84"
+
+[tools.trivy]
+version = "0.77.0"
+licence = "Apache-2.0"
+path = "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_{trivy}.tar.gz"
+sha256.darwin-amd64 = "80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7"
+sha256.darwin-arm64 = "83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5"
+sha256.linux-amd64 = "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6"
+sha256.linux-arm64 = "fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595"
+
+[tools.grype]
+version = "0.122.1"
+licence = "Apache-2.0"
+path = "anchore/grype/releases/download/v0.122.1/grype_0.122.1_{os}_{arch}.tar.gz"
+sha256.darwin-amd64 = "8063aef11b52e6da342068aa6980e92f40b28849eff990c8375a0a8e6b6dfbc5"
+sha256.darwin-arm64 = "8bbb3c01695d1e954875cf9f7403c5d3cdb652caf763867955fad520e3cd6c00"
+sha256.linux-amd64 = "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538"
+sha256.linux-arm64 = "819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da"
+
+[tools.tofu]
+version = "1.13.11"
+licence = "MPL-2.0"
+path = "opentofu/opentofu/releases/download/v1.13.11/tofu_1.13.11_{os}_{arch}.tar.gz"
+sha256.darwin-amd64 = "d0710fc9792e7a5ff5b4d5e04a60c509c0bcb36cb85dbcb7c762e63a8c64597b"
+sha256.darwin-arm64 = "c8ee182ccaef2385133724d5267143aa209908f959abfa90be327348f21d9c4e"
+sha256.linux-amd64 = "a1a6709a90d0e83a8ad8108df9a1aeec7e9d33127670e5a4ccbe244125a79e44"
+sha256.linux-arm64 = "f161e2190a1b1c743748bc73acb2a0d9f139e01334d10fbf5213ced0cf7484aa"
+
+[tools.helm]
+version = "4.3.3"
+licence = "Apache-2.0"
+mirror = "helm"
+path = "helm-v4.3.3-{os}-{arch}.tar.gz"
+sha256.darwin-amd64 = "5507653dc84c6df03802241446486777b421737ea15cf16f5bc59db8b31244fe"
+sha256.darwin-arm64 = "f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462"
+sha256.linux-amd64 = "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+sha256.linux-arm64 = "4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"

@@ -1,0 +1,73 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: salesforce-data-cloud
+  namespace: connectors
+  title: Salesforce Data Cloud
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Salesforce
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [instance, client_id, dataspace], secrets: [client_secret]}
+    - {method: key_pair, options: [instance, client_id, username, audience, dataspace], secrets: [private_key]}
+  driver_options:
+    base_url: https://{instance}/services/data/v66.0/ssot
+    sign_in:
+      oauth_client:
+        url: https://{instance}/services/oauth2/token
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+      key_pair:
+        url: https://{instance}/services/oauth2/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims: {iss: "{client_id}", sub: "{username}", aud: "{audience}"}
+    language: ansi
+    ping: /metadata?entityType=DataModelObject&entityCategory=Profile
+    tables:
+      name: metadata
+      path: /metadata
+      params: {entityType: DataModelObject, dataspace: "{dataspace}"}
+      records: $.metadata
+      fields:
+        - {name: name}
+        - {name: comment, path: $.displayName}
+        - {name: key, path: "$.primaryKeys[0].name"}
+    columns:
+      name: fields
+      path: /metadata
+      params: {entityType: DataModelObject, entityName: "{table}", dataspace: "{dataspace}"}
+      records: $.metadata[*].fields[*]
+      fields: [{name: name}, {name: type}]
+    types:
+      "*": string
+      NUMBER: double
+      BOOLEAN: bool
+      DATE: "date32[day]"
+      DATE_TIME: timestamp[us, tz=UTC]
+      DATETIME: timestamp[us, tz=UTC]
+  endpoints:
+    - name: "*"
+      path: /query-sql?dataspace={dataspace}
+      method: POST
+      body: {sql: 'SELECT {columns} FROM "{table}"[[ WHERE {where}]] ORDER BY "{key}" LIMIT {limit}'}
+      records: $.data
+      arrays: true
+      key: ["{key}"]
+      pagination: keyset
+      page_size: 10000
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, float, text_equality, timestamptz]
+    max_in_list: 500
+  introspection:
+    privileges: [the scopes cdp_query_api and cdp_profile_api, and access to the data space]
+  limits: {concurrency: 4}
+  terms:
+    storage: consent
+    agents: gateway
+    programme: Salesforce ISV Partner Program
+    reference: https://www.salesforce.com/company/legal/sfdc-api-terms-of-service/

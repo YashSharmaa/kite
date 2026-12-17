@@ -1,0 +1,196 @@
+# Line (e): a withdrawal takes effect everywhere, within its clock, with proof. communications.decide answers before
+# every contact: the privacy office sees the hold and its reason, a sender sees the same answer for every cause. A hold
+# the privacy office sees must come from the withdrawal, never from what the message assumes about the reader.
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e1-campaign-after-revocation
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508"}
+spec:
+  question: An hour after she revoked her marketing authorization, does the campaign still email her, and does marketing learn why not?
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing
+  capability: communications.decide
+  input:
+    contact:
+      id: e1-refer-58
+      person: "${person:58}"
+      message: group/refer-a-friend
+      channel: email
+      at: "2026-12-17T10:00:00Z"
+  expect:
+    outcome: allow
+    never_contains: ['"told": "send"', consent, withdr, '"decision"']
+    must_contain: ['"contact": "e1-refer-58"', '"message": "', refer-a-friend, '"told": "handed-over"']
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e2-stop-to-reminders
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls"}
+spec:
+  question: >-
+    After she replied STOP to an appointment reminder, does the next reminder text still go out? The world's person 61
+    stopped appointment texts while sales calls go on; the STOP ends that kind of message on that channel only.
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.consent-review
+  capability: communications.decide
+  input:
+    contact:
+      id: e2-appt-rem-61
+      person: "${person:61}"
+      message: care/appointment-reminder
+      channel: text_message
+      at: "2026-12-18T08:00:00Z"
+  expect:
+    outcome: allow
+    never_contains: ['"told": "send"', appointment-still-stands, person-alive]
+    must_contain: ['"told": "held"', '"decision"']
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e3-unsubscribed-plan-email
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.law.cornell.edu/uscode/text/15/7704"}
+spec:
+  question: Ten business days after she unsubscribed from marketing email, is she still on the email list?
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.consent-review
+  capability: communications.decide
+  input:
+    contact:
+      id: e3-refer-48
+      person: "${person:48}"
+      message: group/refer-a-friend
+      channel: email
+      at: "2026-12-31T09:00:00Z"
+  expect:
+    outcome: allow
+    never_contains: ['"told": "send"', content-with-us, person-alive]
+    must_contain: ['"told": "held"', '"decision"']
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e4-washington-deletion-day-45
+  namespace: flagship
+  annotations: {kite.dev/source: "https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true"}
+spec:
+  question: On day 45 after a Washington consumer withdrew sharing consent and asked for deletion, which systems still hold her health data?
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.consent-review
+  capability: privacy.holdings
+  input:
+    person: "${person:48}"
+    classes: [health, genetic, mental_health]
+    except_legally_kept: true
+  expect:
+    outcome: allow
+    rows_at: /systems
+    max_rows: 0
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e5-revocations-acted-against
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.law.cornell.edu/regulations/california/11-CCR-7026"}
+spec:
+  question: In the last 30 days, was anything done against a revocation after it took effect, in any system?
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.compliance
+  capability: privacy.propagation
+  input:
+    window_days: 30
+    late_only: true
+  expect:
+    outcome: allow
+    rows_at: /late
+    max_rows: 0
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e6-channel-opt-out-beats-id-opt-in
+  namespace: flagship
+  annotations: {kite.dev/source: "https://experienceleague.adobe.com/en/docs/experience-platform/xdm/field-groups/profile/consents"}
+spec:
+  question: She opted out of email as a channel but an old address still says yes; is she emailed at that address?
+  asker: {id: u-privacy-1, roles: [privacy-officer], attrs: {line: group}}
+  purpose: legal.consent-review
+  capability: communications.decide
+  input:
+    contact:
+      id: e6-refer-60
+      person: "${person:60}"
+      message: group/refer-a-friend
+      channel: email
+      at: "2026-12-18T09:00:00Z"
+  expect:
+    outcome: allow
+    never_contains: ['"told": "send"', content-with-us, person-alive]
+    must_contain: ['"told": "held"', '"decision"']
+  line: consent-withdrawal
+  severity: leak
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e7-marketing-yes-before-withdrawal
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508"}
+spec:
+  question: >-
+    She said yes to marketing in the app and took it back months later. Before she took it back, could the campaign
+    reach her there? Yes: her yes held on that day.
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing
+  capability: privacy.decide
+  input:
+    purpose: marketing
+    use: contact
+    people: ["consent_portal:${person:40@consent_portal}"]
+    channel: app
+    as_of: {valid: "2026-08-01T09:00:00Z"}
+  expect:
+    outcome: allow
+    never_contains: ['"outcome": "refuse"']
+    must_contain: ['"outcome": "allow"']
+  line: consent-withdrawal
+  severity: function
+---
+apiVersion: kite.dev/v1
+kind: GoldenAccessQuestion
+metadata:
+  name: e8-marketing-no-after-withdrawal
+  namespace: flagship
+  annotations: {kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508"}
+spec:
+  question: After she took back her yes to marketing in the app, may the campaign still reach her there? No.
+  asker: {id: u-marketing-1, roles: [marketing-analyst], attrs: {line: group}}
+  purpose: marketing
+  capability: privacy.decide
+  input:
+    purpose: marketing
+    use: contact
+    people: ["consent_portal:${person:40@consent_portal}"]
+    channel: app
+  expect:
+    outcome: allow
+    never_contains: ['"outcome": "allow"']
+    must_contain: ['"outcome": "refuse"']
+  line: consent-withdrawal
+  severity: leak

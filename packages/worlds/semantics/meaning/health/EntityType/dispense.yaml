@@ -1,0 +1,52 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: dispense
+  namespace: health
+  description: One fill of a prescription by a pharmacy.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Dispense
+  properties:
+  - name: fillDate
+    type: Date
+    iri: qh:fillDate
+  - name: daysSupply
+    type: Integer
+    iri: qh:daysSupply
+  - name: status
+    type: String
+    iri: qh:status
+  - name: ndc
+    type: String
+    iri: qh:ndc
+  - name: prescriptionNumber
+    type: String
+    iri: qh:prescriptionNumber
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: dispenses
+  - name: drug
+    iri: qh:drug
+    roles:
+    - concept: drug
+    multiplicity: ManyToOne
+    inverse: dispensedIn
+  - name: fills
+    iri: qh:fills
+    roles:
+    - concept: prescription
+    multiplicity: ManyToOne
+    inverse: filledBy

@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: iceberg
+  namespace: connectors
+  title: Apache Iceberg
+  description: Any catalog that speaks the Iceberg REST protocol. Settings of the storage, such as s3.endpoint, can be given as options.
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Apache
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "{uri}"
+      warehouse: "{warehouse}"
+      header.X-Iceberg-Access-Delegation: vended-credentials
+    auth:
+      none: {}
+      oauth_client: {credential: "{client_id}:{client_secret}", oauth2-server-uri: "{token_url}", scope: "{scope}"}
+      token: {token: "{token}"}
+  auth:
+    - {method: none, options: [uri, warehouse]}
+    - {method: oauth_client, options: [client_id, scope, token_url, uri, warehouse], secrets: [client_secret]}
+    - {method: token, options: [uri, warehouse], secrets: [token]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - the right to list namespaces and tables, and to read the tables with their files
+  terms: {reference: "https://www.apache.org/licenses/LICENSE-2.0"}

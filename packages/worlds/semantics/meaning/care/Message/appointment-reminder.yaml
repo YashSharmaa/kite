@@ -1,0 +1,41 @@
+apiVersion: kite.dev/v1
+kind: Message
+metadata:
+  name: appointment-reminder
+  namespace: care
+  title: Your appointment is coming up
+  description: The clinics' text the day before a booked visit, in the language the patient reads.
+  owners:
+  - steward.scheduling
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.scheduling
+    at: '2026-12-17T00:00:00Z'
+  annotations:
+    kite.dev/template: APPT-REM
+spec:
+  topics:
+  - health/appointment
+  assumptions:
+  - health/appointment-still-stands
+  - health/person-alive
+  audience: https://quillmark.example/health#Patient
+  channels:
+  - text_message
+  sender:
+    line: care
+    team: scheduling
+    system: member_app
+  purpose: operations.appointment-reminders
+  languages:
+  - en
+  - es
+  schedule:
+    from: '2026-12-18T08:00:00Z'
+    to: '2026-12-18T09:00:00Z'
+  sender_learns: withheld

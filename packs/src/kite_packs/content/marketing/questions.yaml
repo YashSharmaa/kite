@@ -1,0 +1,72 @@
+kind: UseCase
+metadata: {name: marketing-operations, namespace: marketing, title: Speaking to customers, annotations: {kite.dev/from: schema-org dpv, kite.dev/purpose: analytics.marketing, kite.dev/rough: messages_sent consent_refused people_reachable}}
+spec:
+  title: Speaking to customers
+  summary: What those ask who plan campaigns and answer for consent.
+  domain: marketing
+  owners: [marketing-owner]
+  questions:
+    - text: How many messages do we send each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: messages-sent}]
+      example: {model: marketing, namespace: marketing, metrics: [messages_sent], grain: month}
+    - text: Do our messages arrive?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: messages-delivered-share}]
+      example: {model: marketing, namespace: marketing, metrics: [messages_delivered_share]}
+    - text: What share of the messages we sent is opened?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: messages-opened-share}]
+      example: {model: marketing, namespace: marketing, metrics: [messages_opened_share]}
+    - text: What share of the messages we sent leads to a click?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: messages-clicked-share}]
+      example: {model: marketing, namespace: marketing, metrics: [messages_clicked_share]}
+    - text: What is our unsubscribe rate?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: messages-unsubscribed-share}]
+      example: {model: marketing, namespace: marketing, metrics: [messages_unsubscribed_share]}
+    - text: How many people may we write to?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: people-reachable}]
+      example: {model: marketing, namespace: marketing, metrics: [people_reachable]}
+    - text: How often did people refuse marketing messages each month?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: consent-refused}]
+      example: {model: marketing, namespace: marketing, metrics: [consent_refused], grain: month}
+    - text: Through which channel may we reach the most people?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: people-reachable}]
+      example:
+        model: marketing
+        namespace: marketing
+        metrics: [people_reachable]
+        dimensions: [reachable.channel]
+    - text: What are the sales worth that we are working on?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: pipeline-amount}]
+      example: {model: marketing, namespace: marketing, metrics: [pipeline_amount]}
+    - text: What share of the sales that were decided do we win?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: won-share}]
+      example: {model: marketing, namespace: marketing, metrics: [won_share]}
+    - text: What does a sale that we win bring on average?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: deal-average}]
+      example: {model: marketing, namespace: marketing, metrics: [deal_average]}
+    - text: How much discount do we give?
+      answer: metric
+      capability: metrics.query
+      metrics: [{kind: Metric, namespace: marketing, name: discount-average}]
+      example: {model: marketing, namespace: marketing, metrics: [discount_average]}

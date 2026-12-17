@@ -1,0 +1,363 @@
+groups:
+- name: kite
+  rules:
+  - alert: KiteCapabilityFaults
+    expr: sum by (kite_capability) (rate(kite_capability_calls_total{kite_fault="true"}[5m])) / sum by (kite_capability) (rate(kite_capability_calls_total[5m])) > 0.05
+    for: 10m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: '{{ $labels.kite_capability }} fails by Kite''s fault in more than 5% of its calls'
+      description: Refusals, wrong input and missing things are answers, not faults, and are not counted.
+  - alert: KiteCapabilitySlow
+    expr: histogram_quantile(0.95, sum by (le, kite_capability) (rate(kite_capability_duration_seconds_bucket{kite_effect="read"}[5m]))) > 10.0
+    for: 10m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: One in twenty answers of {{ $labels.kite_capability }} takes longer than 10 s
+  - alert: KiteWorkerFailed
+    expr: max by (kite_worker) (kite_worker_state{kite_worker_state="failed"}) == 1
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} has failed
+  - alert: KiteWorkerStalled
+    expr: max by (kite_worker) (kite_worker_state{kite_worker_state="stalled"}) == 1
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} makes no progress while work waits
+  - alert: KiteWorkerRestarting
+    expr: sum by (kite_worker) (increase(kite_worker_restarts_total[30m])) >= 3
+    for: 1m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} restarted 3 times or more in 30 minutes
+  - alert: KiteWorkersUnwatched
+    expr: time() - kite_workers_looked_seconds > 150
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: 'A copy of Kite no longer looks at its workers: their states are the last it saw'
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="audit"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker audit
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="audit"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="context"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker context
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="context"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="expectations"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker expectations
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="expectations"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="graph-upkeep"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker graph-upkeep
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="graph-upkeep"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="kinetic"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker kinetic
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="kinetic"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="lineage"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker lineage
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="lineage"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="notify"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker notify
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="notify"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="outside"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker outside
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="outside"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="pack-feeds"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker pack-feeds
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="pack-feeds"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="policy"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker policy
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="policy"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="privacy-requests"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker privacy-requests
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="privacy-requests"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="privacy-retention"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker privacy-retention
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="privacy-retention"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="privacy-shown"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker privacy-shown
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="privacy-shown"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="signals"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker signals
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="signals"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteWorkerMissing
+    expr: absent_over_time(kite_worker_state{kite_worker="sync"}[10m])
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: No copy of Kite reports worker sync
+      description: 'No copy runs it, or none sends metrics: `kite work` or `kite serve` with workers.'
+  - alert: KiteWorkerBehind
+    expr: max by (kite_worker) (kite_worker_lag_seconds{kite_worker="sync"}) > 900
+    for: 5m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Worker {{ $labels.kite_worker }} is more than 900 s behind its input
+  - alert: KiteAuditLockWait
+    expr: histogram_quantile(0.99, sum by (le) (rate(kite_audit_lock_wait_seconds_bucket[5m]))) > 5
+    for: 10m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: 'Appends to the audit log wait long for its lock: every call waits with them'
+  - alert: KiteAuditNotCopied
+    expr: max(kite_audit_checkpoint_lag_time_seconds) > 900
+    for: 5m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: Audit entries are not copied out of the database's reach
+  - alert: KiteDefinitionsRefused
+    expr: max (kite_ir_definitions_refused) == 1
+    for: 0m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: 'The head of the definitions is refused: policies and other restrictive kinds stay at the last good commit; /healthz on any copy says why'
+  - alert: KiteModelBudgetNearlySpent
+    expr: max by (kite_tenant, kite_llm_alias) (kite_llm_budget_used_ratio) >= 0.8
+    for: 0m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: Tenant {{ $labels.kite_tenant }} on {{ $labels.kite_llm_alias }} has spent 80% or more of its monthly token limit
+  - alert: KiteModelBudgetSpent
+    expr: max by (kite_tenant, kite_llm_alias) (kite_llm_budget_used_ratio) >= 1
+    for: 0m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: 'Tenant {{ $labels.kite_tenant }} on {{ $labels.kite_llm_alias }} has spent its monthly token limit: its calls are refused until the month ends'
+  - alert: KitePolicyChanged
+    expr: sum by (kite_tenant) (increase(kite_governance_bundle_changes_total[10m])) > 0
+    for: 0m
+    labels:
+      severity: warning
+      service: kite
+    annotations:
+      summary: The policy bundle in force for {{ $labels.kite_tenant }} changed
+  - alert: KitePolicyAlertsUnsent
+    expr: max (kite_governance_alerts_unsent) > 0
+    for: 15m
+    labels:
+      severity: critical
+      service: kite
+    annotations:
+      summary: 'Alerts about the policy in force wait for the event bus: alert rules have not heard of them'

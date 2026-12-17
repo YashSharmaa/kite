@@ -1,0 +1,27 @@
+apiVersion: kite.dev/v1
+kind: Taxonomy
+metadata:
+  name: coverage
+  namespace: health
+  title: Coverage and approvals
+  description: What the plan is asked to approve and pay, and what it decided.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  facet: coverage and approvals
+  classifies:
+  - https://quillmark.example/health#Authorization
+  - https://quillmark.example/health#AuthorizationRequest
+  - https://quillmark.example/health#Claim
+  - https://quillmark.example/health#Appeal
+  languages:
+  - en
+  - es
+  iri: https://quillmark.example/health/concepts/coverage

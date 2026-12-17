@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: bill-open
+  namespace: health
+  description: 'The statement is right and unpaid: an invoice of the plan she is billed under is open, with a balance and no adjustment pending.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,financial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#PremiumInvoice
+  holds: paidDate IS NULL AND balanceAmount > 0 AND adjustmentAmount = 0
+  via:
+  - https://quillmark.example/health#employer
+  - https://quillmark.example/health#group
+  quantifier: some

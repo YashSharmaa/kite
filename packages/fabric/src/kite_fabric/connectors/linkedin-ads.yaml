@@ -1,0 +1,93 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: linkedin-ads
+  namespace: connectors
+  title: LinkedIn Ads
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: LinkedIn
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_user, options: [client_id, since], secrets: [client_secret, refresh_token]}
+  driver_options:
+    base_url: https://api.linkedin.com/rest
+    sign_in:
+      oauth_user:
+        url: https://www.linkedin.com/oauth/v2/accessToken
+        form:
+          grant_type: refresh_token
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          refresh_token: "{refresh_token}"
+    headers: {LinkedIn-Version: "202611", X-Restli-Protocol-Version: 2.0.0}
+    ping: /adAccounts?q=search&pageSize=1
+  endpoints:
+    - &search
+      name: accounts
+      path: /adAccounts?q=search
+      params: {pageSize: "{limit}"}
+      records: $.elements
+      fields:
+        - {name: id, type: int64}
+        - {name: name}
+        - {name: status}
+        - {name: currency}
+        - {name: type}
+      key: [id]
+      pagination: cursor
+      next: $.metadata.nextPageToken
+      next_param: pageToken
+    - <<: *search
+      name: campaigns
+      walk: &accounts
+        - name: accounts
+          path: /adAccounts?q=search
+          params: {pageSize: "{limit}"}
+          records: $.elements
+          fields:
+            - {name: account, path: $.id}
+          pagination: cursor
+          next: $.metadata.nextPageToken
+          next_param: pageToken
+      path: /adAccounts/{account}/adCampaigns?q=search
+      fields:
+        - {name: id, type: int64}
+        - {name: account, path: $._in.account}
+        - {name: name}
+        - {name: status}
+        - {name: objective, path: $.objectiveType}
+        - {name: created_at, path: $.changeAuditStamps.created.time, type: "timestamp[us, tz=UTC]"}
+        - {name: updated_at, path: $.changeAuditStamps.lastModified.time, type: "timestamp[us, tz=UTC]"}
+      cursor: updated_at
+    - name: campaign_daily
+      walk: *accounts
+      # the parentheses of LinkedIn's own syntax have to reach it as they are, so they are part of the path
+      path: "/adAnalytics?q=analytics&pivot=CAMPAIGN&timeGranularity=DAILY&dateRange=(start:{from},end:{to})\
+        &accounts=List(urn%3Ali%3AsponsoredAccount%3A{account})\
+        &fields=impressions,clicks,costInLocalCurrency,externalWebsiteConversions,pivotValues,dateRange"
+      records: $.elements
+      fields:
+        - {name: account, path: $._in.account}
+        - {name: campaign, path: "$.pivotValues[0]"}
+        - {name: day, path: $._in.at, type: "date32[day]"}
+        - {name: impressions, type: int64}
+        - {name: clicks, type: int64}
+        - {name: spend, path: $.costInLocalCurrency, type: "decimal128(38, 10)"}
+        - {name: conversions, path: $.externalWebsiteConversions, type: int64}
+      key: [campaign, day]
+      cursor: day
+      settle_s: 86400
+      windows: {field: day, form: "(year:%Y,month:%-m,day:%-d)", restates: 30}
+      most: 15000
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [date, integer, text_equality, timestamptz]
+  introspection:
+    privileges: [r_ads and r_ads_reporting, and a role on each account]
+  limits: {requests_per_second: 3, concurrency: 2}
+  terms:
+    programme: access to the Advertising API, which LinkedIn grants
+    reference: https://www.linkedin.com/legal/l/marketing-api-terms

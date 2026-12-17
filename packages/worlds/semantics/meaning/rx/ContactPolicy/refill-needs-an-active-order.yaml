@@ -1,0 +1,28 @@
+apiVersion: kite.dev/v1
+kind: ContactPolicy
+metadata:
+  name: refill-needs-an-active-order
+  namespace: rx
+  title: A refill reminder needs an order that still stands
+  description: A refill text goes out on its own only while an order of hers is active; otherwise the specialty pharmacy
+    decides whether the medicine was stopped, replaced or is still wanted.
+  owners:
+  - steward.specialty-pharmacy
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.specialty-pharmacy
+    at: '2026-12-17T00:00:00Z'
+spec:
+  topics:
+  - health/medication-refill
+  unless:
+  - health/medication-still-ordered
+  then: ask
+  ask: specialty-pharmacy
+  rank: 60
+  because: no active order stands behind the medicine, so a pharmacist decides before she is told to refill it

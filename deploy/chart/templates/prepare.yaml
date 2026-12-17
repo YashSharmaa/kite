@@ -1,0 +1,79 @@
+{{- $v := .Values }}
+{{- $name := include "kite.name" . }}
+{{- $database := and $v.database.hosts (not $v.database.trial.enabled) }}
+{{- $topics := eq $v.bus.kind "kafka" }}
+{{- $agree := and $v.restore.reason (eq $v.mode "scaled") }}
+{{- if or $database $topics }}
+{{- if $v.network.policies }}
+# Its own way out: until the upgrade is done, the rules in place are those of the version before.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-prepare-job
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "-5"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  podSelector: {matchLabels: {batch.kubernetes.io/job-name: {{ $name }}-prepare}}
+  {{- include "kite.wayOut" (dict "root" . "part" "prepare") | nindent 2 }}
+---
+{{- end }}
+# Runs before every installation and upgrade; when it fails, nothing of the running version has been touched.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}-prepare
+  labels: {{- include "kite.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  podFailurePolicy: {rules: [{action: FailJob, onExitCodes: {operator: In, values: [3]}}]}   # refused: no use in trying again
+  activeDeadlineSeconds: 3900
+  template:
+    metadata:
+      labels: {{- include "kite.labels" . | nindent 8 }}
+        app.kubernetes.io/component: prepare
+        {{- with $v.podLabels }}{{ toYaml . | nindent 8 }}{{ end }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "kite.account" . }}-prepare
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext: {{- include "kite.podSecurity" . | nindent 8 }}
+      {{- include "kite.placement" . | nindent 6 }}
+      {{- if or $topics $agree }}
+      initContainers:
+        {{- if $agree }}
+        - {{- include "kite.agree" . | nindent 10 }}
+        {{- end }}
+      {{- end }}
+      {{- if $topics }}
+      {{- $args := list }}
+      {{- range $topic, $partitions := $v.bus.topics }}{{ $args = append $args (printf "%s=%d" $topic (int $partitions)) }}{{ end }}
+        - name: topics
+          image: {{ include "kite.image" . }}
+          imagePullPolicy: {{ $v.image.pullPolicy }}
+          command: [/opt/python/bin/python3, /app/prepare.py, topics]
+          args: {{ concat $args (list "--partitions" (toString $v.bus.partitions) "--replication" (toString $v.bus.replication) "--days" (toString $v.bus.keepDays)) (ternary list (list "--look") $v.bus.create) | toJson }}
+          env: {{- include "kite.env" (dict "root" .) | nindent 12 }}
+          securityContext: {{- include "kite.containerSecurity" . | nindent 12 }}
+          resources: {requests: {cpu: 100m, memory: 512Mi}, limits: {memory: 512Mi}}
+          volumeMounts: {{- include "kite.mounts" . | nindent 12 }}
+      {{- end }}
+      containers:
+        {{- if $database }}
+        - {{- include "kite.database" . | nindent 10 }}
+        {{- else }}
+        - name: done
+          image: {{ include "kite.image" . }}
+          command: [/opt/python/bin/python3, -c, pass]
+          securityContext: {{- include "kite.containerSecurity" . | nindent 12 }}
+          resources: {requests: {cpu: 10m, memory: 64Mi}, limits: {memory: 64Mi}}
+        {{- end }}
+      volumes: {{- include "kite.volumes" . | nindent 8 }}
+{{- end }}

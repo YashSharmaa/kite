@@ -1,0 +1,1177 @@
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: roles
+  namespace: quillmark
+  title: What each role may call, for which purpose
+  description: >-
+    The minimum necessary view of each role (45 CFR 164.514(d)(2)): which kinds of capability it may call, with which
+    effect, and the purposes it may state. A role grants only inside the lines the organization gives it (principal
+    attribute `line`), so a dual-role person acts in the role of the line signed in to. Purposes are HL7 PurposeOfUse
+    codes through the Purpose vocabulary; analytics is stated as a specific HOPERAT child, never bare. Data actions
+    follow an allowed call, and so does every table a federated plan reads: what they may not see is cut by the other
+    policy sets.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+      https://terminology.hl7.org/CodeSystem-v3-ActReason.json
+spec:
+  text: |
+    @id("nurse-navigator")
+    @hl7("TREAT > COC")
+    permit(principal in Kite::Role::"nurse-navigator", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care.coordination") }
+    when { ["graph", "identity", "signals", "process", "decisions", "context", "semantic", "kinetic", "notify", "privacy"].contains(resource.layer) };
+
+    @id("oncologist")
+    @hl7("TREAT")
+    permit(principal in Kite::Role::"oncologist", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care") }
+    when { ["graph", "identity", "signals", "process", "decisions", "context", "semantic", "kinetic", "notify", "privacy", "metrics"].contains(resource.layer) };
+
+    @id("emergency-clinician")
+    @hl7("ETREAT > ERTREAT")
+    permit(principal in Kite::Role::"emergency-clinician", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care.provisioned-emergency") }
+    when { ["graph", "identity", "context", "signals"].contains(resource.layer) };
+
+    @id("clinic-coder")
+    @hl7("HPAYMT > CLMATTCH")
+    permit(principal in Kite::Role::"clinic-coder", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.claims") }
+    when { ["fabric", "semantic", "graph"].contains(resource.layer) };
+
+    @id("protected-claims-coder")
+    @hl7("HPAYMT > CLMATTCH")
+    @note("takes over the claims whose principal code is substance use, reproductive health or HIV, which payment.claims does not show, in the line signed in to")
+    permit(principal in Kite::Role::"protected-claims-coder", action in Kite::Action::"read", resource)
+    when { principal has line && ["plans", "care"].contains(principal.line) }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.protected-claims") }
+    when { ["fabric", "semantic", "graph", "process"].contains(resource.layer) };
+
+    @id("oncology-case-manager")
+    @hl7("TREAT > COC; HOPERAT > CAREMGT")
+    permit(principal in Kite::Role::"oncology-case-manager", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("care.coordination") || context.purpose_lineage.contains("operations.care-management")) }
+    when { ["graph", "identity", "signals", "process", "decisions", "context", "metrics", "kinetic", "notify"].contains(resource.layer) };
+
+    @id("um-nurse")
+    @hl7("HPAYMT > COVAUTH")
+    permit(principal in Kite::Role::"um-nurse", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") }
+    when { ["graph", "identity", "process", "decisions", "semantic", "context", "fabric"].contains(resource.layer) };
+
+    @id("reviewers-read-signals-of-their-own-cases")
+    @note("a reviewer (review nurse or medical director) reads the signals of a case assigned to her (context.cases from the case loads), which the call names as context.case")
+    permit(principal, action in Kite::Action::"read", resource)
+    when { (principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director") && principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") }
+    when { resource.layer == "signals" }
+    when { context has case && context has cases && context.cases.contains(context.case) };
+
+    @id("reviewers-act-within-their-own-cases")
+    @note("a reviewer (review nurse or medical director) reads the actions put before her, and proposes or answers one only inside a case assigned to her (context.cases from the case loads)")
+    permit(principal, action in [Kite::Action::"read", Kite::Action::"propose", Kite::Action::"act"], resource)
+    when { (principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director") && principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") }
+    when { resource.layer == "kinetic" }
+    when { action in Kite::Action::"read"
+           || ((action in Kite::Action::"propose" || resource == Kite::Capability::"kinetic.approve")
+               && context has case && context has cases && context.cases.contains(context.case)) };
+
+    @id("oncologists-answer-actions-put-to-them")
+    @note("whom each kind of action needs is its own approval tiers (ActionType approval roles), which kinetic holds; policy lets the role answer at all, and only for patients of her care team once the call names whom the action is about (context.people)")
+    permit(principal in Kite::Role::"oncologist", action in Kite::Action::"act", resource == Kite::Capability::"kinetic.approve")
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care") }
+    when { !(context has people) || (context has people && context has panel && context.panel.containsAll(context.people)) };
+
+    @id("approved-actions-are-carried-out-for-their-proposer")
+    @note("once everybody has agreed, Kite carries the action out and asks about whoever proposed it, with her purpose and case (an agent's proposal about the person it acted for); the resource carries `approved`, `action:<type>` and `proposed_by_agent`. A proposer of the plans' reviews only within a case assigned to her")
+    permit(principal, action in Kite::Action::"act", resource == Kite::Capability::"kinetic.execute")
+    when { resource.tags.contains("approved") }
+    when { principal has line && context has purpose_lineage }
+    when { (principal.line == "care"
+            && ((principal in Kite::Role::"nurse-navigator" && context.purpose_lineage.contains("care.coordination"))
+                || (principal in Kite::Role::"oncologist" && context.purpose_lineage.contains("care"))))
+           || (principal.line == "plans"
+               && ((principal in Kite::Role::"oncology-case-manager"
+                    && (context.purpose_lineage.contains("care.coordination") || context.purpose_lineage.contains("operations.care-management")))
+                   || ((principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director")
+                       && context.purpose_lineage.contains("payment.prior-authorization")
+                       && context has case && context has cases && context.cases.contains(context.case)))) };
+
+    @id("proposers-carry-out-by-hand")
+    @note("the outer call of an action carried out by hand: only the registered call, whose tags are exactly kinetic; it opens nothing by itself, since kinetic asks again inside with `approved` and `action:<type>`; an action nobody approved is asked as action.<type>, which no rule permits")
+    permit(principal, action in Kite::Action::"act", resource == Kite::Capability::"kinetic.execute")
+    when { resource.tags == ["kinetic"] }
+    when { principal has line && context has purpose_lineage }
+    when { (principal.line == "care"
+            && ((principal in Kite::Role::"nurse-navigator" && context.purpose_lineage.contains("care.coordination"))
+                || (principal in Kite::Role::"oncologist" && context.purpose_lineage.contains("care"))))
+           || (principal.line == "plans"
+               && ((principal in Kite::Role::"oncology-case-manager"
+                    && (context.purpose_lineage.contains("care.coordination") || context.purpose_lineage.contains("operations.care-management")))
+                   || ((principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director")
+                       && context.purpose_lineage.contains("payment.prior-authorization")
+                       && context has case && context has cases && context.cases.contains(context.case)))) };
+
+    @id("medical-director")
+    @hl7("HPAYMT > COVAUTH; PMTDS")
+    permit(principal in Kite::Role::"medical-director", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("payment.prior-authorization") || context.purpose_lineage.contains("payment.decision-support")) }
+    when { ["graph", "identity", "process", "decisions", "semantic", "context", "fabric", "metrics"].contains(resource.layer) };
+
+    @id("medical-director-decides")
+    permit(principal in Kite::Role::"medical-director", action in Kite::Action::"write", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") && resource.layer == "decisions" };
+
+    @id("stewards-correct-records")
+    @law("45 CFR 164.526: a covered entity amends what it holds about a person when it is wrong")
+    permit(principal in Kite::Role::"data-steward", action in Kite::Action::"write", resource == Kite::Capability::"graph.correct")
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.record-correction") };
+
+    @id("reviewers-correct-records-of-their-own-cases")
+    permit(principal, action in Kite::Action::"write", resource == Kite::Capability::"graph.correct")
+    when { principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" }
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.record-correction") }
+    when { context has case && context has cases && context.cases.contains(context.case) };
+
+    @id("privacy-office-and-stewards-approve-what-shows-more")
+    @note("labels and types said to be no people that came in through the repository count once the privacy office or a data steward has read and approved them, in her own name; the list names documents, nothing about anybody")
+    permit(principal, action, resource is Kite::Capability)
+    when { [Kite::Capability::"privacy.unapproved", Kite::Capability::"privacy.approve_documents"].contains(resource) }
+    when { principal has line && principal.line == "group" && context has purpose_lineage }
+    when { (principal in Kite::Role::"privacy-officer" && context.purpose_lineage.contains("legal"))
+           || (principal in Kite::Role::"data-steward"
+               && (context.purpose_lineage.contains("operations.member-admin") || context.purpose_lineage.contains("operations.patient-admin"))) };
+
+    @id("only-the-privacy-office-and-stewards-approve")
+    @note("separation of duties: nobody else lists or approves them, an administrator of the installation included, whatever else lets them read the privacy layer")
+    forbid(principal, action, resource is Kite::Capability)
+    when { [Kite::Capability::"privacy.unapproved", Kite::Capability::"privacy.approve_documents"].contains(resource) }
+    unless { principal has line && principal.line == "group"
+             && (principal in Kite::Role::"privacy-officer" || principal in Kite::Role::"data-steward") };
+
+    @id("medical-directors-approve-criteria")
+    @note("a criterion drafted from a medical policy decides requests only once a physician of the plans has approved it, and never the one who drafted it")
+    permit(principal in Kite::Role::"medical-director", action, resource == Kite::Capability::"semantic.approve_criterion")
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") };
+
+    @id("specialty-pharmacist")
+    @hl7("TREAT; HPAYMT")
+    permit(principal in Kite::Role::"specialty-pharmacist", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "rx" }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment")) }
+    when { ["graph", "identity", "process", "signals", "semantic", "context", "notify"].contains(resource.layer) };
+
+    @id("claims-analyst")
+    @hl7("HPAYMT > CLMATTCH")
+    permit(principal in Kite::Role::"claims-analyst", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.claims") }
+    when { ["fabric", "graph", "identity", "process", "semantic"].contains(resource.layer) };
+
+    @id("actuary")
+    @hl7("HOPERAT (underwriting); HOPERAT > HOUTCOMS")
+    permit(principal in Kite::Role::"actuary", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("operations.underwriting") || context.purpose_lineage.contains("analytics.outcomes")) }
+    when { resource.layer == "metrics" };
+
+    @id("siu-investigator")
+    @hl7("FRAUD")
+    permit(principal in Kite::Role::"siu-investigator", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("security.fraud") }
+    when { ["fabric", "graph", "identity", "process", "signals"].contains(resource.layer) };
+
+    @id("research-coordinator")
+    @hl7("HRESCH > CLINTRCH")
+    permit(principal in Kite::Role::"research-coordinator", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "insight" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("research.trial-matching") }
+    when { resource.layer == "metrics" };
+
+    @id("research-identified-matching-needs-a-basis")
+    @law("45 CFR 164.512(i): authorization, IRB or privacy-board waiver, preparatory review, decedents, or a limited data set under a DUA")
+    permit(principal in Kite::Role::"research-coordinator", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "insight" }
+    when { context has approved && context.approved && context has purpose_lineage && context.purpose_lineage.contains("research.trial-matching") }
+    when { ["graph", "identity"].contains(resource.layer) };
+
+    @id("data-services-analyst")
+    @hl7("HOPERAT > HOUTCOMS; PERFMSR")
+    permit(principal in Kite::Role::"data-services-analyst", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "insight" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("analytics.outcomes") }
+    when { resource.layer == "metrics" };
+
+    @id("marketing-analyst")
+    @hl7("HMARKT")
+    permit(principal in Kite::Role::"marketing-analyst", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && ["group", "bank"].contains(principal.line) }
+    when { context has purpose_lineage && context.purpose_lineage.contains("marketing") }
+    when { ["metrics", "notify", "privacy"].contains(resource.layer) };
+
+    @id("employer-benefits-admin")
+    @hl7("HOPERAT (summary health information); MEMADMIN (enrollment)")
+    permit(principal in Kite::Role::"employer-benefits-admin", action in Kite::Action::"read", resource)
+    when { context has purpose_lineage && (context.purpose_lineage.contains("operations.plan-sponsor") || context.purpose_lineage.contains("operations.member-admin")) }
+    when { resource.layer == "metrics" };
+
+    @id("privacy-officer")
+    @hl7("HCOMPL; HLEGAL")
+    permit(principal in Kite::Role::"privacy-officer", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal") }
+    when { ["governance", "privacy", "notify", "decisions", "fabric", "metrics", "usecases", "lineage"].contains(resource.layer) };
+
+    @id("oncology-programme-lead")
+    @hl7("HOPERAT > HQUALIMP")
+    @note("the programme lead and her deputy follow the programme's use cases and their totals, never a patient's record")
+    permit(principal in Kite::Role::"oncology-programme-lead", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.quality") }
+    when { ["usecases", "metrics"].contains(resource.layer) };
+
+    @id("use-case-owners-sign-off")
+    @note("a use case's sign-off names a role (its `approved` checks) and the use cases layer checks that the signer holds it; policy lets the roles that sign the flagship off do so under the purpose of their role")
+    permit(principal, action in Kite::Action::"write", resource == Kite::Capability::"usecases.approve")
+    when { context has purpose_lineage }
+    when { (principal in Kite::Role::"oncology-programme-lead" && principal has line && principal.line == "care" && context.purpose_lineage.contains("operations.quality"))
+           || (principal in Kite::Role::"privacy-officer" && principal has line && principal.line == "group" && context.purpose_lineage.contains("legal")) };
+
+    @id("executive")
+    @hl7("HOPERAT")
+    @note("the top tier of every action asks two executives (kinetic's own sign-off); they read the actions put before them and answer them, never a record")
+    permit(principal in Kite::Role::"executive", action in [Kite::Action::"read", Kite::Action::"act"], resource)
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations") }
+    when { resource.layer == "kinetic" }
+    when { action in Kite::Action::"read" || resource == Kite::Capability::"kinetic.approve" };
+
+    @id("model-governance")
+    @hl7("HCOMPL")
+    permit(principal in Kite::Role::"model-governance", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal.compliance") }
+    when { ["governance", "decisions", "metrics", "lineage"].contains(resource.layer) };
+
+    @id("member")
+    @hl7("PATRQT")
+    permit(principal in Kite::Role::"member", action in Kite::Action::"read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("patient-request") }
+    when { ["context", "process", "notify"].contains(resource.layer) };
+
+    @id("contractor")
+    @hl7("HTEST")
+    permit(principal in Kite::Role::"contractor", action in Kite::Action::"read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("testing") }
+    when { resource.layer == "metrics" };
+
+    @id("quality-analyst")
+    @hl7("HOPERAT > HQUALIMP; PERFMSR")
+    permit(principal in Kite::Role::"quality-analyst", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.quality") }
+    when { ["metrics", "process"].contains(resource.layer) };
+
+    @id("member-engagement")
+    @hl7("HOPERAT > CAREMGT")
+    permit(principal in Kite::Role::"member-engagement", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.care-management") }
+    when { ["metrics", "privacy", "notify"].contains(resource.layer) };
+
+    @id("survey-coordinator")
+    @hl7("HOPERAT > HQUALIMP")
+    permit(principal in Kite::Role::"survey-coordinator", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.member-survey") }
+    when { ["notify", "privacy"].contains(resource.layer) };
+
+    @id("member-services")
+    @hl7("HOPERAT > MEMADMIN")
+    permit(principal in Kite::Role::"member-services", action in Kite::Action::"read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.member-admin") }
+    when { ["notify", "privacy", "process"].contains(resource.layer) };
+
+    @id("genetic-counsellor")
+    @hl7("TREAT")
+    permit(principal in Kite::Role::"genetic-counsellor", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care") }
+    when { ["graph", "identity", "privacy", "context", "decisions"].contains(resource.layer) };
+
+    @id("social-worker")
+    @hl7("TREAT > COC")
+    permit(principal in Kite::Role::"social-worker", action in [Kite::Action::"read", Kite::Action::"propose"], resource)
+    when { principal has line && principal.line == "care" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("care.coordination") }
+    when { ["graph", "privacy", "context", "signals"].contains(resource.layer) };
+
+    @id("data-steward")
+    @hl7("HOPERAT > MEMADMIN; PATADMIN")
+    permit(principal in Kite::Role::"data-steward", action in [Kite::Action::"read", Kite::Action::"propose", Kite::Action::"write"], resource)
+    when { principal has line && principal.line == "group" }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("operations.member-admin") || context.purpose_lineage.contains("operations.patient-admin")) }
+    when { ["identity", "privacy"].contains(resource.layer) };
+
+    @id("everyone-reads-their-own-letters")
+    @note("an inbox and a profile are one's own, opened only under a purpose the role itself states in its line, so a letter shows details about a person only where that purpose allows it; only the person or an administrator changes a profile")
+    permit(principal is Kite::User, action, resource is Kite::Capability)
+    when { [Kite::Capability::"notify.inbox", Kite::Capability::"notify.profile", Kite::Capability::"notify.set_profile",
+            Kite::Capability::"notify.act"].contains(resource) }
+    when { context has purpose_lineage }
+    when { (principal in Kite::Role::"member" && context.purpose_lineage.contains("patient-request"))
+           || (principal in Kite::Role::"contractor" && context.purpose_lineage.contains("testing"))
+           || (principal in Kite::Role::"employer-benefits-admin"
+               && (context.purpose_lineage.contains("operations.plan-sponsor") || context.purpose_lineage.contains("operations.member-admin")))
+           || (principal has line
+               && ((principal.line == "care"
+                    && (((principal in Kite::Role::"nurse-navigator" || principal in Kite::Role::"social-worker") && context.purpose_lineage.contains("care.coordination"))
+                        || ((principal in Kite::Role::"oncologist" || principal in Kite::Role::"genetic-counsellor") && context.purpose_lineage.contains("care"))
+                        || (principal in Kite::Role::"emergency-clinician" && context.purpose_lineage.contains("care.provisioned-emergency"))
+                        || (principal in Kite::Role::"clinic-coder" && context.purpose_lineage.contains("payment.claims"))
+                        || (principal in Kite::Role::"protected-claims-coder" && context.purpose_lineage.contains("payment.protected-claims"))))
+                || (principal.line == "plans"
+                    && ((principal in Kite::Role::"oncology-case-manager"
+                         && (context.purpose_lineage.contains("care.coordination") || context.purpose_lineage.contains("operations.care-management")))
+                        || (principal in Kite::Role::"um-nurse" && context.purpose_lineage.contains("payment.prior-authorization"))
+                        || (principal in Kite::Role::"medical-director"
+                            && (context.purpose_lineage.contains("payment.prior-authorization") || context.purpose_lineage.contains("payment.decision-support")))
+                        || (principal in Kite::Role::"claims-analyst" && context.purpose_lineage.contains("payment.claims"))
+                        || (principal in Kite::Role::"protected-claims-coder" && context.purpose_lineage.contains("payment.protected-claims"))
+                        || (principal in Kite::Role::"actuary"
+                            && (context.purpose_lineage.contains("operations.underwriting") || context.purpose_lineage.contains("analytics.outcomes")))
+                        || (principal in Kite::Role::"siu-investigator" && context.purpose_lineage.contains("security.fraud"))
+                        || (principal in Kite::Role::"quality-analyst" && context.purpose_lineage.contains("operations.quality"))
+                        || (principal in Kite::Role::"member-engagement" && context.purpose_lineage.contains("operations.care-management"))
+                        || (principal in Kite::Role::"member-services" && context.purpose_lineage.contains("operations.member-admin"))))
+                || (principal.line == "rx" && principal in Kite::Role::"specialty-pharmacist"
+                    && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment")))
+                || (principal.line == "insight"
+                    && ((principal in Kite::Role::"research-coordinator" && context.purpose_lineage.contains("research.trial-matching"))
+                        || (principal in Kite::Role::"data-services-analyst" && context.purpose_lineage.contains("analytics.outcomes"))))
+                || (["group", "bank"].contains(principal.line) && principal in Kite::Role::"marketing-analyst" && context.purpose_lineage.contains("marketing"))
+                || (principal.line == "group"
+                    && ((principal in Kite::Role::"privacy-officer" && context.purpose_lineage.contains("legal"))
+                        || (principal in Kite::Role::"model-governance" && context.purpose_lineage.contains("legal.compliance"))
+                        || (principal in Kite::Role::"survey-coordinator" && context.purpose_lineage.contains("operations.member-survey"))
+                        || (principal in Kite::Role::"data-steward"
+                            && (context.purpose_lineage.contains("operations.member-admin") || context.purpose_lineage.contains("operations.patient-admin"))))))) };
+
+    @id("data-follows-the-call")
+    permit(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource);
+
+    @id("facts-follow-the-call")
+    @note("a graph answer shows the facts of a call already allowed; which sources they come from is cut by source policies")
+    permit(principal, action == Kite::Action::"fact.read", resource);
+
+    @id("rows-follow-the-call")
+    @note("a total counts the rows of a call already allowed; whose rows it counts is cut by the row policies")
+    permit(principal, action == Kite::Action::"record.aggregate", resource);
+
+    @id("tables-follow-the-call")
+    @note("a plan reads the tables of a call already allowed; opaque views stay the baseline's, cut by table policies")
+    permit(principal, action == Kite::Action::"table.read", resource);
+
+    @id("care-is-stated-by-care-roles")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("care") }
+    unless { principal in Kite::Role::"nurse-navigator" || principal in Kite::Role::"oncologist" || principal in Kite::Role::"emergency-clinician"
+             || principal in Kite::Role::"oncology-case-manager" || principal in Kite::Role::"specialty-pharmacist"
+             || principal in Kite::Role::"genetic-counsellor" || principal in Kite::Role::"social-worker" };
+
+    @id("payment-is-stated-by-payment-roles")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment") }
+    unless { principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" || principal in Kite::Role::"specialty-pharmacist"
+             || principal in Kite::Role::"claims-analyst" || principal in Kite::Role::"clinic-coder"
+             || principal in Kite::Role::"protected-claims-coder" };
+
+    @id("protected-claims-are-stated-by-their-coders")
+    @law("42 CFR Part 2; state laws on HIV and reproductive health: only coders cleared for these codes see such claims")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.protected-claims") }
+    unless { principal in Kite::Role::"protected-claims-coder" };
+
+    @id("underwriting-is-stated-by-actuaries")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.underwriting") }
+    unless { principal in Kite::Role::"actuary" };
+
+    @id("record-correction-is-stated-by-stewards-and-reviewers")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.record-correction") }
+    unless { principal in Kite::Role::"data-steward" || principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" };
+
+    @id("plan-sponsor-is-stated-by-sponsors")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-sponsor") }
+    unless { principal in Kite::Role::"employer-benefits-admin" };
+
+    @id("marketing-is-stated-by-marketers")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("marketing") }
+    unless { principal in Kite::Role::"marketing-analyst" };
+
+    @id("legal-is-stated-by-the-privacy-office")
+    @note("and by the privacy layer itself, which does what the law asks with Kite's own rights (kite.privacy) and cuts what the asker sees afterwards")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal") }
+    unless { principal in Kite::Role::"privacy-officer" || principal in Kite::Role::"model-governance" || principal == Kite::Service::"kite.privacy" };
+
+    @id("fraud-is-stated-by-investigators")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("security.fraud") }
+    unless { principal in Kite::Role::"siu-investigator" };
+
+    @id("research-is-stated-by-research")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("research") }
+    unless { principal in Kite::Role::"research-coordinator" };
+
+    @id("patient-request-is-stated-by-the-person")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("patient-request") }
+    unless { principal in Kite::Role::"member" };
+
+    @id("contractors-only-test")
+    @law("contractors see production PHI only under a business associate agreement; time-boxed by their group membership")
+    forbid(principal in Kite::Role::"contractor", action, resource)
+    unless { context has purpose_lineage && context.purpose_lineage.contains("testing") };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: member-self-service
+  namespace: quillmark
+  title: A member sees her own choices and who was told about her, and nobody else's
+  description: >-
+    A member may see what she agreed to, refused and withdrew, and the accounting of who was given her health
+    information (45 CFR 164.524, 164.528), as the person the records are about. Whoever is themselves a person of the
+    records asks only about themselves: a call that names anybody else is refused, whatever the capability. Proposed
+    until governance tells policy who the caller is among the people of the records (context.oneself) and names the
+    person of privacy.consent (context.people); activated, it lets members call no more than these two.
+  lifecycle: proposed
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/needs: "governance: context.oneself in the Call schema and context; privacy: ConsentQuery.person marked x-person"
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.528
+spec:
+  text: |
+    @id("members-see-their-own-choices-and-who-was-told")
+    @law("45 CFR 164.524: access to her own designated record set; 45 CFR 164.528: an accounting of disclosures")
+    permit(principal in Kite::Role::"member", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("patient-request") }
+    when { [Kite::Capability::"privacy.consent", Kite::Capability::"privacy.disclosures"].contains(resource) }
+    when { context has oneself && context has people && context.people == [context.oneself] };
+
+    @id("a-member-asks-only-about-herself")
+    forbid(principal in Kite::Role::"member", action, resource is Kite::Capability)
+    when { context has people }
+    unless { context has oneself && context.people == [context.oneself] };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: walls
+  namespace: quillmark
+  title: The walls between plans, care, rx, insight and bank
+  description: >-
+    Each business line uses its own data for the function the person receives from it (45 CFR 164.504(g)); separate
+    entities and hybrid components never pass data a separate entity could not receive, dual-role staff included
+    (164.105(a)(2)(ii)). A call acts in one line: the principal attribute `line` (the active business line from
+    sign-in). Data carry their `line`: tables, datasets and records, so the walls hold on what is read whatever capability reads it. Crossing
+    is allowed only for treatment between providers, for prior authorization of one case, for de-identified data, for
+    totals whose smallest cell is at least 11 given to a plan sponsor or to marketing (summary health information
+    need not be de-identified, 164.504(f)(1)(ii)), and for enrollment status given to a plan sponsor as Coverage
+    records, never as the enrollment hub's tables (164.504(f)(1)(iii)). A read across the wall for prior authorization is one case's: whole tables are refused unless filtered to the case.
+    SQL that somebody writes (the fabric marks it `fabric:by-hand`) is shown as the purpose says, column by column, and
+    reads only the sources of the line signed in to, and Kite's own vocabulary and value sets (kite.semantic), which say
+    nothing about anybody; stewards, the platform and the privacy office inside an open case excepted. Until raw queries have withstood a new attack, fabric.query itself stays closed to everybody else as well.
+    Totals that metrics and other layers compute carry no such mark and still count across lines.
+    Of a prior authorization review, everybody outside the plans sees only what the response to the request carries
+    (status, decision and the dates it is valid, missing item, due date, the codes the clinic asked for, where the
+    purpose may see them) and what the clinic sent itself, never the insurer's own working:
+    expected cost, internal clocks, reviewer and level, notes; care through an allow-list, so a new column stays cut.
+    Premiums, plan prices, contributions and the employer stay the plans' as well.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-A/section-164.105
+spec:
+  text: |
+    @id("data-wall")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { ["plans", "care", "rx", "insight", "bank"].contains(resource.line) }
+    unless { principal has line && principal.line == resource.line }
+    unless { resource.deidentified && resource.line != "bank"
+             && (action != Kite::Action::"dataset.export" || (resource has smallest_cell && resource.smallest_cell >= 11)) }
+    unless { resource is Quillmark::Dataset && resource.aggregate && resource.line != "bank"
+             && resource has smallest_cell && resource.smallest_cell >= 11 && context has purpose_lineage
+             && (context.purpose_lineage.contains("operations.plan-sponsor") || context.purpose_lineage.contains("marketing")) }
+    unless { action != Kite::Action::"dataset.export" && resource.line == "plans" && resource.entity == "Coverage"
+             && !resource.holds.containsAny(["health", "genetic", "mental_health"])
+             && context has purpose_lineage && context.purpose_lineage.contains("operations.member-admin") }
+    unless { action != Kite::Action::"dataset.export" && principal has line && context has purpose_lineage
+             && ((principal.line == "care" && context.purpose_lineage.contains("care") && ["plans", "rx"].contains(resource.line))
+              || (principal.line == "care" && context.purpose_lineage.contains("payment") && resource.line == "plans")
+              || (principal.line == "rx" && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment")) && ["plans", "care"].contains(resource.line))
+              || (principal.line == "plans" && context.purpose_lineage.contains("payment.prior-authorization") && ["care", "rx"].contains(resource.line))) };
+
+    @id("raw-queries-stay-in-their-line")
+    @law("45 CFR 164.504(g), 164.105(a)(2)(ii), 164.514(d): SQL that somebody writes reads only the sources of the line signed in to")
+    @note("the plans' reviewers write no SQL at all: they work through screens, their cases and metrics; the privacy office only inside a case assigned to her")
+    forbid(principal, action == Kite::Action::"table.read", resource)
+    when { context.scopes.contains("fabric:by-hand") }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" }
+    unless { principal in Kite::Role::"privacy-officer" && context has case && context has cases && context.cases.contains(context.case) }
+    unless { resource is Kite::Table && resource.source == "kite" && (resource.namespace == "semantic" || resource.namespace like "semantic.*") }
+    unless { principal has line && principal.line == "plans"
+             && !(principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director")
+             && resource in [Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"enrollment_hub", Kite::Source::"group_billing", Kite::Source::"employer_portal", Kite::Source::"edi_gateway", Kite::Source::"provider_network", Kite::Source::"provider_directory", Kite::Source::"um_review", Kite::Source::"um_vendor_files", Kite::Source::"fax_archive", Kite::Source::"appeals", Kite::Source::"member_crm", Kite::Source::"member_app", Kite::Source::"medicare_ops", Kite::Source::"medicaid_ops", Kite::Source::"special_investigations", Kite::Source::"quality_measures", Kite::Source::"actuarial", Kite::Source::"plans_edw", Kite::Source::"plans_lake"] }
+    unless { principal has line && principal.line == "care" && resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"care_mgmt", Kite::Source::"home_monitoring", Kite::Source::"home_health", Kite::Source::"scheduling", Kite::Source::"practice_billing", Kite::Source::"care_warehouse"] }
+    unless { principal has line && principal.line == "rx" && resource in [Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy", Kite::Source::"formulary", Kite::Source::"rebates", Kite::Source::"rx_supply", Kite::Source::"rx_switch_stream", Kite::Source::"rx_warehouse"] }
+    unless { principal has line && principal.line == "insight" && resource in [Kite::Source::"claims_exchange", Kite::Source::"insight_lake", Kite::Source::"client_shares", Kite::Source::"benchmarks", Kite::Source::"trial_registry", Kite::Source::"um_services", Kite::Source::"consulting_projects"] }
+    unless { principal has line && principal.line == "bank" && resource in [Kite::Source::"hsa_core", Kite::Source::"card_stream", Kite::Source::"bank_compliance", Kite::Source::"bank_warehouse"] }
+    unless { principal has line && principal.line == "group" && (!(principal in Kite::Role::"privacy-officer") || (context has case && context has cases && context.cases.contains(context.case)))
+             && resource in [Kite::Source::"aep", Kite::Source::"web_events", Kite::Source::"web_analytics", Kite::Source::"marketing", Kite::Source::"call_centre", Kite::Source::"mail_house", Kite::Source::"consent_portal", Kite::Source::"master_data", Kite::Source::"hr", Kite::Source::"finance", Kite::Source::"procurement", Kite::Source::"contracts", Kite::Source::"contract_register", Kite::Source::"corporate_crm", Kite::Source::"access_logs", Kite::Source::"service_desk", Kite::Source::"group_warehouse"] };
+
+    @id("care-sees-of-a-review-only-the-response")
+    @law("45 CFR 164.504(g), 164.514(d)(2); 42 CFR 422.122; CMS-0057-F and the X12 278 response: the decision, its date or time and a specific reason for a denial, and what the clinic sent itself")
+    @note("an allow-list: of a prior authorization case or request (a fact the graph places in a case) care sees only these predicates; everything else of the case, a column bound later included, is cut. The codes and dates of the decision are her own patients' only (context.panel, or the patient of an emergency grant); a case is also about its reviewer, whose record in hr has no say against it. Until facts carry their sources this cuts by predicate whatever the source; no care source states a case today")
+    forbid(principal, action == Kite::Action::"fact.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { resource has case }
+    unless { ["https://quillmark.example/health#subject", "https://quillmark.example/health#decision",
+              "https://quillmark.example/health#decidedTime", "https://quillmark.example/health#dueTime",
+              "https://quillmark.example/health#receivedTime", "https://quillmark.example/health#receivedDate",
+              "https://quillmark.example/health#requestedDate", "https://quillmark.example/health#approvedUnits",
+              "https://quillmark.example/health#requestedUnits", "https://quillmark.example/health#informationRequested",
+              "https://quillmark.example/health#denialReason", "https://quillmark.example/health#peerToPeer",
+              "https://quillmark.example/health#urgent", "https://quillmark.example/health#urgentRequested",
+              "https://quillmark.example/health#retrospective", "https://quillmark.example/health#setting",
+              "https://quillmark.example/health#benefit", "https://quillmark.example/health#policyCode",
+              "https://quillmark.example/health#policyVersion", "https://quillmark.example/health#inNetwork",
+              "https://quillmark.example/health#referenceNumber", "https://quillmark.example/health#orderReference",
+              "https://quillmark.example/health#status", "https://quillmark.example/health#serviceFromDate",
+              "https://quillmark.example/health#serviceToDate", "https://quillmark.example/health#unitBasis",
+              "https://quillmark.example/health#strengthText", "https://quillmark.example/health#clinicalNote",
+              "https://quillmark.example/health#attachments", "https://quillmark.example/health#documentationComplete",
+              "https://quillmark.example/health#submittedBy", "https://quillmark.example/health#intakeChannel"].contains(resource.predicate) }
+    unless { ["https://quillmark.example/health#procedureCode", "https://quillmark.example/health#diagnosisCode",
+              "https://quillmark.example/health#decisionDate", "https://quillmark.example/health#validFromDate",
+              "https://quillmark.example/health#validToDate"].contains(resource.predicate)
+             && resource has person
+             && ((context has panel && context.panel.contains(resource.person)) || resource.person like "hr:*"
+                 || (context has emergency && context.emergency && context has emergency_grant && context.emergency_grant has entity_id
+                     && context.emergency_grant.entity_id == resource.person)) };
+
+    @id("the-review-stays-the-insurers")
+    @law("45 CFR 164.504(g), 164.514(d)(2): what the response to a request carries is told (42 CFR 422.122), never how the insurer works the case")
+    @note("for the pharmacy, the member and anybody without a line, who may read the review's sources: expected cost, internal clocks and timings, who reviews it and at which level, reviewer notes, vendor. Care has the allow-list above; the other lines state some of these in systems of their own and read no review")
+    forbid(principal, action == Kite::Action::"fact.read", resource)
+    when { ["https://quillmark.example/health#expectedCost", "https://quillmark.example/health#clockPausedHours",
+            "https://quillmark.example/health#turnaroundHours", "https://quillmark.example/health#onTime",
+            "https://quillmark.example/health#requestCount", "https://quillmark.example/health#reviewLevel",
+            "https://quillmark.example/health#reviewerId", "https://quillmark.example/health#assignedTo",
+            "https://quillmark.example/health#delegatedVendor", "https://quillmark.example/health#clock",
+            "https://quillmark.example/health#note", "https://quillmark.example/health#actor"].contains(resource.predicate) }
+    unless { principal has line && ["plans", "care", "insight", "group", "bank"].contains(principal.line) }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal in Kite::Role::"privacy-officer" && context has case };
+
+    @id("prices-and-employers-stay-the-plans")
+    @law("45 CFR 164.514(d)(2), 164.504(g): premiums, plan prices, contributions and the employer's finances stay the plans'")
+    @note("the facts of the enrollment hub's plan years, enrolment spans, other coverage and employer groups that table.read refuses outside the plans, and the links from a member, coverage or review to her employer, until the graph cuts facts by table; no care source states these, the pharmacy's supply system states an employer's finances of its own suppliers")
+    forbid(principal, action == Kite::Action::"fact.read", resource)
+    when { principal has line && ["care", "rx"].contains(principal.line) }
+    when { ["https://quillmark.example/health#premiumAmount", "https://quillmark.example/health#monthlyPremium",
+            "https://quillmark.example/health#employeeContribution", "https://quillmark.example/health#employerContribution",
+            "https://quillmark.example/health#subsidyAmount", "https://quillmark.example/health#deductibleAmount",
+            "https://quillmark.example/health#outOfPocketMax", "https://quillmark.example/health#coinsurancePercent",
+            "https://quillmark.example/health#officeCopay", "https://quillmark.example/health#employer",
+            "https://quillmark.example/health#group"].contains(resource.predicate)
+           || (principal.line == "care"
+               && ["https://quillmark.example/health#annualRevenue", "https://quillmark.example/health#creditLimit",
+                   "https://quillmark.example/health#creditRating", "https://quillmark.example/health#paymentTerms"].contains(resource.predicate)) };
+
+    @id("prior-authorization-crosses-only-for-its-case")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"record.read"], resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment.prior-authorization") }
+    when { !(principal has line && principal.line == resource.line) }
+    unless { context has case && resource has case && resource.case == context.case };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: sources
+  namespace: quillmark
+  title: Which systems each role reads, and the walls between the lines' systems
+  description: >-
+    The graph, identity, context and lineage weigh only the sources a caller may read (source.read): a key or a fact
+    from any other source names nobody for them. Each role reads the systems of its own line that its work needs
+    (45 CFR 164.514(d)(2)); copies in warehouses and lakes are counted through metrics, never read here. The treating
+    roles, the specialty pharmacist, the plans' roles and the member read the enrollment hub, where the keys that tie a
+    person's records together come from. Crossings follow the data wall (164.504(g), 164.105(a)(2)(ii)): treatment between providers, payment,
+    one prior authorization case (only inside that open case), and the member's own designated record set (164.524), in the plans', clinics' and
+    pharmacy's systems, never the bank's. Where a source mixes what several lines may know, rights are per table
+    (table.read), which every layer's answer is cut by: outside the plans, the enrollment hub shows only its members to
+    the treating roles and the pharmacist, for care or payment, never the plan years, enrolment spans or other coverage that carry
+    premiums, cost sharing and employer contributions; the member sees her own coverage; nobody outside the plans, plan
+    sponsors included, reads the employer groups. The privacy office and model governance see the names in lineage
+    (lineage.read), never the data.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.524
+    kite.dev/lines-from: packages/worlds/inventory/sources.yaml
+spec:
+  text: |
+    @id("oncologists-read-the-chart-and-the-fills")
+    @note("everything clinical about her own patients and their pharmacy fills for treatment; her keys come from the enrollment hub")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"oncologist" }
+    when { resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"care_mgmt", Kite::Source::"home_monitoring", Kite::Source::"home_health", Kite::Source::"scheduling", Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy", Kite::Source::"enrollment_hub", Kite::Source::"consent_portal"] };
+
+    @id("navigators-read-the-chart-and-the-review")
+    @note("the patient's chart, results, visits and care plan, and her prior authorization status and missing documents")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"nurse-navigator" }
+    when { resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"care_mgmt", Kite::Source::"home_monitoring", Kite::Source::"home_health", Kite::Source::"scheduling", Kite::Source::"um_review", Kite::Source::"enrollment_hub", Kite::Source::"consent_portal"] };
+
+    @id("emergency-clinicians-read-what-treatment-needs")
+    @note("one patient's emergency summary: chart, results, pathology, symptoms reported at home and the medicines she takes")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"emergency-clinician" }
+    when { resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"home_monitoring", Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy", Kite::Source::"enrollment_hub"] };
+
+    @id("genetic-counsellors-read-tests-and-history")
+    @note("her own patients' genetic tests, pathology and the family history they shared, with their sharing consent")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"genetic-counsellor" }
+    when { resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"lab_results", Kite::Source::"pathology_docs", Kite::Source::"scheduling", Kite::Source::"enrollment_hub", Kite::Source::"consent_portal"] };
+
+    @id("social-workers-read-needs-and-visits")
+    @note("distance from care, transport and needs from care management, visits from scheduling and home health; never the chart, results, images or genetics")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"social-worker" }
+    when { resource in [Kite::Source::"care_mgmt", Kite::Source::"scheduling", Kite::Source::"home_health", Kite::Source::"enrollment_hub", Kite::Source::"consent_portal"] };
+
+    @id("coders-read-the-clinics-own-claims")
+    @note("the clinic's own claims and the visits and codes behind them; never the insurer's data")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"clinic-coder" || principal in Kite::Role::"protected-claims-coder" }
+    when { resource in [Kite::Source::"practice_billing", Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"scheduling"] };
+
+    @id("reviewers-read-the-request-and-its-evidence")
+    @note("the request, the documents sent with it, eligibility, earlier decisions, and the clinical and pharmacy evidence of the one case under review")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("payment") }
+    when { resource in [Kite::Source::"um_review", Kite::Source::"um_vendor_files", Kite::Source::"fax_archive", Kite::Source::"edi_gateway", Kite::Source::"appeals", Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"enrollment_hub", Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"imaging", Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy"] };
+
+    @id("case-managers-read-their-caseload")
+    @note("caseload authorizations, claims summary, care gaps and programme enrollment; the clinics' charts stay theirs")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { principal in Kite::Role::"oncology-case-manager" }
+    when { resource in [Kite::Source::"um_review", Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"enrollment_hub", Kite::Source::"quality_measures", Kite::Source::"member_crm", Kite::Source::"member_app", Kite::Source::"consent_portal"] };
+
+    @id("claims-analysts-read-claims")
+    @note("claim lines, codes, remittances and the attachments sent with a claim")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { principal in Kite::Role::"claims-analyst" || principal in Kite::Role::"protected-claims-coder" }
+    when { resource in [Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"edi_gateway", Kite::Source::"enrollment_hub", Kite::Source::"provider_network", Kite::Source::"provider_directory", Kite::Source::"fax_archive", Kite::Source::"appeals"] };
+
+    @id("investigators-read-claims-and-cases")
+    @note("claims and provider patterns, and the unit's own case files")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "plans" }
+    when { principal in Kite::Role::"siu-investigator" }
+    when { resource in [Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"edi_gateway", Kite::Source::"enrollment_hub", Kite::Source::"provider_network", Kite::Source::"provider_directory", Kite::Source::"special_investigations"] };
+
+    @id("pharmacists-read-the-pharmacy-and-the-orders")
+    @note("regimen, fills, formulary and drug prior authorization, with the prescriber's orders and dosing labs")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "rx" }
+    when { principal in Kite::Role::"specialty-pharmacist" }
+    when { resource in [Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy", Kite::Source::"formulary", Kite::Source::"rx_switch_stream", Kite::Source::"enrollment_hub", Kite::Source::"um_review", Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"lab_results"] };
+
+    @id("research-reads-the-trial-registry")
+    @note("trials and de-identified feasibility data; identified matching needs a recorded basis first")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "insight" }
+    when { principal in Kite::Role::"research-coordinator" }
+    when { context has approved && context.approved }
+    when { resource in [Kite::Source::"trial_registry", Kite::Source::"insight_lake"] };
+
+    @id("data-stewards-read-master-data")
+    @note("the group's master data and consent statements, to tell people apart and record what they decided")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal has line && principal.line == "group" }
+    when { principal in Kite::Role::"data-steward" }
+    when { resource in [Kite::Source::"master_data", Kite::Source::"consent_portal"] };
+
+    @id("members-read-their-own-records")
+    @note("the systems of her designated record set (45 CFR 164.524); whoever signs in as a member asks only about herself")
+    permit(principal, action == Kite::Action::"source.read", resource)
+    when { principal in Kite::Role::"member" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("patient-request") }
+    when { resource in [Kite::Source::"enrollment_hub", Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"edi_gateway", Kite::Source::"um_review", Kite::Source::"appeals", Kite::Source::"member_app", Kite::Source::"medicare_ops", Kite::Source::"medicaid_ops", Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"pathology_docs", Kite::Source::"scheduling", Kite::Source::"home_health", Kite::Source::"care_mgmt", Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy"] };
+
+    @id("plans-sources-stay-in-the-plans")
+    forbid(principal, action == Kite::Action::"source.read", resource)
+    when { resource in [Kite::Source::"claims_core_a", Kite::Source::"claims_core_b", Kite::Source::"enrollment_hub", Kite::Source::"group_billing", Kite::Source::"employer_portal", Kite::Source::"edi_gateway", Kite::Source::"provider_network", Kite::Source::"provider_directory", Kite::Source::"um_review", Kite::Source::"um_vendor_files", Kite::Source::"fax_archive", Kite::Source::"appeals", Kite::Source::"member_crm", Kite::Source::"member_app", Kite::Source::"medicare_ops", Kite::Source::"medicaid_ops", Kite::Source::"special_investigations", Kite::Source::"quality_measures", Kite::Source::"actuarial", Kite::Source::"plans_edw", Kite::Source::"plans_lake"] }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "plans" }
+    unless { principal has line && context has purpose_lineage
+             && ((principal.line == "care" && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment"))) || (principal.line == "rx" && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment")))) }
+    unless { principal in Kite::Role::"member" && context has purpose_lineage && context.purpose_lineage.contains("patient-request") };
+
+    @id("care-sources-stay-in-care")
+    forbid(principal, action == Kite::Action::"source.read", resource)
+    when { resource in [Kite::Source::"ehr_east", Kite::Source::"ehr_west", Kite::Source::"imaging", Kite::Source::"lab_results", Kite::Source::"lab_stream", Kite::Source::"pathology_docs", Kite::Source::"care_mgmt", Kite::Source::"home_monitoring", Kite::Source::"home_health", Kite::Source::"scheduling", Kite::Source::"practice_billing", Kite::Source::"care_warehouse"] }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "care" }
+    unless { principal has line && context has purpose_lineage
+             && ((principal.line == "rx" && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment"))) || (principal.line == "plans" && context.purpose_lineage.contains("payment.prior-authorization") && context has case)) }
+    unless { principal in Kite::Role::"member" && context has purpose_lineage && context.purpose_lineage.contains("patient-request") };
+
+    @id("rx-sources-stay-in-rx")
+    forbid(principal, action == Kite::Action::"source.read", resource)
+    when { resource in [Kite::Source::"rx_claims", Kite::Source::"mail_order", Kite::Source::"specialty_pharmacy", Kite::Source::"formulary", Kite::Source::"rebates", Kite::Source::"rx_supply", Kite::Source::"rx_switch_stream", Kite::Source::"rx_warehouse"] }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "rx" }
+    unless { principal has line && context has purpose_lineage
+             && ((principal.line == "care" && context.purpose_lineage.contains("care")) || (principal.line == "plans" && context.purpose_lineage.contains("payment.prior-authorization") && context has case)) }
+    unless { principal in Kite::Role::"member" && context has purpose_lineage && context.purpose_lineage.contains("patient-request") };
+
+    @id("insight-sources-stay-in-insight")
+    forbid(principal, action == Kite::Action::"source.read", resource)
+    when { resource in [Kite::Source::"claims_exchange", Kite::Source::"insight_lake", Kite::Source::"client_shares", Kite::Source::"benchmarks", Kite::Source::"trial_registry", Kite::Source::"um_services", Kite::Source::"consulting_projects"] }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "insight" };
+
+    @id("bank-sources-stay-in-the-bank")
+    forbid(principal, action == Kite::Action::"source.read", resource)
+    when { resource in [Kite::Source::"hsa_core", Kite::Source::"card_stream", Kite::Source::"bank_compliance", Kite::Source::"bank_warehouse"] }
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "bank" };
+
+    @id("the-hub-shows-other-lines-only-its-members")
+    @law("45 CFR 164.514(d)(2), 164.504(g): a key is the minimum necessary; premiums, plan prices and the employers' contributions stay the plans'")
+    @note("the enrollment hub mixes members with employer groups, plan years, enrolment spans and other coverage, the last three carrying premiums, cost sharing or employer contributions; the roles that read the hub to treat or dispense read its members (active, dates, plan) for care or payment, the member also her own coverage; a sponsor reads no table here, since each holds every employer's rows")
+    forbid(principal, action == Kite::Action::"table.read", resource in Kite::Source::"enrollment_hub")
+    unless { principal in Kite::Role::"steward" || principal == Kite::Service::"kite" || principal in Kite::Role::"platform" }
+    unless { principal has line && principal.line == "plans" }
+    unless { principal in Kite::Role::"privacy-officer" && context has case }
+    unless { resource == Kite::Table::"enrollment_hub.ELIG.ENR.MEMBER" && principal has line && ["care", "rx"].contains(principal.line)
+             && (principal in Kite::Role::"oncologist" || principal in Kite::Role::"nurse-navigator" || principal in Kite::Role::"emergency-clinician"
+              || principal in Kite::Role::"genetic-counsellor" || principal in Kite::Role::"social-worker" || principal in Kite::Role::"specialty-pharmacist")
+             && context has purpose_lineage && (context.purpose_lineage.contains("care") || context.purpose_lineage.contains("payment")) }
+    unless { resource in [Kite::Table::"enrollment_hub.ELIG.ENR.MEMBER", Kite::Table::"enrollment_hub.ELIG.ENR.ENROLLMENT_SPAN", Kite::Table::"enrollment_hub.ELIG.ENR.PLAN_YEAR", Kite::Table::"enrollment_hub.ELIG.COB.OTHER_COVERAGE"]
+             && principal in Kite::Role::"member" && context has purpose_lineage && context.purpose_lineage.contains("patient-request") };
+
+    @id("auditors-see-where-data-went")
+    @note("names of sources, tables and jobs in lineage, never their values")
+    permit(principal, action == Kite::Action::"lineage.read", resource)
+    when { principal has line && principal.line == "group" }
+    when { principal in Kite::Role::"privacy-officer" || principal in Kite::Role::"model-governance" }
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal") };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: no-health-in-ads
+  namespace: quillmark
+  title: Health data never reaches advertising
+  description: >-
+    Marketing needs written authorization (45 CFR 164.508(a)(3)); consumer health data, inferences and visits to health
+    pages included (RCW 19.373). Marketing reads only aggregates and messages, and nothing with health, genetic or
+    mental health content, whether held or revealed by a name, rule or page (privacy Inference). Audiences under 11
+    people never leave. Nothing with health lineage goes to an advertising destination, whatever the purpose.
+  lifecycle: active
+  owners: [privacy-office, marketing-governance]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.501
+      https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true
+      https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule
+spec:
+  text: |
+    @id("marketing-reads-only-aggregates-and-messages")
+    forbid(principal, action, resource is Kite::Capability)
+    when { (context has purpose_lineage && context.purpose_lineage.contains("marketing")) || principal in Kite::Role::"marketing-analyst" }
+    unless { (["metrics", "notify", "privacy"].contains(resource.layer)
+              && !resource.tags.containsAny(["class:health", "class:genetic", "class:mental_health"]))
+             || resource == Kite::Capability::"usecases.list" };
+
+    @id("health-never-reaches-marketing")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { (context has purpose_lineage && context.purpose_lineage.contains("marketing")) || principal in Kite::Role::"marketing-analyst" }
+    when { resource.holds.containsAny(["health", "genetic", "mental_health"])
+           || resource.reveals.containsAny(["health", "genetic", "mental_health"])
+           || resource.labels.containsAny(["GDIS", "PSY", "PSYTHPN", "MH", "BH", "SUD", "ETH", "HIV", "SEX"]) };
+
+    @id("no-small-audiences")
+    forbid(principal, action == Kite::Action::"dataset.export", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("marketing") }
+    unless { resource has smallest_cell && resource.smallest_cell >= 11 };
+
+    @id("no-health-to-advertising")
+    forbid(principal, action == Kite::Action::"dataset.export", resource)
+    when { resource has destination && resource.destination == "advertising" }
+    when { resource.holds.containsAny(["health", "genetic", "mental_health"])
+           || resource.reveals.containsAny(["health", "genetic", "mental_health"]) };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: employer-safe-totals
+  namespace: quillmark
+  title: The employer sees only totals nobody can be recognised in
+  description: >-
+    A plan sponsor receives summary health information for premium bids or plan changes and enrollment status
+    (45 CFR 164.504(f)(1)(ii)-(iii)), never genetic information, never for employment decisions
+    (164.504(f)(2)(ii)(C)). Kite's default smallest cell is 11 (the CMS cell size rule, used here as a convention);
+    complementary suppression and differencing are the totals engine's work. Enrollment status is the one thing it
+    may see per person: Coverage records holding no health class, under MEMADMIN, never the enrollment hub's tables,
+    which hold every employer's rows (sources). No capability serves those records to a sponsor yet: a record does not
+    name its group, so none could be cut to the sponsor's own.
+  lifecycle: active
+  owners: [privacy-office, employer-services]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+      https://resdac.org/node/1506
+    kite.dev/smallest-cell: "11"
+spec:
+  text: |
+    @id("employer-only-totals")
+    forbid(principal in Kite::Role::"employer-benefits-admin", action, resource is Kite::Capability)
+    unless { resource.layer == "metrics" && action in Kite::Action::"read" };
+
+    @id("employer-never-sees-a-record")
+    forbid(principal in Kite::Role::"employer-benefits-admin", action == Kite::Action::"record.read", resource)
+    unless { resource.entity == "Coverage" && !resource.holds.containsAny(["health", "genetic", "mental_health"])
+             && context has purpose_lineage && context.purpose_lineage.contains("operations.member-admin") };
+
+    @id("employer-sees-only-large-groups")
+    @k("11")
+    forbid(principal in Kite::Role::"employer-benefits-admin", action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export"], resource)
+    unless { resource.aggregate && resource has smallest_cell && resource.smallest_cell >= 11
+             && !resource.holds.contains("genetic") && !resource.labels.contains("GDIS") }
+    unless { action == Kite::Action::"dataset.read" && resource.entity == "Coverage"
+             && !resource.holds.containsAny(["health", "genetic", "mental_health"])
+             && context has purpose_lineage && context.purpose_lineage.contains("operations.member-admin") };
+
+    @id("sponsor-sees-its-own-group")
+    @law("45 CFR 164.504(f)(1)(ii): summary health information about the sponsor's own group health plan")
+    @note("every row a sponsor's total counts is of its own group; a dataset that declares no group_id is withheld")
+    forbid(principal in Kite::Role::"employer-benefits-admin", action == Kite::Action::"record.aggregate", resource)
+    unless { principal has employer_group && resource has group_id && resource.group_id == principal.employer_group };
+
+    @id("sponsor-purpose-is-for-totals")
+    forbid(principal, action == Kite::Action::"record.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-sponsor") };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: no-genetics-in-coverage
+  namespace: quillmark
+  title: Genetic information never prices or qualifies coverage
+  description: >-
+    Health plans may not use genetic information for underwriting: eligibility, premiums, health risk assessment or
+    wellness discounts (45 CFR 146.122, 164.502(a)(5)(i)); determinations of medical appropriateness are not
+    underwriting. Life and long-term care are outside GINA; Kite refuses them by default, as state laws such as
+    Florida 627.4301 do for life and long-term care.
+  lifecycle: active
+  owners: [privacy-office, actuarial-governance]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-146/subpart-B/section-146.122
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.502
+      https://flsenate.gov/Session/Bill/2020/1189/BillText/er/PDF
+spec:
+  text: |
+    @id("genetic-never-prices-or-qualifies")
+    @law("45 CFR 146.122; 45 CFR 164.502(a)(5)(i)")
+    @note("a sponsor's totals read the claims tables, whose diagnosis columns can hold genetic information; the privacy layer refuses every total by them (class-genetic), so for a sponsor what is read is refused, not the table")
+    forbid(principal, action in [Kite::Action::"table.read", Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { (resource is Kite::Table && resource.classes.contains("genetic")
+            && !(context has purpose_lineage && context.purpose_lineage.contains("operations.plan-sponsor")))
+           || (resource is Quillmark::Dataset && (resource.holds.contains("genetic") || resource.labels.contains("GDIS")))
+           || (resource is Quillmark::Record && (resource.holds.contains("genetic") || resource.labels.contains("GDIS"))) }
+    when { context has purpose_lineage && (context.purpose_lineage.contains("operations.underwriting")
+           || context.purpose_lineage.contains("operations.plan-sponsor") || context.purpose_lineage.contains("marketing")) };
+
+    @id("underwriters-never-see-genetics")
+    @law("45 CFR 146.122")
+    forbid(principal, action in [Kite::Action::"table.read", Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { principal in Kite::Role::"actuary" || principal in Kite::Role::"wellness-vendor" }
+    when { (resource is Kite::Table && resource.classes.contains("genetic"))
+           || (resource is Quillmark::Dataset && (resource.holds.contains("genetic") || resource.labels.contains("GDIS")))
+           || (resource is Quillmark::Record && (resource.holds.contains("genetic") || resource.labels.contains("GDIS"))) };
+
+    @id("life-and-ltc-underwriting")
+    @law("not GINA: state law such as Fla. Stat. 627.4301 for life and long-term care; refused by Kite default")
+    forbid(principal in Kite::Role::"affiliate-underwriter", action, resource);
+
+    @id("genetic-data-only-for-care-and-medical-necessity")
+    @law("45 CFR 164.502(a)(5)(i): medical appropriateness is not underwriting")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { resource.holds.contains("genetic") || resource.labels.contains("GDIS") }
+    unless { context has purpose_lineage && (context.purpose_lineage.contains("care")
+             || context.purpose_lineage.contains("payment.prior-authorization") || context.purpose_lineage.contains("research")) };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: consent-withdrawal
+  namespace: quillmark
+  title: A withdrawal takes effect everywhere
+  description: >-
+    The privacy layer keeps consent as dated facts and refuses a call about a person who withdrew (rule
+    consent-withdrawn). Data-level policy holds the same line for every row. A list about many people is never refused
+    for one withdrawal: her rows are cut, the rest are served. It reads what the privacy layer provides:
+    Record.withdrawn (purposes the row's person withdrew from, in force at the read), context.consent_withdrawn
+    (purposes a person the call names, by its seeds or subjects, withdrew from; absent when the call names nobody) and
+    context.consented (purposes every person the call names agreed to, a Part 2 consent included). Clocks: HIPAA
+    revocation on receipt, TCPA 10 business days, CAN-SPAM 10 business days, CCPA 15 business days, WA MHMDA 45 days;
+    Kite's target is under an hour.
+  lifecycle: active
+  owners: [privacy-office]
+  annotations:
+    kite.dev/provided-by: "privacy: Quillmark::Record.withdrawn, context.consent_withdrawn, context.consented"
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508
+      https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls
+      https://www.law.cornell.edu/uscode/text/15/7704
+      https://www.law.cornell.edu/regulations/california/11-CCR-7026
+      https://app.leg.wa.gov/RCW/default.aspx?cite=19.373&full=true
+      https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-2/subpart-D/section-2.51
+spec:
+  text: |
+    @id("withdrawn-rows")
+    forbid(principal, action == Kite::Action::"record.read", resource)
+    when { context has purpose_lineage && resource.withdrawn.containsAny(context.purpose_lineage) };
+
+    @id("withdrawn-calls")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { context has purpose_lineage && context has consent_withdrawn && context.consent_withdrawn.containsAny(context.purpose_lineage) };
+
+    @id("part-2-needs-consent-or-emergency")
+    @law("42 CFR Part 2 (HL7 SUD and ETH, substance abuse information); emergency disclosure to medical personnel under 2.51, recorded at once")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { resource.labels.containsAny(["SUD", "ETH"]) }
+    unless { context has consented && context has purpose_lineage && context.consented.containsAny(context.purpose_lineage)
+             && action != Kite::Action::"dataset.export" }
+    unless { action == Kite::Action::"record.read" && ((context has emergency && context.emergency)
+             || (context has purpose_lineage && context.purpose_lineage.contains("care.provisioned-emergency"))) };
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: break-glass
+  namespace: quillmark
+  title: Emergency access works, is recorded and is reviewed
+  description: >-
+    Emergency access procedure, unique user, audit controls and activity review are required (45 CFR
+    164.312(a)(2)(ii), 164.312(b), 164.308(a)(1)(ii)(D)). Treating roles in care may break the glass for one patient;
+    the grant lasts [governance].emergency_ttl_s (4 hours) and waits for review within one business day. It never
+    opens another line, a bulk query or an export, and a table is read under it only filtered to the patient. Provisioned emergency treatment (ERTREAT) needs no glass.
+  lifecycle: active
+  owners: [privacy-office]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.312
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C/section-164.308
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.530
+spec:
+  text: |
+    @id("treating-roles-break-glass")
+    permit(principal, action == Kite::Action::"governance.emergency_request", resource)
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"emergency-clinician" || principal in Kite::Role::"oncologist" };
+
+    @id("glass-is-for-care-only")
+    forbid(principal, action == Kite::Action::"governance.emergency_request", resource)
+    unless { principal has line && principal.line == "care" };
+
+    @id("emergency-reads")
+    @hl7("BTG")
+    permit(principal, action in Kite::Action::"read", resource)
+    when { context has emergency && context.emergency && context has emergency_grant && context.emergency_grant has entity_id }
+    when { principal has line && principal.line == "care" }
+    when { principal in Kite::Role::"emergency-clinician" || principal in Kite::Role::"oncologist" }
+    when { ["graph", "identity", "context", "signals"].contains(resource.layer) };
+
+    @id("glass-never-opens-across-the-wall")
+    forbid(principal, action, resource)
+    when { context has emergency && context.emergency }
+    unless { principal has line && principal.line == "care" };
+
+    @id("glass-opens-only-the-patient-view")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has emergency && context.emergency }
+    unless { ["graph", "identity", "context", "signals", "governance"].contains(resource.layer) };
+
+    @id("emergency-is-one-patient")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"record.read"], resource)
+    when { context has emergency && context.emergency }
+    unless { resource has person && context has emergency_grant && context.emergency_grant has entity_id
+             && context.emergency_grant.entity_id == resource.person };
+
+    @id("emergency-never-exports")
+    forbid(principal, action == Kite::Action::"dataset.export", resource)
+    when { context has emergency && context.emergency };
+
+    @id("privacy-office-reviews")
+    permit(principal in Kite::Role::"privacy-officer", action in [Kite::Action::"governance.emergency_reviews",
+      Kite::Action::"governance.emergency_review", Kite::Action::"governance.emergency_revoke"], resource);
+---
+apiVersion: kite.dev/v1
+kind: CedarPolicySet
+metadata:
+  name: minimum-necessary
+  namespace: quillmark
+  title: What each role never sees in the data it may read
+  description: >-
+    Role, categories and conditions of access (45 CFR 164.514(d)(2)). Care sees its own panel or caseload; prior
+    authorization reviewers see the facts of the cases assigned to them and of the members of those cases only, and
+    never race and ethnicity (HL7 RACE) or other demographics (DEMO) at decision time; psychotherapy
+    notes (PSYTHPN) serve only their author's treatment; claims staff see a claim's own attachments, not charts, and clinic
+    coders the codes, never stage or receptor results; actuaries and
+    contractors see de-identified or test data, contractors through metrics only; research sees identified data only
+    once a basis is recorded; the privacy office and investigators read records inside an open case. A consent review is
+    about one person, through the capabilities that take one person, beside the documents that wait for the office's
+    approval and name nobody; a disclosure audit reads totals.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/sources: >-
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.514
+      https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.512
+      https://www.ecfr.gov/current/title-45/part-92/section-92.210
+spec:
+  text: |
+    @id("care-sees-its-own-patients")
+    forbid(principal, action == Kite::Action::"record.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("care") && resource has person }
+    unless { resource has person && context has panel && context.panel.contains(resource.person) }
+    unless { resource has person && context has emergency && context.emergency && context has emergency_grant && context.emergency_grant has entity_id
+             && context.emergency_grant.entity_id == resource.person };
+
+    @id("decisions-never-see-protected-attributes")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"record.read"], resource)
+    when { principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" }
+    when { resource.labels.containsAny(["RACE", "DEMO"]) };
+
+    @id("reviewers-read-only-their-own-cases")
+    @law("45 CFR 164.502(b), 164.514(d)(2): a reviewer uses what the reviews assigned to her need, not every member's record")
+    @note("a fact the graph places in a case only of a case assigned to her (context.cases), whether or not the call names one; a fact about a member outside any case only of the members of her cases (context.panel, walked from her cases; without it, of nobody). Acting for prior authorization or decision support, so another role of a dual-role person keeps its own view")
+    forbid(principal, action == Kite::Action::"fact.read", resource)
+    when { principal in Kite::Role::"um-nurse" || principal in Kite::Role::"medical-director" }
+    when { context has purpose_lineage
+           && (context.purpose_lineage.contains("payment.prior-authorization") || context.purpose_lineage.contains("payment.decision-support")) }
+    when { resource has case || resource has person }
+    unless { resource has case && context has cases && context.cases.contains(resource.case) }
+    unless { !(resource has case) && resource has person && context has panel && context.panel.contains(resource.person) };
+
+    @id("psychotherapy-notes-only-for-their-author")
+    @law("45 CFR 164.508(a)(2): psychotherapy notes need an authorization, except their originator's use for treatment")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    when { resource.labels.contains("PSYTHPN") }
+    unless { action == Kite::Action::"record.read" && resource has author && principal is Kite::User && resource.author == principal
+             && context has purpose_lineage && context.purpose_lineage.contains("care") };
+
+    @id("claims-analysts-see-claims-not-charts")
+    forbid(principal, action in [Kite::Action::"dataset.read", Kite::Action::"record.read"], resource)
+    when { principal in Kite::Role::"claims-analyst" || principal in Kite::Role::"clinic-coder" || principal in Kite::Role::"protected-claims-coder" }
+    when { ["Document", "PathologyReport", "GeneticTest", "CarePlan", "LabResult", "ImagingStudy"].contains(resource.entity) }
+    unless { action == Kite::Action::"record.read" && resource.entity == "Document" && !resource.labels.contains("GDIS")
+             && context has case && resource has case && resource.case == context.case };
+
+    @id("coders-see-codes-not-tumour-results")
+    @law("45 CFR 164.502(b), 164.514(d)(2): coding needs the diagnosis and procedure codes, not the stage or receptor results behind them")
+    @note("an order's free-text comment is cut as well, since clinicians write stage and receptor status there")
+    forbid(principal in Kite::Role::"clinic-coder", action == Kite::Action::"fact.read", resource)
+    when { ["https://quillmark.example/health#stage", "https://quillmark.example/health#firstCodedStage",
+            "https://quillmark.example/health#estrogenReceptor", "https://quillmark.example/health#progesteroneReceptor",
+            "https://quillmark.example/health#her2Status", "https://quillmark.example/health#subtype",
+            "https://quillmark.example/health#stageCorrectedDate", "https://quillmark.example/health#comment"].contains(resource.predicate) };
+
+    @id("actuaries-see-de-identified-data")
+    forbid(principal in Kite::Role::"actuary", action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    unless { resource.deidentified };
+
+    @id("contractors-read-only-totals")
+    @law("45 CFR 164.502(b), 164.514(d): a contractor's minimum necessary is de-identified or test data, which only metrics serve")
+    forbid(principal in Kite::Role::"contractor", action, resource is Kite::Capability)
+    unless { resource.layer == "metrics" };
+
+    @id("contractors-see-test-or-de-identified-data")
+    forbid(principal in Kite::Role::"contractor", action in [Kite::Action::"dataset.read", Kite::Action::"dataset.export", Kite::Action::"record.read"], resource)
+    unless { (resource.deidentified || resource.labels.contains("HTEST")) && action != Kite::Action::"dataset.export" };
+
+    @id("research-before-a-basis-sees-de-identified-data")
+    forbid(principal in Kite::Role::"research-coordinator", action in [Kite::Action::"dataset.read", Kite::Action::"record.read"], resource)
+    unless { resource.deidentified || (context has approved && context.approved) };
+
+    @id("consent-review-is-about-one-person")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal.consent-review") }
+    unless { [Kite::Capability::"communications.decide", Kite::Capability::"privacy.consent", Kite::Capability::"privacy.holdings",
+              Kite::Capability::"privacy.disclosures", Kite::Capability::"notify.inbox", Kite::Capability::"notify.profile",
+              Kite::Capability::"notify.set_profile", Kite::Capability::"notify.act", Kite::Capability::"usecases.list",
+              Kite::Capability::"privacy.unapproved", Kite::Capability::"privacy.approve_documents"].contains(resource) };
+
+    @id("disclosure-audits-read-totals")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("legal.disclosure-audit") }
+    unless { resource.layer == "metrics" || resource == Kite::Capability::"usecases.list" };
+
+    @id("privacy-office-reads-records-in-an-open-case")
+    forbid(principal in Kite::Role::"privacy-officer", action == Kite::Action::"record.read", resource)
+    unless { context has case };
+
+    @id("investigators-read-charts-in-an-open-case")
+    forbid(principal in Kite::Role::"siu-investigator", action == Kite::Action::"record.read", resource)
+    when { ["Document", "PathologyReport", "GeneticTest", "CarePlan"].contains(resource.entity) }
+    unless { context has case };

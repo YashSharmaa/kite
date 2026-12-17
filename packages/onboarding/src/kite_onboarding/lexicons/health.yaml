@@ -1,0 +1,87 @@
+apiVersion: kite.dev/v1
+kind: Lexicon
+metadata:
+  name: health
+  namespace: lexicons
+  title: Words of health insurance and care
+  lifecycle: active
+spec:
+  short:
+    mbr: member
+    mbrs: member
+    memb: member
+    sbscr: subscriber
+    subscr: subscriber
+    sbsb: subscriber
+    pat: patient
+    pt: patient
+    ptnt: patient
+    prov: provider
+    prvdr: provider
+    prscrbr: prescriber
+    clm: claim
+    clmnt: claimant
+    diag: diagnosis
+    dx: diagnosis
+    px: procedure
+    proc: procedure
+    rx: prescription
+    phrm: pharmacy
+    med: medication
+    meds: medication
+    enc: encounter
+    adm: admission
+    dsch: discharge
+    elig: eligibility
+    bnft: benefit
+    ben: benefit
+    ddctbl: deductible
+    coins: coinsurance
+    copay: copay
+    fac: facility
+    npi: provider number
+    mrn: medical record number
+    onc: oncology
+    spec: specialty
+    um: utilization management
+    pa: prior authorization
+    apl: appeal
+  alike:
+    - [member, patient, subscriber, enrollee, beneficiary, cardholder, insured, person]
+    - [drug, medication, medicine, prescription, pharmacy]
+    - [cancer, oncology, tumor, tumour, chemotherapy, antineoplastic, neoplasm]
+    - [appointment, visit, encounter, booking, scheduling]
+    - [doctor, physician, clinician, provider, practitioner]
+    - [authorization, approval, permit]
+    - [hospital, facility, clinic]
+    - [claim, bill]
+    - [approved, authorized, authorised, granted, approve]
+    - [denied, rejected, declined, refused]
+  things:
+    - {type: Person, words: [member, patient, subscriber, enrollee, beneficiary, cardholder, dependent, insured]}
+    - {type: Clinician, words: [clinician, physician, doctor, prescriber, practitioner, nurse]}
+    - {type: Clinician, words: [provider], having: [first_name, last_name]}
+    - {type: Organization, words: [pharmacy, hospital, clinic, laboratory, employer group, payer, provider, facility], having: [name]}
+    - {type: Claim, words: [claim, pharmacy claim, medical claim]}
+    - {type: ClaimLine, words: [claim line, claim detail]}
+    - {type: Drug, words: [drug, medication, drug product, formulary drug]}
+    - {type: Authorization, words: [authorization, prior authorization, authorization case, case authorization]}
+    - {type: AuthorizationRequest, words: [authorization request]}
+    - {type: AuthorizationEvent, words: [authorization event]}
+    - {type: Appointment, words: [appointment]}
+    - {type: Encounter, words: [encounter, visit, admission, stay]}
+    - {type: Coverage, words: [coverage, enrollment, eligibility, enrollment span]}
+    - {type: Condition, words: [diagnosis, condition, problem, problem list]}
+    - {type: Prescription, words: [prescription]}
+    - {type: Dispense, words: [fill, dispense, refill, prescription fill]}
+    - {type: Appeal, words: [appeal]}
+    - {type: Grievance, words: [grievance]}  # 42 CFR 422.561 keeps the two apart
+    - {type: LabResult, words: [lab result, observation, test result, specimen]}
+    - {type: Immunization, words: [immunization, vaccination]}
+    - {type: ClinicalOrder, words: [order medication, medication order, procedure order, lab order, clinical order, order procedure]}
+    - {type: CarePlan, words: [care plan]}
+    - {type: Referral, words: [referral]}
+  fields:
+    - {meaning: member_number, names: [member id, member number, subscriber id, patient id, medical record number], kinds: [text, number], personal: true}
+    - {meaning: diagnosis, names: [diagnosis, diagnosis code, icd], personal: true}
+  people: [Clinician]

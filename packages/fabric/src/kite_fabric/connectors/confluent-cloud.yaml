@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: confluent-cloud
+  namespace: connectors
+  title: Confluent Cloud
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Confluent
+  category: stream
+  driver: stream
+  driver_options:
+    kind: kafka
+    reads: >-
+      Reads with positions of its own and, where several readers share the work, in the group kite-<source>. Joins no
+      other group, commits to none and creates no topics.
+    defaults: {scope: "", identity_pool: "", registry_key: "", registry_secret: "", registry_cluster: ""}
+    sign_in:
+      password:  # an API key of the cluster
+        security_protocol: SASL_SSL
+        sasl_mechanism: PLAIN
+        sasl_plain_username: "{api_key}"
+        sasl_plain_password: "{api_secret}"
+      oauth_client:
+        security_protocol: SASL_SSL
+        sasl_mechanism: OAUTHBEARER
+        token:
+          url: "{token_url}"
+          form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}", scope: "{scope}"}
+          extensions: {logicalCluster: "{cluster}", identityPoolId: "{identity_pool}"}
+    registry:  # has API keys of its own, or takes the token with the two headers
+      basic: "{registry_key}:{registry_secret}"
+      headers: {target-sr-cluster: "{registry_cluster}", Confluent-Identity-Pool-Id: "{identity_pool}"}
+  reaches: ["*.confluent.cloud"]
+  ports: [9092, 443]
+  auth:
+    - {method: password, options: [bootstrap_servers, api_key], secrets: [api_secret]}
+    - {method: oauth_client, options: [bootstrap_servers, cluster, token_url, client_id], secrets: [client_secret]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the role DeveloperRead on the topics to read and on the group kite-<source>
+      - the role DeveloperRead on the subjects of the schema registry
+  terms: {reference: "https://www.confluent.io/legal/confluent-cloud-terms-of-service/"}

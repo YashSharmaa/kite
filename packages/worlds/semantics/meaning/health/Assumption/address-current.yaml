@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: address-current
+  namespace: health
+  description: 'The person lives at the address on record now: a letter goes to the address known today, never to one an older list still holds.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#Person
+  holds: addressLine1 IS NOT NULL
+  via:
+  - https://quillmark.example/health#roleOf
+  quantifier: every

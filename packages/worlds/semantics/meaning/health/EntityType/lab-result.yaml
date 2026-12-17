@@ -1,0 +1,40 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: lab-result
+  namespace: health
+  description: A laboratory test result.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:LabResult
+  properties:
+  - name: testCode
+    type: String
+    iri: qh:testCode
+  - name: resultValue
+    type: Decimal
+    iri: qh:resultValue
+  - name: resultUnit
+    type: String
+    iri: qh:resultUnit
+  - name: abnormal
+    type: Boolean
+    iri: qh:abnormal
+  - name: collectedDate
+    type: Date
+    iri: qh:collectedDate
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: labResults

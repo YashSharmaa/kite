@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: individual-premium-pmpm
+  namespace: quillmark
+  title: Individual premium per member per month
+  owners:
+  - steward.actuarial
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.actuarial
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/section-147.102
+spec:
+  name: premium_pmpm
+  display_name: Individual premium per member per month
+  description: Premium charged in the individual market divided by the months of coverage, by the allowed rating factors and
+    plan design only.
+  expression: premium / NULLIF(months, 0)
+  inputs:
+  - metric: coverage_months.premium
+    alias: premium
+  - metric: coverage_months.member_months
+    alias: months
+  datatype: Decimal
+  spec:
+    publisher: Quillmark Health Plans Actuarial
+    measure: individual-premium-pmpm
+    url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-B/part-147/section-147.102
+    cites:
+    - '45 CFR 147.102: premiums vary only by family size, rating area, age (3 to 1) and tobacco use (1.5 to 1)'
+    - '45 CFR 146.122: no genetic information in underwriting'

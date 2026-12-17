@@ -1,0 +1,131 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: segment
+  namespace: packs
+  title: Twilio Segment warehouse
+  lifecycle: active
+spec:
+  product: Twilio Segment
+  connectors: [snowflake, bigquery, redshift, databricks, postgres, kafka, kinesis, pubsub, event-hubs, webhook]
+  streams:
+    - title: Calls of a website or app as Segment forwards them
+      requires: [messageId, type, timestamp]
+      id: [messageId]
+      time: timestamp
+      name: event
+      people: [userId, context.traits.userId, traits.userId, context.externalId]
+      milestones:
+        signedUp: [Signed Up]
+        checkedOut: [Checkout Started]
+        purchased: [Order Completed]
+        refunded: [Order Refunded]
+      choices: [context.consent.categoryPreferences]
+      personal: [traits, context.traits, context.ip, context.device, context.location, anonymousId]
+  tables:
+    - match: [id_graph_updates]
+      requires: [segment_id, canonical_segment_id, timestamp]
+      rows: link
+      title: Two profiles that Segment found to be one person
+      key: [segment_id, timestamp]
+      updated_at: timestamp
+      fields:
+        segment_id: The profile at the time an event was seen
+        canonical_segment_id: The profile that it has been merged into
+      notes: [Only the latest row of a segment_id counts. Join events through this table and never on segment_id alone.]
+    - match: [user_identifiers, external_id_mapping_updates]
+      requires: [external_id_type, external_id_value]
+      rows: link
+      title: An identifier that belongs to a profile
+      updated_at: timestamp
+      identities:
+        - {path: external_id_value, of: person, feature: email, namespace: email, when: external_id_type = 'email'}
+        - {path: external_id_value, of: person, feature: phone, namespace: phone, when: external_id_type = 'phone'}
+        - {path: external_id_value, of: person, namespace: user_id, when: external_id_type = 'user_id'}
+        - {path: external_id_value, of: browser, namespace: anonymous_id, when: external_id_type = 'anonymous_id'}
+    - match: [users]
+      requires: [id, received_at]
+      rows: entity
+      title: The latest traits of one known user, by user id
+      entity_type: Person
+      key: [id]
+      updated_at: received_at
+      features: [{column: email, feature: email}, {column: first_name, feature: first_name}, {column: last_name, feature: last_name},
+                 {column: phone, feature: phone}]
+      identities: [{path: id, of: person, namespace: user_id}]
+      notes: [Traits are what the website sent. A column is missing until some user has had that trait.]
+    - match: [accounts]
+      requires: [id, received_at]
+      rows: entity
+      title: The latest traits of one account or group
+      entity_type: Organization
+      key: [id]
+      updated_at: received_at
+      features: [{column: name, feature: name}, {column: industry, feature: industry}]
+    - match: [groups]
+      requires: [group_id, received_at]
+      rows: link
+      title: A user was put into an account
+      updated_at: received_at
+      identities: [&user {path: user_id, of: person, namespace: user_id}, &anonymous {path: anonymous_id, of: browser, namespace: anonymous_id}]
+    - match: [identifies]
+      requires: [id, anonymous_id, received_at]
+      rows: event
+      title: A person gave their identity, which links a browser to a user
+      identities: [*user, *anonymous]
+      event: &call
+        id: [id]
+        time: timestamp
+        received: received_at
+        late_s: 86400
+      consents: &consent
+        - path: context_consent_category_preferences_advertising
+          meaning: Whether the person agreed to the consent category Advertising, as their consent tool sent it
+          purpose: Advertising
+          choices: &yes {"true": given, "false": refused}
+          at: timestamp
+        - path: context_consent_category_preferences_analytics
+          meaning: Whether the person agreed to the consent category Analytics
+          purpose: Analytics
+          choices: *yes
+          at: timestamp
+        - path: context_consent_category_preferences_functional
+          meaning: Whether the person agreed to the consent category Functional
+          purpose: Functional
+          choices: *yes
+          at: timestamp
+      notes: &names
+        - Categories are named by the customer. Every other column that begins with context_consent_category_preferences_ is one.
+    - match: [tracks]
+      requires: [id, event, event_text, received_at]
+      rows: event
+      title: One tracked event, without its own properties
+      identities: [*user, *anonymous]
+      event:
+        id: [id]
+        name: event_text
+        time: timestamp
+        received: received_at
+        late_s: 86400
+        milestones:
+          - {name: sign_up, when: "event_text = 'Signed Up'"}
+          - {name: cart, when: "event_text = 'Product Added'"}
+          - {name: checkout, when: "event_text = 'Checkout Started'"}
+          - {name: purchase, when: "event_text = 'Order Completed'"}
+          - {name: refund, when: "event_text = 'Order Refunded'"}
+      consents: *consent
+      notes:
+        - The properties of an event are in a table of its own, named like the event, with the same id.
+        - A warehouse keeps rows of people who asked to be deleted unless the deletion was sent there too. Read regulations.
+    - match: [pages, screens]
+      requires: [id, anonymous_id, received_at]
+      rows: event
+      title: One page or screen that was seen
+      identities: [*user, *anonymous]
+      event: {<<: *call, name: name}
+      consents: *consent
+      notes: *names
+      fields:
+        path: The page without its server and parameters
+        context_campaign_source: utm_source of the address
+        sent_at: The clock of the device, which can be wrong; timestamp is corrected for that

@@ -1,0 +1,34 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: breast-biopsy
+  namespace: health
+  title: breast biopsy
+  description: Taking a small piece of breast tissue to be examined under a microscope.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: breast biopsy
+    es: biopsia de mama
+  alt_labels:
+  - text: biopsy of the breast
+    language: en
+  - text: breast tissue sample
+    language: en
+  - text: biopsia de seno
+    language: es
+  definition: Taking a small piece of breast tissue to be examined under a microscope.
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#breast-biopsy
+  denotes: https://quillmark.example/health#Encounter
+  iri: https://quillmark.example/health/concepts#breast-biopsy

@@ -1,0 +1,62 @@
+# What the group's ontology calls the attributes and roles of each relation. Where both use the same name it stands in
+# `same`. A table with one of them is bound under the ontology's name; everything else keeps its own name.
+# `values`: what the ontology says for a word of our code lists, where it is another word.
+values:
+  language: {english: en, spanish: es, vietnamese: vi, chinese: zh, french: fr, german: de, polish: pl, hindi: hi}  # ISO 639-1
+# Of these a person has one at a time, so sources that disagree compete; null stays true for ever.
+one_value: {addressLine1: 365, zip: 365, phone: 365, email: 365, language: 1825, timeZone: 365, deathDate: null, birthDate: null}
+# Records of a type that agree on these are versions of one thing, and the highest version is the latest.
+versions: {PathologyReport: [imagingId, subject], AuthorizationRule: [code]}
+# What a property says now, for those that keep what was said before.
+earlier: {firstCodedStage: stage, formerCity: city, formerZip: zip, formerAddressLine1: addressLine1, formerName: name, formerLastName: lastName}
+replaces: [originalClaim]  # leads to the record whose place this one takes
+# How much a link matters when somebody asks about a person: what is about her, before those around her.
+pull: {subject: 3.0, subscriber: 0.3, holder: 0.3, member: 0.3, recipient: 0.3, acquisitionCampaign: 0.3, attributedTo: 0.3}
+roles: {person: subject}  # whom a row is about, unless its relation says otherwise
+person:
+  same: [first_name, last_name, address_line1, zip, phone, email, death_date, language, time_zone, sex, birth_date, confirmed_email, confirmed_phone, confirmed_address_line1]
+  app_confirmed_phone: confirmedPhone
+provider: {same: [first_name, last_name, specialty]}
+plan: {same: [name, line_of_business], benefit_year: planYear}
+drug: {same: [ndc, generic_name, strength, therapeutic_class, billing_code, billing_unit, package_size], short_supply_from_date: shortSupplyFrom, short_supply_to_date: shortSupplyTo}
+org: {same: [name, city, state, zip, industry, funding_type]}
+facility: {same: [name, kind]}
+member: {same: [line_of_business, benefit_class, active, effective_date, termination_date], group: employer}
+patient: {same: [portal_active, restricted_access, restriction_reason, has_diabetes], pcp: attributedTo}
+profile: {same: [marketing_allowed, sharing_allowed, preferred_channel, preferred_language, hashed_email, last_page_section]}
+employee: {same: [department, job_title]}
+coverage: {person: member, plan: underPlan, effective_date: startDate, termination_date: endDate}
+visit: {same: [service_date, start_time, setting, reason], primary_procedure_code: procedureCode, diagnosis_code1: diagnosisCode}
+claim: {same: [service_from_date, paid_amount, status, claim_type, line_of_business], diagnosis_code1: diagnosisCode, group: employer, authorization_id: authorizedBy}
+claim_line: {same: [service_date, procedure_code, diagnosis_code, ndc, units, paid_amount, status, adjudicated_date], claim_id: claim}
+fill: {same: [fill_date, days_supply, status, prescription_number], drug.ndc: ndc}
+auth: {same: [reference_number, received_time, due_time, decided_time, decision, urgent, benefit, procedure_code, denial_reason, clock_paused_hours, information_requested, policy_code, policy_version, retrospective, delegated_vendor, line_of_business], reviewer_id: assignedTo}
+pa_request: {same: [reference_number, received_time, intake_channel, urgent_requested, procedure_code, diagnosis_code, document_uri, status, documentation_complete], assigned_reviewer_id: assignedTo}
+pa_event: {same: [event_time, event, clock, reason], authorization_id: authorization}
+policy: {same: [code, version, title, effective_date, end_date, approval_required, step_therapy, standard_hours, urgent_hours, document_uri, line_of_business]}
+appeal: {same: [filed_date, resolved_date, outcome, level, expedited], assigned_to: assigneeName, authorization_id: against}
+message: {same: [template, channel, sent_time], person: recipient, authorization_id: authorization}
+gap: {same: [measure_year, eligible, met, excluded, due_date], measure_code: measure}
+lab: {same: [test_code, result_value, result_unit, abnormal, collected_date]}
+imaging: {same: [study_date, modality, purpose, result_category, recommendation, follow_up_due_date, follow_up_done_date, accession_number]}
+pathology: {same: [accession_number, collected_date, reported_time, version, report_status, malignant, histology, specimen, estrogen_receptor, progesterone_receptor, diagnosis_code, report_uri], growth_receptor: her2Status}
+genetic: {same: [collected_date, resulted_date, panel, gene, result, consented, counselled]}
+episode:
+  same: [stage, first_coded_stage, stage_corrected_date, estrogen_receptor, progesterone_receptor, subtype, laterality, detected_by, treatment_start_date, recurrence_date, vital_status, status, drive_minutes]
+  diagnosis_code: code
+  growth_receptor: her2Status
+treatment: {same: [treatment_date, kind, status, cycle], episode_id: condition}
+order: {same: [ordered_date, procedure_code, status, authorization_needed], person: orderedFor}
+care_case: {same: [program, status, opened_date, closed_date]}
+call: {same: [start_time, reason]}
+ticket: {assigned_to: assigneeName}
+premium: {same: [billed_date, due_date, paid_date, billed_amount, balance_amount, adjustment_amount]}
+account: {same: [kind, current_balance, investment_balance, status], person: holder}
+consent: {same: [purpose, channel, granted, decision_date, expiry_date, capture_method]}
+contact: {same: [template, topic, channel, language, scheduled_time, sent_time, status], person: recipient, campaign_id: campaign}
+campaign: {same: [name, objective]}
+segment: {same: [name, definition, destination, look_alike, size, approved]}
+segment_member: {same: [entered_date, exported], segment_id: audience, visitor_id: member}
+employer_report: {same: [month_date, topic, member_count, paid_amount, suppressed], group: employer}
+trial: {same: [registry_number, title, phase, subtype, status]}
+trial_match: {same: [screened_date, eligible, failed_criterion, research_consent, enrolled_date]}

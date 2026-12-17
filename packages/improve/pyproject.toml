@@ -1,0 +1,22 @@
+[project]
+name = "kite-improve"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Law 4 closed loop: observe usage, synthesize Semantic Pull Requests, verify them, promote them"
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-kernel", "kite-identity", "kite-privacy", "pyarrow>=26"]
+
+[project.entry-points."kite.plugins"]
+improve = "kite_improve"
+
+[tool.uv.sources]
+kite-kernel = { workspace = true }
+kite-identity = { workspace = true }
+kite-privacy = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_improve"

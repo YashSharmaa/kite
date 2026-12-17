@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: duckdb
+  namespace: connectors
+  title: DuckDB file
+  lifecycle: active
+spec:
+  vendor: DuckDB
+  category: database
+  driver: duckdb
+  driver_options: {type: duckdb}
+  dialect: duckdb
+  ports: []
+  auth:
+    - method: none
+      options: [path]
+  pushdown:
+    operations: [aggregate, filter, join, limit, project, semi_join, sort, window]
+    exact: [arithmetic, boolean, date, date_trunc, decimal, float, integer, text_equality, text_ilike, text_like, text_order,
+            timestamp, timestamptz]
+    estimates: true

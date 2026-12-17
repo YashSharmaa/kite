@@ -1,0 +1,149 @@
+- name: company-filings
+  title: A known company files with the SEC
+  says: >-
+    A customer, supplier or competitor has filed a report with the United States Securities and Exchange Commission: a
+    current report (8-K), or an annual or quarterly one that corrects an earlier one, which weighs most.
+  needs: {topic: outside, type: dev.kite.outside.reported, from: the public feed of the SEC}
+  asks:
+    cik: {what: The property that holds the Central Index Key of a company, like: "cik|central.?index"}
+    contact: {what: "Company name and e-mail address, which the SEC asks every reader to state"}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: OutsideFeed
+      metadata: {name: sec-filings, namespace: standard, title: Filings of listed companies, owners: [data-governance]}
+      spec:
+        publisher: U.S. Securities and Exchange Commission
+        terms:
+          url: https://www.sec.gov/privacy
+          checked: 2026-12-17
+          says: May be copied and distributed without permission. At most 10 requests a second, with a stated contact.
+          attribution: "Source: U.S. Securities and Exchange Commission, EDGAR"
+        url: https://www.sec.gov/Archives/edgar/usgaap.rss.xml
+        format: xml
+        items: item
+        headers: {User-Agent: "${contact}"}
+        every: 10m
+        id: xbrlFiling/accessionNumber
+        at: pubDate
+        fields:
+          cik: {path: xbrlFiling/cikNumber}
+          form: {path: xbrlFiling/formType}
+          period: {path: xbrlFiling/period}
+          link: {path: link}
+        meets: [{field: cik, property: "${cik}", digits: true}]
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: company-filings, namespace: standard, owners: [data-governance]}
+      spec:
+        "on": {topic: outside, type: dev.kite.outside.reported, fields: {feed: string, entity: string, form: string}}
+        attach: {node: entity}
+        every: 10m
+        features:
+          event: 'if(count(feed == "standard/sec-filings" and form == "8-K", 2d) > 0, 1, 0)'
+          amended: 'if(count(feed == "standard/sec-filings" and (form == "10-K/A" or form == "10-Q/A"), 7d) > 0, 1, 0)'
+        weights:
+          event: {value: 0.4, bounds: [0.0, 0.6]}
+          amended: {value: 0.8, bounds: [0.4, 1.0]}
+        levels: [{name: notice, enter: 0.4, exit: 0.2}, {name: warning, enter: 0.8, exit: 0.5}]
+        holds: [public]
+- name: weather-warnings
+  title: A severe weather warning where we have a site
+  says: The National Weather Service warns of severe weather in the county of a plant, store, clinic or warehouse.
+  needs: {topic: outside, type: dev.kite.outside.reported, from: the public feed of the National Weather Service}
+  asks:
+    county: {what: "The property that holds the county code of a place, five digits (FIPS)", like: "fips|county.?code"}
+    contact: {what: "Company name and e-mail address or website, which the service asks every reader to state"}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: OutsideFeed
+      metadata: {name: us-weather-warnings, namespace: standard, title: Weather warnings (United States), owners: [data-governance]}
+      spec:
+        publisher: U.S. National Weather Service
+        terms:
+          url: https://www.weather.gov/documentation/services-web-api
+          checked: 2026-12-17
+          says: Open data, free to use for any purpose. Readers state a contact in the User-Agent.
+          attribution: "Source: National Weather Service"
+        url: https://api.weather.gov/alerts/active
+        format: json
+        items: features
+        headers: {User-Agent: "${contact}", Accept: application/geo+json}
+        every: 5m
+        id: properties/id
+        at: properties/sent
+        fields:
+          county: {path: properties/geocode/SAME}
+          event: {path: properties/event}
+          severity: {path: properties/severity}
+          urgency: {path: properties/urgency}
+          status: {path: properties/status}
+          change: {path: properties/messageType}
+          ends: {path: properties/ends, kind: time}
+        meets: [{field: county, property: "${county}", digits: true}]
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: weather-warnings, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: outside
+          type: dev.kite.outside.reported
+          fields: {feed: string, entity: string, severity: string, status: string, change: string}
+        attach: {node: entity}
+        every: 5m
+        features:
+          extreme: 'if(count(status == "Actual" and change != "Cancel" and severity == "Extreme", 12h) > 0, 1, 0)'
+          severe: 'if(count(status == "Actual" and change != "Cancel" and severity == "Severe", 12h) > 0, 1, 0)'
+        weights: {extreme: {value: 0.9, bounds: [0.7, 1.0]}, severe: {value: 0.5, bounds: [0.2, 0.7]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.3}, {name: critical, enter: 0.9, exit: 0.6}]
+        holds: [public]
+- name: disasters-nearby
+  title: A disaster near one of our places
+  says: >-
+    An earthquake, cyclone, flood, volcano or drought of level orange or red lies near a plant, port, supplier or store,
+    anywhere in the world. The levels are estimates made by machines, to be confirmed before a decision rests on them.
+  needs: {topic: outside, type: dev.kite.outside.reported, from: the public feed of GDACS}
+  asks:
+    latitude: {what: The property that holds the latitude of a place, like: "lat(itude)?$"}
+    longitude: {what: The property that holds the longitude of a place, like: "(lon|lng|long)(gitude|itude)?$"}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: OutsideFeed
+      metadata: {name: disasters, namespace: standard, title: Disasters worldwide, owners: [data-governance]}
+      spec:
+        publisher: Global Disaster Alert and Coordination System (European Commission and United Nations)
+        terms:
+          url: https://www.gdacs.org/About/termofuse.aspx
+          checked: 2026-12-17
+          says: Reuse is allowed with credit (CC BY 4.0). Indications by machines, not an official warning.
+          attribution: "Source: Global Disaster Alert and Coordination System, GDACS"
+        url: https://www.gdacs.org/xml/rss.xml
+        format: xml
+        items: item
+        every: 10m
+        id: guid
+        at: datemodified
+        fields:
+          hazard: {path: eventtype}
+          level: {path: alertlevel}
+          score: {path: alertscore, kind: number}
+          current: {path: iscurrent}
+          latitude: {path: Point/lat, kind: number}
+          longitude: {path: Point/long, kind: number}
+          link: {path: link}
+        meets: [{latitude: latitude, longitude: longitude, properties: ["${latitude}", "${longitude}"], within_km: 300}]
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: disasters-nearby, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: outside
+          type: dev.kite.outside.reported
+          fields: {feed: string, entity: string, level: string, current: string}
+        attach: {node: entity}
+        every: 10m
+        features:
+          red: 'if(count(level == "Red" and current == "true", 2d) > 0, 1, 0)'
+          orange: 'if(count(level == "Orange" and current == "true", 2d) > 0, 1, 0)'
+        weights: {red: {value: 0.9, bounds: [0.7, 1.0]}, orange: {value: 0.5, bounds: [0.2, 0.7]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.3}, {name: critical, enter: 0.9, exit: 0.6}]
+        holds: [public]

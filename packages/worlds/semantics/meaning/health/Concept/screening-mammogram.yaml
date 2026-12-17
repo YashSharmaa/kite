@@ -1,0 +1,39 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: screening-mammogram
+  namespace: health
+  title: screening mammogram
+  description: A mammogram of a woman without symptoms, as part of regular screening.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: screening mammogram
+    es: mamografía de detección
+  alt_labels:
+  - text: routine mammogram
+    language: en
+  - text: annual mammogram
+    language: en
+  - text: screening mammography
+    language: en
+  - text: mamografía de rutina
+    language: es
+  definition: A mammogram of a woman without symptoms, as part of regular screening.
+  broader:
+  - mammogram
+  - breast-cancer-screening
+  matches:
+  - relation: exactMatch
+    concept: https://quillmark.example/health/value-sets#screening-mammography
+  denotes: https://quillmark.example/health#ImagingStudy
+  iri: https://quillmark.example/health/concepts#screening-mammogram

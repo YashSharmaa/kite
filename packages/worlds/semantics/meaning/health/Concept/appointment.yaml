@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Concept
+metadata:
+  name: appointment
+  namespace: health
+  title: appointment
+  description: A visit booked with a clinician, at a clinic or by video.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  scheme: care-services
+  pref_label:
+    en: appointment
+    es: cita
+  alt_labels:
+  - text: visit
+    language: en
+  - text: booked visit
+    language: en
+  - text: doctor's appointment
+    language: en
+  - text: cita médica
+    language: es
+  - text: consulta
+    language: es
+  definition: A visit booked with a clinician, at a clinic or by video.
+  denotes: https://quillmark.example/health#Encounter
+  iri: https://quillmark.example/health/concepts#appointment

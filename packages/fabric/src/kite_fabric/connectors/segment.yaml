@@ -1,0 +1,65 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: segment
+  namespace: connectors
+  title: Twilio Segment
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Twilio
+  category: saas
+  driver: rest
+  auth:
+    - {method: token, secrets: [token]}
+  driver_options:
+    base_url: https://api.segmentapis.com
+    sign_in:
+      token: {}
+    ping: /
+  endpoints:
+    - &list
+      name: sources
+      path: /sources
+      params: {pagination.count: "{limit}"}
+      records: $.data.sources
+      fields: [{name: id}, {name: name}, {name: slug}, {name: enabled, type: bool}, {name: write_keys, path: $.metadata.slug}]
+      key: [id]
+      pagination: cursor
+      next: $.data.pagination.next
+      next_param: pagination.cursor
+      page_size: 200
+    - {<<: *list, name: spaces, path: /spaces, records: $.data.spaces, fields: [{name: id}, {name: name}, {name: slug}]}
+    - <<: *list
+      name: audiences
+      walk:
+        - name: spaces
+          path: /spaces
+          params: {pagination.count: "{limit}"}
+          records: $.data.spaces
+          fields:
+            - {name: space, path: $.id}
+          pagination: cursor
+          next: $.data.pagination.next
+          next_param: pagination.cursor
+          page_size: 200
+      path: /spaces/{space}/audiences
+      records: $.data.audiences
+      fields: [{name: id}, {name: space, path: $._in.space}, {name: name}, {name: key}, {name: enabled, type: bool},
+               {name: definition}, {name: created_at, path: $.createdAt, type: "timestamp[us, tz=UTC]"},
+               {name: updated_at, path: $.updatedAt, type: "timestamp[us, tz=UTC]"}]
+      cursor: updated_at
+    - <<: *list
+      name: regulations  # deletions and suppressions that were asked for, which the tables in a warehouse do not show
+      path: /regulations
+      records: $.data.regulations
+      fields: [{name: id}, {name: kind, path: $.regulationType}, {name: status, path: $.overallStatus}, {name: subjects},
+               {name: created_at, path: $.createdAt, type: "timestamp[us, tz=UTC]"}, {name: finished_at, path: $.finishedAt, type: "timestamp[us, tz=UTC]"}]
+      cursor: created_at
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: [a Public API token with the role Workspace Reader]
+  limits: {requests_per_second: 1, concurrency: 1}
+  terms: {reference: "https://www.twilio.com/en-us/legal/tos"}

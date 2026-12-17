@@ -1,0 +1,89 @@
+apiVersion: kite.dev/v1
+kind: CedarSchema
+metadata:
+  name: flagship-data
+  namespace: quillmark
+  title: What policy sees of the health group's data
+  description: >-
+    Data-level policy types. A Dataset is a table, view, stream, document set, audience or report, or a read of one
+    filtered to one person or case; a Record is one row or document read through one. Their attributes come from the
+    inventory (line, holds), the ontology (entity: the local name of the health EntityType's IRI, such as Coverage,
+    Document or GeneticTest), confirmed DataClassification labels and HL7 security labels (RACE for race and
+    ethnicity, ETH and SUD for substance abuse, PSYTHPN for psychotherapy notes), privacy inferences (reveals) and
+    consent (withdrawn). Reading data is always inside a capability call that policy already allowed; these actions
+    only cut what it sees. A reading layer asks dataset.read or dataset.export once for what it reads and record.read
+    for every row or document it returns, or pushes the same condition down (governance.compile_filter); a row is never
+    returned unasked. A filtered read names its person or case on the Dataset. A Row is one row a total counts
+    (record.aggregate): governance turns the policies on it into a filter that the metrics layer applies to every
+    dataset with an entity type before anything is added up; `entity` is the local name of that type.
+  lifecycle: active
+  owners: [privacy-office, governance-stewards]
+  annotations:
+    kite.dev/labels-source: https://terminology.hl7.org/CodeSystem-v3-ActCode.json
+    kite.dev/purposes-source: https://terminology.hl7.org/CodeSystem-v3-ActReason.json
+spec:
+  format: cedar
+  text: |
+    namespace Quillmark {
+      type Access = {
+        tenant: String,
+        purpose?: String,
+        purpose_lineage?: Set<String>,
+        approved: Bool,
+        delegated: Bool,
+        emergency: Bool,
+        emergency_grant?: Kite::Emergency,
+        agent?: Kite::Agent,
+        scopes: Set<String>,
+        case?: String,
+        panel?: Set<String>,
+        consented?: Set<String>,
+        consent_withdrawn?: Set<String>
+      };
+      entity Dataset = {
+        line: String,
+        holds: Set<String>,
+        labels: Set<String>,
+        entity: String,
+        deidentified: Bool,
+        reveals: Set<String>,
+        aggregate: Bool,
+        smallest_cell?: Long,
+        destination?: String,
+        person?: String,
+        case?: String
+      };
+      entity Record in [Dataset] = {
+        line: String,
+        holds: Set<String>,
+        labels: Set<String>,
+        entity: String,
+        deidentified: Bool,
+        reveals: Set<String>,
+        person?: String,
+        case?: String,
+        author?: Kite::User,
+        withdrawn: Set<String>
+      };
+      entity Row = {
+        entity: String,
+        group_id?: String
+      };
+    }
+    namespace Kite {
+      action "dataset.read", "dataset.export" appliesTo {
+        principal: [User, Agent, Service],
+        resource: [Quillmark::Dataset],
+        context: Quillmark::Access
+      };
+      action "record.read" appliesTo {
+        principal: [User, Agent, Service],
+        resource: [Quillmark::Record],
+        context: Quillmark::Access
+      };
+      action "record.aggregate" appliesTo {
+        principal: [User, Agent, Service],
+        resource: [Quillmark::Row],
+        context: Quillmark::Access
+      };
+    }

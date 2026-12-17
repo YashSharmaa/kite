@@ -1,0 +1,111 @@
+# What a pack of an invented health group brings. The engine reads it like any other: nothing in it is known to the code.
+- {kind: Ontology, name: ontology, spec: {}}
+- kind: EntityType
+  name: person
+  spec:
+    properties:
+      - {name: deceased, type: Boolean}
+      - {name: language, type: String}
+      - {name: zone, type: String}
+      - {name: email, type: String, multiplicity: ManyToMany}
+      - {name: phone, type: String, multiplicity: ManyToMany}
+      - {name: screening_due_on, type: Date}
+      - {name: wants_results_at_once, type: Boolean}
+    relationships:
+      - {name: conditions, roles: [{concept: condition}], multiplicity: OneToMany, inverse: patient}
+      - {name: orders, roles: [{concept: order}], multiplicity: OneToMany}
+      - {name: requests, roles: [{concept: request}], multiplicity: OneToMany}
+- kind: EntityType
+  name: condition
+  spec:
+    properties: [{name: status, type: String}]
+    relationships: [{name: patient, roles: [{concept: person}], multiplicity: ManyToOne, inverse: conditions}]
+- {kind: EntityType, name: order, spec: {properties: [{name: status, type: String}]}}
+- {kind: EntityType, name: request, spec: {properties: [{name: document_received, type: Boolean}]}}
+
+- {kind: Topic, name: promotion, spec: {}}
+- {kind: Topic, name: screening, spec: {broader: [promotion]}}
+- {kind: Topic, name: wellness, spec: {broader: [promotion]}}
+- {kind: Topic, name: savings, spec: {broader: [promotion]}}
+- {kind: Topic, name: costs, spec: {}}
+- {kind: Topic, name: survey, spec: {}}
+- {kind: Topic, name: refill, spec: {}}
+- {kind: Topic, name: result, spec: {}}
+- {kind: Topic, name: doctor-call, spec: {}}
+- {kind: Topic, name: authorization, spec: {}}
+
+- {kind: Assumption, name: is-due, spec: {subject: "{ns}/person", holds: screening_due_on <= CURRENT_DATE}}
+- kind: Assumption
+  name: no-current-condition
+  description: nothing is being treated
+  spec: {subject: "{ns}/condition", via: ["{ns}/person/conditions"], holds: status <> 'active'}
+- kind: Assumption
+  name: has-active-order
+  spec: {subject: "{ns}/order", via: ["{ns}/person/orders"], quantifier: some, holds: status = 'active'}
+- kind: Assumption
+  name: document-is-missing
+  spec: {subject: "{ns}/request", via: ["{ns}/person/requests"], quantifier: some, holds: document_received = FALSE}
+- {kind: Assumption, name: wants-results-at-once, spec: {subject: "{ns}/person", holds: wants_results_at_once}}
+
+- kind: Message
+  name: screening-reminder
+  spec:
+    topics: [screening]
+    assumptions: [is-due, no-current-condition]
+    audience: "{ns}/person"
+    channels: [email, sms]
+    sender: {line: insurance, team: marketing, system: campaigns}
+    purpose: marketing
+    languages: [en, es]
+- kind: Message
+  name: check-up-complete
+  spec: {topics: [wellness], assumptions: [no-current-condition], audience: "{ns}/person", channels: [email], sender: {line: wellness, team: wellness, system: campaigns}, purpose: marketing}
+- kind: Message
+  name: result-ready
+  spec: {topics: [result], audience: "{ns}/person", channels: [portal], sender: {line: clinic, team: portal}, purpose: care}
+- kind: Message
+  name: document-missing
+  spec: {topics: [authorization], assumptions: [document-is-missing], audience: "{ns}/person", channels: [letter], sender: {line: insurance, team: authorizations}, purpose: payment}
+- kind: Message
+  name: refill
+  spec: {topics: [refill], assumptions: [has-active-order], audience: "{ns}/person", channels: [sms], sender: {line: pharmacy, team: refills}, purpose: care}
+- kind: Message
+  name: invest-savings
+  spec: {topics: [savings], audience: "{ns}/person", channels: [email], sender: {line: bank, team: growth}, purpose: marketing}
+- kind: Message
+  name: cost-outlook
+  spec: {topics: [costs], audience: "{ns}/person", channels: [email], sender: {line: bank, team: service}, purpose: payment}
+- kind: Message
+  name: satisfaction-survey
+  spec: {topics: [survey], audience: "{ns}/person", channels: [phone], sender: {line: services, team: call-centre}, purpose: care}
+- kind: Message
+  name: results-call
+  spec: {topics: [doctor-call], audience: "{ns}/person", channels: [phone], sender: {line: clinic, team: doctors}, purpose: care}
+
+- kind: ContactPolicy
+  name: doctor-first
+  spec: {topics: [result], after: {topic: doctor-call, within: 4w}, unless: [wants-results-at-once], rank: 80, because: a doctor calls before a result is released}
+- kind: ContactPolicy
+  name: doctor-calls
+  spec: {topics: [doctor-call], rank: 90, because: the call comes first}
+- kind: ContactPolicy
+  name: stopped-orders
+  spec: {topics: [refill], unless: [has-active-order], then: ask, ask: pharmacists, because: the order was stopped}
+- kind: ContactPolicy
+  name: document-there
+  spec: {topics: [authorization], unless: [document-is-missing], then: ask, ask: authorizations, because: the document is already there}
+- kind: ContactPolicy
+  name: no-growth-after-news
+  spec: {topics: [savings], during: [{signal: "care/new-result"}], then: hold, instead: cost-outlook, because: this is no time to sell}
+- kind: ContactPolicy
+  name: surveys-by-day
+  spec: {topics: [survey], hours: {from: "09:00", to: "17:00", days: [mon, tue, wed, thu, fri]}, because: nobody is called at dinner}
+- kind: ContactPolicy
+  name: promotions
+  spec: {topics: [promotion], at_most: {times: 3, per: 1w}, because: no more than three promotions a week}
+- kind: Doubt
+  name: new-result
+  spec: {during: {signal: "care/new-result"}, entity_type: "{ns}/condition", properties: ["{ns}/condition/status"], ask: navigators}
+- kind: AlertRule
+  name: new-result
+  spec: {when: {kind: signal, name: care/new-result, states: [raised]}, tell: [{team: navigators}], by: [email], hours: any-time, ask: acknowledge, otherwise: [{after: 4h, tell: [{team: leads}]}]}

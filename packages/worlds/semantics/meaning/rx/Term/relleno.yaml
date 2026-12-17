@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: relleno
+  namespace: rx
+  description: A prescription refill, as Spanish speakers in the United States often say it.
+  owners:
+  - steward.specialty-pharmacy
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.specialty-pharmacy
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: relleno de receta
+  kind: regional
+  language: es
+  denotes:
+  - https://quillmark.example/health/concepts#medication-refill

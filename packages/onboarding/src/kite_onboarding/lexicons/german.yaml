@@ -1,0 +1,366 @@
+apiVersion: kite.dev/v1
+kind: Lexicon
+metadata:
+  name: german
+  namespace: lexicons
+  title: Everyday words of questions in German
+  lifecycle: active
+spec:
+  language: de
+  says:
+    ausverkauft: out of stock
+    vergriffen: out of stock
+    welche: which
+    welcher: which
+    welches: which
+    welchen: which
+    wer: who
+    wem: who
+    wen: who
+    was: what
+    alle: ''
+    allen: ''
+    zeige: show
+    zeig: show
+    mir: me
+    bitte: please
+    liste: list
+    wie viele: how many
+    wieviele: how many
+    und: and
+    oder: or
+    aber: but
+    mit: with
+    ohne: without
+    die nicht: that not
+    kein: 'no'
+    keine: 'no'
+    keinen: 'no'
+    keinem: 'no'
+    keiner: 'no'
+    keines: 'no'
+    nicht: not
+    nie: never
+    niemals: never
+    noch nie: never
+    noch kein: 'no'
+    noch keine: 'no'
+    noch keinen: 'no'
+    noch nicht: not
+    noch: still
+    derzeit: currently
+    aktuell: currently
+    gerade: currently
+    jetzt: now
+    zurzeit: currently
+    schon: ''
+    bereits: ''
+    haben: have
+    hat: has
+    hatte: had
+    hatten: had
+    habe: have
+    gehabt: ''
+    ist: is
+    sind: are
+    war: was
+    waren: were
+    wurde: was
+    wurden: were
+    worden: ''
+    werden: are
+    wird: is
+    sein: be
+    der: the
+    die: the
+    das: the
+    den: the
+    dem: the
+    des: the
+    ein: a
+    eine: a
+    einen: a
+    einem: a
+    einer: a
+    eines: a
+    deren: whose
+    dessen: whose
+    im: in
+    in: in
+    am: 'on'
+    an: 'on'
+    auf: 'on'
+    zu: to
+    zum: to
+    zur: to
+    von: of
+    vom: of
+    für: for
+    bei: at
+    beim: at
+    aus: from
+    es: it
+    sich: ''
+    sie: they
+    wir: we
+    ihre: their
+    ihren: their
+    uns: us
+    unsere: our
+    als: than
+    seit: since
+    vor: before
+    nach: after
+    bis: until
+    zwischen: between
+    während: during
+    innerhalb: within
+    heute: today
+    gestern: yesterday
+    morgen: tomorrow
+    tag: day
+    tage: days
+    tagen: days
+    woche: week
+    wochen: weeks
+    monat: month
+    monate: months
+    monaten: months
+    quartal: quarter
+    verlangerung: renewal
+    verlangerungen: renewals
+    verhandlung: negotiation
+    lizenz: license
+    zulassung: license
+    erstes halbjahr: first half
+    erste halbjahr: first half
+    ersten halbjahr: first half
+    zweites halbjahr: second half
+    zweite halbjahr: second half
+    zweiten halbjahr: second half
+    fruhling: spring
+    fruhjahr: spring
+    sommer: summer
+    herbst: autumn
+    quartale: quarters
+    jahr: year
+    jahre: years
+    jahren: years
+    letzten: last
+    letzte: last
+    letzter: last
+    letztes: last
+    letztem: last
+    vergangenen: last
+    nächsten: next
+    nächste: next
+    nächster: next
+    nächstes: next
+    kommenden: next
+    diesen: this
+    dieser: this
+    dieses: this
+    diesem: this
+    diese: this
+    januar: january
+    februar: february
+    märz: march
+    april: april
+    mai: may
+    juni: june
+    juli: july
+    august: august
+    september: september
+    oktober: october
+    november: november
+    dezember: december
+    zwei: two
+    drei: three
+    vier: four
+    fünf: five
+    sechs: six
+    sieben: seven
+    acht: eight
+    neun: nine
+    zehn: ten
+    elf: eleven
+    zwölf: twelve
+    mehr als: more than
+    über: over
+    höher als: more than
+    größer als: more than
+    älter als: older than
+    jünger als: younger than
+    mindestens: at least
+    weniger als: less than
+    unter: under
+    höchstens: at most
+    maximal: at most
+    genau: exactly
+    oder mehr: or more
+    kunde: customer
+    kunden: customers
+    kundin: customer
+    klient: client
+    lieferant: supplier
+    lieferanten: suppliers
+    mitarbeiter: employees
+    mitarbeiterin: employee
+    angestellte: employees
+    beschäftigte: employees
+    kollegen: employees
+    techniker: technicians
+    person: person
+    personen: people
+    patient: patient
+    patienten: patients
+    patientin: patient
+    arzt: doctor
+    ärzte: doctors
+    versicherte: policyholders
+    versicherungsnehmer: policyholders
+    mitglied: member
+    mitglieder: members
+    firma: company
+    firmen: companies
+    unternehmen: company
+    abteilung: department
+    frauen: women
+    männer: men
+    fahrzeug: vehicle
+    fahrzeuge: vehicles
+    auto: car
+    autos: cars
+    lkw: truck
+    lastwagen: truck
+    transporter: van
+    maschine: machine
+    maschinen: machines
+    anlage: machine
+    anlagen: machines
+    gerät: device
+    geräte: devices
+    artikel: products
+    produkt: product
+    produkte: products
+    ware: goods
+    lager: stock
+    lagerbestand: stock
+    auftrag: order
+    aufträge: orders
+    aufträgen: orders
+    bestellung: order
+    bestellungen: orders
+    arbeitsauftrag: work order
+    arbeitsaufträge: work orders
+    rechnung: invoice
+    rechnungen: invoices
+    zahlung: payment
+    zahlungen: payments
+    vertrag: contract
+    verträge: contracts
+    police: policy
+    policen: policies
+    lieferung: delivery
+    lieferungen: deliveries
+    beschwerde: complaint
+    beschwerden: complaints
+    reklamation: complaint
+    reklamationen: complaints
+    miete: rental
+    mieten: rentals
+    anmietung: rental
+    termin: appointment
+    termine: appointments
+    terminen: appointments
+    rezept: prescription
+    rezepte: prescriptions
+    verordnung: prescription
+    verordnungen: prescriptions
+    befund: result
+    befunde: results
+    laborwert: lab result
+    laborwerte: lab results
+    schaden: claim
+    schäden: claims
+    schadensfall: claim
+    störung: fault
+    störungen: faults
+    stillstand: downtime
+    stillstände: downtimes
+    ausfall: downtime
+    ausfälle: downtimes
+    wartung: maintenance
+    urlaub: vacation
+    elternzeit: parental leave
+    krankmeldung: sick leave
+    gehalt: salary
+    betrag: amount
+    preis: price
+    kosten: cost
+    prämie: premium
+    kreditlimit: credit limit
+    führerschein: licence
+    diebstahl: theft
+    sprache: language
+    gemietet: rented
+    bestellt: ordered
+    bezahlt: paid
+    unbezahlt: unpaid
+    offen: open
+    offene: open
+    offenen: open
+    offener: open
+    geschlossen: closed
+    abgeschlossen: completed
+    eingestellt: hired
+    gekündigt: terminated
+    entlassen: terminated
+    ausgeschieden: terminated
+    abgelaufen: expired
+    abgelaufene: expired
+    abgelaufenen: expired
+    ablaufen: expire
+    läuft ab: expires
+    laufen ab: expire
+    ausgelaufen: discontinued
+    geliefert: delivered
+    versandt: shipped
+    verschickt: shipped
+    storniert: cancelled
+    stornierte: cancelled
+    abgesagt: cancelled
+    genehmigt: approved
+    genehmigte: approved
+    genehmigten: approved
+    abgelehnt: rejected
+    abgelehnte: rejected
+    abgelehnten: rejected
+    beantragt: requested
+    gemeldet: reported
+    beschwert: complained
+    erledigt: completed
+    überfällig: overdue
+    überfällige: overdue
+    überfälligen: overdue
+    dringend: urgent
+    dringende: urgent
+    dringenden: urgent
+    aktiv: active
+    aktive: active
+    aktiven: active
+    gesperrt: blocked
+    gesperrte: blocked
+    gesperrten: blocked
+    neu: new
+    neue: new
+    neuen: new
+    geprüft: inspected
+    ungeprüft: uninspected
+    verschrieben: prescribed
+    bekommen: receive
+    erhalten: receive
+    nehmen: take
+    arbeiten: work
+    gehören: belong
+    gibt: ''

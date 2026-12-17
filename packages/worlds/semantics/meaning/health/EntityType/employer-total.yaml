@@ -1,0 +1,40 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: employer-total
+  namespace: health
+  description: 'An employer''s monthly claim total for one topic, as the employer portal reports it: totals only.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:EmployerTotal
+  properties:
+  - name: monthDate
+    type: Date
+    iri: qh:monthDate
+  - name: topic
+    type: String
+    iri: qh:topic
+  - name: memberCount
+    type: Integer
+    iri: qh:memberCount
+  - name: paidAmount
+    type: money
+    iri: qh:paidAmount
+  - name: suppressed
+    type: Boolean
+    iri: qh:suppressed
+  relationships:
+  - name: employer
+    iri: qh:employer
+    roles:
+    - concept: employer
+    multiplicity: ManyToOne
+    inverse: totals

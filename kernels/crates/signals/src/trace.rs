@@ -1,0 +1,17 @@
+use twox_hash::{XxHash3_64, XxHash3_128};
+
+/// The trace id of the causal chain that a signal began. It carries its own check digits, so that traces of other
+/// systems are told apart without asking anybody.
+pub fn mint(event: &str) -> String {
+    let body = format!("{:032x}", XxHash3_128::oneshot(event.as_bytes()))[..24].to_owned();
+    let check = digits(&body);
+    body + &check
+}
+
+pub(crate) fn ours(id: &str) -> bool {
+    id.len() == 32 && id.is_ascii() && digits(&id[..24]) == id[24..]
+}
+
+fn digits(body: &str) -> String {
+    format!("{:08x}", XxHash3_64::oneshot(body.as_bytes()) as u32)
+}

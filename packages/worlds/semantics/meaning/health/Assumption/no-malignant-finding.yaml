@@ -1,0 +1,24 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: no-malignant-finding
+  namespace: health
+  description: No result has found a cancer.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#PathologyReport
+  holds: malignant = FALSE
+  via:
+  - https://quillmark.example/health#roleOf
+  - https://quillmark.example/health#subject
+  quantifier: every

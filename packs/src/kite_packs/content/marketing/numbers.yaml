@@ -1,0 +1,263 @@
+kind: SemanticModel
+metadata: {name: marketing, namespace: marketing, title: The numbers of marketing, annotations: {kite.dev/from: schema-org}}
+spec:
+  publication: marketing-monthly
+  description: Messages, consent and sales.
+  datasets:
+    - name: messages
+      binding: outreach
+      description: Messages that were sent to people.
+      entity_type: base:outreach
+      person: person
+      time: sentTime
+      filter: sentTime IS NOT NULL
+      fields:
+        - {name: key, expression: key}
+        - {name: person, expression: person, property: 'base:outreach/person', ai_context: {synonyms: [recipient, contact, customer, member, visitor]}}
+        - {name: sentTime, expression: sentTime, property: 'base:outreach/sentTime', datatype: DateTime, ai_context: {synonyms: [sent on, send time, sent date, send date]}}
+        - {name: channel, expression: channel, property: 'base:outreach/channel', ai_context: {synonyms: [medium]}}
+        - {name: language, expression: language, property: 'base:outreach/language'}
+        - {name: status, expression: status, property: 'base:outreach/status', ai_context: {synonyms: [delivery status, state]}}
+        - {name: opened, expression: opened, property: 'base:outreach/opened', datatype: Boolean, ai_context: {synonyms: [is opened, open flag]}}
+        - {name: clicked, expression: clicked, property: 'base:outreach/clicked', datatype: Boolean, ai_context: {synonyms: [is clicked, click flag]}}
+        - {name: unsubscribed, expression: unsubscribed, property: 'base:outreach/unsubscribed', datatype: Boolean, ai_context: {synonyms: [opt out, opted out]}}
+        - {name: cost, expression: cost, property: 'base:outreach/cost', datatype: Decimal, ai_context: {synonyms: [cost amount, send cost]}}
+        - {name: campaign, expression: campaign, property: 'base:outreach/campaign'}
+      measures: [{name: count, expression: COUNT(*)}, {name: cost_total, expression: SUM(cost)}]
+    - name: consents
+      binding: consent
+      description: Decisions of people on marketing messages.
+      entity_type: base:consent
+      person: person
+      time: decisionDate
+      filter: purpose = 'marketing'
+      fields:
+        - {name: key, expression: key}
+        - {name: person, expression: person, property: 'base:consent/person', ai_context: {synonyms: [visitor, contact, customer, member, subject]}}
+        - {name: purpose, expression: purpose, property: 'base:consent/purpose', ai_context: {synonyms: [consent purpose, use]}}
+        - {name: channel, expression: channel, property: 'base:consent/channel', ai_context: {synonyms: [contact channel]}}
+        - {name: granted, expression: granted, property: 'base:consent/granted', datatype: Boolean, ai_context: {synonyms: [consent given, opt in, allowed, status]}}
+        - {name: latest, expression: latest, property: 'base:consent/latest', datatype: Boolean, ai_context: {synonyms: [is latest, is current, current flag, is active]}}
+        - {name: decisionDate, expression: decisionDate, property: 'base:consent/decisionDate', datatype: Date, ai_context: {synonyms: [consent date, given date, captured on]}}
+        - {name: expiryDate, expression: expiryDate, property: 'base:consent/expiryDate', datatype: Date, ai_context: {synonyms: [valid until, end date]}}
+        - {name: captureMethod, expression: captureMethod, property: 'base:consent/captureMethod', ai_context: {synonyms: [collection method, source]}}
+      measures: [{name: count, expression: COUNT(*)}]
+    - name: refusals
+      binding: consent
+      description: Decisions against marketing messages.
+      entity_type: base:consent
+      person: person
+      time: decisionDate
+      filter: purpose = 'marketing' AND granted = FALSE
+      fields:
+        - {name: key, expression: key}
+        - {name: person, expression: person, property: 'base:consent/person', ai_context: {synonyms: [visitor, contact, customer, member, subject]}}
+        - {name: purpose, expression: purpose, property: 'base:consent/purpose', ai_context: {synonyms: [consent purpose, use]}}
+        - {name: channel, expression: channel, property: 'base:consent/channel', ai_context: {synonyms: [contact channel]}}
+        - {name: granted, expression: granted, property: 'base:consent/granted', datatype: Boolean, ai_context: {synonyms: [consent given, opt in, allowed, status]}}
+        - {name: decisionDate, expression: decisionDate, property: 'base:consent/decisionDate', datatype: Date, ai_context: {synonyms: [consent date, given date, captured on]}}
+      measures: [{name: count, expression: COUNT(*)}]
+    - name: reachable
+      binding: consent
+      description: People whose last word on marketing messages is yes.
+      entity_type: base:consent
+      person: person
+      filter: purpose = 'marketing' AND granted = TRUE AND latest = TRUE
+      fields:
+        - {name: key, expression: key}
+        - {name: person, expression: person, property: 'base:consent/person', ai_context: {synonyms: [visitor, contact, customer, member, subject]}}
+        - {name: purpose, expression: purpose, property: 'base:consent/purpose', ai_context: {synonyms: [consent purpose, use]}}
+        - {name: channel, expression: channel, property: 'base:consent/channel', ai_context: {synonyms: [contact channel]}}
+        - {name: granted, expression: granted, property: 'base:consent/granted', datatype: Boolean, ai_context: {synonyms: [consent given, opt in, allowed, status]}}
+        - {name: decisionDate, expression: decisionDate, property: 'base:consent/decisionDate', datatype: Date, ai_context: {synonyms: [consent date, given date, captured on]}}
+        - {name: latest, expression: latest, property: 'base:consent/latest', datatype: Boolean, ai_context: {synonyms: [is latest, is current, current flag, is active]}}
+      measures: [{name: people, expression: COUNT(DISTINCT person)}]
+    - name: opportunities
+      binding: opportunity
+      description: Sales that may happen or have happened.
+      entity_type: base:opportunity
+      time: closeDate
+      fields:
+        - {name: key, expression: key}
+        - {name: customer, expression: customer, property: 'base:opportunity/customer', ai_context: {synonyms: [account]}}
+        - {name: stage, expression: stage, property: 'base:opportunity/stage', ai_context: {synonyms: [stage name, status]}}
+        - {name: amount, expression: amount, property: 'base:opportunity/amount', datatype: Decimal, ai_context: {synonyms: [deal amount, value]}}
+        - {name: closeDate, expression: closeDate, property: 'base:opportunity/closeDate', datatype: Date, ai_context: {synonyms: [close on, closed date, expected close date]}}
+        - {name: discount, expression: discount, property: 'base:opportunity/discount', datatype: Decimal, ai_context: {synonyms: [discount percent, discount pct]}}
+      measures:
+        - {name: count, expression: COUNT(*)}
+        - {name: worth, expression: SUM(amount)}
+        - {name: discounted, expression: COUNT(discount)}
+        - {name: discounts, expression: SUM(discount)}
+  imports:
+    - Metric/marketing/messages-sent
+    - Metric/marketing/messages-delivered-share
+    - Metric/marketing/messages-opened-share
+    - Metric/marketing/messages-clicked-share
+    - Metric/marketing/messages-unsubscribed-share
+    - Metric/marketing/messages-cost
+    - Metric/marketing/consent-decisions
+    - Metric/marketing/consent-given-share
+    - Metric/marketing/people-reachable
+    - Metric/marketing/consent-refused
+    - Metric/marketing/pipeline-amount
+    - Metric/marketing/won-amount
+    - Metric/marketing/won-share
+    - Metric/marketing/deal-average
+    - Metric/marketing/discount-average
+---
+kind: Metric
+metadata: {name: messages-sent, namespace: marketing, title: Messages sent, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: messages_sent
+  display_name: Messages sent
+  description: Messages that went out, by the day they were sent.
+  expression: AGG(messages.count)
+---
+kind: Metric
+metadata: {name: messages-delivered-share, namespace: marketing, title: Messages that arrived, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: messages_delivered_share
+  display_name: Messages that arrived
+  description: Of the messages that were sent, the share that arrived.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: messages.count, alias: part, filter: messages.status = 'delivered'}
+    - {metric: messages.count, alias: rest, filter: messages.status = 'bounced'}
+---
+kind: Metric
+metadata: {name: messages-opened-share, namespace: marketing, title: Messages opened, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: messages_opened_share
+  display_name: Messages opened
+  description: Of the messages, the share that somebody opened.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: messages.count, alias: part, filter: messages.opened = TRUE}
+    - {metric: messages.count, alias: rest, filter: messages.opened = FALSE}
+---
+kind: Metric
+metadata: {name: messages-clicked-share, namespace: marketing, title: Messages that led to a click, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: messages_clicked_share
+  display_name: Messages that led to a click
+  description: Of the messages, the share in which somebody followed a link.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: messages.count, alias: part, filter: messages.clicked = TRUE}
+    - {metric: messages.count, alias: rest, filter: messages.clicked = FALSE}
+---
+kind: Metric
+metadata: {name: messages-unsubscribed-share, namespace: marketing, title: Asked for no more, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: messages_unsubscribed_share
+  display_name: Asked for no more
+  description: Of the messages, the share after which the person asked for no more.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: messages.count, alias: part, filter: messages.unsubscribed = TRUE}
+    - {metric: messages.count, alias: rest, filter: messages.unsubscribed = FALSE}
+---
+kind: Metric
+metadata: {name: messages-cost, namespace: marketing, title: Cost of messages, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: messages_cost
+  display_name: Cost of messages
+  description: What sending cost.
+  expression: AGG(messages.cost_total)
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: consent-decisions, namespace: marketing, title: Decisions on consent, annotations: {kite.dev/from: dpv}}
+spec:
+  name: consent_decisions
+  display_name: Decisions on consent
+  description: How often people said yes or no to marketing messages.
+  expression: AGG(consents.count)
+---
+kind: Metric
+metadata: {name: consent-given-share, namespace: marketing, title: Share of yes to marketing messages, annotations: {kite.dev/from: dpv, kite.dev/at-least: '0'}}
+spec:
+  name: consent_given_share
+  display_name: Share of yes to marketing messages
+  description: Of the decisions on marketing messages, the share that was a yes.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: consents.count, alias: part, filter: consents.granted = TRUE}
+    - {metric: consents.count, alias: rest, filter: consents.granted = FALSE}
+---
+kind: Metric
+metadata: {name: people-reachable, namespace: marketing, title: People we may write to, annotations: {kite.dev/from: dpv}}
+spec:
+  name: people_reachable
+  display_name: People we may write to
+  description: People whose last word on marketing messages is yes.
+  expression: AGG(reachable.people)
+---
+kind: Metric
+metadata: {name: consent-refused, namespace: marketing, title: Refused or withdrawn, annotations: {kite.dev/from: dpv}}
+spec:
+  name: consent_refused
+  display_name: Refused or withdrawn
+  description: How often people said no to marketing messages.
+  expression: AGG(refusals.count)
+---
+kind: Metric
+metadata: {name: pipeline-amount, namespace: marketing, title: Sales under way, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: pipeline_amount
+  display_name: Sales under way
+  description: What all sales would bring that are not decided yet.
+  expression: AGG(opportunities.worth)
+  filter: opportunities.stage = 'open'
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: won-amount, namespace: marketing, title: Sales won, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: won_amount
+  display_name: Sales won
+  description: What the sales brought that we won.
+  expression: AGG(opportunities.worth)
+  filter: opportunities.stage = 'won'
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: won-share, namespace: marketing, title: Share of sales won, annotations: {kite.dev/from: schema-org, kite.dev/at-least: '0'}}
+spec:
+  name: won_share
+  display_name: Share of sales won
+  description: Of the sales that were decided, the share that we won.
+  expression: part / NULLIF(part + rest, 0)
+  inputs:
+    - {metric: opportunities.count, alias: part, filter: opportunities.stage = 'won'}
+    - {metric: opportunities.count, alias: rest, filter: opportunities.stage = 'lost'}
+---
+kind: Metric
+metadata: {name: deal-average, namespace: marketing, title: Average sale, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: deal_average
+  display_name: Average sale
+  description: What one sale that we won brought, on average.
+  expression: AGG(opportunities.worth) / NULLIF(AGG(opportunities.count), 0)
+  filter: opportunities.stage = 'won'
+  datatype: Decimal
+---
+kind: Metric
+metadata: {name: discount-average, namespace: marketing, title: Average discount, annotations: {kite.dev/from: schema-org}}
+spec:
+  name: discount_average
+  display_name: Average discount
+  description: The discount that was given, on average.
+  expression: AGG(opportunities.discounts) / NULLIF(AGG(opportunities.discounted), 0)
+---
+kind: TotalsPublication
+metadata: {name: marketing-monthly, namespace: marketing, title: The monthly figures of marketing, annotations: {kite.dev/from: dpv}}
+spec:
+  tables:
+    - {by: ['metric_time:month'], measure: messages_sent}
+    - {by: ['metric_time:month'], measure: consent_refused}
+  editions: 12
+  readers: [marketing-owner, marketing-analyst]
+  purpose: analytics.marketing
+  because: Those who plan campaigns look at the same few figures every month. They come out once a month, the same for everybody, and tell nothing about a single person.

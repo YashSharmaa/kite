@@ -1,0 +1,736 @@
+AccessEvent:
+  role_of: null
+  tables:
+    access_logs.main.data_access_event:
+    - access_id
+Account:
+  role_of: null
+  tables:
+    hsa_core.HSAPRD.ACCT.ACCT_MSTR:
+    - ACCT_ID
+    bank_warehouse.BANK_PROD.CORE.DIM_ACCOUNT:
+    - ACCOUNT_ID
+Appeal:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.CLMA.CLM_APL_XREF:
+    - APL_ID
+    appeals.appeals.grievance.x_appeal_case:
+    - appeal_id
+Audience:
+  role_of: null
+  tables:
+    aep.aep_prod.segmentation.segment_definition:
+    - segmentId
+    marketing.marketo.rest.static_list:
+    - segment_id
+AudienceMembership:
+  role_of: null
+  tables:
+    aep.aep_prod.segmentation.segment_membership:
+    - segmentId
+    - visitorId
+    aep.aep_prod.segmentation.destination_activation:
+    - segmentId
+    - visitorId
+Authorization:
+  role_of: null
+  tables:
+    um_review.UMReview.review.AuthCase:
+    - AuthId
+    plans_edw.EDW_PROD.CORE.FCT_AUTHORIZATION:
+    - AUTH_ID
+    plans_lake.plans_prod.silver.authorization:
+    - auth_id
+AuthorizationEvent:
+  role_of: null
+  tables:
+    um_review.UMReview.review.AuthEvent:
+    - PaEventId
+AuthorizationRequest:
+  role_of: null
+  tables:
+    edi_gateway.main.edi_278_request:
+    - pa_request_id
+    um_review.UMReview.intake.AuthRequest:
+    - PaRequestId
+    rx_claims.rx_prod.adjudication.drug_authorization:
+    - pa_request_id
+    specialty_pharmacy.SPRX.SPRX_OWNER.BENEFIT_CHECK:
+    - PA_RQST_ID
+AuthorizationRule:
+  role_of: null
+  tables:
+    um_review.UMReview.policy.MedicalPolicy:
+    - PolicyId
+    um_vendor_files.main.onc_policy_versions:
+    - policy_id
+    rx_claims.rx_prod.reference.drug_policy:
+    - policy_id
+    formulary.FRMLRY.FRM.POLICY_CRITERIA:
+    - POLICY_ID
+    um_services.OncReview.dbo.ReviewPolicy:
+    - PolicyId
+CallRecord:
+  role_of: null
+  tables:
+    edi_gateway.main.edi_270_inquiry:
+    - call_id
+    appeals.appeals.grievance.x_grievance:
+    - call_id
+    member_crm.salesforce.crm.Case:
+    - Id
+    plans_lake.plans_prod.silver.call:
+    - call_id
+    specialty_pharmacy.SPRX.SPRX_OWNER.REFILL_CALL:
+    - CALL_ID
+    call_centre.ContactCentre.export.CallRecord:
+    - CallId
+    group_warehouse.GROUP_DW.CORE.FCT_CALL:
+    - CALL_ID
+Campaign:
+  role_of: null
+  tables:
+    member_crm.salesforce.crm.Campaign:
+    - Id
+    marketing.marketo.rest.program:
+    - cmpgn_id
+CareGap:
+  role_of: null
+  tables:
+    quality_measures.QualityDW.measure.MemberMeasure:
+    - MemberId
+    - MeasureCode
+    - MeasureYear
+    plans_edw.EDW_PROD.MART_CLINICAL.CARE_GAP:
+    - MEMBER_ID
+    - MEASURE_CODE
+    - MEASURE_YEAR
+CarePlan:
+  role_of: null
+  tables:
+    care_mgmt.caremgmt.dbo.careplan:
+    - qmk_carecaseid
+Claim:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.CLMA.CLM_HDR:
+    - CLM_ID
+    claims_core_a.CLMPRD.CLMA.CLM_HDR_V1:
+    - CLM_ID
+    claims_core_a.CLMRPT.RPT.RPT_CLM_LAG:
+    - CLM_ID
+    claims_core_b.BCLM.BCS_OWNER.TB_CLAIM:
+    - CLAIM_ID
+    claims_core_b.BCLM.MIGR.MIG_CLAIM_MAP:
+    - CLAIM_ID
+    edi_gateway.main.edi_837_claim:
+    - claim_id
+    medicare_ops.MCROPS.RAPS.RISK_SUBMISSION:
+    - CLAIM_ID
+    medicaid_ops.medicaid.oh.encounter_submission:
+    - claim_id
+    medicaid_ops.medicaid.tx.encounter_submission:
+    - claim_id
+    medicaid_ops.medicaid.fl.encounter_submission:
+    - claim_id
+    medicaid_ops.medicaid.az.encounter_submission:
+    - claim_id
+    medicaid_ops.medicaid.mi.encounter_submission:
+    - claim_id
+    medicaid_ops.medicaid.wa.encounter_submission:
+    - claim_id
+    special_investigations.siu.cases.claim_sample:
+    - claim_id
+    actuarial.act.reserving.claim_triangle_base:
+    - claim_id
+    plans_edw.EDW_PROD.CORE.FCT_CLAIM:
+    - CLAIM_ID
+    plans_lake.plans_prod.silver.claim:
+    - claim_id
+    plans_lake.plans_prod.gold.high_cost_claim:
+    - claim_id
+    insight_lake.insight_prod.deid.claim:
+    - claim_id
+ClaimLine:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.CLMA.CLM_LN:
+    - CLM_ID
+    - LN_NBR
+    claims_core_b.BCLM.BCS_OWNER.TB_CLAIM_DTL:
+    - CLAIM_ID
+    - LINE_NUMBER
+    edi_gateway.main.edi_837_line:
+    - claim_id
+    - line_number
+    plans_edw.EDW_PROD.CORE.FCT_CLAIM_LINE:
+    - CLAIM_ID
+    - LINE_NUMBER
+    plans_lake.plans_prod.silver.claim_line:
+    - claim_id
+    - line_number
+Clinic:
+  role_of: Organization
+  tables:
+    provider_directory.directory.public.location:
+    - facility_id
+    ehr_east.EASTCHART.dbo.CLNC_SITE:
+    - FAC_ID
+    scheduling.Scheduling.api.Location:
+    - FacilityId
+    care_warehouse.CARE_PROD.CORE.DIM_LOCATION:
+    - FACILITY_ID
+ClinicalOrder:
+  role_of: null
+  tables:
+    ehr_east.EASTCHART.dbo.ORDR_LINE:
+    - ORDER_ID
+    ehr_west.WestEHR.dbo.Orders:
+    - OrderId
+Clinician:
+  role_of: Person
+  tables:
+    claims_core_a.CLMPRD.PRVA.PROV_MSTR:
+    - PRVDR_ID
+    claims_core_b.BCLM.BCS_OWNER.TB_PRACTITIONER:
+    - PROV_ID
+    provider_network.Network.cred.Practitioner:
+    - ProviderId
+    provider_network.Network.cred.PractitionerLocation:
+    - ProviderId
+    provider_network.Network.cred.SanctionCheck:
+    - ProviderId
+    provider_directory.directory.public.provider:
+    - provider_id
+    special_investigations.siu.cases.provider_profile:
+    - provider_id
+    plans_edw.EDW_PROD.CORE.DIM_PROVIDER:
+    - PROVIDER_ID
+    ehr_east.EASTCHART.dbo.CLNCN_MSTR:
+    - PROV_ID
+    ehr_west.WestEHR.dbo.Clinicians:
+    - ProviderId
+    imaging.RIS.RAD.READING_PHYSICIAN:
+    - PROV_ID
+    care_warehouse.CARE_PROD.CORE.DIM_CLINICIAN:
+    - PROVIDER_ID
+    rx_claims.rx_prod.reference.prescriber:
+    - provider_id
+    master_data.MDM.GOLD.PARTY_CLINICIAN:
+    - PROV_ID
+Condition:
+  role_of: null
+  tables:
+    plans_edw.EDW_PROD.MART_CLINICAL.ONCOLOGY_EPISODE:
+    - MEMBER_ID
+    - DIAGNOSIS_DATE
+    ehr_east.EASTCHART.dbo.TUMOR_CASE:
+    - EPISODE_ID
+    ehr_west.WestEHR.dbo.CancerStaging:
+    - EpisodeId
+    care_warehouse.CARE_PROD.CORE.FCT_CANCER_EPISODE:
+    - EPISODE_ID
+    insight_lake.insight_prod.deid.oncology_cohort:
+    - episode_id
+Consent:
+  role_of: null
+  tables:
+    aep.aep_prod.profile.consent_preferences:
+    - consentId
+    consent_portal.consent.public.consent_record:
+    - consent_id
+Consumer:
+  role_of: Person
+  tables:
+    aep.aep_prod.profile.unified_profile_snapshot:
+    - visitorId
+    aep.aep_prod.profile.identity_map:
+    - visitorId
+    marketing.marketo.rest.lead:
+    - person_id
+    consent_portal.consent.public.data_subject:
+    - person_id
+    consent_portal.consent.public.message_preference:
+    - visitor_id
+Contact:
+  role_of: null
+  tables:
+    member_app.member_app.public.portal_notification:
+    - contact_id
+    specialty_pharmacy.SPRX.SPRX_OWNER.TEXT_QUEUE:
+    - CONTACT_ID
+    hsa_core.HSAPRD.ACCT.CUST_MSG:
+    - CONTACT_ID
+    aep.aep_prod.events.email_tracking_event:
+    - contactId
+    marketing.marketo.rest.activity_email:
+    - contact_id
+    call_centre.ContactCentre.export.OutboundCall:
+    - ContactId
+    mail_house.main.letter_order:
+    - contact_id
+    mail_house.main.returned_mail:
+    - contact_id
+    group_warehouse.GROUP_DW.CORE.FCT_CAMPAIGN_CONTACT:
+    - CONTACT_ID
+Contract:
+  role_of: null
+  tables:
+    provider_network.Network.contracting.ProviderContract:
+    - ContractId
+    rebates.Rebates.dbo.ManufacturerContract:
+    - ContractId
+    claims_exchange.exchange.gateway.client_contract:
+    - contract_id
+    contract_register.CLM.api.Agreement:
+    - ContractId
+Coverage:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.MBRA.MBR_CVRG:
+    - CVRG_ID
+    enrollment_hub.ELIG.ENR.ENROLLMENT_SPAN:
+    - COV_ID
+    enrollment_hub.ELIG.COB.OTHER_COVERAGE:
+    - COV_ID
+    edi_gateway.main.edi_834_enrollment:
+    - coverage_id
+    medicare_ops.MCROPS.MCR.PREMIUM_SPAN:
+    - CVRG_ID
+    medicaid_ops.medicaid.shared.redetermination:
+    - coverage_id
+    actuarial.act.reserving.member_month:
+    - coverage_id
+    plans_edw.EDW_PROD.CORE.FCT_MEMBER_COVERAGE:
+    - COVERAGE_ID
+Dispense:
+  role_of: null
+  tables:
+    special_investigations.siu.cases.controlled_fill:
+    - fill_id
+    rx_claims.rx_prod.adjudication.pharmacy_claim:
+    - fill_id
+    mail_order.P01.MAILOPS.DISPHD:
+    - FILLKEY
+    specialty_pharmacy.SPRX.SPRX_OWNER.DISPENSE:
+    - FILL_ID
+    rx_switch_stream.main.rx.claim.adjudicated.v4:
+    - fill_id
+    rx_warehouse.rx-analytics.core.fact_prescription:
+    - fill_id
+    rx_warehouse.rx-analytics.adherence.therapy_refill:
+    - fill_id
+    insight_lake.insight_prod.deid.prescription:
+    - fill_id
+Drug:
+  role_of: null
+  tables:
+    plans_edw.EDW_PROD.CORE.DIM_DRUG:
+    - DRUG_ID
+    rx_claims.rx_prod.reference.drug_master:
+    - drug_id
+    mail_order.P01.MAILOPS.ARTMST:
+    - ARTNO
+    formulary.FRMLRY.FRM.DRUG_PRODUCT:
+    - DRUG_ID
+    rx_supply.H01.STKOWN.ARTMST:
+    - ARTNO
+    rx_warehouse.rx-analytics.core.dim_drug:
+    - drug_id
+Employee:
+  role_of: Person
+  tables:
+    call_centre.ContactCentre.export.Agent:
+    - EmployeeId
+    hr.workday.hcm.Worker:
+    - Employee_Id
+    access_logs.main.directory_user:
+    - emp_id
+    service_desk.servicenow.itsm.staff_user:
+    - ee_id
+    group_warehouse.GROUP_DW.CORE.DIM_EMPLOYEE:
+    - EMPLOYEE_ID
+EmployerTotal:
+  role_of: null
+  tables:
+    group_billing.GroupBilling.reporting.EmployerCostSummary:
+    - GroupId
+    - MonthDate
+    - Topic
+    employer_portal.portal.public.cost_report:
+    - group_id
+    - month_date
+    - topic
+Encounter:
+  role_of: null
+  tables:
+    ehr_east.EASTCHART.dbo.VISIT_REC:
+    - VISIT_ID
+    ehr_west.WestEHR.dbo.Encounters:
+    - VisitId
+    home_health.homehealth.hh.hh_visit:
+    - visit_id
+    scheduling.Scheduling.api.Appointment:
+    - VisitId
+    practice_billing.pm.billing.encounter_charge:
+    - visit_id
+    care_warehouse.CARE_PROD.CORE.FCT_ENCOUNTER:
+    - VISIT_ID
+    insight_lake.insight_prod.deid.encounter:
+    - visit_id
+ExchangeClaim:
+  role_of: null
+  tables:
+    claims_exchange.exchange.gateway.client_claim:
+    - exchange_claim_id
+    client_shares.CLIENT_A.DELIVERY.CLAIM_EXTRACT:
+    - EXCHANGE_CLAIM_ID
+    client_shares.CLIENT_B.DELIVERY.CLAIM_EXTRACT:
+    - EXCHANGE_CLAIM_ID
+    client_shares.CLIENT_C.DELIVERY.CLAIM_EXTRACT:
+    - EXCHANGE_CLAIM_ID
+    client_shares.CLIENT_D.DELIVERY.CLAIM_EXTRACT:
+    - EXCHANGE_CLAIM_ID
+Exemption:
+  role_of: null
+  tables:
+    provider_network.Network.contracting.GoldCardExemption:
+    - GroupId
+    - EffectiveDate
+    um_review.UMReview.policy.GoldCard:
+    - GroupId
+    - EffectiveDate
+GeneticTest:
+  role_of: null
+  tables:
+    lab_results.lis.genetics.genetic_order:
+    - genetic_id
+HomeReading:
+  role_of: null
+  tables:
+    home_monitoring.main.device.reading.v3:
+    - reading_id
+ImagingStudy:
+  role_of: null
+  tables:
+    quality_measures.QualityDW.measure.ScreeningImaging:
+    - MemberId
+    - StudyDate
+    imaging.RIS.RAD.EXAM:
+    - IMAGING_ID
+    care_warehouse.CARE_PROD.CORE.FCT_IMAGING:
+    - IMAGING_ID
+JournalLine:
+  role_of: null
+  tables:
+    finance.F01.FINOWN.LEDGPS:
+    - DOCNO
+    - LINNO
+    group_warehouse.GROUP_DW.CORE.FCT_LEDGER:
+    - DOCUMENT_NUMBER
+    - LINE_NUMBER
+LabResult:
+  role_of: null
+  tables:
+    lab_results.lis.results.result:
+    - lab_id
+    care_warehouse.CARE_PROD.CORE.FCT_LAB_RESULT:
+    - LAB_ID
+Member:
+  role_of: Person
+  tables:
+    claims_core_a.CLMPRD.MBRA.MBR_MSTR:
+    - MBR_ID
+    claims_core_b.BCLM.BCS_OWNER.TB_INSURED:
+    - MEMBER_ID
+    enrollment_hub.ELIG.ENR.MEMBER:
+    - MEMBER_ID
+    enrollment_hub.ELIG.ENR.DEPENDENT:
+    - MEMBER_ID
+    member_crm.salesforce.crm.Contact:
+    - Member_Id__c
+    member_app.member_app.public.app_user:
+    - member_id
+    medicare_ops.MCROPS.MCR.BENEFICIARY:
+    - MEMBER_ID
+    medicaid_ops.medicaid.shared.recipient:
+    - member_id
+    plans_edw.EDW_PROD.CORE.DIM_MEMBER:
+    - MEMBER_ID
+    plans_lake.plans_prod.silver.member:
+    - member_id
+    plans_lake.plans_prod.gold.member_360:
+    - member_id
+    rx_claims.rx_prod.adjudication.cardholder:
+    - cardholder_id
+    mail_order.P01.MAILOPS.CUSTMA:
+    - CARDHOLDER
+    specialty_pharmacy.SPRX.SPRX_OWNER.PATIENT:
+    - CARDHOLDER_ID
+    rx_warehouse.rx-analytics.core.dim_patient:
+    - cardholder_id
+Message:
+  role_of: null
+  tables:
+    um_review.UMReview.review.Letter:
+    - MessageId
+    member_app.member_app.public.inbox_message:
+    - message_id
+    mail_house.main.authorization_letter:
+    - message_id
+Note:
+  role_of: null
+  tables:
+    ehr_east.EASTCHART.dbo.CHART_NOTE:
+    - NOTE_ID
+    care_mgmt.caremgmt.dbo.note:
+    - qmk_noteid
+    call_centre.ContactCentre.export.CallNote:
+    - NoteId
+Opportunity:
+  role_of: null
+  tables:
+    member_crm.salesforce.crm.Opportunity:
+    - Id
+    corporate_crm.salesforce.crm.Opportunity:
+    - Id
+Organization:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.PRVA.PROV_GRP:
+    - ORG_ID
+    claims_core_b.BCLM.BCS_OWNER.TB_PRACTICE:
+    - ORG_ID
+    enrollment_hub.ELIG.ENR.EMPLOYER_GROUP:
+    - ORG_ID
+    group_billing.GroupBilling.dbo.EmployerAccount:
+    - OrgId
+    group_billing.GroupBilling.dbo.Broker:
+    - OrgId
+    employer_portal.portal.public.employer:
+    - org_id
+    provider_network.Network.contracting.ProviderGroup:
+    - OrgId
+    provider_directory.directory.public.practice:
+    - org_id
+    member_crm.salesforce.crm.Account:
+    - Id
+    plans_edw.EDW_PROD.CORE.DIM_GROUP:
+    - ORG_ID
+    practice_billing.pm.billing.payer:
+    - org_id
+    rx_claims.rx_prod.reference.pharmacy:
+    - org_id
+    formulary.FRMLRY.FRM.MANUFACTURER:
+    - ORG_ID
+    rx_supply.H01.STKOWN.SUPPMA:
+    - ORGID
+    claims_exchange.exchange.gateway.client_payer:
+    - org_id
+    master_data.MDM.GOLD.PARTY_ORGANIZATION:
+    - ORG_ID
+    finance.F01.FINOWN.SUPPMA:
+    - ORGID
+    finance.F01.FINOWN.CUSTMA:
+    - ORGID
+    procurement.netsuite.records.vendor:
+    - org_id
+    contract_register.CLM.api.Counterparty:
+    - OrgId
+    corporate_crm.salesforce.crm.Account:
+    - Id
+    group_warehouse.GROUP_DW.CORE.DIM_ORGANIZATION:
+    - ORG_ID
+PathologyReport:
+  role_of: null
+  tables:
+    lab_results.lis.results.pathology_case:
+    - pathology_id
+    lab_stream.main.lab.pathology.v1:
+    - pathology_id
+Patient:
+  role_of: Person
+  tables:
+    ehr_east.EASTCHART.dbo.PATIENT:
+    - CHART_ID
+    ehr_west.WestEHR.dbo.Patients:
+    - PatientId
+    imaging.RIS.RAD.EXAM_PATIENT:
+    - PAT_ID
+    lab_results.lis.results.lab_patient:
+    - patient_id
+    care_mgmt.caremgmt.dbo.contact:
+    - qmk_patientid
+    home_health.homehealth.hh.hh_client:
+    - patient_id
+    practice_billing.pm.billing.guarantor:
+    - patient_id
+    care_warehouse.CARE_PROD.CORE.DIM_PATIENT:
+    - PATIENT_ID
+Payment:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.CLMA.CLM_PMT:
+    - PYMT_ID
+    edi_gateway.main.edi_835_remittance:
+    - payment_id
+    hsa_core.HSAPRD.ACCT.TXN_POST:
+    - TXN_ID
+    card_stream.main.card.authorization.v2:
+    - txn_id
+    bank_compliance.compliance.kyc.transaction_alert:
+    - txn_id
+    bank_warehouse.BANK_PROD.CORE.FCT_TRANSACTION:
+    - TXN_ID
+    finance.F01.FINOWN.PAYRUN:
+    - PMTID
+Payslip:
+  role_of: null
+  tables:
+    hr.workday.hcm.Payslip:
+    - Employee_Id
+    - Pay_Date
+Person:
+  role_of: null
+  tables:
+    hsa_core.HSAPRD.ACCT.CUST_MSTR:
+    - CUST_ID
+    bank_compliance.compliance.kyc.kyc_profile:
+    - customer_id
+    bank_warehouse.BANK_PROD.CORE.DIM_CUSTOMER:
+    - CUSTOMER_ID
+    master_data.MDM.GOLD.PARTY_PERSON:
+    - PERSON_ID
+Plan:
+  role_of: null
+  tables:
+    claims_core_a.CLMPRD.REFA.PLN_BNFT:
+    - PLN_ID
+    enrollment_hub.ELIG.ENR.PLAN_YEAR:
+    - PLAN_ID
+    actuarial.act.pricing.plan_design:
+    - plan_id
+    plans_edw.EDW_PROD.CORE.DIM_PLAN:
+    - PLAN_ID
+PremiumInvoice:
+  role_of: null
+  tables:
+    group_billing.GroupBilling.dbo.PremiumInvoice:
+    - PremiumId
+    employer_portal.portal.public.invoice_view:
+    - premium_id
+    actuarial.act.pricing.group_experience:
+    - premium_id
+    plans_edw.EDW_PROD.CORE.FCT_PREMIUM:
+    - PREMIUM_ID
+Project:
+  role_of: null
+  tables:
+    consulting_projects.Projects.api.Project:
+    - ProjectId
+PurchaseOrder:
+  role_of: null
+  tables:
+    procurement.netsuite.records.purchase_order:
+    - purchase_id
+Rebate:
+  role_of: null
+  tables:
+    rebates.Rebates.dbo.RebateAccrual:
+    - DrugId
+    - QuarterDate
+Ride:
+  role_of: null
+  tables:
+    care_mgmt.caremgmt.dbo.ride:
+    - qmk_rideid
+RiskScore:
+  role_of: null
+  tables:
+    medicare_ops.MCROPS.MCR.RISK_SCORE:
+    - MEMBER_ID
+    - SCORE_YEAR
+    quality_measures.QualityDW.measure.RiskSummary:
+    - MemberId
+    - ScoreYear
+SocialNeed:
+  role_of: null
+  tables:
+    care_mgmt.caremgmt.dbo.socialneed:
+    - qmk_needid
+StockLevel:
+  role_of: null
+  tables:
+    mail_order.P01.MAILOPS.ARTSTK:
+    - ARTNO
+    - SITNO
+    - WEEKDT
+    rx_supply.H01.STKOWN.STKMOV:
+    - ARTNO
+    - SITNO
+    - WEEKDT
+    rx_switch_stream.main.rx.stock.level.v1:
+    - drug_id
+    - phrm_id
+    - week_date
+SupplierInvoice:
+  role_of: null
+  tables:
+    finance.F01.FINOWN.OPNPAY:
+    - PAYABLEID
+    procurement.netsuite.records.supplier_bill:
+    - payable_id
+SymptomReport:
+  role_of: null
+  tables:
+    home_monitoring.main.symptom.report.v1:
+    - symptom_id
+Ticket:
+  role_of: null
+  tables:
+    service_desk.servicenow.itsm.incident:
+    - ticket_id
+Treatment:
+  role_of: null
+  tables:
+    ehr_east.EASTCHART.dbo.TRTMT_SESS:
+    - TREATMENT_ID
+    ehr_west.WestEHR.dbo.Administrations:
+    - TreatmentId
+    care_warehouse.CARE_PROD.CORE.FCT_TREATMENT:
+    - TREATMENT_ID
+Trial:
+  role_of: null
+  tables:
+    trial_registry.trials.public.trial:
+    - trial_id
+TrialMatch:
+  role_of: null
+  tables:
+    trial_registry.trials.public.candidate:
+    - person_id
+    - trial_id
+VendorCase:
+  role_of: null
+  tables:
+    um_vendor_files.main.onc_case_daily:
+    - vendor_case_id
+    um_services.OncReview.dbo.ReviewCase:
+    - VendorCaseId
+WebEvent:
+  role_of: null
+  tables:
+    web_events.main.web.event.v5:
+    - web_event_id
+    web_analytics.ga4-export.analytics.events:
+    - web_event_id
+WebVisit:
+  role_of: null
+  tables:
+    member_app.member_app.public.user_session:
+    - session_id
+    web_events.main.web.session.v2:
+    - session_id
+    web_analytics.ga4-export.analytics.sessions:
+    - session_id

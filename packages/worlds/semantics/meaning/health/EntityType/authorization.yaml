@@ -1,0 +1,101 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: authorization
+  namespace: health
+  description: 'A prior authorization case: the plan''s review and decision on a request, under a rule version, with its legal
+    clock.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Authorization
+  properties:
+  - name: referenceNumber
+    type: String
+    iri: qh:referenceNumber
+  - name: receivedTime
+    type: DateTime
+    iri: qh:receivedTime
+  - name: dueTime
+    type: DateTime
+    iri: qh:dueTime
+    annotations:
+      kite.dev/dated: true
+  - name: decidedTime
+    type: DateTime
+    iri: qh:decidedTime
+  - name: decision
+    type: String
+    iri: qh:decision
+    annotations:
+      kite.dev/dated: true
+  - name: urgent
+    type: Boolean
+    iri: qh:urgent
+  - name: benefit
+    type: String
+    iri: qh:benefit
+  - name: procedureCode
+    type: String
+    iri: qh:procedureCode
+  - name: denialReason
+    type: String
+    iri: qh:denialReason
+  - name: clockPausedHours
+    type: Integer
+    iri: qh:clockPausedHours
+  - name: informationRequested
+    type: Boolean
+    iri: qh:informationRequested
+  - name: policyCode
+    type: String
+    iri: qh:policyCode
+  - name: policyVersion
+    type: Integer
+    iri: qh:policyVersion
+  - name: retrospective
+    type: Boolean
+    iri: qh:retrospective
+  - name: reviewLevel
+    type: String
+    iri: qh:reviewLevel
+    description: 'Who decided the request: the automatic review, a nurse or a physician.'
+  - name: delegatedVendor
+    type: Boolean
+    iri: qh:delegatedVendor
+  - name: lineOfBusiness
+    type: String
+    iri: qh:lineOfBusiness
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: authorizations
+  - name: assignedTo
+    iri: qh:assignedTo
+    description: The reviewer the request is assigned to, a worker in the group's HR system.
+    roles:
+    - concept: person
+    multiplicity: ManyToOne
+    inverse: assignedAuthorizations
+  - name: requestedFor
+    iri: qh:requestedFor
+    roles:
+    - concept: clinical-order
+    multiplicity: ManyToOne
+    inverse: authorizations
+  - name: decidedUnder
+    iri: qh:decidedUnder
+    roles:
+    - concept: authorization-rule
+    multiplicity: ManyToOne
+    inverse: decisions

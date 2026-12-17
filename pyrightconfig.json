@@ -1,0 +1,27 @@
+{
+  "venvPath": ".",
+  "venv": ".venv",
+  "pythonVersion": "3.14",
+  "extraPaths": [
+    "packages/adapters/src",
+    "packages/decisions/src",
+    "packages/demo/src",
+    "packages/fabric/src",
+    "packages/governance-kernel/src",
+    "packages/governance/src",
+    "packages/graph/src",
+    "packages/identity/src",
+    "packages/improve/src",
+    "packages/kernel/src",
+    "packages/mesh/src",
+    "packages/metrics/src",
+    "packages/runtime/src",
+    "packages/semantic/src"
+  ],
+  "exclude": [
+    "**/.venv",
+    "**/target",
+    "**/node_modules",
+    "var"
+  ]
+}

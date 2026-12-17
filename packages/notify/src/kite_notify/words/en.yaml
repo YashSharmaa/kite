@@ -1,0 +1,248 @@
+# Every sentence that people read from this package. A key that another language lacks is said in English.
+
+# Why a message is decided the way it is: `text` says what is so, `help` what somebody can do about it.
+why:
+  deceased:
+    text: "The person has died."
+  deceased.unconfirmed:
+    text: "One source says that the person has died, and another that they have not."
+    help: "Ask whoever keeps these records to settle it."
+  person:
+    text: "Kite has no record of this person."
+    help: "Check the record key, or whether the system that knows them is connected."
+  consent:
+    text: "The person has not agreed to this."
+    help: "Only they can change that. Ask them when you speak to them next."
+  consent.consent-withdrawn:
+    text: "The person has taken back their consent to this."
+    help: "Only they can give it again."
+  consent.consent-refused:
+    text: "The person has said no to this."
+    help: "Only they can change that."
+  consent.no-consent:
+    text: "The person has never agreed to this, and silence is not consent."
+    help: "Ask them when you speak to them next."
+  consent.child-protected:
+    text: "The person is a child, and children do not get this."
+  consent.guardian-needed:
+    text: "The person is a child, and no guardian has agreed."
+    help: "Ask the guardian."
+  consent.erasure-asked:
+    text: "The person has asked for their data to be erased."
+  consent.purpose-unknown:
+    text: "Nobody has defined what this message is for."
+    help: "Tell the owner of the message: its purpose is not in the list of purposes."
+  twice:
+    text: "The same message reaches this person from another system at about the same time."
+  channel:
+    text: "It goes by {channel} instead, where the person can be reached and has agreed to it."
+  channel.not-offered:
+    text: "This message is not written for this channel: {channel}."
+    help: "Choose a channel that it is written for."
+  address.unknown:
+    text: "Kite knows no address for this channel ({channel}), and the person allows no other that could be used."
+    help: "Ask them for one when you speak to them next."
+  address.changed:
+    text: "The person has another address now than the one that was planned, so it goes to the new one."
+  address.disputed:
+    text: "The systems disagree about the address, and none is more believable than the others."
+    help: "Ask the person which one is right, and have it corrected where it is kept."
+  address.unproven:
+    text: "The message is sensitive, and nobody knows yet whether this address really reaches the person."
+    help: "Ask them to confirm it, for instance at the next call or visit. Then the message can go."
+  address.known:
+    text: "The message is sensitive, so it goes where the person has been reached before or has confirmed the address."
+  assumption:
+    text: "This message is only right if this is true: \"{claim}\" For this person it is not."
+    help: "If that is wrong, have it corrected where it is recorded. Kite then decides again by itself."
+  unclear:
+    text: "This message is only right if this is true: \"{claim}\" Nobody knows whether it is for this person."
+    help: "Find out and have it recorded. Kite then decides again by itself."
+  unclear.broken:
+    text: "What the message takes for granted cannot be checked."
+    help: "That is a mistake in how the message is defined. Tell its owner."
+  doubt:
+    text: "Something has just happened that may change what the message takes for granted: {cause}."
+    help: "Look at the case first. Once the facts are in, Kite decides again by itself."
+  policy:
+    text: "{because}"
+  waits:
+    text: "{because} Another message still waits for a person to decide, so this one waits too."
+    help: "Have the other one decided first."
+  often:
+    text: "{because} The person has been contacted often enough for now."
+    help: "The plan for this person shows when it fits."
+  before:
+    text: "{because} Another contact has to reach the person first."
+    help: "Make that contact, and have it recorded."
+  language:
+    text: "The person reads {language}, so it goes in that language."
+  language.missing:
+    text: "The person reads {language}, and the message does not exist in it."
+    help: "Have it translated, or speak to them instead."
+  hours:
+    text: "It would arrive outside the hours in which the person may be contacted, so it goes when they begin."
+  hours.never:
+    text: "The hours that apply to it never open together, so nobody can say when it may arrive."
+    help: "Tell the owners of the contact policies for this message: their hours leave no time for it."
+  message.retired:
+    text: "The message has been retired, so nothing that was planned with it goes out."
+    help: "Plan another message if the person still has to hear of it."
+  message.broken:
+    text: "It cannot be decided, so a person has to look at it."
+    help: "Tell the owner of the message: something in its definition does not work."
+  stopped:
+    text: "Somebody has stopped this whole audience."
+    help: "Whoever stopped it can let it go on."
+  over.sent:
+    text: "It has gone out already."
+  over.past:
+    text: "Its time is over, and nobody has reported that it went out."
+    help: "Plan it anew if it is still needed."
+  over.gone:
+    text: "It was given up."
+    help: "Plan it anew if it is still needed."
+  tool:
+    text: "The tool that sends it cannot make the change that it needs."
+    help: "Leave it out, or write a new one in that tool."
+  withheld:
+    text: "There is more behind this that the purpose you stated does not show."
+    help: "If your work needs it, state the purpose that covers it, or ask whoever answers for privacy in your company."
+  order.same:
+    text: "Another message about the same thing goes out instead."
+  order.late:
+    text: "There is no time left for it."
+  order.close:
+    text: "It would come too close to another contact."
+undescribed: "{name} (nobody has described it in words yet)"
+
+# What Kite could not check, beside a decision.
+unchecked:
+  life: "Not checked: whether the person is alive."
+  address: "Not checked: whether the address is right."
+  language: "Not checked: which language the person reads."
+  zone: "Not checked: which time it is where the person is."
+
+# The answer in one sentence.
+says:
+  send: "It may go out as planned."
+  change: "It may go out, with a change: {changes}."
+  changed: "It may go out, with a change."
+  ask: "It waits until somebody has decided."
+  ask.team: "It waits until the team {team} has decided."
+  hold: "It does not go out for now."
+  never: "It must not go out."
+  held: "It does not go out for now. Kite never tells a sender why, so that nobody can read anything into it."
+  handed-over: "Kite takes it from here and sends it if it may go out. Nobody is told whether it did, for everybody's privacy."
+changes:
+  at: "not before {at}"
+  channel: "by {channel}"
+  language: "in {language}"
+  address: "to the address that is known now"
+  instead: "another message in its place, \"{title}\""
+
+channels: {email: email, sms: text message, text_message: text message, phone: phone, mail: letter, letter: letter, post: letter, push: notification on the phone, app: message in the app, portal: message in the portal, inbox: inbox in Kite, visit: visit, video: video call}
+languages: {ar: Arabic, de: German, en: English, es: Spanish, fr: French, hi: Hindi, hy: Armenian, it: Italian, ja: Japanese, ko: Korean, pl: Polish, pt: Portuguese, ru: Russian, tl: Tagalog, uk: Ukrainian, ur: Urdu, vi: Vietnamese, zh: Chinese}
+
+# Alerts to people who work here.
+letters:
+  private: "Something needs your attention"
+  acknowledge: "I take care of it"
+  approve: "Approve"
+  reject: "Reject"
+  limited: "There is more of this than one person can read. What else comes until {until} arrives together in one message."
+  signal: "{name} is {state}"
+  signal-titled: "{name} ({state})"
+  signal-eased: "{name}: this has eased to {state}"
+  signal-arrived: "{name} ({state}): this has reached somebody or something new"
+  signal-cleared: "{name}: this is over"
+  signal-stalled: "Kite is behind with a signal, and what it says may be old: {name}"
+  signal-running: "Kite has caught up with a signal: {name}"
+  metric: "{name} is now {value}"
+  deadline: "{name} is due at {due}"
+  deadline-missed: "{name} was missed"
+  source: "Source {name} is {state}"
+  source-silent: "Nothing has come from {name} for longer than usual"
+  source-refused: "Kite cannot read any event that {name} sends"
+  source-running: "{name} sends again"
+  approval: "An approval is {state}: {name}"
+  approval-refused: "What you asked for will not happen: {name}"
+  approval-not-carried-out: "Approved, but it did not happen: {name}"
+  approval-taken-back: "Approved, but taken back: {name}"
+  approval-stuck: "Approved, but stuck half-way: {name}"
+  approval-your-turn: "Approved, and now it is your turn: {name}"
+  approval-overtaken: "You need not approve this any more: {name}"
+  decision: "{name} is {state}"
+  audit: "Audit record {name}: {state}"
+  audit-not-copied: "{name} has no recent copy in a safe place"
+  audit-not-deleted: "Old copies of {name} were not deleted"
+  audit-definitions-not-copied: "The definitions have no recent copy in a safe place"
+  audit-not-watched: "Nobody has checked lately whether {name} is copied"
+  audit-emergency.grant-written: "Somebody has broken the glass"
+  audit-review-overdue: "Nobody has reviewed an emergency access in time"
+  audit-emergency-account-used-used: "The emergency account has signed in"
+  audit-emergency-account-refused-refused: "Somebody tried the emergency account and was refused"
+  audit-retired-key: "The audit ledger {name} was signed with a key that is no longer in use"
+  audit-backup-not-copied: "There is no recent backup"
+  audit-backup-not-deleted: "Old backups were not deleted"
+  audit-backup-definitions-not-copied: "There is no recent backup of the definitions"
+  audit-backup-not-watched: "Nobody has checked the backups lately"
+  audit-rolled-back: "The audit ledger {name} has lost entries"
+  audit-forked: "The audit ledger {name} exists in two versions"
+  audit-foreign: "The audit ledger {name} was signed by somebody else"
+  audit-failed: "The worker {name} has stopped working"
+  audit-stalled: "The worker {name} does not get on"
+  audit-restarting: "The worker {name} keeps starting anew"
+  audit-ok: "The worker {name} works again"
+  audit-policy-bundle-in-force: "The rules of who may do what have changed"
+  audit-definitions-refused: "A change of the definitions was refused, so the last good ones stay in force"
+  audit-degraded: "The worker {name} has not worked properly for a while"
+  audit-stuck: "An erasure of somebody's data is stuck"
+  rule: "The alert {name} reached nobody"
+  rule-inbox-only: "The alert {name} could only be left in somebody's inbox in Kite"
+  recall: "A message from {name} could not be taken back ({state})"
+
+# What stands in the place of details in somebody's inbox.
+withheld: "Your purpose does not show the details. State the one for which you need them, or ask whoever answers for privacy in your company."
+# How often a rule tells one person that says nothing about it itself.
+limit: "at most {times} messages in {per} to one person; what else comes arrives together"
+
+always: "Whoever runs Kite always hears when somebody breaks the glass or uses the emergency account, when the rules of who may do what change or a change of the definitions is refused, when the audit ledger is in doubt, when there is no recent backup and when a worker fails. No rule switches that off or takes a person or a channel away; a rule can only add to it."
+
+# Why Kite does not do what it was asked.
+refused:
+
+  busy: "Others are changing the same contacts at this moment. It is tried again."
+  contact-id: "Ids that begin like a message are given by Kite. Choose another one."
+  metric-number: "The metric {name} gives no number that a rule could compare."
+  contact-missing: "There is no planned contact {id}."
+  contact-other-person: "This contact is planned for somebody else."
+  contact-other-team: "This contact belongs to another team."
+  contact-over: "This contact has gone out already."
+  contact-unknown: "Nothing is known of this contact any more, so it must not go out."
+  digest-address: "Your email address is the one in the company directory. Change it there."
+  directory: "The company directory does not list you as somebody who works here."
+  known-as: "Only an administrator sets by which ids other systems know somebody."
+  known-as-purpose: "The purpose you stated does not cover everybody whom these ids belong to."
+  learn-period: "Choose a period of up to {days} days that ends after it begins."
+  learn-weeks: "Choose whole weeks that are over, from a Monday 00:00 UTC to a Monday 00:00 UTC."
+  letter-other: "This notice went to somebody else."
+  link-expired: "This link has expired. Open the notice in Kite instead."
+  link-invalid: "This link is not valid."
+  link-other: "This link was made for somebody else. Sign in as the person who received it."
+  message: "There is no message with this key."
+  nothing-planned: "Nothing is planned for this person."
+  nothing-planned-id: "Nothing is planned under this id for this person."
+  nothing-planned-list: "Nothing is planned under this name."
+  nothing-stopped: "Nobody has stopped this audience."
+  nothing-to-approve: "There is nothing to approve in this notice."
+  plan-changed: "Something has changed since this plan was made. Look at it again."
+  plan-person: "A person has to approve a plan."
+  profile-channels: "There are no such channels."
+  profile-other: "Only the person themselves or an administrator can change this."
+  purpose: "The purpose you stated does not cover this person."
+  reasons: "This shows why people are not contacted. Your {role} can see it."
+  rule-metric: "You may not read this metric, so you cannot try a rule about it."
+  rule-nobody: "Nobody can be found for this rule: {why}"
+  rule-period: "The period has to end after it begins."
+  rule-purpose: "The purpose you stated does not cover what this rule is about."

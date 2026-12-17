@@ -1,0 +1,104 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: jira
+  namespace: connectors
+  title: Jira Cloud
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Atlassian
+  category: saas
+  driver: rest
+  auth:
+    - {method: oauth_client, options: [cloud_id, client_id], secrets: [client_secret]}
+    - {method: token, options: [cloud_id, email], secrets: [api_token]}
+  driver_options:
+    base_url: https://api.atlassian.com/ex/jira/{cloud_id}
+    sign_in:
+      oauth_client:
+        url: https://auth.atlassian.com/oauth/token
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+      token: {basic: "{email}:{api_token}", headers: {Authorization: "Basic {basic}"}}
+    headers: {Accept: application/json}
+    language: jql
+    ping: /rest/api/3/serverInfo
+    problem: $.warnings  # a search that was cut off says so here
+    columns:
+      name: field
+      path: /rest/api/3/field
+      records: $
+      fields:
+        - {name: name, path: $.id}
+        - {name: type, path: $.schema.type}
+    types:
+      "*": {path: "$.fields['{name}']", literal: none}
+      number: {type: double, path: "$.fields['{name}']", literal: none}
+      date: {type: "date32[day]", path: "$.fields['{name}']", literal: none}
+      datetime: {type: "timestamp[us, tz=UTC]", path: "$.fields['{name}']", literal: none}
+  endpoints:
+    - name: issue
+      path: /rest/api/3/search/jql
+      params:
+        jql: "[[{where} AND ]]created is not EMPTY ORDER BY key ASC"
+        fields: "{columns}"
+        maxResults: "{limit}"
+      records: $.issues
+      fields:
+        - {name: id, path: $.id, literal: none}
+        - {name: key, path: $.key, literal: none}
+        - {name: project, path: $.fields.project.key, literal: none}
+        - {name: issuetype, path: $.fields.issuetype.name, literal: none}
+        - {name: status, path: $.fields.status.name, literal: none}
+        - {name: priority, path: $.fields.priority.name, literal: none}
+        - {name: resolution, path: $.fields.resolution.name, literal: none}
+        - {name: assignee, path: $.fields.assignee.accountId, literal: none}
+        - {name: reporter, path: $.fields.reporter.accountId, literal: none}
+        - {name: parent, path: $.fields.parent.key, literal: none}
+        - {name: created, path: $.fields.created, type: "timestamp[us, tz=UTC]"}
+        - {name: updated, path: $.fields.updated, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: updated
+      settle_s: 300  # search shows changes after a while
+      pagination: cursor
+      next: $.nextPageToken
+      next_param: nextPageToken
+    - name: comment  # the second version of the API gives its text plain
+      discovers: false
+      walk:
+        - name: issues
+          path: /rest/api/3/search/jql
+          params: {jql: created is not EMPTY ORDER BY key ASC, fields: key, maxResults: "{limit}"}
+          records: $.issues
+          fields:
+            - {name: issue, path: $.key}
+          pagination: cursor
+          next: $.nextPageToken
+          next_param: nextPageToken
+      path: /rest/api/2/issue/{issue}/comment
+      params: {maxResults: "{limit}", startAt: 0, orderBy: created}
+      records: $.comments
+      fields:
+        - {name: id, literal: none}
+        - {name: issue, path: $._in.issue, literal: none}
+        - {name: author, path: $.author.accountId, literal: none}
+        - {name: body, literal: none}
+        - {name: public, path: $.jsdPublic, type: bool, literal: none}  # false: only the service team sees it
+        - {name: created, type: "timestamp[us, tz=UTC]", literal: none}
+        - {name: updated, type: "timestamp[us, tz=UTC]", literal: none}
+      key: [id]
+      pagination: offset
+      next_param: startAt
+      total: $.total
+      page_size: 100
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [timestamptz]
+  introspection:
+    privileges:
+      - "read:jira-work for a service account that browses the projects in use"
+      - issues it cannot see, through a project or an issue security level, are left out
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms:
+    storage: consent
+    reference: https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/

@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: polaris
+  namespace: connectors
+  title: Apache Polaris
+  description: One catalog of Polaris, or of Snowflake Open Catalog.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Apache
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "{url}/api/catalog"
+      warehouse: "{catalog}"
+      header.X-Iceberg-Access-Delegation: vended-credentials
+    auth:
+      oauth_client: {credential: "{client_id}:{client_secret}", scope: "PRINCIPAL_ROLE:ALL"}
+  auth:
+    - {method: oauth_client, options: [catalog, client_id, url], secrets: [client_secret]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - a principal role with TABLE_READ_DATA on the catalog
+  terms: {reference: "https://www.apache.org/licenses/LICENSE-2.0"}

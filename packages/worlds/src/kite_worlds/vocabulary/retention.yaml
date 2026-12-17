@@ -1,0 +1,16 @@
+# What has to be kept, and where the law says so. Read on 2026-12-17. Only rules that could be read there are listed.
+clinics:
+  years: 26
+  because: "Medical records: RCW 70.41.190, 26 years from the day a record was created; the strictest state the clinics work in"
+  see: https://app.leg.wa.gov/rcw/default.aspx?cite=70.41.190
+  sources: [ehr_east, ehr_west, imaging, lab_results, pathology_docs, care_mgmt, home_health, home_monitoring, lab_stream, scheduling, practice_billing, care_warehouse]
+plans:
+  years: 6
+  because: "Records of employee benefit plans: 29 U.S.C. 1027, not less than six years after the filing date"
+  see: https://www.law.cornell.edu/uscode/text/29/1027
+  sources: [claims_core_a, claims_core_b, edi_gateway, enrollment_hub, group_billing, um_review, um_vendor_files, appeals, medicare_ops, medicaid_ops, special_investigations, actuarial, quality_measures, plans_edw, plans_lake, rx_claims, rx_switch_stream, mail_order, specialty_pharmacy, rx_warehouse]
+bank:
+  years: 5
+  because: "Records of banks: 31 CFR 1010.430, five years"
+  see: https://www.law.cornell.edu/cfr/text/31/1010.430
+  sources: [hsa_core, bank_compliance, bank_warehouse]

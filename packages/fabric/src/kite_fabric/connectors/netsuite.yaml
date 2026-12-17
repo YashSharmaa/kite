@@ -1,0 +1,107 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: netsuite
+  namespace: connectors
+  title: Oracle NetSuite
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Oracle
+  category: saas
+  driver: rest
+  auth:
+    # timezone: that of the company, such as America/Los_Angeles, because SuiteQL answers in it
+    - {method: key_pair, options: [account, client_id, certificate_id, timezone], secrets: [private_key]}
+  driver_options:
+    base_url: https://{account}.suitetalk.api.netsuite.com
+    sign_in:
+      key_pair:
+        url: https://{account}.suitetalk.api.netsuite.com/services/rest/auth/oauth2/v1/token
+        form:
+          grant_type: client_credentials
+          client_assertion_type: urn:ietf:params:oauth:client-assertion-type:jwt-bearer
+        assertion:
+          into: client_assertion
+          algorithm: ES512
+          headers: {kid: "{certificate_id}"}
+          claims:
+            iss: "{client_id}"
+            scope: [rest_webservices]
+            aud: https://{account}.suitetalk.api.netsuite.com/services/rest/auth/oauth2/v1/token
+    language: suiteql
+    ping: /services/rest/record/v1/metadata-catalog
+  endpoints:
+    - &query
+      name: customer
+      path: /services/rest/query/v1/suiteql
+      method: POST
+      params: {limit: "{limit}"}
+      body:
+        q: "SELECT {columns} FROM {table}[[ WHERE {where}]] ORDER BY {key}"
+        params: "{bindings}"
+      headers: {Prefer: transient}
+      records: $.items
+      fields: &partner
+        - {name: id, type: int64}
+        - {name: entityid}
+        - {name: companyname}
+        - {name: email}
+        - {name: phone}
+        - {name: currency, type: int64}
+        - {name: isinactive, type: bool}
+        - {name: datecreated, type: "timestamp[us, tz=UTC]"}
+        - {name: lastmodifieddate, type: "timestamp[us, tz=UTC]"}
+      key: [id]
+      cursor: lastmodifieddate
+      settle_s: 7200  # the hour that repeats in autumn has passed twice by then
+      pagination: keyset  # one query ends at 100,000 rows, a range of keys does not
+      total: $.totalResults
+      page_size: 1000
+    - {<<: *query, name: vendor}
+    - <<: *query
+      name: employee
+      fields:
+        - {name: id, type: int64}
+        - {name: entityid}
+        - {name: firstname}
+        - {name: lastname}
+        - {name: email}
+        - {name: title}
+        - {name: supervisor, type: int64}
+        - {name: isinactive, type: bool}
+        - {name: lastmodifieddate, type: "timestamp[us, tz=UTC]"}
+    - <<: *query
+      name: item
+      fields:
+        - {name: id, type: int64}
+        - {name: itemid}
+        - {name: displayname}
+        - {name: itemtype}
+        - {name: isinactive, type: bool}
+        - {name: createddate, type: "timestamp[us, tz=UTC]"}
+        - {name: lastmodifieddate, type: "timestamp[us, tz=UTC]"}
+    - <<: *query
+      name: transaction
+      fields:
+        - {name: id, type: int64}
+        - {name: tranid}
+        - {name: type}
+        - {name: status}
+        - {name: entity, type: int64}
+        - {name: currency, type: int64}
+        - {name: foreigntotal, type: "decimal128(38, 8)"}
+        - {name: trandate, type: "date32[day]"}
+        - {name: createddate, type: "timestamp[us, tz=UTC]"}
+        - {name: lastmodifieddate, type: "timestamp[us, tz=UTC]"}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, timestamptz]
+    max_in_list: 500
+  introspection:
+    privileges: [a role with REST Web Services, Log in using OAuth 2.0 Access Tokens and SuiteAnalytics Workbook]
+  limits: {concurrency: 4}
+  terms:
+    storage: consent  # no rule found in the documentation; the subscription contract decides
+    agents: gateway  # Oracle offers its AI Connector Service to agents; whether others may call this API is unclear
+    reference: https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_4160616848.html

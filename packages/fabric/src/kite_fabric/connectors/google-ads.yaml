@@ -1,0 +1,91 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: google-ads
+  namespace: connectors
+  title: Google Ads
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Google
+  category: saas
+  driver: rest
+  auth:
+    # customer: ids of accounts without dashes, separated by spaces; manager: the account that leads to them
+    - {method: oauth_user, options: [client_id, customer, manager, since], secrets: [client_secret, developer_token, refresh_token]}
+    - {method: key_pair, options: [client_email, customer, manager, since], secrets: [developer_token, private_key]}
+  driver_options:
+    base_url: https://googleads.googleapis.com/v24
+    sign_in:
+      oauth_user:
+        headers: &headers {Authorization: "Bearer {token}", developer-token: "{developer_token}", login-customer-id: "{manager}"}
+        url: https://oauth2.googleapis.com/token
+        form:
+          grant_type: refresh_token
+          client_id: "{client_id}"
+          client_secret: "{client_secret}"
+          refresh_token: "{refresh_token}"
+      key_pair:
+        headers: *headers
+        url: https://oauth2.googleapis.com/token
+        form: {grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer"}
+        assertion:
+          into: assertion
+          claims:
+            iss: "{client_email}"
+            scope: https://www.googleapis.com/auth/adwords
+            aud: https://oauth2.googleapis.com/token
+    ping: /customers:listAccessibleCustomers
+  endpoints:
+    - &search
+      name: campaigns
+      walk: [customer]
+      path: /customers/{customer}/googleAds:search
+      method: POST
+      body: {query: "SELECT {columns} FROM campaign ORDER BY campaign.id"}
+      records: $.results?
+      fields:
+        - {name: customer, path: $._in.customer, ask: [customer.id]}
+        - {name: id, path: $.campaign.id, ask: [campaign.id], type: int64}
+        - {name: name, path: $.campaign.name, ask: [campaign.name]}
+        - {name: status, path: $.campaign.status, ask: [campaign.status]}
+        - {name: channel, path: $.campaign.advertisingChannelType, ask: [campaign.advertising_channel_type]}
+      key: [customer, id]
+      pagination: cursor
+      next: $.nextPageToken
+      next_param: body.pageToken
+    - <<: *search
+      name: ad_groups
+      body: {query: "SELECT {columns} FROM ad_group ORDER BY ad_group.id"}
+      fields:
+        - {name: customer, path: $._in.customer, ask: [customer.id]}
+        - {name: id, path: $.adGroup.id, ask: [ad_group.id], type: int64}
+        - {name: campaign, path: $.campaign.id, ask: [campaign.id], type: int64}
+        - {name: name, path: $.adGroup.name, ask: [ad_group.name]}
+        - {name: status, path: $.adGroup.status, ask: [ad_group.status]}
+    - <<: *search
+      name: campaign_daily
+      body: {query: "SELECT {columns} FROM campaign WHERE segments.date BETWEEN '{from}' AND '{to}'"}
+      fields:
+        - {name: customer, path: $._in.customer, ask: [customer.id]}
+        - {name: campaign, path: $.campaign.id, ask: [campaign.id], type: int64}
+        - {name: day, path: $.segments.date, ask: [segments.date], type: "date32[day]"}
+        - {name: currency, path: $.customer.currencyCode, ask: [customer.currency_code]}
+        - {name: impressions, path: $.metrics.impressions, ask: [metrics.impressions], type: int64}
+        - {name: clicks, path: $.metrics.clicks, ask: [metrics.clicks], type: int64}
+        - {name: cost_micros, path: $.metrics.costMicros, ask: [metrics.cost_micros], type: int64}
+        - {name: conversions, path: $.metrics.conversions, ask: [metrics.conversions], type: double}
+        - {name: conversions_value, path: $.metrics.conversionsValue, ask: [metrics.conversions_value], type: double}
+      key: [customer, campaign, day]
+      cursor: day
+      settle_s: 86400
+      windows: {field: day, span: 30, restates: 30}  # conversions are counted for the day of the click
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [date, integer, text_equality]
+  introspection:
+    privileges: [read access to the accounts, and a developer token with basic access]
+  limits: {requests_per_second: 5, concurrency: 4}
+  terms:
+    programme: a developer token that Google approves
+    reference: https://developers.google.com/google-ads/api/terms

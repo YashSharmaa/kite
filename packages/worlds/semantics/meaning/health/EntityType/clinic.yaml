@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: clinic
+  namespace: health
+  description: 'A place where care is given: clinic, cancer centre, imaging centre.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Clinic
+  properties:
+  - name: name
+    type: String
+    iri: qh:name
+  - name: kind
+    type: String
+    iri: qh:kind
+  relationships:
+  - name: inNetworkOf
+    iri: qh:inNetworkOf
+    roles:
+    - concept: plan
+    multiplicity: ManyToMany
+    inverse: network
+  title_property: name

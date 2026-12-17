@@ -1,0 +1,57 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: treatment
+  namespace: health
+  description: 'One given or planned treatment: surgery, chemotherapy, radiation, targeted, immunotherapy, hormone.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Treatment
+  properties:
+  - name: treatmentDate
+    type: Date
+    iri: qh:treatmentDate
+  - name: kind
+    type: String
+    iri: qh:kind
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: cycle
+    type: Integer
+    iri: qh:cycle
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: treatments
+  - name: condition
+    iri: qh:condition
+    roles:
+    - concept: condition
+    multiplicity: ManyToOne
+    inverse: treatedBy
+  - name: drug
+    iri: qh:drug
+    roles:
+    - concept: drug
+    multiplicity: ManyToOne
+    inverse: givenIn
+  - name: provider
+    iri: qh:provider
+    roles:
+    - concept: clinician
+    multiplicity: ManyToOne
+    inverse: treatmentsGiven

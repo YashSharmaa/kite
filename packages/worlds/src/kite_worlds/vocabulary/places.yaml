@@ -1,0 +1,38 @@
+# State, share of people, care region, postal prefixes that the postal service has not assigned.
+states:
+  - [OH, 13, east, 419]
+  - [TX, 14, west, 771]
+  - [FL, 12, east, 343]
+  - [PA, 9, east, 213]
+  - [MI, 8, east, 517]
+  - [GA, 8, east, 348]
+  - [NC, 8, east, 269]
+  - [IL, 8, west, 621]
+  - [AZ, 6, west, 854]
+  - [WA, 6, west, 987]
+  - [CO, 4, west, 817]
+  - [MN, 4, west, 552]
+town_start: [Alder, Bram, Cold, Dun, Elm, Fair, Glen, Hart, Iron, Jas, Kettle, Larch, Mill, North, Oak, Pine, Quarry, Red,
+             Stone, Thorn, Upper, Vale, Wick, Yarrow]
+town_end: [brook, bury, crest, dale, field, ford, gate, haven, mere, port, ridge, stead, ton, view, water, wood]
+streets: [Alder, Birch, Cedar, Chapel, Church, Depot, Elm, Garden, Grove, Harbor, Hickory, Hill, Juniper, Lake, Laurel,
+          Linden, Maple, Meadow, Mill, Oak, Orchard, Park, Pearl, Pine, Prairie, Quarry, Ridge, River, School, Spring,
+          Spruce, Station, Summit, Sycamore, Valley, Walnut, Willow, Winter]
+kinds: [Street, Avenue, Road, Lane, Drive, Court]
+company_start: [Aldren, Bexmoor, Corvale, Dravik, Estrand, Farrowby, Gantrell, Hollisk, Ivenmark, Jorvale, Kestran,
+                Lomridge, Marrowin, Nexholm, Ostrand, Pellwick, Quorvane, Ravensk, Selmark, Tarnwell, Ulvane, Verrick,
+                Wexmere, Xandorv, Yelmark, Zorvale, Brantwell, Cindrel, Durnholt, Eskdane, Fennmark, Grevane]
+company_end: {employer: [Tooling, Foods, Freight, Schools, Homes, Textiles, Software, Farms, Hotels, Plastics, Builders,
+              Outfitters, Printing, Utilities, Paper, Motors], provider_group: [Family Medicine, Medical Group,
+              Orthopedic Partners, Womens Clinic, Heart Center, Physicians, Cancer Care, Childrens Clinic],
+              pharmacy: [Pharmacy, Drug Mart, Apothecary], supplier: [Medical Supply, Consulting, Staffing, Systems,
+              Facilities, Laboratories, Office Supply, Logistics], payer: [Health Insurance, Benefit Trust, Mutual Health],
+              manufacturer: [Therapeutics, Biologics, Pharmaceuticals], broker: [Benefit Advisors, Insurance Brokers]}
+legal: [Inc, LLC, Corp, Co, LP]
+mail: [postbox.example, mailhaven.example, webpost.example, inboxly.example]
+nicknames: {Robert: Bob, William: Bill, James: Jim, John: Jack, Michael: Mike, Richard: Rick, Thomas: Tom, Daniel: Dan,
+            Matthew: Matt, Christopher: Chris, Joseph: Joe, Charles: Chuck, Edward: Ed, Anthony: Tony, Steven: Steve,
+            Kenneth: Ken, Timothy: Tim, Jeffrey: Jeff, Gregory: Greg, Benjamin: Ben, Samuel: Sam, Nicholas: Nick,
+            Elizabeth: Liz, Jennifer: Jen, Margaret: Peggy, Katherine: Kate, Patricia: Pat, Barbara: Barb, Susan: Sue,
+            Deborah: Deb, Rebecca: Becky, Jessica: Jess, Kimberly: Kim, Christine: Chris, Pamela: Pam, Cynthia: Cindy,
+            Victoria: Vicky, Alexandra: Alex, Samantha: Sam, Amanda: Mandy}

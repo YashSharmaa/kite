@@ -1,0 +1,18 @@
+# Words in names of tables and columns by which a table of the company's own identity service is recognised. What they
+# suggest counts only if the data bear it out.
+tables: [xref, crosswalk, link, links, linkage, mapping, map, merge, merged, golden, mdm, master, survivor, identity,
+  identities, empi, mpi, alias, aliases, crossref, identifier, identifiers]
+numbers: [id, "no", nr, num, number, key, ref, code, guid, uuid, pid, cd, identifier]
+system: [sys, system, src, source, origin, application, app]
+record: [src, source, sys, system, rec, record, local, ref, native, origin, member, external, ext]
+authority: [master, golden, gold, party, person, customer, global, enterprise, mdm, empi, mpi, entity, individual, org,
+  organization, survivor, surviving]
+from: [from, start, since, effective, begin, linked, valid]
+to: [to, end, until, expiry, thru, termination, unlinked, ended]
+confidence: [confidence, score, probability, certainty]
+kind: [type, kind, role, class, category]
+into: [into, survivor, surviving, successor, replaced, replacement, new, winner]
+old: [old, retired, loser, previous, merged, former, source]
+roles: [representative, caregiver, delegate, guardian, proxy, poa, relationship, relation, authorized, dependant]
+for: [for, behalf, of, patient, pat, subject, principal, ward, member, dependent]
+scope: [scope, authority, permission, may, power, access]

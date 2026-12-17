@@ -1,0 +1,37 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: audience-membership
+  namespace: health
+  description: A consumer's membership of an audience, and whether it was exported to a destination.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:AudienceMembership
+  properties:
+  - name: enteredDate
+    type: Date
+    iri: qh:enteredDate
+  - name: exported
+    type: Boolean
+    iri: qh:exported
+  relationships:
+  - name: audience
+    iri: qh:audience
+    roles:
+    - concept: audience
+    multiplicity: ManyToOne
+    inverse: memberships
+  - name: member
+    iri: qh:member
+    roles:
+    - concept: consumer
+    multiplicity: ManyToOne
+    inverse: audiences

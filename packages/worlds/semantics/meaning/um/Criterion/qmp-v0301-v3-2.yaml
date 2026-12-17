@@ -1,0 +1,49 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-v0301-v3-2
+  namespace: um
+  title: QMP-V0301 version 3, paragraph 2
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicaid
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-v0301-v3.pdf
+spec:
+  policy:
+    code: QMP-V0301
+    version: '3'
+  paragraph:
+    document: contracts:policies/qmp-v0301-v3.pdf
+    locator: '2'
+    sha256: sha256:d24968b15f653c2b2129c9d25837830d5708229192d29d7ea8566fc4beeceda4
+    text: 2. Approval. A request is needed before the first dose.
+  effective:
+    from: '2026-11-16'
+  logic:
+    library: |
+      library QMPV0301v3P2 version '3'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "palbociclib": '99994-0300-30' from "NDC" display 'palbociclib'
+      parameter "Request Date" Date
+      context Patient
+      define "Given before the request":
+        [MedicationAdministration] A
+          where A.medication ~ "palbociclib" and start of FHIRHelpers.ToInterval(A.effective) before day of "Request Date"
+      define "Met": not exists "Given before the request"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-v0301|3
+  unmet: A dose of palbociclib was given before the request was made.
+  status: draft

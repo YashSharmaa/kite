@@ -1,0 +1,173 @@
+# What a fresh installation starts with. A Purpose of the same name in the IR repository takes the place of one here;
+# a deprecated one switches it off. Lawful grounds are the customer's decision: these are cautious defaults.
+# The categories of Segment and the scopes of Snowplow are named by each customer: list yours under codes.segment and
+# codes.snowplow. Until then a no under them stops marketing and analytics, and a yes allows nothing.
+# Records of a programme that treats substance use are protected by 42 CFR part 2 besides: mark their tables with
+# `every: [substance_use_program]` in the DataClassification. Care and payment then need the person's own yes to the
+# purpose substance_use_program, which no general yes to care replaces; an emergency needs none; every other purpose
+# needs a ground that you add, such as a court order for legal. What others note of substance use stays as it was.
+# health_operations is treatment, payment and operations under HIPAA, and for care also GDPR article 9(2)(h).
+purposes:
+  care:
+    dpv: https://w3id.org/dpv#CustomerCare
+    grounds:
+      - {basis: health_operations, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, location, financial]}
+      - {basis: contract, covers: [personal, location]}
+      - {basis: authorization, asks: substance_use_program, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, location, financial, substance_use_program]}
+    treats: {substance_use_program: allow, personal: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, children: allow, location: allow, financial: mask}
+    children: as_adults
+    codes: {fhir: [TREAT, COC, patient-privacy, treatment]}
+  care.emergency:
+    dpv: https://w3id.org/dpv#CustomerCare
+    grounds: [{basis: vital_interest, covers: [substance_use_program, personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, location]}]
+    treats: {substance_use_program: allow, personal: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, children: allow, location: allow}
+    children: as_adults
+    review: true
+    codes: {fhir: [ETREAT, BTG]}
+  payment:
+    dpv: https://w3id.org/dpv#PaymentManagement
+    grounds:
+      - {basis: health_operations, covers: [personal, health, mental_health, substance_use, reproductive, hiv, children, financial], regions: [us]}
+      - {basis: contract, covers: [personal, financial]}
+      - {basis: authorization, asks: substance_use_program, covers: [personal, health, mental_health, substance_use, reproductive, hiv, children, financial, substance_use_program]}
+    treats: {substance_use_program: allow, personal: allow, financial: allow, health: allow, mental_health: mask, substance_use: mask, reproductive: mask, hiv: mask, children: allow, location: mask}
+    children: as_adults
+    codes: {fhir: [HPAYMT]}
+  substance_use_program:
+    dpv: https://w3id.org/dpv#CustomerCare
+    grounds: [{basis: authorization, covers: [personal]}]
+    treats: {}
+    children: as_adults
+  operations:
+    dpv: https://w3id.org/dpv#ServiceProvision
+    grounds:
+      - {basis: health_operations, covers: [personal, health, children, financial, location], regions: [us]}
+      - {basis: legitimate_interest, covers: [personal, location], objection: true}
+    treats: {personal: allow, health: mask, children: mask, financial: mask, location: mask}
+    children: as_adults
+    codes: {fhir: [HOPERAT, CAREMGT], salesforce: [processing]}
+  # Connecting sources and saying what their columns hold. Nobody sees a value of a person for it: shapes, counts and
+  # kinds do. It needs a ground all the same, because Kite reads the values to find that out.
+  operations.setup:
+    dpv: https://w3id.org/dpv#ServiceProvision
+    grounds:
+      - {basis: health_operations, covers: [substance_use_program, personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, financial, location]}
+      - {basis: legitimate_interest, covers: [personal, children, financial, location]}
+    treats: {substance_use_program: mask, personal: mask, health: mask, genetic: mask, mental_health: mask, substance_use: mask, reproductive: mask, hiv: mask, children: mask, financial: mask, location: mask, free_text: refuse}
+    children: as_adults
+    codes: {fhir: [HSYSADMIN]}
+  marketing:
+    dpv: https://w3id.org/dpv#Marketing
+    grounds: [{basis: consent, covers: [personal, location]}]
+    treats: {personal: allow, location: mask}
+    children: guardian
+    smallest_export: 100
+    codes: {fhir: [HMARKT], adobe: [marketing], onetrust: [Marketing Communications], salesforce: [Marketing, (none), processing]}
+  marketing.personalisation:
+    dpv: https://w3id.org/dpv#Personalisation
+    grounds: [{basis: consent, covers: [personal, location]}]
+    treats: {personal: allow, location: mask}
+    children: guardian
+    codes: {adobe: [personalize.content], tcf: ["5", "6", "11"], google: [personalization_storage], salesforce: [tracking]}
+  marketing.advertising:
+    dpv: https://w3id.org/dpv#TargetedAdvertising
+    grounds: [{basis: consent, covers: [personal]}]
+    treats: {personal: token}
+    children: never
+    smallest_export: 100
+    codes: {adobe: [adID], tcf: ["1", "2", "3", "4"], gpp: [targeted_advertising], google: [ad_storage, ad_user_data, ad_personalization], salesforce: [tracking]}
+  marketing.sale:
+    dpv: https://w3id.org/dpv#SellDataToThirdParties
+    grounds:
+      - {basis: consent, covers: [personal]}
+      - {basis: legitimate_interest, covers: [personal], objection: true, regions: [us]}
+    treats: {personal: token}
+    children: never
+    smallest_export: 100
+    codes: {adobe: [share], gpp: [sale, sharing]}
+  analytics:
+    dpv: https://w3id.org/dpv#ServiceUsageAnalytics
+    grounds:
+      - {basis: legitimate_interest, covers: [personal, location], objection: true}
+      - {basis: health_operations, covers: [personal, health, mental_health, substance_use, reproductive, hiv, children, financial, location], regions: [us]}
+    treats: {personal: token, location: aggregate, health: aggregate, mental_health: aggregate, substance_use: aggregate, reproductive: aggregate, hiv: aggregate, children: aggregate, financial: aggregate}
+    children: as_adults
+    codes: {adobe: [collect], tcf: ["7", "8", "9", "10"], google: [analytics_storage], salesforce: [processing, tracking]}
+  research:
+    dpv: https://w3id.org/dpv#ScientificResearch
+    grounds: [{basis: authorization, covers: [personal, health, children, location]}]
+    treats: {personal: token, health: allow, children: aggregate, location: aggregate}
+    children: guardian
+    codes: {fhir: [HRESCH, research]}
+  research.trial-matching:
+    dpv: https://w3id.org/dpv#ScientificResearch
+    grounds: [{basis: authorization, covers: [personal, health, genetic, location]}]
+    treats: {personal: allow, health: allow, genetic: allow, location: allow}
+    children: guardian
+    codes: {fhir: [CLINTRCH, PATRCH]}
+  model-training:
+    dpv: https://w3id.org/dpv#ImproveExistingProductsAndServices
+    grounds: [{basis: consent, covers: [personal]}]
+    treats: {personal: token}
+    children: never
+    codes: {salesforce: [processing]}
+  security:
+    dpv: https://w3id.org/dpv#EnforceSecurity
+    grounds: [{basis: legal_obligation, covers: [personal, location, financial]}]
+    treats: {personal: allow, location: allow, financial: mask}
+    children: as_adults
+  legal:
+    dpv: https://w3id.org/dpv#LegalCompliance
+    grounds: [{basis: legal_obligation, covers: [personal, financial, health, genetic, mental_health, substance_use, reproductive, hiv, children, location]}]
+    treats: {personal: allow, financial: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, children: allow, location: allow}
+    children: as_adults
+
+# Beginnings of words, compared without accents and case. Names of drugs and clinics are the customer's to add.
+# Words in English, German, French, Spanish, Italian, Portuguese and Dutch, as they begin; add your own languages. One
+# of five letters or more is found inside longer words too, unless an underscore stands before it.
+# What people read in place of the name; a document that takes the place of one brings its own title.
+titles:
+  care: Treating a person
+  care.emergency: Treating a person in an emergency
+  payment: Billing and paying for services
+  substance_use_program: What a person allowed a programme that treats substance use
+  operations: Running the service
+  operations.setup: Connecting systems and saying what they hold
+  marketing: Marketing
+  marketing.personalisation: Fitting offers and pages to a person
+  marketing.advertising: Advertising to chosen audiences
+  marketing.sale: Passing data on for money
+  analytics: Understanding how services are used, in totals
+  research: Research
+  research.trial-matching: Finding trials that a person could join
+  model-training: Training and improving models
+  security: Protecting people and systems
+  legal: Legal duties and claims
+inferences:
+  condition:
+    clues:
+      - words: [oncolog, onkolog, cancer, kanker, krebs, cancro, tumor, tumour, tumeur, carcinom, karzinom, chemo, chimio,
+                quimio, radiother, strahlenther, mammogra, mastecto, biops, metasta, melanom, leukem, leukaem, leukam,
+                leucem, lymphom, lymfom, linfom, sarcom, neoplas, hiv_, aids_, vih_, sida_, hepatit, tubercul, diabet,
+                zuckerkrank, insulin, dialys, _dialis, transplant, pregnan, schwanger, _enceinte, _grossesse, embaraz,
+                gravidanz, gravidez, zwanger, fertilit, fruchtbark, ivf_, abortion, abtreib, avortement, aborto_, abortus,
+                miscarr, fehlgeburt, patholog, diagnos, patient, pazient, pacient, symptom, sintom, disease, maladie,
+                krankheit, erkrankung, enfermedad, malattia, doenca_, ziekte, syndrom, sindrom, epilep, dementia, demenz,
+                demence, demencia, demenza, alzheim, parkinson, asthma, asma_, sclerosis, sklerose, sclerose, esclerosis,
+                infarct, infarkt, infarto, schlaganfall, hypertens, bluthochdruck, therapie, terapia, medikament,
+                medicament, medicat, prescri, surger, chirurg, cardiolog, kardiolog,
+                radiolog, rezept_, kranken]
+    reveals: [health]
+  heredity:
+    clues: [{words: [genetic, genetik, genetiq, genetisch, genome, genomi, brca, heredit, erblich, erbkrank, erfelijk, carrier_stat, _mutation,
+                     mutacion, mutazion, variant_call, dna_, dns_, adn_, germline, keimbahn]}]
+    reveals: [genetic, health]
+  mind:
+    clues: [{words: [psychiat, psiqui, psichiatr, psychother, psicoter, depress, depresi, bipolar, schizo, esquizo, schizofren,
+                     addict, adicci, abhangig, _sucht, suchtkrank, suchtberat, alcoholi, alkohol, verslav, rehab, suicid, suizid,
+                     selbstmord, zelfmoord, mental_h, sante_mental, salud_mental, salute_mental, saude_mental, seelisch,
+                     behavioral_h, behavioural_h, substance_us]}]
+    reveals: [health, mental_health]
+  hardship:
+    clues: [{words: [bankrupt, insolven, pfandung, uberschuld, surendett, debt_, schulden_, delinquen, credit_score, foreclos, payday]}]
+    reveals: [financial]

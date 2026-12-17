@@ -1,0 +1,35 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: glue
+  namespace: connectors
+  title: AWS Glue Data Catalog
+  description: The Iceberg tables of one account and region.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: Amazon
+  category: lakehouse
+  driver: lake
+  driver_options:
+    format: iceberg
+    properties:
+      uri: "https://glue.{region}.amazonaws.com/iceberg"
+      warehouse: "{account}"
+      rest.sigv4-enabled: "true"
+      rest.signing-name: glue
+      rest.signing-region: "{region}"
+      s3.region: "{region}"
+    auth:
+      workload_identity: {}
+  auth:
+    - {method: workload_identity, options: [account, region]}
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    # files are skipped by their statistics, and the rows that are read are compared here
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+    max_in_list: 200
+  introspection:
+    privileges:
+      - glue:GetCatalog, glue:GetDatabases, glue:GetTables and glue:GetTable, and s3:GetObject on the files
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

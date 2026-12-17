@@ -1,0 +1,331 @@
+apiVersion: kite.dev/v1
+kind: Lexicon
+metadata:
+  name: spanish
+  namespace: lexicons
+  title: Everyday words of questions in Spanish
+  lifecycle: active
+spec:
+  language: es
+  says:
+    agotado: out of stock
+    agotados: out of stock
+    agotada: out of stock
+    agotadas: out of stock
+    qué: which
+    que: that
+    cuáles: which
+    cuál: which
+    cuántos: how many
+    cuántas: how many
+    quién: who
+    quiénes: who
+    muéstrame: show
+    muestra: show
+    lista: list
+    dame: give
+    todos los: ''
+    todas las: ''
+    todos: ''
+    todas: ''
+    y: and
+    e: and
+    o: or
+    u: or
+    pero: but
+    con: with
+    sin: without
+    'no': not
+    nunca: never
+    jamás: never
+    ningún: 'no'
+    ninguna: 'no'
+    ninguno: 'no'
+    no tienen ninguna: without
+    no tienen ningún: without
+    no tiene ninguna: without
+    no tiene ningún: without
+    no tienen: do not have
+    no han: have not
+    no ha: has not
+    todavía no: not
+    aún no: not
+    todavía: still
+    aún: still
+    ahora: now
+    actualmente: currently
+    ya: ''
+    tienen: have
+    tiene: has
+    tenían: had
+    tuvieron: had
+    han: have
+    ha: has
+    es: is
+    son: are
+    está: is
+    están: are
+    fue: was
+    fueron: were
+    ser: be
+    hay: ''
+    el: the
+    la: the
+    los: the
+    las: the
+    lo: ''
+    un: a
+    una: a
+    unos: some
+    unas: some
+    de: of
+    del: of
+    al: to
+    a: to
+    en: in
+    por: by
+    para: for
+    cuyo: whose
+    cuya: whose
+    cuyos: whose
+    cuyas: whose
+    su: their
+    sus: their
+    se: ''
+    me: me
+    nos: us
+    nuestro: our
+    nuestros: our
+    desde: since
+    antes de: before
+    después de: after
+    hasta: until
+    entre: between
+    durante: during
+    dentro de: within
+    hoy: today
+    ayer: yesterday
+    mañana: tomorrow
+    día: day
+    días: days
+    semana: week
+    semanas: weeks
+    mes: month
+    meses: months
+    trimestre: quarter
+    licencia: license
+    licencias: licenses
+    profesional: professional
+    renovacion: renewal
+    primer trimestre de: first quarter of
+    segundo trimestre de: second quarter of
+    tercer trimestre de: third quarter of
+    cuarto trimestre de: fourth quarter of
+    primer semestre de: first half of
+    segundo semestre de: second half of
+    primavera: spring
+    verano: summer
+    otono: autumn
+    invierno: winter
+    año: year
+    años: years
+    últimos: last
+    últimas: last
+    último: last
+    última: last
+    el mes pasado: last month
+    el año pasado: last year
+    la semana pasada: last week
+    próximos: next
+    próximas: next
+    próximo: next
+    próxima: next
+    este: this
+    esta: this
+    estos: this
+    enero: january
+    febrero: february
+    marzo: march
+    abril: april
+    mayo: may
+    junio: june
+    julio: july
+    agosto: august
+    septiembre: september
+    octubre: october
+    noviembre: november
+    diciembre: december
+    uno: one
+    dos: two
+    tres: three
+    cuatro: four
+    cinco: five
+    seis: six
+    siete: seven
+    ocho: eight
+    nueve: nine
+    diez: ten
+    once: eleven
+    doce: twelve
+    más de: more than
+    mayor que: more than
+    mayores de: older than
+    menores de: younger than
+    al menos: at least
+    por lo menos: at least
+    menos de: less than
+    como máximo: at most
+    exactamente: exactly
+    o más: or more
+    cliente: customer
+    clientes: customers
+    proveedor: supplier
+    proveedores: suppliers
+    empleado: employee
+    empleados: employees
+    empleada: employee
+    trabajadores: employees
+    técnico: technician
+    técnicos: technicians
+    persona: person
+    personas: people
+    paciente: patient
+    pacientes: patients
+    médico: doctor
+    médicos: doctors
+    asegurado: policyholder
+    asegurados: policyholders
+    miembro: member
+    miembros: members
+    empresa: company
+    empresas: companies
+    departamento: department
+    mujeres: women
+    hombres: men
+    vehículo: vehicle
+    vehículos: vehicles
+    coche: car
+    coches: cars
+    camión: truck
+    camiones: trucks
+    furgoneta: van
+    furgonetas: vans
+    máquina: machine
+    máquinas: machines
+    equipo: equipment
+    equipos: equipment
+    artículo: product
+    artículos: products
+    producto: product
+    productos: products
+    existencias: stock
+    orden de trabajo: work order
+    órdenes de trabajo: work orders
+    orden: order
+    órdenes: orders
+    pedido: order
+    pedidos: orders
+    factura: invoice
+    facturas: invoices
+    pago: payment
+    pagos: payments
+    contrato: contract
+    contratos: contracts
+    póliza: policy
+    pólizas: policies
+    entrega: delivery
+    entregas: deliveries
+    queja: complaint
+    quejas: complaints
+    reclamación: complaint
+    reclamaciones: complaints
+    alquiler: rental
+    alquileres: rentals
+    cita: appointment
+    citas: appointments
+    receta: prescription
+    recetas: prescriptions
+    resultado: result
+    resultados: results
+    análisis: lab result
+    siniestro: claim
+    siniestros: claims
+    avería: fault
+    averías: faults
+    parada: downtime
+    paradas: downtimes
+    mantenimiento: maintenance
+    vacaciones: vacation
+    baja: leave
+    salario: salary
+    sueldo: salary
+    importe: amount
+    precio: price
+    coste: cost
+    prima: premium
+    límite de crédito: credit limit
+    carnet de conducir: licence
+    robo: theft
+    viaje: travel
+    idioma: language
+    alquilado: rented
+    alquilaron: rented
+    pedido algo: ordered
+    pagado: paid
+    pagada: paid
+    pagadas: paid
+    impagado: unpaid
+    impagada: unpaid
+    impagadas: unpaid
+    abierto: open
+    abierta: open
+    abiertos: open
+    abiertas: open
+    cerrado: closed
+    cerrada: closed
+    cerradas: closed
+    contratado: hired
+    contratados: hired
+    contratadas: hired
+    despedido: terminated
+    vencido: expired
+    vencida: expired
+    vencidas: expired
+    vencen: expire
+    vence: expires
+    caducado: expired
+    caducada: expired
+    caducan: expire
+    descatalogado: discontinued
+    descatalogados: discontinued
+    enviado: shipped
+    enviados: shipped
+    entregado: delivered
+    cancelado: cancelled
+    cancelada: cancelled
+    canceladas: cancelled
+    aprobado: approved
+    aprobada: approved
+    aprobadas: approved
+    rechazado: rejected
+    rechazada: rejected
+    rechazadas: rejected
+    pendiente: pending
+    pendientes: pending
+    solicitado: requested
+    notificado: reported
+    urgente: urgent
+    urgentes: urgent
+    activo: active
+    activa: active
+    activos: active
+    bloqueado: blocked
+    bloqueados: blocked
+    nuevo: new
+    nuevos: new
+    inspeccionado: inspected
+    toman: take
+    toma: take
+    trabajan: work
+    reciben: receive
+    recibido: receive

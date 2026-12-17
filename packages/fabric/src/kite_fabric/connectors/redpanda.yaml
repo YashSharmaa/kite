@@ -1,0 +1,47 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: redpanda
+  namespace: connectors
+  title: Redpanda
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Redpanda Data
+  category: stream
+  driver: stream
+  driver_options:
+    kind: kafka
+    reads: >-
+      Reads with positions of its own and, where several readers share the work, in the group kite-<source>. Joins no
+      other group, commits to none and creates no topics.
+    defaults: {security_protocol: SASL_SSL, mechanism: SCRAM-SHA-256, scope: "", registry_user: "", registry_password: ""}
+    sign_in:
+      none: {security_protocol: PLAINTEXT}
+      password:
+        security_protocol: "{security_protocol}"
+        sasl_mechanism: "{mechanism}"
+        sasl_plain_username: "{username}"
+        sasl_plain_password: "{password}"
+      mtls: {security_protocol: SSL}
+      oauth_client:
+        security_protocol: "{security_protocol}"
+        sasl_mechanism: OAUTHBEARER
+        token:
+          url: "{token_url}"
+          form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}", scope: "{scope}"}
+    registry: {basic: "{registry_user}:{registry_password}"}  # the brokers serve it themselves, on port 8081
+  ports: [9092, 8081]
+  auth:
+    - {method: none, options: [bootstrap_servers]}
+    - {method: password, options: [bootstrap_servers, username], secrets: [password]}
+    - {method: mtls, options: [bootstrap_servers, ssl_ca, ssl_certificate, ssl_key]}
+    - {method: oauth_client, options: [bootstrap_servers, token_url, client_id], secrets: [client_secret]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - DESCRIBE and READ on the topics to read
+      - READ on the group kite-<source>, where several readers share the work
+  terms: {reference: "https://www.redpanda.com/legal"}

@@ -1,0 +1,64 @@
+kind: ProcessModel
+metadata: {name: order-to-delivery, namespace: supply-chain, title: From a customer order to its delivery, description: How an order travels from the customer's wish to the customer's door., annotations: {kite.dev/from: schema-org}}
+spec:
+  objects:
+    customer order:
+      initial: new
+      final: [delivered, cancelled]
+      transitions:
+        - {activity: Order received, from: new, to: received}
+        - {activity: Order confirmed, from: received, to: confirmed}
+        - {activity: Goods packed, from: confirmed, to: packed}
+        - {activity: Goods sent, from: packed, to: on its way}
+        - {activity: Goods arrived, from: on its way, to: delivered}
+        - {activity: Order cancelled, from: [received, confirmed], to: cancelled}
+  service_levels:
+    - {name: confirmed within a day, object_type: customer order, start: Order received, stop: [Order confirmed], within_hours: 24}
+---
+kind: SignalDefinition
+metadata: {name: supplier-slips, namespace: supply-chain, title: A supplier delivers later and later, description: 'Deliveries of one supplier come later than promised, and more so than before. It is a draft: name the topic on which your events arrive, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: schema-org}}
+spec:
+  'on':
+    topic: supply-chain.events
+    type: supply-chain.supplier-slips
+    fields: {supplier: string, days_late: number}
+  attach: {node: {field: supplier}}
+  every: 1d
+  features:
+    late: clamp(mean(days_late, 30d) / 10, 0, 1)
+    worse: clamp((mean(days_late, 30d) - ago(mean(days_late, 30d), 30d)) / 5, 0, 1)
+  weights: {late: {value: 0.5}, worse: {value: 0.5}}
+  levels: [{name: look, enter: 0.4, exit: 0.25}, {name: urgent, enter: 0.75, exit: 0.6}]
+  holds: [internal]
+---
+kind: ActionType
+metadata: {name: remind-supplier, namespace: supply-chain, title: Remind a supplier of a late order, description: 'Asks the supplier for a new date and writes it on the order. It is a draft: name the system and the fields that it changes, then put it into force.', lifecycle: draft, annotations: {kite.dev/from: schema-org}}
+spec:
+  'on': base:purchaseorder
+  parameters:
+    order: {type: string, description: Number of the order}
+    date: {type: string, description: 'The new date, such as 2027-01-31'}
+  preconditions:
+    - {name: is_open, when: live.remind.delivery_date == null, otherwise: the goods have arrived already}
+  operations:
+    - {name: remind, system: erp, record: purchase_order, key: number, id: params.order, set: {expected_date: params.date}}
+  approval: [{tier: 1, roles: [supply-chain-owner]}]
+---
+kind: CedarPolicySet
+metadata: {name: roles, namespace: supply-chain, title: Who sees the numbers of the supply chain, description: 'Who may ask for these numbers, and for what. Whoever states this purpose gets numbers over many, and never the record of one person. Give the role to the people who need it.', annotations: {kite.dev/from: schema-org}}
+spec:
+  text: |
+    @id("supply-chain-analyst")
+    permit(principal in Kite::Role::"supply-chain-analyst", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.supply-chain") }
+    when { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) };
+
+    @id("supply-chain-analyst-tables")
+    permit(principal in Kite::Role::"supply-chain-analyst", action == Kite::Action::"table.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.supply-chain") };
+
+    @id("numbers-only")
+    forbid(principal, action, resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.supply-chain") }
+    unless { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) }
+    unless { principal == Kite::Service::"kite" };

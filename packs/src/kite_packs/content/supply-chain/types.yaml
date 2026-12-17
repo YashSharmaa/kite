@@ -1,0 +1,44 @@
+kind: EntityType
+metadata: {name: delivery, namespace: shared, title: Delivery, description: 'Goods on their way to a customer, or arrived.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/ParcelDelivery'}]
+  properties:
+    - {name: plannedDate, type: Date, description: The day for which it was promised}
+    - {name: actualDate, type: Date, description: The day it arrived}
+    - {name: status, type: String}
+    - {name: carrier, type: String}
+    - {name: quantity, type: Decimal}
+  relationships:
+    - {name: order, roles: [{concept: salesorder}], multiplicity: ManyToOne, title: The order it belongs to}
+---
+kind: EntityType
+metadata: {name: stock, namespace: shared, title: Stock, description: How much of a product lies where., annotations: {kite.dev/from: gs1}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://ref.gs1.org/voc/Product'}]
+  properties:
+    - {name: quantity, type: Decimal}
+    - {name: unitCost, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: stockDate, type: Date}
+    - {name: reorderLevel, type: Decimal, description: Below this we order again}
+  relationships:
+    - {name: product, roles: [{concept: product}], multiplicity: ManyToOne}
+    - {name: location, roles: [{concept: location}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: stockmovement, namespace: shared, title: Movement of stock, description: 'Goods that came in, went out or moved.', annotations: {kite.dev/from: gs1}}
+spec:
+  annotations: {kite.dev/holds: [internal], kite.dev/about: things}
+  properties:
+    - {name: movementDate, type: Date}
+    - {name: quantity, type: Decimal}
+    - {name: movementType, type: String}
+    - {name: reason, type: String}
+  relationships:
+    - {name: product, roles: [{concept: product}], multiplicity: ManyToOne}
+    - {name: location, roles: [{concept: location}], multiplicity: ManyToOne}

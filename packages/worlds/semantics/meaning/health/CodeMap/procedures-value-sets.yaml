@@ -1,0 +1,88 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: procedures-value-sets
+  namespace: health
+  description: 'Which of the group''s procedure codes belong to each value set: mammography, biopsy, surgery, systemic therapy,
+    radiation.'
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+spec:
+  source:
+    uri: https://quillmark.example/health/codes/procedure
+    version: '2026'
+  target:
+    uri: https://quillmark.example/health/value-sets
+    version: '2026.1'
+  version: '2026.1'
+  effective:
+    from: '2024-01-01'
+  groups:
+  - elements:
+    - code: Z3001
+      targets:
+      - code: mammography
+        relationship: source-is-narrower-than-target
+      - code: screening-mammography
+        relationship: source-is-narrower-than-target
+    - code: Z3002
+      targets:
+      - code: mammography
+        relationship: source-is-narrower-than-target
+      - code: diagnostic-breast-imaging
+        relationship: source-is-narrower-than-target
+    - code: Z3003
+      targets:
+      - code: breast-biopsy
+        relationship: source-is-narrower-than-target
+    - code: Z3004
+      targets:
+      - code: breast-pathology
+        relationship: source-is-narrower-than-target
+    - code: Z3005
+      targets:
+      - code: hereditary-cancer-gene-panel
+        relationship: source-is-narrower-than-target
+    - code: Z3006
+      targets:
+      - code: breast-mri
+        relationship: source-is-narrower-than-target
+    - code: Z3010
+      targets:
+      - code: breast-cancer-surgery
+        relationship: source-is-narrower-than-target
+    - code: Z3020
+      targets:
+      - code: chemotherapy
+        relationship: source-is-narrower-than-target
+    - code: Z3021
+      targets:
+      - code: targeted-therapy
+        relationship: source-is-narrower-than-target
+    - code: Z3022
+      targets:
+      - code: immunotherapy
+        relationship: source-is-narrower-than-target
+    - code: Z3030
+      targets:
+      - code: radiation-therapy
+        relationship: source-is-narrower-than-target
+    - code: Z3040
+      targets:
+      - code: oncology-visit
+        relationship: source-is-narrower-than-target
+    - code: Z3041
+      targets:
+      - code: endocrine-therapy-review
+        relationship: source-is-narrower-than-target
+    - code: Z3050
+      targets:
+      - code: supportive-infusion
+        relationship: source-is-narrower-than-target

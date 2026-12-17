@@ -1,0 +1,51 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: encounter
+  namespace: health
+  description: 'A visit: office, outpatient, emergency, inpatient, telehealth or home.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Encounter
+  properties:
+  - name: serviceDate
+    type: Date
+    iri: qh:serviceDate
+  - name: startTime
+    type: DateTime
+    iri: qh:startTime
+    annotations:
+      kite.dev/dated: true
+  - name: setting
+    type: String
+    iri: qh:setting
+  - name: reason
+    type: String
+    iri: qh:reason
+  - name: procedureCode
+    type: String
+    iri: qh:procedureCode
+  - name: diagnosisCode
+    type: String
+    iri: qh:diagnosisCode
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: encounters
+  - name: provider
+    iri: qh:provider
+    roles:
+    - concept: clinician
+    multiplicity: ManyToOne
+    inverse: encountersSeen

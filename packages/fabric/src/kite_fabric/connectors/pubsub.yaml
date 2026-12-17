@@ -1,0 +1,31 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: pubsub
+  namespace: connectors
+  title: Google Pub/Sub
+  lifecycle: active
+  labels: {kite.dev/verified: emulator}
+spec:
+  vendor: Google
+  category: stream
+  driver: stream
+  driver_options:
+    kind: pubsub
+    reads: >-
+      Makes a subscription of its own, kite-<source>-<topic>, or uses the one that the option subscription names. Other
+      subscriptions still get every message. To learn what a topic holds, it listens on a subscription that it deletes
+      again. Google bills what each subscription delivers.
+    sign_in:
+      workload_identity: {}  # application default credentials
+      key_pair: {service_account: "{service_account}"}
+    registry: {basic: null}
+  reaches: ["pubsub.googleapis.com"]
+  auth:
+    - {method: workload_identity, options: [project]}
+    - {method: key_pair, options: [project], secrets: [service_account]}  # the JSON of a service account key
+  introspection:
+    privileges:
+      - the roles Pub/Sub Viewer and Pub/Sub Subscriber on the project
+      - pubsub.topics.attachSubscription and pubsub.subscriptions.create and delete, for a subscription of its own
+  terms: {reference: "https://cloud.google.com/terms"}

@@ -1,0 +1,74 @@
+[project]
+name = "kite-adapters"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "Vendor adapters for Kite's generic ports. Install only the extras you deploy."
+requires-python = ">=3.14,<3.15"
+dependencies = ["kite-kernel"]
+
+[project.optional-dependencies]
+openai-compat = ["pydantic-ai-slim[openai]==2.82.0", "pyarrow>=26"]
+gemini = ["pydantic-ai-slim[google]==2.82.0", "pyarrow>=26", "requests>=2.34", "urllib3>=2.8"]
+bedrock = ["pydantic-ai-slim[bedrock]==2.82.0", "pyarrow>=26"]
+azure = ["azure-identity>=1.27", "requests>=2.34", "urllib3>=2.8"]
+secrets-azure = ["azure-identity>=1.27", "azure-keyvault-secrets>=4.12", "requests>=2.34", "urllib3>=2.8"]
+secrets-aws = ["boto3>=1.45"]
+secrets-gcp = ["google-cloud-secret-manager>=2.34", "requests>=2.34", "urllib3>=2.8"]
+duckdb = ["duckdb>=2.0.1", "pyarrow>=26", "kite-fabric"]  # source drivers implement fabric's SourceDriver port
+iceberg = ["pyiceberg[sql-sqlite,pyarrow,pyiceberg-core]>=0.12.0", "sqlglot>=30.40"]
+blob = ["obstore>=0.12.1"]
+kafka = ["aiokafka[lz4,snappy,zstd]>=0.15.0"]
+oidc = ["pyjwt[crypto]>=2.15.1", "httpx2>=2.18"]
+entra = ["kite-adapters[oidc]", "azure-identity>=1.27.1", "requests>=2.34"]  # Graph groups, managed identity, certificates, on-behalf-of
+saml = ["kite-adapters[oidc]", "signxml>=5.4.0", "lxml>=6.2.1", "kite-mesh"]  # pure Python XML-DSig, no xmlsec1
+scim = ["scim2-server>=0.11.0", "scim2-models>=0.12.7", "kite-mesh"]
+prompts = ["pyyaml>=6", "jinja2>=3.1"]
+irstore = ["pyyaml>=6", "dulwich>=1.2.22", "cryptography>=51.0.1"]
+rest = ["httpx2>=2.18", "pyjwt[crypto]>=2.15", "pyarrow>=26", "tzdata", "kite-fabric"]
+documents = ["kite-adapters[rest]", "pypdfium2>=5.15.2", "python-calamine>=0.10.0"]
+adbc = ["adbc-driver-manager>=1.13", "adbc-driver-postgresql>=1.13", "pyarrow>=26", "sqlglot[c]>=30.40,<30.41", "kite-fabric"]
+odbc = ["arrow-odbc>=10.7.1", "pyarrow>=26", "sqlglot[c]>=30.40,<30.41", "kite-fabric"]
+deliveries = ["kite-adapters[rest,blob]"]
+stream-formats = ["kite-adapters[rest]", "fastavro>=1.14", "grpcio-tools>=1.86", "protobuf>=7.35"]
+kinesis = ["kite-adapters[stream-formats]", "boto3>=1.45"]
+pubsub = ["kite-adapters[stream-formats]", "google-cloud-pubsub>=2.44"]
+postgres-changes = ["kite-adapters[stream-formats]", "asyncpg>=0.32"]
+lake = ["kite-adapters[iceberg,blob]", "deltalake>=1.7.0", "hudi>=0.7.0", "boto3>=1.45", "kite-fabric"]
+files = ["kite-adapters[rest,blob]", "opendal>=0.48.0", "python-calamine>=0.10.0"]
+pgp = ["kite-adapters[files]", "PGPy13==0.6.1rc1"]  # a release candidate: opt in, never in the default install
+health = ["kite-adapters[files]", "hl7>=0.6.1", "pydicom>=3.0.2"]
+trade = ["kite-adapters[files]", "pydifact>=0.2.3", "mt-940>=5.1.3"]
+mongodb = ["pymongo>=4.20.3", "pyarrow>=26", "kite-fabric"]
+cassandra = ["cassandra-driver>=3.30.1", "pyarrow>=26", "kite-fabric"]
+dynamodb = ["boto3>=1.45", "pyarrow>=26", "kite-fabric"]
+cosmosdb = ["azure-cosmos>=4.17.2", "azure-identity>=1.27", "pyarrow>=26", "kite-fabric"]
+search = ["opensearch-py>=3.2.0", "boto3>=1.45", "pyarrow>=26", "kite-fabric"]
+redis = ["redis>=8.2.1", "pyarrow>=26", "kite-fabric"]
+postgres = ["asyncpg>=0.32", "pyarrow>=26", "obstore>=0.12.1", "kite-identity", "kite-graph", "kite-process", "kite-kinetic", "kite-notify", "kite-governance", "kite-privacy", "kite-context", "kite-mesh"]
+postgres-azure = ["kite-adapters[postgres]", "azure-identity>=1.27"]
+postgres-aws = ["kite-adapters[postgres]", "boto3>=1.45"]
+postgres-gcp = ["kite-adapters[postgres]", "google-auth[requests]>=2.63"]
+audit-postgres = ["kite-adapters[postgres]", "kite-governance"]
+
+[project.entry-points."kite.plugins"]
+adapters = "kite_adapters.plugin"
+
+[tool.uv.sources]
+kite-context = { workspace = true }
+kite-privacy = { workspace = true }
+kite-notify = { workspace = true }
+kite-kernel = { workspace = true }
+kite-fabric = { workspace = true }
+kite-identity = { workspace = true }
+kite-graph = { workspace = true }
+kite-process = { workspace = true }
+kite-kinetic = { workspace = true }
+kite-governance = { workspace = true }
+kite-mesh = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_adapters"

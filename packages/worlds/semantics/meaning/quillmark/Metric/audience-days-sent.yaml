@@ -1,0 +1,32 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: audience-days-sent
+  namespace: quillmark
+  title: Days an audience was sent to its destination
+  owners:
+  - privacy-office
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.privacy
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule
+spec:
+  name: days_sent
+  display_name: Days sent
+  description: On how many days of the period the platform sent an audience to its destination; an audience never sent in
+    the period has no row.
+  expression: AGG(activations.days_sent)
+  datatype: Integer
+  spec:
+    publisher: Quillmark Group Privacy Office
+    measure: audience-days-sent
+    url: https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule
+    cites:
+    - '16 CFR 318: a disclosure of health information to an advertising network without authorization is a breach'
+    - 'an audience built from an illness rule, or a look-alike of one, is never approved for an advertising network'

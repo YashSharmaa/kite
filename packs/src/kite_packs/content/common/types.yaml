@@ -1,0 +1,173 @@
+kind: Ontology
+metadata: {name: shared, namespace: shared, title: The things our company speaks of, annotations: {kite.dev/from: schema-org}}
+spec:
+  prefixes: {schema: 'https://schema.org/'}
+---
+kind: ValueType
+metadata: {name: orderstatus, namespace: shared, title: State of an order, annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/also:
+      open:
+        - new
+        - created
+        - confirmed
+        - approved
+        - in process
+        - processing
+        - pending
+        - on hold
+        - released
+        - shipped
+        - partially received
+        - back ordered
+      received: [delivered, arrived, complete, completed, closed, fulfilled, invoiced, paid]
+      cancelled: [canceled, void, voided, rejected, deleted]
+      draft: [planned, quotation, quote]
+  extends: [String]
+  constraints:
+    - {type: rule, semantics: check, require: 'value IN (''open'', ''received'', ''cancelled'', ''draft'')'}
+---
+kind: EntityType
+metadata: {name: person, namespace: shared, title: Person, description: 'Somebody we deal with: a customer, a member, a contact or a colleague.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [personal]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Person'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: firstName, type: String}
+    - {name: lastName, type: String}
+    - {name: birthDate, type: Date}
+    - {name: email, type: String}
+    - {name: phone, type: String}
+---
+kind: EntityType
+metadata: {name: organization, namespace: shared, title: Company, description: 'A company or an authority: a customer, a supplier, an employer or a bank.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Organization'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: country, type: String}
+    - {name: city, type: String}
+    - {name: industry, type: String}
+    - {name: taxId, type: String}
+---
+kind: EntityType
+metadata: {name: location, namespace: shared, title: Place, description: 'Where we or others work: an office, a shop, a warehouse or a clinic.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Place'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: address, type: String}
+    - {name: city, type: String}
+    - {name: country, type: String}
+---
+kind: EntityType
+metadata: {name: product, namespace: shared, title: Product, description: 'What we buy, make or sell, also a service.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [public]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Product'}]
+  title_property: name
+  properties:
+    - {name: name, type: String}
+    - {name: category, type: String}
+    - {name: brand, type: String}
+    - {name: unitPrice, type: Decimal, annotations: {kite.dev/money: true}}
+---
+kind: EntityType
+metadata: {name: invoice, namespace: shared, title: Invoice, description: What somebody owes us for goods or services., annotations: {kite.dev/from: schema-org iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Invoice'}]
+  title_property: number
+  properties:
+    - {name: number, type: String}
+    - {name: invoiceDate, type: Date, description: The day it was written}
+    - {name: dueDate, type: Date, description: The day by which it should be paid}
+    - {name: paidDate, type: Date, description: 'The day the money came, empty while it is open'}
+    - {name: amount, type: Decimal, description: What was asked for, annotations: {kite.dev/money: true}}
+    - {name: paidAmount, type: Decimal, description: What was paid so far, annotations: {kite.dev/money: true}}
+    - {name: lateFee, type: Decimal, description: What was added for paying late, annotations: {kite.dev/money: true}}
+    - {name: currency, type: String}
+  relationships:
+    - {name: customer, roles: [{concept: organization}], multiplicity: ManyToOne, title: Who owes it}
+---
+kind: EntityType
+metadata: {name: payment, namespace: shared, title: Payment, description: Money that went from one to another., annotations: {kite.dev/from: schema-org iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/PayAction'}]
+  properties:
+    - {name: paymentDate, type: Date}
+    - {name: amount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: currency, type: String}
+    - {name: method, type: String}
+  relationships:
+    - {name: payer, roles: [{concept: organization}], multiplicity: ManyToOne}
+    - {name: payee, roles: [{concept: organization}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: salesorder, namespace: shared, title: Customer order, description: What a customer has ordered from us., annotations: {kite.dev/from: schema-org iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Order'}]
+  title_property: number
+  properties:
+    - {name: number, type: String}
+    - {name: orderDate, type: Date}
+    - {name: amount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: currency, type: String}
+    - {name: status, type: orderstatus}
+  relationships:
+    - {name: customer, roles: [{concept: organization}], multiplicity: ManyToOne, title: Who ordered}
+    - {name: product, roles: [{concept: product}], multiplicity: ManyToOne}
+---
+kind: EntityType
+metadata: {name: purchaseorder, namespace: shared, title: Purchase order, description: What we have ordered from a supplier., annotations: {kite.dev/from: schema-org iso-4217}}
+spec:
+  annotations:
+    kite.dev/holds: [financial]
+    kite.dev/about: things
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/Order'}]
+  title_property: number
+  properties:
+    - {name: number, type: String}
+    - {name: orderDate, type: Date}
+    - {name: approvedDate, type: Date, description: The day somebody agreed to it}
+    - {name: expectedDate, type: Date, description: The day for which it was promised}
+    - {name: deliveryDate, type: Date, description: The day it arrived}
+    - {name: amount, type: Decimal, annotations: {kite.dev/money: true}}
+    - {name: currency, type: String}
+    - {name: status, type: orderstatus}
+    - {name: onContract, type: Boolean, description: Whether a contract with the supplier covers it}
+    - {name: category, type: String}
+    - {name: costCenter, type: String}
+  relationships:
+    - {name: supplier, roles: [{concept: organization}], multiplicity: ManyToOne, title: Whom we ordered from}
+---
+kind: EntityType
+metadata: {name: document, namespace: shared, title: Document, description: 'A letter, a contract, a form or another written thing.', annotations: {kite.dev/from: schema-org}}
+spec:
+  annotations:
+    kite.dev/holds: [internal]
+    http://www.w3.org/2000/01/rdf-schema#seeAlso: [{'@id': 'https://schema.org/DigitalDocument'}]
+  title_property: title
+  properties: [{name: title, type: String}, {name: documentDate, type: Date}, {name: language, type: String}]

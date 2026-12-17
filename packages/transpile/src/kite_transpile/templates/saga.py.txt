@@ -1,0 +1,212 @@
+"""An action of Kite as a Temporal workflow.
+
+Start it with the id that `workflow_id` gives and WorkflowIDReusePolicy.ALLOW_DUPLICATE_FAILED_ONLY, so that what may
+happen once for an object happens once. People answer with the update `answer`. The activities are yours: see `Systems`."""
+
+import asyncio
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import timedelta
+from pathlib import Path
+from typing import Any, Protocol
+
+from temporalio import workflow
+from temporalio.common import RetryPolicy
+from temporalio.exceptions import ActivityError, ApplicationError, CancelledError
+
+ANSWER_WITHIN = timedelta(days=7)
+TRY_FOR = timedelta(hours=1)
+ONE_TRY = timedelta(seconds=30)
+
+
+@dataclass
+class Request:
+    action: str
+    object: str  # entity or record key
+    requested_by: str
+    params: dict[str, Any] = field(default_factory=dict)
+    reason: str = ""
+
+
+@dataclass
+class Case:
+    """An action worked out down to its values."""
+
+    changes: list[dict[str, Any]]  # for each: operation, system, call, record, key, id, set, version
+    tier: int = 1  # the approval that it needs, from 0 to 3
+    intent: str | None = None
+    refused: str | None = None  # why it may not happen
+    sign_off: list[dict[str, Any]] | None = None  # who has to agree, where Kite says so; None: as the action says
+
+
+@dataclass
+class Answer:
+    person: str
+    roles: list[str]
+    digest: str  # of the case that they read
+    approve: bool
+
+
+class Systems(Protocol):
+    """Activities, by name. A write under a key that was used already changes nothing and gives the same answer."""
+
+    async def prepare(self, action: dict[str, Any], request: Request) -> Case:
+        """Evaluates every precondition and value (CEL) on facts and records as they are now."""
+        ...
+
+    async def authorised(self, action: str, answer: Answer) -> bool:
+        """Whether this person has these roles and may approve. What an answer says about itself proves nothing."""
+        ...
+
+    async def enter(self, process: dict[str, Any], request: Request, key: str) -> None:
+        """Moves the objects of the procedure, or raises a non-retryable ApplicationError."""
+        ...
+
+    async def leave(self, process: dict[str, Any], request: Request, key: str) -> None: ...
+    async def write(self, change: dict[str, Any], key: str) -> None:
+        """Raises a non-retryable ApplicationError when the record is no longer at `version`."""
+        ...
+
+    async def read(self, change: dict[str, Any]) -> dict[str, Any]: ...
+    async def undo(self, change: dict[str, Any], key: str) -> None:
+        """Puts the fields back, or makes sure that a write which was lost can no longer arrive."""
+        ...
+
+
+def read(name: str) -> dict[str, Any]:
+    """The definition, before any workflow runs."""
+    return json.loads(Path(__file__).with_name(name).read_text())
+
+
+def workflow_id(request: Request, case: Case) -> str:
+    what = case.intent if case.intent is not None else digest(case, request)
+    return f"{request.action}/{hashlib.sha256(json.dumps([request.object, what]).encode()).hexdigest()[:32]}"
+
+
+def digest(case: Case, request: Request) -> str:
+    said = [request.action, request.object, request.params, case.changes, case.tier]
+    return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()
+
+
+class Saga:
+    action: dict[str, Any]
+
+    def __init__(self) -> None:
+        self._state, self._case, self._request = "checking", None, None
+        self._answers: dict[str, Answer] = {}
+
+    @workflow.query
+    def state(self) -> dict[str, Any]:
+        """What an approver reads before answering."""
+        case = self._case
+        told = {"changes": case.changes, "tier": case.tier, "digest": self._digest()} if case else {}
+        return {"state": self._state, "approved_by": [a.person for a in self._answers.values() if a.approve]} | told
+
+    @workflow.update
+    async def answer(self, given: Answer) -> str:
+        if not await self._do("authorised", self._request.action, given):
+            raise ApplicationError("this person may not answer for the action", non_retryable=True)
+        if self._state != "proposed" or given.digest != self._digest():
+            raise ApplicationError("this is not the case as it is now; read it again", non_retryable=True)
+        self._answers[given.person] = given
+        return self._state
+
+    @answer.validator
+    def _asked(self, given: Answer) -> None:
+        if self._state != "proposed":
+            raise ValueError(f"nobody is asked any more: the action is {self._state}")
+        if given.approve and given.person == self._request.requested_by:
+            raise ValueError("nobody approves what they asked for themselves")
+
+    async def carry_out(self, request: Request) -> str:
+        self._request = request
+        self._case = await self._do("prepare", self.action, request, gives=Case)
+        if self._case.refused:
+            raise ApplicationError(self._case.refused, non_retryable=True)
+        if any(asked["approvers"] for asked in self._asked_of()):
+            self._state = "proposed"
+            try:
+                await workflow.wait_condition(lambda: self._rejected() or self._agreed(), timeout=ANSWER_WITHIN)
+            except TimeoutError:
+                self._state = "expired"
+                return self._state
+            if self._rejected():
+                self._state = "rejected"
+                return self._state
+        agreed, self._state = self._digest(), "executing"
+        now = await self._do("prepare", self.action, request, gives=Case)
+        if now.refused or digest(now, request) != agreed:
+            raise ApplicationError(now.refused or "what it relies on has changed", non_retryable=True)
+        return await self._write(request)
+
+    async def _write(self, request: Request) -> str:
+        run, begun, process = workflow.info().workflow_id, [], self.action["spec"].get("process")
+        entered = False
+        try:
+            if process:
+                entered = True
+                await self._do("enter", process, request, f"{run}/process")
+            for change in self._case.changes:
+                begun.append(change)
+                await self._do("write", change, f"{run}/{change['operation']}")
+                seen = await self._do("read", change, gives=dict)
+                if wrong := sorted(k for k, v in change["set"].items() if seen.get(k) != v):
+                    raise ApplicationError(f"{change['system']} does not show what was written: {', '.join(wrong)}")
+        except (ActivityError, ApplicationError, CancelledError, asyncio.CancelledError) as e:
+            workflow.logger.warning("the action is taken back: %s", e)
+            # taking back goes on even if the workflow is cancelled meanwhile
+            return await asyncio.shield(self._take_back(request, begun, process if entered else None, run))
+        self._state = "committed"
+        return self._state
+
+    async def _take_back(self, request: Request, begun: list[dict[str, Any]], process: Any, run: str) -> str:
+        self._state, stuck = "compensating", []
+        for change in reversed(begun):
+            try:
+                await self._do("undo", change, f"{run}/{change['operation']}")
+            except ActivityError:
+                stuck.append(change["operation"])
+        if process and not stuck:
+            try:
+                await self._do("leave", process, request, f"{run}/process")
+            except ActivityError:
+                stuck.append(process["activity"])
+        self._state = "stuck" if stuck else "compensated"
+        if stuck:  # somebody has to look, and the history says at what
+            raise ApplicationError(f"could not be taken back: {', '.join(stuck)}", non_retryable=True)
+        return self._state
+
+    def _digest(self) -> str:
+        return digest(self._case, self._request)
+
+    def _asked_of(self) -> list[dict[str, Any]]:
+        """Who has to agree: each entry by so many people who have one of its roles, if it names any."""
+        if self._case.sign_off is not None:
+            return [{"approvers": 1, "roles": [], **asked} for asked in self._case.sign_off]
+        if self._case.tier == 0:
+            return []
+        own = [a for a in self.action["spec"].get("approval", ()) if a["tier"] <= self._case.tier]
+        roles = ["executive"] if self._case.tier == 3 else []
+        platform = {"approvers": 1 if self._case.tier == 1 else 2, "roles": roles}
+        return [platform, *({"approvers": 1, "roles": [], **a} for a in own)]
+
+    def _rejected(self) -> bool:
+        return any(not a.approve for a in self._answers.values())
+
+    def _agreed(self) -> bool:
+        people = [a for a in self._answers.values() if a.approve and a.digest == self._digest()]
+        return all(
+            sum(not asked["roles"] or bool(set(asked["roles"]) & set(a.roles)) for a in people) >= asked["approvers"]
+            for asked in self._asked_of()
+        )
+
+    async def _do(self, activity: str, *args: Any, gives: type | None = None) -> Any:
+        return await workflow.execute_activity(
+            activity,
+            args=args,
+            result_type=gives,
+            start_to_close_timeout=ONE_TRY,
+            schedule_to_close_timeout=TRY_FOR,
+            retry_policy=RetryPolicy(backoff_coefficient=2.0, maximum_interval=timedelta(minutes=1)),
+        )

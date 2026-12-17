@@ -1,0 +1,317 @@
+line: group
+sources:
+  aep:
+    erases: rows
+    title: Adobe Experience Platform
+    product: Adobe Experience Platform
+    kind: lakehouse
+    style: adobe
+    docs: 0.4
+    lag: 0
+    authority: 0.5
+    flaws: {null: 0.1, typo: 0.005, dup: 0.02, stale: 0.2}
+    ids: {visitor: ecid, campaign: campaign}
+    views: 20
+    summaries: 4
+    databases:
+      aep_prod:
+        profile:
+          unified_profile_snapshot: {of: profile, cols: "* person(first_name last_name email phone zip birth_date)", more: 160}
+          identity_map: {of: profile, cols: "visitor_id person(id email phone)"}
+          consent_preferences: {of: consent, where: "t.purpose IN ('marketing', 'data_sharing', 'care_outreach')", cols: "* person(email)"}
+        segmentation:
+          segment_definition: {of: segment, cols: "*"}
+          segment_membership: {of: segment_member, cols: "*"}
+          destination_activation: {of: segment_member, where: "t.exported", cols: "segment_id visitor_id entered_date person(email)"}
+        events:
+          email_tracking_event: {of: contact, where: "t.tool = 'adobe' AND t.sent_at IS NOT NULL", cols: "id campaign_id audience_id template sent_time opened clicked unsubscribed destination", more: 28}
+        journeys:
+          journey_message: {of: contact, where: "t.tool = 'adobe'", cols: "*", more: 20, entity: none}
+  web_events:
+    erases: rows
+    title: Clickstream of websites and app
+    product: Parquet files
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.3
+    lag: 0
+    authority: 0.4
+    flaws: {null: 0.03, dup: 0.01}
+    ids: {visitor: ecid, campaign: campaign, session: web}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          web.event.v5: {of: web_event, cols: "* -person", event: 14, nested: {web: page_path page_title page_section search_text link_target scroll_percent site, device_context: device operating_system, quillmark: region consent_string signed_in campaign_id medium}}
+          web.session.v2: {of: session, cols: "* -person", event: 8, more: 20}
+          app.event.v1: {of: web_event, where: "t.device = 'mobile' AND t.on_date >= DATE '2026-03-01'", cols: "* -person", event: 10, entity: none}
+  web_analytics:
+    erases: rows
+    title: Website analytics export
+    product: GA4 export
+    kind: warehouse
+    style: snake
+    docs: 0.5
+    lag: 1
+    authority: 0.4
+    flaws: {null: 0.05, dup: 0.0}
+    ids: {session: web, campaign: campaign}
+    views: 10
+    summaries: 8
+    databases:
+      ga4-export:
+        analytics:
+          events: {of: web_event, where: "t.on_date >= DATE '2026-01-01'", cols: "id event_time event_name page_path device dwell_seconds session_id", more: 48}
+          sessions: {of: session, cols: "id start_time medium campaign_id landing_page page_count device browser", more: 24}
+  marketing:
+    title: Marketing automation
+    product: Marketo
+    kind: saas
+    style: lower
+    docs: 0.35
+    lag: 1
+    authority: 0.5
+    flaws: {null: 0.15, typo: 0.012, dup: 0.03, stale: 0.4}
+    ids: {campaign: campaign}
+    views: 6
+    summaries: 3
+    databases:
+      marketo:
+        rest:
+          lead: {of: profile, key: person.id, where: "t.known AND t.main", cols: "first_seen_date marketing_allowed person(id first_name last_name email phone birth_date_given city state zip)", more: 220}
+          activity_email: {of: contact, where: "t.tool = 'marketo'", cols: "*", more: 20}
+          program: {of: campaign, cols: "*", more: 28}
+          static_list: {of: segment, cols: "id name created_date size"}
+  call_centre:
+    erases: values
+    title: Contact centre recordings and call records
+    product: SaaS export
+    kind: saas
+    style: camel
+    docs: 0.25
+    lag: 0
+    authority: 0.6
+    flaws: {null: 0.08, typo: 0.02, dup: 0.004, stale: 0.2}
+    ids: {claim: claims_core_a, employee: hr}
+    views: 10
+    summaries: 6
+    databases:
+      ContactCentre:
+        export:
+          CallRecord: {of: call, cols: "* person(first_name last_name birth_date phone zip)", event: 10, more: 48}
+          CallNote: {of: note, where: "t.kind IN ('call', 'peer_to_peer')", cols: "*"}
+          OutboundCall: {of: contact, where: "t.tool = 'call_centre'", cols: "* answered_by talk_seconds", event: 8}
+          Agent: {of: employee, where: "t.department = 'customer_service'", cols: "id login work_email hire_date work_state"}
+  mail_house:
+    erases: values
+    title: Printed letters, files of the mail house
+    product: Parquet files
+    kind: lakehouse
+    style: snake
+    connector: parquet
+    docs: 0.15
+    lag: 0
+    authority: 0.5
+    flaws: {null: 0.02, typo: 0.01, dup: 0.004, stale: 0.35}
+    views: 0
+    summaries: 0
+    ids: {auth: um_review}
+    databases:
+      "":
+        main:
+          letter_order: {of: contact, where: "t.tool = 'letters'", cols: "id template language scheduled_time sent_time status person(first_name last_name address_line1 city state zip)", event: 10}
+          returned_mail: {of: contact, where: "t.tool = 'letters' AND t.status = 'bounced'", cols: "id sent_time destination"}
+          authorization_letter: {of: message, where: "t.channel = 'mail'", cols: "* person(first_name last_name address_line1 city state zip)"}
+  consent_portal:
+    title: Consent and preferences
+    product: Postgres
+    kind: database
+    style: snake
+    docs: 0.7
+    lag: 0
+    authority: 0.95
+    flaws: {null: 0.01, typo: 0.003, dup: 0.002, stale: 0.15}
+    views: 8
+    summaries: 2
+    databases:
+      consent:
+        public:
+          data_subject: {of: person, where: "t.pid IN (SELECT pid FROM truth.consent)", cols: "id first_name last_name birth_date email phone confirmed_email confirmed_email_date confirmed_phone confirmed_phone_date", entity: Consumer}
+          consent_record: {of: consent, cols: "*", audit: 5}
+          message_preference: {of: profile, cols: "visitor_id preferred_channel marketing_allowed sharing_allowed last_seen_date"}
+  master_data:
+    erases: values
+    title: Master data of people, clinicians and organisations
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.4
+    lag: 2
+    authority: 0.7
+    flaws: {no_birth: 0.002, null: 0.04, typo: 0.002, dup: 0.02, stale: 0.25}
+    views: 14
+    summaries: 2
+    databases:
+      MDM:
+        GOLD:
+          PARTY_PERSON: {of: person, where: "t.in_mdm", cols: "* -risk_score -chronic_condition_count", more: 120}
+          PARTY_ORGANIZATION: {of: org, cols: "*", more: 60}
+          PARTY_CLINICIAN: {of: provider, cols: "*", more: 48}
+        XREF:
+          PERSON_SOURCE_LINK: {of: link, cols: "*", audit: 4}
+          PERSON_MERGE: {of: merged, cols: "*"}
+          PERSON_REPRESENTATIVE: {of: acting, cols: "*"}
+  hr:
+    title: People system
+    product: Workday
+    kind: saas
+    style: workday
+    docs: 0.45
+    lag: 1
+    authority: 0.95
+    flaws: {null: 0.03, typo: 0.002, dup: 0.001, stale: 0.1}
+    views: 10
+    summaries: 5
+    databases:
+      workday:
+        hcm:
+          Worker: {of: employee, cols: "* person(ssn first_name middle_name last_name birth_date sex ethnicity address_line1 city state zip phone email)", more: 152}
+          Payslip: {of: payroll, cols: "*", more: 20}
+        recruiting:
+          Candidate: {of: employee, where: "chance(t.empid, 'cand') < 0.4", cols: "hire_date job_title person(first_name last_name email phone)", entity: none, more: 24}
+  finance:
+    title: General ledger and payables
+    product: SAP
+    kind: database
+    style: erp
+    docs: 0.05
+    lag: 1
+    authority: 0.9
+    flaws: {borrowed_tax: 1, null: 0.02, typo: 0.003, dup: 0.002, stale: 0.2}
+    views: 14
+    summaries: 10
+    databases:
+      F01:
+        FINOWN:
+          LEDGPS: {of: ledger, cols: "*", more: 168}
+          SUPPMA: {of: org, where: "t.kind IN ('supplier', 'provider_group')", cols: "id name legal_name tax_id address_line1 city state zip country phone", more: 180}
+          CUSTMA: {of: org, where: "t.kind IN ('employer', 'payer')", cols: "id name legal_name tax_id address_line1 city state zip country phone", more: 180}
+          OPNPAY: {of: payable, cols: "* supplier(name)", more: 48}
+          PAYRUN: {of: payment, cols: "* payee(name tax_id)", more: 40}
+  procurement:
+    title: Procurement and suppliers
+    product: NetSuite
+    kind: saas
+    style: lower
+    docs: 0.3
+    lag: 1
+    authority: 0.8
+    flaws: {null: 0.05, typo: 0.005, dup: 0.01, stale: 0.25}
+    views: 10
+    summaries: 4
+    databases:
+      netsuite:
+        records:
+          vendor: {of: org, where: "t.kind = 'supplier'", cols: "id name legal_name tax_id domain phone address_line1 city state zip country", more: 72}
+          purchase_order: {of: purchase, cols: "*", more: 32}
+          supplier_bill: {of: payable, cols: "*", more: 24}
+  contracts:
+    title: Contract documents
+    product: SharePoint
+    kind: documents
+    style: snake
+    connector: folder
+    docs: 0
+    lag: 0
+    authority: 0.95
+    documents: [contract, policy]
+  contract_register:
+    title: Contract lifecycle management
+    product: SaaS export
+    kind: saas
+    style: camel
+    docs: 0.4
+    lag: 1
+    authority: 0.85
+    flaws: {null: 0.04, typo: 0.004, dup: 0.004, stale: 0.2}
+    views: 8
+    summaries: 3
+    databases:
+      CLM:
+        api:
+          Agreement: {of: contract, cols: "* party(name tax_id city state)", more: 48}
+          Counterparty: {of: org, where: "t.has_contract", cols: "id name legal_name tax_id address_line1 city state zip"}
+  corporate_crm:
+    title: Relationship management of the group
+    product: Salesforce
+    kind: saas
+    style: salesforce
+    docs: 0.35
+    lag: 1
+    authority: 0.65
+    flaws: {null: 0.1, typo: 0.01, dup: 0.025, stale: 0.35}
+    views: 6
+    summaries: 3
+    databases:
+      salesforce:
+        crm:
+          Account: {of: org, where: "t.kind IN ('payer', 'employer', 'manufacturer')", cols: "id name industry domain phone address_line1 city state zip employee_count", more: 140}
+          Opportunity: {of: opportunity, cols: "* account(name)", more: 80}
+  access_logs:
+    title: Directory, sign-ins and data access log
+    product: Splunk export
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.2
+    lag: 0
+    authority: 0.9
+    flaws: {null: 0.01, dup: 0.005}
+    ids: {employee: hr}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          directory_user: {of: employee, cols: "id login work_email job_title department business_unit contractor termination_date manager_id", more: 16}
+          data_access_event: {of: access, cols: "*", event: 10}
+  service_desk:
+    title: Technology service desk
+    product: ServiceNow
+    kind: saas
+    style: lower
+    docs: 0.4
+    lag: 0
+    authority: 0.7
+    flaws: {null: 0.06, dup: 0.002}
+    ids: {employee: hr}
+    views: 10
+    summaries: 4
+    databases:
+      servicenow:
+        itsm:
+          incident: {of: ticket, cols: "*", more: 120}
+          staff_user: {of: employee, cols: "id login work_email department manager_id", more: 36}
+  group_warehouse:
+    erases: rows
+    title: Corporate warehouse
+    product: Microsoft Fabric
+    kind: warehouse
+    style: warehouse
+    docs: 0.4
+    lag: 2
+    authority: 0.6
+    flaws: {null: 0.02, dup: 0.001, stale: 0.15}
+    ids: {employee: hr}
+    views: 30
+    summaries: 24
+    databases:
+      GROUP_DW:
+        CORE:
+          DIM_EMPLOYEE: {of: employee, cols: "* -annual_salary person(first_name last_name birth_date sex)", more: 60}
+          DIM_ORGANIZATION: {of: org, cols: "*"}
+          FCT_LEDGER: {of: ledger, cols: "*", more: 24}
+          FCT_CAMPAIGN_CONTACT: {of: contact, cols: "*"}
+          FCT_CALL: {of: call, cols: "*"}

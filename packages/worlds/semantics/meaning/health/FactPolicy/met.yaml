@@ -1,0 +1,19 @@
+apiVersion: kite.dev/v1
+kind: FactPolicy
+metadata:
+  name: met
+  namespace: health
+  title: Whether a care gap was closed
+  description: Whether a gap was closed is stated by the system that keeps the gap and seldom restated by another, so one source's word is enough to accept it.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  predicate: https://quillmark.example/health#met
+  accept_at: 0.6

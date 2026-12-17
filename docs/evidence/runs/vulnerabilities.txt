@@ -1,0 +1,8 @@
++ osv-scanner 2.7.1 through tools/gate.py (osv_scan, findings, judge) over the lockfiles below; online, no mirror
+locks ['uv.lock', 'kernels/uv.lock', 'kernels/Cargo.lock', 'packages/governance-kernel/Cargo.lock', 'apps/web/pnpm-lock.yaml']
+findings 2
+  RUSTSEC-2026-0543 chrono 0.4.46 (crates.io, kernels/Cargo.lock, packages/governance-kernel/Cargo.lock): severity unrated; no fixed release; chrono is unmaintained
+  RUSTSEC-2026-0555 chrono-tz 0.10.4 (crates.io, kernels/Cargo.lock): severity unrated; no fixed release; chrono-tz is unmaintained
+exceptions 0
+judged ['warning: unmaintained: RUSTSEC-2026-0543 chrono 0.4.46 (crates.io, kernels/Cargo.lock, packages/governance-kernel/Cargo.lock): severity unrated; no fixed release; chrono is unmaintained', 'warning: unmaintained: RUSTSEC-2026-0555 chrono-tz 0.10.4 (crates.io, kernels/Cargo.lock): severity unrated; no fixed release; chrono-tz is unmaintained']
+at 2026-12-17T15:20:57+00:00

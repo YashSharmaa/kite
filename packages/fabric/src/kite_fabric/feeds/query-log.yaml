@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: RecognitionPack
+metadata:
+  name: query-log
+  namespace: packs
+  title: A copy of the query history of a warehouse
+  lifecycle: active
+spec:
+  product: Query history
+  connectors: [snowflake, databricks, bigquery, redshift, postgres]
+  tables:
+    - match: [query_history, queries, query_log]
+      requires: [query_text, user_name, start_time]
+      rows: event
+      title: A query that somebody ran
+      event: {id: [query_id], time: start_time}
+    - match: [query_history, queries, query_log]
+      requires: [statement_text, executed_by, start_time]
+      rows: event
+      title: A query that somebody ran
+      event: {id: [statement_id], time: start_time}

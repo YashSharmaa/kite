@@ -1,0 +1,23 @@
+apiVersion: kite.dev/v1
+kind: Assumption
+metadata:
+  name: content-with-us
+  namespace: health
+  description: 'She is content with us: no appeal or complaint of hers is open.'
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  subject: https://quillmark.example/health#Appeal
+  holds: resolvedDate IS NOT NULL
+  via:
+  - https://quillmark.example/health#subject
+  quantifier: every

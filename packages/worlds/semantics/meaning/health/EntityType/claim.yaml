@@ -1,0 +1,57 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: claim
+  namespace: health
+  description: A medical claim. The approval it relies on is often missing or mistyped and is linked with proof.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Claim
+  properties:
+  - name: serviceFromDate
+    type: Date
+    iri: qh:serviceFromDate
+  - name: paidAmount
+    type: money
+    iri: qh:paidAmount
+  - name: status
+    type: String
+    iri: qh:status
+    annotations:
+      kite.dev/dated: true
+  - name: claimType
+    type: String
+    iri: qh:claimType
+  - name: diagnosisCode
+    type: String
+    iri: qh:diagnosisCode
+  - name: lineOfBusiness
+    type: String
+    iri: qh:lineOfBusiness
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: member
+    multiplicity: ManyToOne
+    inverse: claims
+  - name: employer
+    iri: qh:employer
+    roles:
+    - concept: employer
+    multiplicity: ManyToOne
+    inverse: claims
+  - name: authorizedBy
+    iri: qh:authorizedBy
+    roles:
+    - concept: authorization
+    multiplicity: ManyToOne
+    inverse: claims

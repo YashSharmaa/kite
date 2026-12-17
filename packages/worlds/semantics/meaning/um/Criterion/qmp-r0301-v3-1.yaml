@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-r0301-v3-1
+  namespace: um
+  title: QMP-R0301 version 3, paragraph 1
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicare
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-r0301-v3.pdf
+spec:
+  policy:
+    code: QMP-R0301
+    version: '3'
+  paragraph:
+    document: contracts:policies/qmp-r0301-v3.pdf
+    locator: '1'
+    sha256: sha256:5b222978b404b084d3d79833215e526ae68b0c1abed4ad44d4c42bd63bd90f2d
+    text: 1. Scope. This policy covers palbociclib.
+  effective:
+    from: '2026-11-16'
+  logic:
+    library: |
+      library QMPR0301v3P1 version '3'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "palbociclib": '99994-0300-30' from "NDC" display 'palbociclib'
+      parameter "Requested" Code
+      context Unfiltered
+      define "Met": "Requested" ~ "palbociclib"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-r0301|3
+  unmet: The request is not for palbociclib; another policy decides it.
+  status: draft

@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: FactPolicy
+metadata:
+  name: has-diabetes
+  namespace: health
+  title: Whether a person has diabetes
+  description: The plans' flag that a member has diabetes says what condition she has, so it is health data, shown only to a
+    purpose that covers health and never to the bank or to marketing.
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  predicate: https://quillmark.example/health#hasDiabetes
+  holds:
+  - health

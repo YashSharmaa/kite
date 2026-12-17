@@ -1,0 +1,104 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: slack
+  namespace: connectors
+  title: Slack
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Salesforce
+  category: documents
+  driver: documents
+  auth:
+    - {method: token, secrets: [token]}  # the bot token of an app that the customer builds for itself
+  driver_options:
+    base_url: https://slack.com
+    sign_in:
+      token: {}
+    ping: /api/auth.test
+    problem: $.error
+    feed:
+      uri: slack://channel/{channel}/{id}
+      walk:
+        - name: channels  # those the bot was invited to
+          path: /api/users.conversations
+          params: {types: "public_channel,private_channel", limit: "{limit}"}
+          records: $.channels
+          fields:
+            - {name: channel, path: $.id}
+            - {name: channel_name, path: $.name}
+          pagination: cursor
+          next: $.response_metadata.next_cursor
+          next_param: cursor
+          page_size: 200
+      skip: {subtype: "(channel|group)_.*|bot_(add|remove)|tombstone"}
+      mimes: {"": text/plain}
+      compare: true  # the API tells no changes: edits, deletions and replies show when a channel is listed again
+      replies_version: "{latest_reply} {reply_count}"  # an edit of a reply alone does not show here
+      replies_when: $.reply_count
+      replies:
+        name: replies
+        path: /api/conversations.replies
+        params: {channel: "{channel}", ts: "{id}", limit: "{limit}"}
+        records: $.messages
+        pagination: cursor
+        next: $.response_metadata.next_cursor
+        next_param: cursor
+        page_size: 200
+      readers:
+        endpoint:
+          name: members
+          path: /api/conversations.members
+          params: {channel: "{channel}", limit: "{limit}"}
+          records: $.members
+          fields:
+            - {name: user, path: $}
+          pagination: cursor
+          next: $.response_metadata.next_cursor
+          next_param: cursor
+          page_size: 200
+        principals:
+          - {principal: "user:{user}"}
+      directory:
+        people:
+          name: users
+          path: /api/users.list
+          params: {limit: "{limit}"}
+          records: $.members
+          fields:
+            - {name: id}
+            - {name: email, path: $.profile.email}
+          pagination: cursor
+          next: $.response_metadata.next_cursor
+          next_param: cursor
+          page_size: 200
+  endpoints:
+    - name: messages
+      path: /api/conversations.history
+      params: {channel: "{channel}", limit: "{limit}"}
+      records: $.messages
+      fields:
+        - {name: id, path: $.ts}
+        - {name: thread, path: "$.thread_ts|$.ts"}
+        - {name: text}
+        - {name: subtype}
+        - {name: latest_reply}
+        - {name: reply_count}
+        - {name: author, path: "$.user|$.bot_id"}
+        - {name: modified_at, path: "$.edited.ts|$.ts", type: "timestamp[us, tz=UTC]"}
+      pagination: cursor
+      next: $.response_metadata.next_cursor
+      next_param: cursor
+      page_size: 200
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges: ["channels:history, channels:read, groups:history, groups:read, users:read and users:read.email"]
+  limits: {requests_per_second: 0.8, concurrency: 1}
+  terms:
+    storage: forbidden  # no copies, archives or indexes of data from the APIs; unless another agreement says so
+    agents: gateway  # agents belong on the Real-time Search API, as the person who asks
+    programme: Slack Marketplace approval, unless the customer builds the app for itself alone
+    reference: https://slack.com/terms-of-service/api

@@ -1,0 +1,66 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: dicom
+  namespace: connectors
+  title: DICOM images
+  description: "What image files say about the patient, the examination and the device. The images themselves are never read."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: NEMA
+  category: documents
+  driver: files
+  driver_options:
+    format: dicom
+    suffixes: [dcm, dicom, ""]
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  endpoints:
+    # burned_in_text: YES where the picture itself may show the name of the patient
+    - name: image
+      path: "image"
+      records: "$"
+      key: [image_id]
+      cursor: examined_on
+      fields:
+        - {name: image_id, path: $.SOPInstanceUID}
+        - {name: series_id, path: $.SeriesInstanceUID}
+        - {name: study_id, path: $.StudyInstanceUID}
+        - {name: accession, path: $.AccessionNumber}
+        - {name: order_id, path: "$.RequestAttributesSequence[0].RequestedProcedureID|$.StudyID"}
+        - {name: patient_id, path: $.PatientID}
+        - {name: patient_assigner, path: $.IssuerOfPatientID}
+        - {name: patient_name, path: $.PatientName}
+        - {name: birth_date, type: "date32[day]", path: $.PatientBirthDate}
+        - {name: sex, path: $.PatientSex}
+        - {name: examined_on, type: "date32[day]", path: $.StudyDate}
+        - {name: examined_time, path: $.StudyTime}
+        - {name: modality, path: $.Modality}
+        - {name: body_part, path: $.BodyPartExamined}
+        - {name: side, path: $.ImageLaterality|$.Laterality}
+        - {name: study, path: $.StudyDescription}
+        - {name: series, path: $.SeriesDescription}
+        - {name: series_number, type: int64, path: $.SeriesNumber}
+        - {name: image_number, type: int64, path: $.InstanceNumber}
+        - {name: institution, path: $.InstitutionName}
+        - {name: referring_physician, path: $.ReferringPhysicianName}
+        - {name: manufacturer, path: $.Manufacturer}
+        - {name: device, path: $.ManufacturerModelName}
+        - {name: rows, type: int64, path: $.Rows}
+        - {name: columns, type: int64, path: $.Columns}
+        - {name: burned_in_text, path: $.BurnedInAnnotation}
+  terms: {reference: "https://www.dicomstandard.org/copyright"}

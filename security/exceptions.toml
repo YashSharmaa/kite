@@ -1,0 +1,12 @@
+# Known vulnerabilities that cannot be fixed yet. The gate fails on every other finding, on an expired entry, and
+# on an entry that expires more than `exception_max_days` ahead; `uv run python tools/sbom.py --vex` publishes the
+# entries as "not affected" so that a scanner such as Xray shows them as assessed. Copy the block below per advisory.
+#
+# [[exception]]
+# id = "GHSA-xxxx-xxxx-xxxx"  # an OSV id or any of its aliases: CVE, GHSA, RUSTSEC, PYSEC
+# package = "name"
+# versions = ["1.2.3"]
+# reason = "no fixed release yet"
+# unreachable_because = "the vulnerable function is never called: ..."
+# owner = "C1"
+# expires = 2027-03-01

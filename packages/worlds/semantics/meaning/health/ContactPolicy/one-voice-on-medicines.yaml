@@ -1,0 +1,27 @@
+apiVersion: kite.dev/v1
+kind: ContactPolicy
+metadata:
+  name: one-voice-on-medicines
+  namespace: health
+  title: One message a day about her medicines and conditions, from all businesses together
+  description: The plan, the clinics and the pharmacy each write about the same medicines and conditions. On one day
+    only one of them speaks, so that she never reads two pieces of advice that disagree; the pharmacy's comes first.
+  owners:
+  - steward.health
+  labels:
+    kite.dev/classes: personal,health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  topics:
+  - medication
+  - care-navigation
+  at_most:
+    times: 1
+    per: 1d
+  because: another business speaks to her about her medicines or conditions that day

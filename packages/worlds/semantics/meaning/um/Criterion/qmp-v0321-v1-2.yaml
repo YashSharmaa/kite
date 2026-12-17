@@ -1,0 +1,50 @@
+apiVersion: kite.dev/v1
+kind: Criterion
+metadata:
+  name: qmp-v0321-v1-2
+  namespace: um
+  title: QMP-V0321 version 1, paragraph 2
+  owners:
+  - steward.um
+  lifecycle: draft
+  annotations:
+    kite.dev/line: Medicaid
+    kite.dev/approver-role: medical-director
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.um
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: contracts
+      uri: policies/qmp-v0321-v1.pdf
+spec:
+  policy:
+    code: QMP-V0321
+    version: '1'
+  paragraph:
+    document: contracts:policies/qmp-v0321-v1.pdf
+    locator: '2'
+    sha256: sha256:d24968b15f653c2b2129c9d25837830d5708229192d29d7ea8566fc4beeceda4
+    text: 2. Approval. A request is needed before the first dose.
+  effective:
+    from: '2023-01-01'
+    to: '2025-01-11'
+  logic:
+    library: |
+      library QMPV0321v1P2 version '1'
+      using FHIR version '4.0.1'
+      include FHIRHelpers version '4.0.1'
+      codesystem "NDC": 'http://hl7.org/fhir/sid/ndc'
+      code "pembrolizumab": '99762-0320-01' from "NDC" display 'pembrolizumab'
+      parameter "Request Date" Date
+      context Patient
+      define "Given before the request":
+        [MedicationAdministration] A
+          where A.medication ~ "pembrolizumab" and start of FHIRHelpers.ToInterval(A.effective) before day of "Request Date"
+      define "Met": not exists "Given before the request"
+    expression: Met
+  questionnaire: https://quillmark.example/fhir/Questionnaire/qmp-v0321|1
+  unmet: A dose of pembrolizumab was given before the request was made.
+  status: draft

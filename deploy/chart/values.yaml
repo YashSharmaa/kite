@@ -1,0 +1,245 @@
+# Every secret is a reference, never a value: the name of an environment variable filled by `secrets.env`, a file
+# mounted from your vault (file:/mnt/secrets/<name>), or a place in the vault that Kite reads with its own identity
+# (azure-kv://<vault>/<secret>, aws-sm://<region>/<secret>#<key>, gcp-sm://<project>/<secret>).
+
+mode: single                   # single: one pod does everything | scaled: serve and worker pods, each with its number
+tenant: ""                     # whom background work serves: what your sign-in puts into signIn.tenantClaim, with
+                               # Entra the id of your directory
+tenants: []                    # more of them, each with its secret in settings.identity.id_secrets. A business unit is
+                               # normally none: units share one graph, walled by policy
+url: ""                        # where people reach Kite, such as https://kite.example.com
+
+image:
+  registry: ""                 # your registry, such as artifactory.example.com/docker
+  repository: kite
+  tag: ""                      # the version of the chart otherwise
+  digest: ""                   # sha256:..., takes precedence
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+privacy:
+  region: ""                   # required: whose law applies, such as us or eu
+
+signIn:                        # any OpenID Connect provider
+  issuer: ""                   # https://login.microsoftonline.com/<tenant>/v2.0
+  audience: ""                 # api://kite
+  jwksUrl: ""                  # https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys
+  tenantClaim: tid
+  rolesClaim: roles
+  scopesClaim: scp
+  requiredScopes: []
+  web:                         # the screens, which sign people in with a public client (authorization code with PKCE)
+    clientId: ""               # its redirect is <url>/auth/callback, with Entra of the kind "single-page application"
+    scopes: []                 # such as api://kite/user_impersonation
+    connect: []                # more addresses the browser asks for tokens, where they are not at the issuer's
+
+keys:                          # references; facts.yaml says what each is for
+  audit: ""
+  privacy: ""                  # the master key: azure-key://<vault>/<key>, aws-kms://<region>/<key id>,
+                               # gcp-kms://<project>/<location>/<key ring>/<key>, or a reference to a secret
+  privacyEarlier: []           # while it is replaced: the one before, until `operate.py rotate` has run
+  identity: ""                 # of `tenant`; other tenants go into settings.identity.id_secrets
+  approvals: []                # the first seals, all verify
+  sources: []                  # the same, for sources that people add on a screen
+  calls: []                    # seal what an MCP client brings back with its next call; the first seals, all open
+  links: ""
+
+secrets:
+  env: []                      # - {name: KITE_DATABASE_PASSWORD, secret: kite, key: database-password}
+  ownerEnv: []                 # the same, for the job that changes the tables only
+  csiClass: ""                 # a SecretProviderClass, mounted at /mnt/secrets
+  workerCsiClass: ""           # another one for the workers, without keys.calls and the tokens of SCIM, which only serve reads
+
+trust:
+  knownHosts: ""               # the lines of known_hosts for servers that Kite reads files from over SFTP; it speaks to no
+                               # others. Add their port, mostly 22, to sources.ports
+  caPem: ""                    # authorities of your company. They replace the public ones in every connection Kite opens,
+                               # so list each one you need, public ones too
+
+database:
+  hosts: []                    # host:port of one PostgreSQL cluster, version 15 or later
+  name: kite
+  user: kite                   # the role Kite signs in as; the chart creates it
+  workerUser: ""               # the one of the workers, when they have an identity of their own in the cloud
+  auth: password               # password | certificate | azure | aws | gcp: the last three need no password
+  password: ""                 # reference
+  region: ""                   # AWS
+  tls: verify-full             # verify-full | verify-ca
+  ca: ""                       # PEM file, such as /mnt/secrets/database-ca.pem; the public authorities otherwise
+  caPem: ""                    # or the certificate itself, when the database has an authority of its own
+  connections: 10              # for each pod; one tenant takes at most half of them
+  maxConnections: 0            # what the server allows; the chart then refuses more pods than fit
+  # behind PgBouncer in transaction mode, or a pooler like it: settings.postgres.prepared_statements: false
+  idleSeconds: 10              # a pod that stands still in a transaction holds up others this long
+  keptBy: cloud                # cloud: the service backs the database up | self: Kite does (PostgreSQL 18)
+  owner:                       # may create roles and owns the tables; used by the job before an upgrade only
+    user: kite_owner
+    auth: password
+    password: ""
+  image: ""                    # with PostgreSQL 18 and its programs; kite-database beside the image of Kite otherwise
+  trial: {enabled: false, size: 5Gi}  # a small PostgreSQL of its own, for trials only
+
+objects:
+  store: local                 # s3 | gcs | azure | local (the volume; one pod only)
+  url: ""                      # s3://bucket/prefix, gs://bucket/prefix, az://account/container/prefix
+  options: {}                  # region, endpoint
+  secrets: {}                  # option: reference; not needed with a workload identity
+
+audit:                         # signed checkpoints of the audit log, kept where nobody can change what was written
+  store: ""                    # s3 | gcs | azure: a bucket of its own with a retention policy; required but in a trial
+  url: ""                      # Kite's identity may create and read there, never delete
+  protected: true              # the check after an installation fails when Kite could delete there
+  options: {}
+  secrets: {}
+
+bus:
+  kind: local                  # kafka | local (the volume; one pod only)
+  servers: ""                  # host:port,host:port
+  protocol: SASL_SSL
+  mechanism: SCRAM-SHA-512     # PLAIN | SCRAM-SHA-256 | SCRAM-SHA-512 | OAUTHBEARER
+  auth: password               # password | azure | aws | gcp: with OAUTHBEARER, the workload identity signs in
+  region: ""                   # AWS
+  username: ""
+  password: ""                 # reference
+  partitions: 12               # of every topic that Kite uses. Which these are follows from its settings, and they are made
+                               # when missing
+  topics: {security: 1, rights: 3, audit: 1}  # those with another number, and topics of your own that signals listen to
+  create: true                 # false: somebody else makes them; an upgrade then names those that are missing, and stops
+  replication: 3
+  keepDays: 7                  # of topics that are made here. One that keeps events for good is refused: people are in them
+
+tables:
+  catalog: sqlite              # rest | sqlite (the volume; one pod only)
+  uri: ""                      # of an Iceberg REST catalog
+  warehouse: ""
+  properties: {}
+  secrets: {}
+
+sources:                       # the systems that Kite reads. One answer for the rules of the network and for Kite itself
+  inside: []                   # networks and names of yours in which people may connect systems on a screen, such as
+                               # 10.20.0.0/16 or erp.example.com. Everybody who may add one can then try machines there, and
+                               # a second person has to agree. Kite's own services, the cluster and what serves the node stay
+                               # closed in them
+  public: true                 # false: nothing on the internet but what is named in `inside`
+  closed: []                   # names and networks that stay closed, whatever is open
+  connectors: []               # products whose ports are opened, such as mongodb or kafka; files/derived.json has them all.
+                               # Those in settings.fabric.sources count by themselves. The usual ones otherwise
+  ports: []                    # more ports, such as that of a database that listens elsewhere
+
+telemetry:
+  exporter: ""                 # otlp | none. It has to be said when there is no endpoint: production does not start
+                               # without somebody having decided that nobody watches
+  endpoint: ""                 # OTLP over HTTP, such as http://collector.monitoring:4318
+  sampleRatio: 0.1
+
+settings: {}                   # any other part of kite.toml, such as llm.providers.local.base_url
+
+firstPolicy: true              # commit the policy that Kite ships (stewards only) when there is none yet
+
+# The chart refuses more than one copy while facts.yaml names state that only one copy can keep. Naming it here accepts
+# what that means: each copy has its own, and it ends with the pod.
+acceptSingleCopyState: []
+
+serve:
+  replicas: 2
+  resources:
+    requests: {cpu: "1", memory: 4Gi}
+    limits: {memory: 4Gi}
+  autoscaling:
+    enabled: false
+    max: 10
+    cpuPercent: 70
+    inFlight: 0                # also by the requests in hand of a pod, such as half of settings.mesh.max_in_flight. Needs
+                               # an adapter in your cluster that offers the metric kite_mesh_in_flight of the pods
+
+worker:
+  replicas: 2
+  settings: {}                 # laid over settings, for the workers only
+  resources:
+    requests: {cpu: "1", memory: 4Gi}
+    limits: {memory: 4Gi}
+  autoscaling:
+    enabled: false
+    max: 12
+    by: cpu                    # cpu: of what the pods use | metric: an external metric of your monitoring. Not the events
+    cpuPercent: 70             # that wait on the bus: they are taken from there at once and wait in Kite's own log. One
+    metric: kite.signal.lag    # signal of one tenant is worked on by one pod, so more pods help with more signals
+    metricTarget: "30"         # seconds
+
+loader:                        # one more pod for large loads, in mode scaled. While it stands, the workers do none
+  people: 0                    # millions of records about people that one load matches together; the memory follows from it
+                               # (16 GiB for 8.3), and a load that does not fit is refused with both numbers. 0: no such pod
+  cpu: "2"
+
+repository:                    # the Git server of yours that holds ontology, metrics and policies; only a trial does without
+  remote: ""                   # https://git.example.com/kite/brain.git
+  username: ""
+  goOnHours: 24                # this long Kite goes on with what it read last while that server does not answer
+  token: ""                    # reference
+  sshKey: ""                   # reference, for ssh://git@git.example.com/kite/brain.git; the image needs `build.py --ssh`
+  knownHosts: ""               # the lines of known_hosts for that server
+  signers: []                  # who approves policies, purposes and retention: {name: ana, key: "ssh-ed25519 AAAA..."}.
+                               # Only their public keys; they sign commits or tags with git. With `server: true` it is
+                               # your Git server, when its branch rules ask for reviews of every change
+  approvals: 2                 # of different signers, for each change
+
+storage:                       # ontology and policies as a Git repository, and everything else in mode single
+  className: ""
+  size: 20Gi
+  existingClaim: ""
+  scratch: 20Gi                # for each pod: spill files, gone with the pod
+
+monitoring:
+  prometheusRule: false        # the alert rules of Kite as an object of the Prometheus operator. Grafana, Mimir and the
+  labels: {}                   # managed Prometheus of Azure and AWS load the same file: chart/files/alerts.yaml
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}              # workload identity of serve
+  workerAnnotations: {}        # of the workers; the same as serve when empty. What each reads: `kite check` lists it
+  ownerAnnotations: {}         # of the job that changes the tables
+  backupAnnotations: {}
+podLabels: {}                  # azure.workload.identity/use: "true"
+nodeSelector: {}
+tolerations: []
+priorityClassName: ""
+
+ingress:                       # or route on OpenShift, or a gateway of your own in front of the service. Needs no sticky
+  enabled: false               # sessions, but must not gather up event streams (Kite asks for that with X-Accel-Buffering)
+  className: ""                # nor end them when nothing comes for 30 seconds
+  annotations: {}
+  tlsSecret: ""
+route: {enabled: false}
+
+network:
+  policies: true               # deny everything that is not named here
+  strict: false                # refuse to install while a destination is open to any address
+  trustedProxies: []           # addresses of your ingress or load balancer, such as 10.0.0.0/16: they say who calls. Without
+                               # them all callers look like one and share one limit
+  ingressFrom: []              # peers of a NetworkPolicy that may reach serve; any peer otherwise
+  # For each name in facts.yaml: {enabled: true|false, to: [peers], ports: [numbers]}. What the values above do not use
+  # is off, and the ports follow from the addresses in them. Without `to`, any address on these ports may be reached. Systems
+  # that run as pods in this cluster are named in sources.to with a podSelector. `operate.py network` prints the whole list
+  egress: {}
+
+backup:                        # one pod makes all copies; `operate.py backup` and an alert say when they are late
+  enabled: false
+  store: s3                    # s3 | gcs | azure | local (a volume of its own, for trials)
+  url: ""                      # another bucket, best in another account or region
+  options: {}
+  secrets: {}
+  size: 20Gi                   # of the volume, with store local
+  user: kite_backup            # its own role in the database, signed in like database.auth; the chart makes it
+  password: ""                 # reference, with database.auth password
+  everySeconds: 10
+  copyEveryHours: 24           # a full copy of the database
+  keepDays: 35                 # older copies go. Until then they hold what was erased since; in a bucket
+                               # that keeps old versions, as our modules make them, 30 days more
+  lateAfterSeconds: 900
+
+# Used by `python deploy/operate.py restore` and `rotate`.
+restore: {enabled: false, at: "", reason: "", by: "", memory: 12Gi}  # memory: to compare ledger and tables; 10 GB at 150 million claims
+rotate: {enabled: false}
+move: {drain: false, from: false, to: false}  # used by `operate.py move`
+upgrade: {downtime: false}     # set by `operate.py upgrade --downtime`: the tables may change so that older copies stop

@@ -1,0 +1,59 @@
+apiVersion: kite.dev/v1
+kind: Metric
+metadata:
+  name: pa-extended-approved-pct
+  namespace: um
+  title: Requests extended and approved
+  annotations:
+    kite.dev/cms-item: '5'
+  owners:
+  - steward.regulatory-reporting
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.regulatory-reporting
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-438/section-438.210
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-440/section-440.230
+    - system: web
+      uri: https://www.kff.org/medicare/issue-brief/prior-authorization-metrics-provide-new-insights-into-insurer-practices-but-gaps-remain/
+    - system: web
+      uri: https://www.ecfr.gov/current/title-42/part-422/section-422.568
+spec:
+  name: pa_extended_approved_pct
+  display_name: Requests extended and approved
+  description: Share of prior authorization requests decided in 2025, standard and expedited together, whose decision time
+    was extended and that were approved. The warehouse records no extension notice, so a request whose clock was paused to
+    ask for information is taken as extended (42 CFR 422.568(b)(1)(i) allows the extension to obtain it).
+  expression: counted / NULLIF(requests, 0)
+  inputs:
+  - metric: cases.requests
+    alias: counted
+    filter: cases.decision = 'Approved' AND cases.information_requested
+  - metric: cases.requests
+    alias: requests
+  filter: cases.benefit = 'Medical' AND NOT cases.retrospective AND cases.decision IN ('Approved', 'Denied', 'Partial') AND
+    cases.decided_time >= TIMESTAMP '2025-01-01 00:00:00' AND cases.decided_time < TIMESTAMP '2026-01-01 00:00:00' AND drug_codes.code IS NULL
+  datatype: Decimal
+  spec:
+    publisher: CMS
+    publication: CMS-0057-F
+    measurement_year: 2025
+    url: https://www.ecfr.gov/current/title-42/part-422/section-422.122
+    cites:
+    - 42 CFR 422.122(c)
+    - 42 CFR 438.210(f)
+    - 42 CFR 440.230(e)(3)
+    - 45 CFR 156.223(c)
+    - '42 CFR 422.568(b)(1)(i): extension to obtain information'
+    unconfirmed:
+    - 'reporting template: clock stop for pended time and time units'
+    - extension taken as the clock paused for an information request; no extension notice is recorded
+    measure: 42 CFR 422.122(c)(5)

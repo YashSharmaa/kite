@@ -1,0 +1,21 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: opt-in
+  namespace: group
+  description: Consent to be contacted, as marketing and the consent portal call it.
+  owners:
+  - steward.privacy
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.privacy
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: opt-in
+  kind: synonym
+  language: en
+  denotes:
+  - https://quillmark.example/health/concepts#consent

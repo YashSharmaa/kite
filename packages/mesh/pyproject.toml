@@ -1,0 +1,33 @@
+[project]
+name = "kite-mesh"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L10 AI protocol mesh: every @capability projected to REST/OpenAPI 3.1, MCP and A2A"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "kite-kernel",
+    "kite-identity",
+    "kite-privacy",
+    "fastapi>=0.168.1",
+    "uvicorn>=0.38",
+    "mcp>=2.3",
+    "a2a-sdk[fastapi,postgresql,signing,sqlite]>=1.4.1",
+    "pyjwt[crypto]>=2.15.1",
+    "cryptography>=51.0.1",
+    "graphql-core>=3.3.2",
+]
+
+[project.entry-points."kite.plugins"]
+mesh = "kite_mesh"
+
+[tool.uv.sources]
+kite-kernel = { workspace = true }
+kite-identity = { workspace = true }
+kite-privacy = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_mesh"

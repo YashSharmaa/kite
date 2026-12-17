@@ -1,0 +1,36 @@
+apiVersion: kite.dev/v1
+kind: Lexicon
+metadata:
+  name: sentences
+  namespace: lexicons
+  title: Words that a sentence is built with, in several languages
+  lifecycle: active
+spec:
+  # they carry no condition by themselves: a reading that does not speak of them has lost nothing
+  small: [a, an, the, this, that, these, those, some, any, such, which, who, whom, whose, what, where, when, how, and, or,
+          but, of, in, "on", at, to, for, from, by, with, as, about, into, onto, within, during, than, then, so, if, is,
+          are, was, were, be, been, being, am, do, does, did, done, have, has, had, having, can, could, would, should,
+          may, might, must, shall, i, me, my, we, us, our, you, your, he, she, it, its, they, them, their, his, her,
+          there, here, please, show, give, list, find, tell, get, see, want, need, know, like, look, looking, pull, up,
+          out, all, every, each, also, just, really, actually, currently, now, right, moment, people, person, persons,
+          someone, somebody, anyone, anybody, everyone, everybody, one, ones, thing, things, s, t, re, ve, ll, d, m,
+          many, much, number, total, names, name, ids, id, more, less, most, least, over, under, above, below, between,
+          der, die, das, den, dem, des, ein, eine, einen, einem, einer, eines, und, oder, aber, von, vom, zu, zum, zur, im,
+          ins, am, an, auf, aus, bei, beim, mit, für, über, unter, welche, welcher, welches, welchen, welchem, wer, wen,
+          wem, wie, wo, was, ist, sind, war, waren, wird, werden, wurde, wurden, worden, sein, haben, hat, hatte, hatten,
+          habe, es, sie, er, wir, uns, unsere, ihr, ihre, sich, man, alle, mir, zeig, zeige, bitte, gerade, derzeit,
+          el, la, los, las, un, una, unos, unas, y, o, pero, de, del, al, a, en, con, por, para, sobre, que, qué, quien,
+          quién, quienes, quiénes, cual, cuál, cuales, cuáles, es, son, era, eran, fue, fueron, ser, sido, está, están,
+          estar, ha, han, haber, hay, tiene, tienen, tener, tenido, se, su, sus, lo, le, les, me, mi, nos, nuestros,
+          todos, todas, dime, muestra, quiero, ver, este, esta, estos, estas, ahora, actualmente, noch, schon, bereits, still, yet, already, ya,
+          aún, todavía, so, because, weil, wegen, porque, debido, anyway, ever, jemals, alguna, vez, count, counts, among, viele, vielen, wieviele, cuántos, cuántas, cuanto, cuánta, anzahl, ihr,
+          habido, hubo, hemos, han, send, include, including, incl, please, schick, schicke, sende, brauche, brauchen, inkl, inklusive,
+          lista, liste, cuya, cuyo, cuyas, cuyos, deren, dessen, times, measured, gemessen, medido, medida,
+          performed, recorded, done, durchgeführt, realizado, realizada, obwohl, although, though, aunque, while, stehen, steht, stehe, necesito, necesitamos, incluye, incluyendo, envíame, mándame, only, both, either, altogether, overall]
+  negations: ["no", not, never, none, nobody, nothing, neither, nor, without, cannot, hasn, haven, hadn, don, doesn, didn,
+              isn, aren, wasn, weren, won, wouldn, couldn, lacks, lacking, lack, except, kein, keine, keinen, keinem,
+              keiner, nicht, nie, niemals, ohne, niemand, nichts, sin, nunca, jamás, nadie, ningún, ninguna, ninguno,
+              tampoco, salvo, excepto]
+  # a sentence that begins like this, beside the question itself, says what to show
+  requests: [send, include, show, add, give, list, put, schick, schicke, sende, zeig, zeige, gib, envíame, mándame, incluye,
+             muestra, dame, añade]

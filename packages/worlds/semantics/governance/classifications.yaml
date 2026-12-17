@@ -1,0 +1,211 @@
+# Column labels the privacy office confirmed for the tables the group's metrics and rules read. A column without one is masked.
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: plans_edw.edw_prod.core.fct_claim-56db8aec3b32
+  namespace: privacy
+  title: What plans_edw.EDW_PROD.CORE.FCT_CLAIM holds
+  description: Paid medical claims of the plans' warehouse, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: plans_edw
+    namespace: [EDW_PROD, CORE]
+    name: FCT_CLAIM
+  columns:
+    MEMBER_ID: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    GROUP_ID: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    LINE_OF_BUSINESS: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    STATUS: {classes: [health], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    CLAIM_TYPE: {classes: [health], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    SERVICE_FROM_DATE: {classes: [health, personal], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}, {data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    PAID_AMOUNT: {classes: [financial, health], evidence: [{data_class: financial, by: steward.privacy, because: "an amount paid for care"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    RENDERING_SPECIALTY: {classes: [health, mental_health], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}, {data_class: mental_health, by: steward.privacy, because: "can show psychiatric care"}], confirmed_by: steward.privacy}
+    DIAGNOSIS_CODE1:
+      classes: [genetic, health, hiv, mental_health, reproductive, substance_use]
+      codes: {system: "http://hl7.org/fhir/sid/icd-10-cm", gone: row}
+      evidence:
+        - {data_class: genetic, by: steward.privacy, because: "ICD-10-CM holds genetic susceptibility (Z15) and family history (Z80 to Z84)"}
+        - {data_class: health, by: steward.privacy, because: "says what care a person received"}
+        - {data_class: hiv, by: steward.privacy, because: "ICD-10-CM holds HIV disease (B20) and HIV status (Z21)"}
+        - {data_class: mental_health, by: steward.privacy, because: "can show psychiatric care"}
+        - {data_class: reproductive, by: steward.privacy, because: "ICD-10-CM holds pregnancy (O00 to O9A), contraception and fertility (Z30 to Z31)"}
+        - {data_class: substance_use, by: steward.privacy, because: "ICD-10-CM holds substance use disorders (F10 to F19)"}
+      confirmed_by: steward.privacy
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: plans_edw.edw_prod.core.dim_member-4e2f1165820e
+  namespace: privacy
+  title: What plans_edw.EDW_PROD.CORE.DIM_MEMBER holds
+  description: Members of the plans' warehouse, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: plans_edw
+    namespace: [EDW_PROD, CORE]
+    name: DIM_MEMBER
+  columns:
+    MEMBER_ID: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    BENEFIT_CLASS: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    BIRTH_DATE: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    GROUP_ID: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    HAS_DIABETES: {classes: [health], evidence: [{data_class: health, by: steward.privacy, because: "says what condition a person has"}], confirmed_by: steward.privacy}
+    SEX: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "describes a person"}], confirmed_by: steward.privacy}
+    ACTIVE: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "says whether a person is insured now"}], confirmed_by: steward.privacy}
+    DEATH_DATE: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    STATE: {classes: [location], evidence: [{data_class: location, by: steward.privacy, because: "where a person lives"}], confirmed_by: steward.privacy}
+    PLAN_ID: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    LINE_OF_BUSINESS: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: plans_edw.edw_prod.core.dim_group-b89dea9a3af1
+  namespace: privacy
+  title: What plans_edw.EDW_PROD.CORE.DIM_GROUP holds
+  description: Employer groups of the plans' warehouse, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: plans_edw
+    namespace: [EDW_PROD, CORE]
+    name: DIM_GROUP
+  columns:
+    ORG_ID: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    NAME: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    FUNDING_TYPE: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    INDUSTRY: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: aep.aep_prod.segmentation.segment_definition
+  namespace: privacy
+  title: What aep.aep_prod.segmentation.segment_definition holds
+  description: Audience definitions of the experience platform, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: aep
+    namespace: [aep_prod, segmentation]
+    name: segment_definition
+  columns:
+    segmentId: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    name: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    destination: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    approved: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    lookAlike: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: aep.aep_prod.segmentation.segment_membership
+  namespace: privacy
+  title: What aep.aep_prod.segmentation.segment_membership holds
+  description: Audience memberships of the experience platform, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: aep
+    namespace: [aep_prod, segmentation]
+    name: segment_membership
+  columns:
+    segmentId: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    personId: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    visitorId: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    enteredDate: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: aep.aep_prod.segmentation.destination_activation
+  namespace: privacy
+  title: What aep.aep_prod.segmentation.destination_activation holds
+  description: Profiles the experience platform sent to outside destinations, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: aep
+    namespace: [aep_prod, segmentation]
+    name: destination_activation
+  columns:
+    segmentId: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "describes the business, not a person"}], confirmed_by: steward.privacy}
+    visitorId: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    personEmail: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    enteredDate: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: quality_measures.qualitydw.measure.membermeasure
+  namespace: privacy
+  title: What quality_measures.QualityDW.measure.MemberMeasure holds about the member
+  description: The member's own columns of the measure engine's results, which the quality team's rates filter by, as the privacy office confirmed them.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: quality_measures
+    namespace: [QualityDW, measure]
+    name: MemberMeasure
+  columns:
+    MemberBirthDate: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    MemberSex: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "describes a person"}], confirmed_by: steward.privacy}
+    MemberState: {classes: [location], evidence: [{data_class: location, by: steward.privacy, because: "where a person lives"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: kite.semantic.code_groups
+  namespace: privacy
+  title: What kite.semantic.code_groups holds
+  description: >-
+    Which codes belong to which of the group's value sets on which days, as Kite's own vocabulary serves it. Nothing
+    about anybody: the code column is a code of a vocabulary, not what a person has.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: kite
+    namespace: [semantic]
+    name: code_groups
+  columns:
+    system: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "names a code system, nothing about anybody"}], confirmed_by: steward.privacy}
+    code: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "a code of a vocabulary, not what a person has"}], confirmed_by: steward.privacy}
+    value_set: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "names a value set, nothing about anybody"}], confirmed_by: steward.privacy}
+    valid_from: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "when a code joined the set, nothing about anybody"}], confirmed_by: steward.privacy}
+    valid_to: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "when a code left the set, nothing about anybody"}], confirmed_by: steward.privacy}
+    decided_by: {classes: [internal], evidence: [{data_class: internal, by: steward.privacy, because: "the map that put it in the set, nothing about anybody"}], confirmed_by: steward.privacy}
+---
+apiVersion: kite.dev/v1
+kind: DataClassification
+metadata:
+  name: lab_results.lis.genetics.genetic_order
+  namespace: privacy
+  title: What lab_results.lis.genetics.genetic_order holds
+  description: Germline genetic tests of the laboratory and their results, as the privacy office confirmed it.
+  lifecycle: active
+  owners: [privacy-office]
+spec:
+  table:
+    source: lab_results
+    namespace: [lis, genetics]
+    name: genetic_order
+  columns:
+    genetic_id: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    patient_id: {classes: [personal], evidence: [{data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    collected_date: {classes: [health, personal], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}, {data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    resulted_date: {classes: [health, personal], evidence: [{data_class: health, by: steward.privacy, because: "says what care a person received"}, {data_class: personal, by: steward.privacy, because: "names or dates a person"}], confirmed_by: steward.privacy}
+    panel: {classes: [genetic, health], evidence: [{data_class: genetic, by: steward.privacy, because: "names the genetic test a person had"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    gene: {classes: [genetic, health], evidence: [{data_class: genetic, by: steward.privacy, because: "names the gene a person was tested for"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    result: {classes: [genetic, health], evidence: [{data_class: genetic, by: steward.privacy, because: "a genetic test result: carrier status, susceptibility or a finding"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    consented: {classes: [genetic, health], evidence: [{data_class: genetic, by: steward.privacy, because: "says that a person agreed to a genetic test"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}
+    counselled: {classes: [genetic, health], evidence: [{data_class: genetic, by: steward.privacy, because: "says that a person had genetic counselling"}, {data_class: health, by: steward.privacy, because: "says what care a person received"}], confirmed_by: steward.privacy}

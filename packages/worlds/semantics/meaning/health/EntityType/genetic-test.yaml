@@ -1,0 +1,46 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: genetic-test
+  namespace: health
+  description: 'A hereditary cancer gene test. Its results are genetic information: never used for coverage or price.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:GeneticTest
+  properties:
+  - name: collectedDate
+    type: Date
+    iri: qh:collectedDate
+  - name: resultedDate
+    type: Date
+    iri: qh:resultedDate
+  - name: panel
+    type: String
+    iri: qh:panel
+  - name: gene
+    type: String
+    iri: qh:gene
+  - name: result
+    type: String
+    iri: qh:result
+  - name: consented
+    type: Boolean
+    iri: qh:consented
+  - name: counselled
+    type: Boolean
+    iri: qh:counselled
+  relationships:
+  - name: subject
+    iri: qh:subject
+    roles:
+    - concept: patient
+    multiplicity: ManyToOne
+    inverse: geneticTests

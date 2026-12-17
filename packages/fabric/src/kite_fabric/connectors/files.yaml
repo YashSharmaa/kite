@@ -1,0 +1,31 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: files
+  namespace: connectors
+  title: File deliveries
+  description: "Parquet, CSV, JSON and Excel files that others deliver into a folder, a bucket or onto an SFTP server."
+  lifecycle: active
+  labels: {kite.dev/verified: live}
+spec:
+  vendor: Kite
+  category: lakehouse
+  driver: files
+  # options: settle_s, how long a file has to rest before it counts (60); encoding; timezone; skip_damaged (true):
+  # false lets a damaged file fail every read of its table, instead of leaving it out and saying so in health
+  # secrets: file_key and file_passphrase for OpenPGP, file_password for archives
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamp, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files

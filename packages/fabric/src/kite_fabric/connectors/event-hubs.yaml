@@ -1,0 +1,53 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: event-hubs
+  namespace: connectors
+  title: Azure Event Hubs
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Microsoft
+  category: stream
+  driver: stream
+  driver_options:
+    kind: kafka  # its Kafka endpoint, which the Basic tier does not have
+    reads: >-
+      Reads with positions of its own and, where several readers share the work, in the group kite-<source>, which
+      counts towards the groups of the namespace. Joins no other group and commits to none.
+    defaults: {registry_user: "", registry_password: ""}
+    sign_in:
+      password:  # a connection string with the right to listen
+        security_protocol: SASL_SSL
+        sasl_mechanism: PLAIN
+        sasl_plain_username: $ConnectionString
+        sasl_plain_password: "{connection_string}"
+      entra_id: &entra  # the identity of the machine, the pod or whoever is signed in
+        security_protocol: SASL_SSL
+        sasl_mechanism: OAUTHBEARER
+        token: {azure_scope: "https://{namespace}.servicebus.windows.net/.default"}
+      workload_identity: *entra
+      oauth_client:
+        security_protocol: SASL_SSL
+        sasl_mechanism: OAUTHBEARER
+        token:
+          url: "https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token"
+          form:
+            grant_type: client_credentials
+            client_id: "{client_id}"
+            client_secret: "{client_secret}"
+            scope: "https://{namespace}.servicebus.windows.net/.default"
+    registry: {basic: "{registry_user}:{registry_password}"}  # one with Confluent's API; not Azure's own
+  reaches: ["*.servicebus.windows.net"]
+  ports: [9093, 443]
+  auth:
+    - {method: entra_id, options: [bootstrap_servers, namespace]}
+    - {method: workload_identity, options: [bootstrap_servers, namespace]}
+    - {method: oauth_client, options: [bootstrap_servers, namespace, tenant, client_id], secrets: [client_secret]}
+    - {method: password, options: [bootstrap_servers], secrets: [connection_string]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges: [the role Azure Event Hubs Data Receiver on the namespace or on each hub]
+  terms: {reference: "https://azure.microsoft.com/support/legal/"}

@@ -1,0 +1,45 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: msk
+  namespace: connectors
+  title: Amazon MSK
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Amazon Web Services
+  category: stream
+  driver: stream
+  driver_options:
+    kind: kafka
+    reads: >-
+      Reads with positions of its own and, where several readers share the work, in the group kite-<source>. Joins no
+      other group, commits to none and creates no topics.
+    defaults: {role_arn: "", registry_user: "", registry_password: ""}
+    sign_in:
+      workload_identity:  # IAM: the role of the machine, the pod or the profile, or one that it may assume
+        security_protocol: SASL_SSL
+        sasl_mechanism: OAUTHBEARER
+        token: {aws_region: "{region}", aws_role: "{role_arn}"}
+      password:
+        security_protocol: SASL_SSL
+        sasl_mechanism: SCRAM-SHA-512
+        sasl_plain_username: "{username}"
+        sasl_plain_password: "{password}"
+      mtls: {security_protocol: SSL}
+      none: {security_protocol: PLAINTEXT}
+    registry: {basic: "{registry_user}:{registry_password}"}  # one with Confluent's API; not the one of AWS Glue
+  ports: [9096, 9098]
+  auth:
+    - {method: workload_identity, options: [bootstrap_servers, region]}
+    - {method: password, options: [bootstrap_servers, username], secrets: [password]}
+    - {method: mtls, options: [bootstrap_servers, ssl_certificate, ssl_key]}
+    - {method: none, options: [bootstrap_servers]}
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - "with IAM: kafka-cluster:Connect, DescribeTopic, ReadData, DescribeGroup and AlterGroup"
+      - "otherwise: DESCRIBE and READ on the topics, READ on the group kite-<source>"
+  terms: {reference: "https://aws.amazon.com/service-terms/"}

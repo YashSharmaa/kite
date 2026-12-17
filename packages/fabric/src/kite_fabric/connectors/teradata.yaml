@@ -1,0 +1,63 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: teradata
+  namespace: connectors
+  title: Teradata Vantage
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Teradata
+  category: warehouse
+  driver: odbc
+  customer_supplied: >-
+    ODBC Driver for Teradata 17.20 or later (proprietary, may not be passed on). There is no open driver for Teradata.
+  driver_options:
+    driver: Teradata Database ODBC Driver 17.20
+    install: the customer installs the ODBC Driver for Teradata and names it so in odbcinst.ini
+    options: {DBCNAME: "{host}", SSLMODE: Verify-Full, SSLCA: "{sslrootcert}", CHARSET: UTF8, SESSIONMODE: ANSI}
+    auth:
+      # mechanism is TD2, or LDAP
+      password: {MECHANISMNAME: "{mechanism}", UID: "{user}", PWD: "{password}"}
+      token: {MECHANISMNAME: JWT, MECHANISMKEY: "token={token}"}
+  dialect: teradata
+  ports: [443, 1025]
+  auth:
+    - method: password
+      options: [host, mechanism, user]
+      secrets: [password]
+    - method: token
+      options: [host]
+      secrets: [token]
+  pushdown:
+    # no aggregates: SUM of INTEGER fails above two billion. No LIMIT: TOP has no OFFSET. Text stays here: whether case
+    # counts is decided column by column
+    operations: [filter, join, project, semi_join]
+    exact: [date, decimal, integer]
+  introspection:
+    tables: |
+      SELECT t.DataBaseName AS namespace, t.TableName AS name, SUM(z.CurrentPerm) AS bytes, t.CommentString AS "comment",
+             CASE WHEN t.TableKind = 'V' THEN 'view' ELSE 'table' END AS kind
+      FROM DBC.TablesV t LEFT JOIN DBC.TableSizeV z ON z.DataBaseName = t.DataBaseName AND z.TableName = t.TableName
+      WHERE t.TableKind IN ('O', 'T', 'V') AND t.DataBaseName NOT IN ('DBC', 'SYSLIB', 'SYSUDTLIB', 'SystemFe', 'TD_SYSFNLIB')
+      GROUP BY t.DataBaseName, t.TableName, t.CommentString, t.TableKind
+    # the driver names the types: the codes of the dictionary are not needed
+    columns: |
+      SELECT ColumnName AS name, 'driver' AS "type", CASE Nullable WHEN 'Y' THEN 1 ELSE 0 END AS nullable, CommentString AS "comment"
+      FROM DBC.ColumnsV
+      WHERE DatabaseName = :namespace AND TableName = :table
+      ORDER BY ColumnId
+    # empty until query logging is switched on with BEGIN QUERY LOGGING
+    history: |
+      SELECT CAST(QueryID AS VARCHAR(20)) AS id, QueryText AS text, UserName AS principal, StartTime AS started_at,
+             CAST(EXTRACT(DAY FROM ElapsedTime) * 86400000 + EXTRACT(HOUR FROM ElapsedTime) * 3600000
+                  + EXTRACT(MINUTE FROM ElapsedTime) * 60000 + EXTRACT(SECOND FROM ElapsedTime) * 1000 AS BIGINT) AS duration_ms,
+             NumResultRows AS "rows", ReqIOKB * 1024 AS bytes
+      FROM DBC.QryLogV
+      WHERE StartTime >= CAST(:since AS TIMESTAMP(6))
+    # Neither grants nor policies: rights that come with ownership are recorded nowhere, and row security is not readable
+    # in a form that could be checked against the documentation. Teradata itself applies both to every query of the user.
+    privileges:
+      - SELECT on each database to read; nothing that writes, since a session cannot be made read-only
+      - SELECT on DBC.TablesV, DBC.TableSizeV and DBC.ColumnsV, and on DBC.QryLogV for the query history
+  terms: {reference: "https://www.teradata.com/legal/legal-notice"}

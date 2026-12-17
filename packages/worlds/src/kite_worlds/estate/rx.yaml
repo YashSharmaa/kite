@@ -1,0 +1,155 @@
+line: rx
+sources:
+  rx_claims:
+    title: Pharmacy benefit claims
+    product: Databricks
+    kind: lakehouse
+    style: snake
+    docs: 0.3
+    lag: 0
+    authority: 0.9
+    flaws: {null: 0.03, typo: 0.003, dup: 0.003, stale: 0.2}
+    ids: {drug: rx_drug, org: rx_org}
+    views: 28
+    summaries: 14
+    databases:
+      rx_prod:
+        adjudication:
+          pharmacy_claim: {of: fill, cols: "* person(birth_date sex state) drug(ndc name generic_name therapeutic_class) prescriber(npi) pharmacy(npi name)", more: 200}
+          cardholder: {of: member, where: "t.has_rx", cols: "* person(id first_name last_name birth_date sex address_line1 city state zip phone)", more: 80}
+          drug_authorization: {of: pa_request, where: "t.benefit = 'pharmacy'", cols: "* person(id first_name last_name birth_date) requesting(npi last_name) drug(ndc)", more: 24}
+        reference:
+          drug_master: {of: drug, cols: "* maker(name)", more: 28}
+          pharmacy: {of: org, where: "t.kind = 'pharmacy'", cols: "id name npi tax_id address_line1 city state zip phone start_date"}
+          prescriber: {of: provider, cols: "id npi first_name last_name specialty city state zip phone"}
+          drug_policy: {of: policy, where: "t.owner = 'rx'", cols: "* drug(ndc name)"}
+  mail_order:
+    title: Mail order pharmacy
+    product: SAP
+    kind: database
+    style: erp
+    docs: 0.05
+    lag: 1
+    authority: 0.75
+    flaws: {no_birth: 0.005, no_email: 0.03, null: 0.06, typo: 0.008, dup: 0.004, stale: 0.15}
+    ids: {drug: rx_drug}
+    views: 8
+    summaries: 3
+    databases:
+      P01:
+        MAILOPS:
+          CUSTMA: {of: member, where: "t.has_mail", cols: "person(id first_name last_name birth_date address_line1 city state zip phone email)", more: 120}
+          DISPHD: {of: fill, where: "t.channel = 'mail'", cols: "id prescription_number refill_number fill_date written_date days_supply quantity copay_amount status person(id) drug(id ndc) prescriber(npi)", more: 120}
+          ARTMST: {of: drug, cols: "id ndc name generic_name form strength launch_date", more: 160}
+          ARTSTK: {of: stock, where: "pharmacy.mail", cols: "week_date on_hand_units on_order_units backorder_units drug(id) pharmacy(id)", more: 40}
+  specialty_pharmacy:
+    title: Specialty pharmacy
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.25
+    lag: 0
+    authority: 0.85
+    flaws: {null: 0.05, typo: 0.009, dup: 0.005, stale: 0.2}
+    ids: {drug: rx_drug}
+    views: 10
+    summaries: 3
+    databases:
+      SPRX:
+        SPRX_OWNER:
+          PATIENT: {of: member, where: "t.has_specialty", cols: "person(id first_name last_name birth_date sex address_line1 city state zip phone email language)", about: 48}
+          DISPENSE: {of: fill, where: "t.channel = 'specialty'", cols: "* drug(name ndc strength) prescriber(npi last_name)", more: 140}
+          TEXT_QUEUE: {of: contact, where: "t.tool = 'pharmacy'", cols: "id template language scheduled_time sent_time status destination reply_text person(id)"}
+          REFILL_CALL: {of: call, where: "t.reason = 'pharmacy'", cols: "id start_time resolved handle_seconds person(id)"}
+          BENEFIT_CHECK: {of: pa_request, where: "t.benefit = 'pharmacy'", cols: "id received_date status drug_text requested_units unit_basis person(id) drug(ndc)"}
+  formulary:
+    title: Formulary and drug pricing
+    product: Oracle
+    kind: database
+    style: oracle
+    docs: 0.35
+    lag: 3
+    authority: 0.85
+    flaws: {null: 0.02, dup: 0.001, stale: 0.1}
+    ids: {drug: rx_drug, org: rx_org}
+    views: 10
+    summaries: 2
+    databases:
+      FRMLRY:
+        FRM:
+          DRUG_PRODUCT: {of: drug, cols: "* maker(name)", more: 60}
+          POLICY_CRITERIA: {of: policy, cols: "* drug(ndc name)"}
+          MANUFACTURER: {of: org, where: "t.kind = 'manufacturer'", cols: "id name legal_name tax_id address_line1 city state zip phone"}
+  rebates:
+    title: Manufacturer rebates
+    product: SQL Server
+    kind: database
+    style: camel
+    docs: 0.15
+    lag: 30
+    authority: 0.75
+    flaws: {null: 0.03, dup: 0.002, stale: 0.1}
+    ids: {drug: rx_drug, org: rx_org}
+    views: 8
+    summaries: 3
+    databases:
+      Rebates:
+        dbo:
+          RebateAccrual: {of: rebate, cols: "* drug(ndc name) maker(name)", more: 28}
+          ManufacturerContract: {of: contract, where: "t.kind = 'manufacturer'", cols: "* party(name tax_id)", more: 16}
+  rx_supply:
+    title: Pharmacy stock and replenishment
+    product: SAP HANA
+    kind: database
+    style: erp
+    docs: 0.05
+    lag: 0
+    authority: 0.8
+    flaws: {null: 0.02, dup: 0.001, stale: 0.1}
+    ids: {drug: rx_drug, org: rx_org}
+    views: 8
+    summaries: 3
+    databases:
+      H01:
+        STKOWN:
+          STKMOV: {of: stock, cols: "*", more: 80}
+          ARTMST: {of: drug, cols: "id ndc name form strength", more: 180}
+          SUPPMA: {of: org, where: "t.kind = 'manufacturer'", cols: "id name tax_id address_line1 city state zip phone", more: 80}
+  rx_switch_stream:
+    title: Real-time pharmacy claim switch
+    product: Kafka
+    kind: stream
+    style: lower
+    connector: parquet
+    docs: 0.3
+    lag: 0
+    authority: 0.6
+    flaws: {null: 0.01, dup: 0.02, stale: 0.2}
+    ids: {person: rx_claims, fill: rx_claims, drug: rx_drug, org: rx_org}
+    views: 0
+    summaries: 0
+    databases:
+      "":
+        main:
+          rx.claim.adjudicated.v4: {of: fill, where: "t.filled_on >= DATE '2026-01-01'", cols: "id fill_date days_supply quantity channel status ingredient_cost copay_amount person(id) drug(ndc) prescriber(npi) pharmacy(id)", event: 12, more: 32}
+          rx.stock.level.v1: {of: stock, where: "t.week >= DATE '2025-06-01'", cols: "*", event: 8}
+  rx_warehouse:
+    title: Warehouse of the pharmacy line
+    product: BigQuery
+    kind: warehouse
+    style: snake
+    docs: 0.4
+    lag: 1
+    authority: 0.6
+    flaws: {null: 0.02, dup: 0.001, stale: 0.15}
+    ids: {drug: rx_drug, org: rx_org, person: rx_claims, fill: rx_claims}
+    views: 36
+    summaries: 24
+    databases:
+      rx-analytics:
+        core:
+          fact_prescription: {of: fill, cols: "* drug(name therapeutic_class brand specialty) prescriber(npi specialty state) pharmacy(name state) person(birth_date sex state zip)", more: 120, audit: 8}
+          dim_drug: {of: drug, cols: "* maker(name)"}
+          dim_patient: {of: member, where: "t.has_rx", cols: "person(id birth_date sex state zip risk_score) line_of_business active", more: 80}
+        adherence:
+          therapy_refill: {of: fill, where: "t.refill > 0", cols: "id fill_date days_supply refill_number person(id) drug(id therapeutic_class)"}

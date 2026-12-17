@@ -1,0 +1,77 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: saphana
+  namespace: connectors
+  title: SAP HANA
+  description: >-
+    SAP HANA 2.0 and SAP HANA Cloud. A HANA runtime licence, usual under S/4HANA, may not allow SQL from outside SAP
+    applications: check the contract.
+  lifecycle: active
+  labels: {kite.dev/verified: none}
+spec:
+  vendor: SAP
+  category: database
+  driver: odbc
+  customer_supplied: SAP HANA client with its ODBC driver (proprietary, may not be passed on). There is no open ODBC or ADBC driver.
+  driver_options:
+    driver: HDBODBC
+    install: the customer installs the SAP HANA client and names its ODBC driver so in odbcinst.ini
+    options: {SERVERNODE: "{host}", ENCRYPT: "TRUE", sslValidateCertificate: "TRUE", sslTrustStore: "{sslrootcert}"}
+    auth:
+      password: {UID: "{user}", PWD: "{password}"}
+    ping: SELECT 1 FROM DUMMY
+    types:
+      boolean: bool
+      tinyint: int16
+      smallint: int16
+      integer: int32
+      bigint: int64
+      decimal(p,s): decimal128({p}, {s})
+      double: double
+      nvarchar: string
+      varchar: string
+      date: date32[day]
+      seconddate: timestamp[us]
+  dialect: postgres  # the two agree on everything that is pushed down here
+  ports: [443, 30015]
+  auth:
+    - method: password
+      options: [host, user]
+      secrets: [password]
+  pushdown:
+    # SAP's reference could not be read when this was written, so no comparison is trusted yet: rows are fetched and
+    # compared here
+    operations: [filter, limit, project]
+  introspection:
+    tables: |
+      SELECT schema_name AS "namespace", table_name AS "name", comments AS "comment", 'table' AS "kind" FROM sys.tables
+      WHERE schema_name NOT LIKE '\_SYS%' ESCAPE '\' AND schema_name <> 'SYS'
+      UNION ALL
+      SELECT schema_name, view_name, comments, 'view' FROM sys.views
+      WHERE schema_name NOT LIKE '\_SYS%' ESCAPE '\' AND schema_name <> 'SYS'
+    columns: |
+      SELECT column_name AS "name",
+             CASE WHEN data_type_name = 'DECIMAL' AND scale IS NOT NULL THEN 'DECIMAL(' || length || ',' || scale || ')'
+                  ELSE data_type_name END AS "type",
+             CASE is_nullable WHEN 'TRUE' THEN 1 ELSE 0 END AS "nullable", comments AS "comment"
+      FROM (SELECT schema_name, table_name, column_name, position, data_type_name, length, scale, is_nullable, comments
+            FROM sys.table_columns
+            UNION ALL
+            SELECT schema_name, view_name, column_name, position, data_type_name, length, scale, is_nullable, comments
+            FROM sys.view_columns)
+      WHERE schema_name = :namespace AND table_name = :table
+      ORDER BY position
+    keys: |
+      SELECT constraint_name AS "key", column_name AS "column", CASE is_primary_key WHEN 'TRUE' THEN 1 ELSE 0 END AS "is_primary",
+             1 AS "enforced", NULL AS "target_namespace", NULL AS "target_name", NULL AS "target_column", position AS "at"
+      FROM sys.constraints WHERE schema_name = :namespace AND table_name = :table
+      UNION ALL
+      SELECT constraint_name, column_name, 0, 1, referenced_schema_name, referenced_table_name, referenced_column_name, position
+      FROM sys.referential_constraints WHERE schema_name = :namespace AND table_name = :table
+      ORDER BY 3 DESC, 1, 8
+    definition: SELECT definition AS "definition" FROM sys.views WHERE schema_name = :namespace AND view_name = :table
+    # Neither history, grants nor policies: the columns of the views that hold them could not be checked
+    privileges:
+      - SELECT on each schema to read; nothing that writes, since a session cannot be made read-only
+  terms: {reference: "https://www.sap.com/about/trust-center/agreements.html"}

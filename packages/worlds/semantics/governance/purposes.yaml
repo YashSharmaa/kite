@@ -1,0 +1,455 @@
+# Purposes the health group's roles state, below the shipped top-level ones. codes.fhir holds HL7 PurposeOfUse
+# (v3-ActReason, THO 7.5.0). A narrower purpose never inherits its parent's yes; BTG is never inherited.
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: care.coordination
+  namespace: privacy
+  title: Navigation and case management of one person's treatment
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: >-
+      Substance use: ordinary records yes; records from a 42 CFR Part 2 programme (marked on their source or table)
+      need the person's own authorization, emergencies excepted.
+spec:
+  dpv: https://w3id.org/dpv#CustomerCare
+  grounds:
+    - {basis: health_operations, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, location, financial], regions: [us]}
+    - {basis: authorization, asks: substance_use_program, covers: [personal, health, substance_use, reproductive, hiv, substance_use_program]}
+  treats: {personal: allow, health: allow, genetic: mask, mental_health: mask, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, children: allow, location: allow, financial: allow}
+  children: as_adults
+  codes: {fhir: [COC]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: care.decision-support
+  namespace: privacy
+  title: Treatment helped by an algorithm
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: >-
+      Substance use: ordinary records yes; records from a 42 CFR Part 2 programme (marked on their source or table)
+      need the person's own authorization, emergencies excepted.
+spec:
+  dpv: https://w3id.org/dpv#CustomerCare
+  grounds:
+    - {basis: health_operations, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, location], regions: [us]}
+    - {basis: authorization, asks: substance_use_program, covers: [personal, health, substance_use, reproductive, hiv, substance_use_program]}
+  treats: {personal: token, health: allow, genetic: allow, mental_health: mask, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, children: allow, location: aggregate}
+  children: as_adults
+  review: true
+  codes: {fhir: [TREATDS]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: care.provisioned-emergency
+  namespace: privacy
+  title: Emergency treatment by staff provisioned for it, without breaking the glass
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: "a medical emergency opens records of a 42 CFR Part 2 programme without the person's authorization (42 CFR 2.51)"
+spec:
+  dpv: https://w3id.org/dpv#CustomerCare
+  grounds:
+    - {basis: vital_interest, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, substance_use_program, children, location]}
+  treats: {personal: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, children: allow, location: allow}
+  children: as_adults
+  review: true
+  codes: {fhir: [ERTREAT]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: payment.prior-authorization
+  namespace: privacy
+  title: Deciding a prior authorization request
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.506"
+    kite.dev/note: >-
+      Ground stated for substance use, reproductive health and HIV: a request for such a treatment cannot be decided
+      without its own codes and evidence (payment, 45 CFR 164.506(c)). Records from a 42 CFR Part 2 programme need the
+      person's own authorization.
+spec:
+  dpv: https://w3id.org/dpv#PaymentManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, children, financial], regions: [us]}
+    - {basis: authorization, asks: substance_use_program, covers: [personal, health, substance_use, substance_use_program]}
+  treats: {personal: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, children: allow, financial: allow, location: mask}
+  children: as_adults
+  codes: {fhir: [COVAUTH]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: payment.claims
+  namespace: privacy
+  title: Adjudicating a claim and its attachments
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: >-
+      Lists no substance use, reproductive health or HIV: a claim whose principal code is one of them is not shown, and a
+      protected-claims coder takes it over under payment.protected-claims (process claims/claim-coding).
+spec:
+  dpv: https://w3id.org/dpv#PaymentManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, health, mental_health, children, financial], regions: [us]}
+  treats: {personal: allow, health: allow, mental_health: mask, children: allow, financial: allow, location: mask}
+  children: as_adults
+  codes: {fhir: [CLMATTCH]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: payment.protected-claims
+  namespace: privacy
+  title: Coding and adjudicating a claim whose principal code is protected
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-42/chapter-I/subchapter-A/part-2"
+    kite.dev/note: >-
+      Ground stated for substance use, reproductive health and HIV: the claims that payment.claims hands over because
+      their principal code is one of them. Records from a 42 CFR Part 2 programme need the person's own authorization.
+spec:
+  dpv: https://w3id.org/dpv#PaymentManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, health, mental_health, substance_use, reproductive, hiv, children, financial], regions: [us]}
+    - {basis: authorization, asks: substance_use_program, covers: [personal, health, substance_use, substance_use_program]}
+  treats: {personal: allow, health: allow, mental_health: mask, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, children: allow, financial: allow, location: mask}
+  children: as_adults
+  codes: {fhir: [CLMATTCH]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: payment.eligibility
+  namespace: privacy
+  title: Determining and verifying eligibility
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#PaymentManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, children, financial], regions: [us]}
+  treats: {personal: allow, children: allow, financial: allow}
+  children: as_adults
+  codes: {fhir: [ELIGDTRM, ELIGVER]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: payment.decision-support
+  namespace: privacy
+  title: A payment step helped by an algorithm
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#PaymentManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, health, children, financial], regions: [us]}
+  treats: {personal: token, health: allow, children: allow, financial: allow}
+  children: as_adults
+  review: true
+  codes: {fhir: [PMTDS]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.member-admin
+  namespace: privacy
+  title: Enrollment and member administration
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#CustomerManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, children, financial], regions: [us]}
+  treats: {personal: allow, children: allow, financial: mask}
+  children: as_adults
+  codes: {fhir: [MEMADMIN]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.patient-admin
+  namespace: privacy
+  title: Scheduling and patient administration
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#CustomerManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, children, location], regions: [us]}
+  treats: {personal: allow, children: allow, location: allow}
+  children: as_adults
+  codes: {fhir: [PATADMIN]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.record-correction
+  namespace: privacy
+  title: Correcting what a source says wrongly about a person
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.526"
+    kite.dev/note: "stated only by data stewards, and by reviewers of the plans within a case assigned to them"
+spec:
+  dpv: https://w3id.org/dpv#CustomerManagement
+  grounds:
+    - {basis: health_operations, covers: [personal, health, children], regions: [us]}
+    - {basis: legal_obligation, covers: [personal, health, children], regions: [us]}
+  treats: {personal: allow, health: allow, children: allow}
+  children: as_adults
+  review: true
+  codes: {fhir: [RECORDMGT]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.appointment-reminders
+  namespace: privacy
+  title: Reminding a patient of a booked visit by text, call or email, until she says stop
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.federalregister.gov/documents/2026/10/26/2026-21821/enhancing-the-ability-of-consumers-to-control-the-robocalls"
+    kite.dev/note: >-
+      An appointment reminder needs no authorization under HIPAA, but a STOP to one ends that kind of message on that
+      channel (TCPA, informational messages; honoured within 10 business days, Kite's target is under an hour).
+spec:
+  dpv: https://w3id.org/dpv#CommunicationForCustomerCare
+  grounds:
+    - {basis: health_operations, covers: [personal, location], objection: true, regions: [us]}
+  treats: {personal: allow, location: mask}
+  children: as_adults
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.quality
+  namespace: privacy
+  title: Quality improvement, performance and outcome measures
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: >-
+      Measures run on claims (45 CFR 164.501, health care operations): whether a line was paid, and procedure codes that
+      can show psychiatric care. The purpose sees them, like all health data, only as totals over enough people; never
+      genetic data.
+spec:
+  dpv: https://w3id.org/dpv#ServiceProvision
+  grounds:
+    - {basis: health_operations, covers: [personal, health, mental_health, financial, children, location], regions: [us]}
+  treats: {personal: token, health: aggregate, mental_health: aggregate, financial: aggregate, children: aggregate, location: aggregate}
+  children: as_adults
+  smallest_export: 11
+  codes: {fhir: [HQUALIMP, PERFMSR, HOUTCOMS]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.member-survey
+  namespace: privacy
+  title: Asking a named member how her care and service went, by call, text or email
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-A/section-164.501"
+    kite.dev/note: >-
+      Quality assessment is health care operations, but operations.quality sees people only as pseudonyms; a survey
+      reaches one person by name and number and learns nothing of her health.
+spec:
+  dpv: https://w3id.org/dpv#CustomerCare
+  grounds:
+    - {basis: health_operations, covers: [personal, location], objection: true, regions: [us]}
+  treats: {personal: allow, location: mask}
+  children: guardian
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.care-management
+  namespace: privacy
+  title: Care management programmes of the plan, including letters about its own benefits
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: "CAREMGT excludes care coordination and case management, which are COC"
+spec:
+  dpv: https://w3id.org/dpv#CommunicationForCustomerCare
+  grounds:
+    - {basis: health_operations, covers: [personal, health, children, location], regions: [us]}
+  treats: {personal: allow, health: allow, children: allow, location: mask}
+  children: as_adults
+  codes: {fhir: [CAREMGT]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: analytics.outcomes
+  namespace: privacy
+  title: Utilisation, performance and outcome analytics, for the group or a client plan
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"
+    kite.dev/note: "analytics is stated as a specific HOPERAT child, never bare HOPERAT"
+spec:
+  dpv: https://w3id.org/dpv#ServiceOptimisation
+  grounds:
+    - {basis: health_operations, covers: [personal, health, children, location, financial], regions: [us]}
+  treats: {personal: token, health: aggregate, children: aggregate, location: aggregate, financial: aggregate}
+  children: as_adults
+  smallest_export: 11
+  codes: {fhir: [HOUTCOMS, PERFMSR]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.underwriting
+  namespace: privacy
+  title: Pricing, renewal and underwriting of health coverage
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-B/part-146/subpart-B/section-146.122"
+    kite.dev/note: "genetic data is never treated: GINA forbids it for underwriting"
+spec:
+  dpv: https://w3id.org/dpv#ServiceProvision
+  grounds:
+    - {basis: health_operations, covers: [personal, health, financial], regions: [us]}
+  treats: {personal: token, health: aggregate, financial: allow}
+  children: as_adults
+  smallest_export: 11
+  codes: {fhir: [HOPERAT]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: operations.plan-sponsor
+  namespace: privacy
+  title: Summary health information for a plan sponsor's premium bid or plan change
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.504"
+    kite.dev/note: >-
+      Summary health information summarises claims history, claims expenses and types of claims, behavioural health
+      included, only as totals over 11 or more people. It never carries genetic information: a premium bid is
+      underwriting (164.502(a)(5)(i)), so a column that can hold genetic information refuses the whole answer.
+spec:
+  dpv: https://w3id.org/dpv#ServiceProvision
+  grounds:
+    - {basis: health_operations, covers: [personal, health, mental_health, financial], regions: [us]}
+  treats: {personal: aggregate, health: aggregate, mental_health: aggregate, financial: aggregate}
+  children: as_adults
+  smallest_export: 11
+  codes: {fhir: [HOPERAT]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: security.fraud
+  namespace: privacy
+  title: Investigating fraud, waste and abuse in an open case
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#FraudPreventionAndDetection
+  grounds:
+    - {basis: legal_obligation, covers: [personal, health, financial, location, children]}
+  treats: {personal: allow, health: allow, financial: allow, location: allow, children: allow}
+  children: as_adults
+  review: true
+  codes: {fhir: [FRAUD]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: legal.compliance
+  namespace: privacy
+  title: Privacy and compliance audits, disclosure accounting and reviews
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#LegalCompliance
+  grounds:
+    - {basis: legal_obligation, covers: [personal, financial, health, genetic, mental_health, substance_use, reproductive, hiv, children, location]}
+  treats: {personal: token, financial: mask, health: mask, genetic: mask, mental_health: mask, substance_use: mask, reproductive: mask, hiv: mask, children: mask, location: mask}
+  children: as_adults
+  codes: {fhir: [HCOMPL]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: legal.consent-review
+  namespace: privacy
+  title: Checking that one person's withdrawal, opt-out or STOP is honoured
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-E/section-164.508"
+    kite.dev/note: >-
+      The privacy office looks up the contacts planned for one person who withdrew, to prove the withdrawal holds in
+      every system within its clock. It needs who the person is; it never needs her health records. Policy keeps it to
+      the capabilities that take one person (minimum-necessary/consent-review-is-about-one-person).
+spec:
+  dpv: https://w3id.org/dpv#LegalCompliance
+  grounds:
+    - {basis: legal_obligation, covers: [personal, financial, health, genetic, mental_health, substance_use, reproductive, hiv, children, location]}
+  treats: {personal: allow, financial: mask, health: mask, genetic: mask, mental_health: mask, substance_use: mask, reproductive: mask, hiv: mask, children: mask, location: mask}
+  children: as_adults
+  review: true
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: legal.disclosure-audit
+  namespace: privacy
+  title: Auditing what left the group for outside recipients
+  lifecycle: active
+  annotations:
+    kite.dev/source: "https://www.federalregister.gov/documents/2024/05/30/2024-10855/health-breach-notification-rule"
+    kite.dev/note: >-
+      The privacy office checks which audiences, campaigns and extracts went to which outside recipient and when. It reads
+      totals by recipient and audience, never a person, and never health records.
+spec:
+  dpv: https://w3id.org/dpv#LegalCompliance
+  grounds:
+    - {basis: legal_obligation, covers: [personal, financial, health, genetic, mental_health, substance_use, reproductive, hiv, children, location]}
+  treats: {personal: allow, financial: mask, health: mask, genetic: mask, mental_health: mask, substance_use: mask, reproductive: mask, hiv: mask, children: mask, location: mask}
+  children: as_adults
+  codes: {fhir: [HCOMPL]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: patient-request
+  namespace: privacy
+  title: What a person, a family member or an attorney asks about the person's own record
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#RequestedServiceProvision
+  grounds:
+    - {basis: contract, covers: [personal, health, genetic, mental_health, substance_use, reproductive, hiv, substance_use_program, financial, location]}
+  treats: {personal: allow, health: allow, genetic: allow, mental_health: allow, substance_use: allow, reproductive: allow, hiv: allow, substance_use_program: allow, financial: allow, location: allow}
+  children: guardian
+  codes: {fhir: [PATRQT, FAMRQT, PWATRNY]}
+---
+apiVersion: kite.dev/v1
+kind: Purpose
+metadata:
+  name: testing
+  namespace: privacy
+  title: Building and testing on synthetic or de-identified data
+  lifecycle: active
+  annotations: {kite.dev/source: "https://terminology.hl7.org/CodeSystem-v3-ActReason.json"}
+spec:
+  dpv: https://w3id.org/dpv#ResearchAndDevelopment
+  grounds:
+    - {basis: legitimate_interest, covers: [personal]}
+  treats: {personal: token}
+  children: never
+  codes: {fhir: [HTEST]}

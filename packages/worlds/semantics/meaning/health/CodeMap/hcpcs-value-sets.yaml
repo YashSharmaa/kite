@@ -1,0 +1,70 @@
+apiVersion: kite.dev/v1
+kind: CodeMap
+metadata:
+  name: hcpcs-value-sets
+  namespace: health
+  description: HCPCS Level II drug codes of the oncology regimens in the group's value sets. The codes are the same in every
+    quarterly HCPCS file since January 2024, so one version holds from then on.
+  owners:
+  - steward.codes
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.codes
+    at: '2026-12-17T00:00:00Z'
+    sources:
+    - system: web
+      uri: https://www.cms.gov/medicare/coding/hcpcsreleasecodesets/hcpcs-quarterly-update
+spec:
+  source:
+    uri: http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+  target:
+    uri: https://quillmark.example/health/value-sets
+    version: '2026.1'
+  version: '2026.1'
+  effective:
+    from: '2024-01-01'
+  groups:
+  - elements:
+    - code: J9355
+      targets:
+      - code: physician-administered-drug
+        relationship: source-is-narrower-than-target
+      - code: her2-directed-therapy
+        relationship: source-is-narrower-than-target
+      - code: targeted-therapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: J9271
+      targets:
+      - code: physician-administered-drug
+        relationship: source-is-narrower-than-target
+      - code: immunotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: J9267
+      targets:
+      - code: physician-administered-drug
+        relationship: source-is-narrower-than-target
+      - code: chemotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: J9000
+      targets:
+      - code: physician-administered-drug
+        relationship: source-is-narrower-than-target
+      - code: chemotherapy
+        relationship: source-is-narrower-than-target
+      - code: antineoplastic-agent
+        relationship: source-is-narrower-than-target
+    - code: J1442
+      targets:
+      - code: physician-administered-drug
+        relationship: source-is-narrower-than-target
+      - code: supportive-care-drug
+        relationship: source-is-narrower-than-target

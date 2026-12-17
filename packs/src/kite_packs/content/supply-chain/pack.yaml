@@ -1,0 +1,37 @@
+kind: Pack
+metadata: {name: supply-chain, title: Supply chain}
+spec:
+  title: Supply chain
+  summary: 'For those who buy, store and deliver: orders from customers, orders to suppliers, deliveries and what is in stock.'
+  version: 1.0.0
+  released: 2026-12-17
+  kind: function
+  needs: [{pack: common, versions: '>=1.0,<2'}]
+  kite_min: 0.1.0
+  systems: [SAP ERP, NetSuite]
+  classes: [financial, personal]
+  sources:
+    - id: schema-org
+      name: schema.org
+      licence: CC-BY-SA-3.0
+      url: https://schema.org/docs/terms.html
+      read_on: 2026-12-17
+      taken: Only the addresses of its types, as links. None of its texts, since its licence asks that whoever changes them shares alike
+    - {id: gs1, name: GS1 Web Vocabulary, version: '1.19', licence: Apache-2.0, url: 'https://ref.gs1.org/voc/', read_on: 2026-12-17, taken: 'Only the address of its product class, as a link'}
+    - id: iso-4217
+      name: Currency codes, ISO 4217
+      licence: The codes are free of charge to use; tables and texts are protected
+      url: https://www.iso.org/iso-4217-currency-codes.html
+      read_on: 2026-12-17
+      taken: Only that amounts name their currency by these codes
+    - {id: sap-tables, name: 'Standard tables of SAP ERP, as a public reference lists them', licence: Names of tables and columns are facts; no text was taken, url: 'https://leanx.eu/en/sap/table/vbak.html', read_on: 2026-12-17, taken: Names of tables and columns}
+  not_taken:
+    - name: SCOR, the reference model for supply chains
+      why: ASCM licenses it, and its names and definitions may not be passed on
+      instead: Numbers such as deliveries on time are defined here in our own words
+    - {name: Incoterms, why: The rules belong to the International Chamber of Commerce, instead: A delivery keeps the term that the customer's system writes}
+    - {name: Units of measure of UN/CEFACT (Recommendation 20), why: Whether its tables may be passed on could not be confirmed, instead: Units stay as the customer's system writes them}
+    - {name: The descriptions of schema.org, why: Their licence (CC BY-SA 3.0) puts a duty on whoever passes on a changed version, instead: 'The descriptions here are our own, and the link leads to theirs'}
+  unproven:
+    - The signal "A supplier delivers later and later" and the action "Remind a supplier of a late order" are drafts. Nobody has seen them work on real tables yet. They do nothing until somebody here has named the source and the system, tried them and put them into force.
+    - The numbers on customer orders, deliveries and stock have not been tried on real tables yet. The numbers on orders to suppliers have.

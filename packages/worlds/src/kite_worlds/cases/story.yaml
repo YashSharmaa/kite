@@ -1,0 +1,112 @@
+# What happens around an approval that waits for a paper which the group holds already: the procedure, the signal, who is
+# told, and what can be done about it. The other meanings of the group are in semantics/.
+apiVersion: kite.dev/v1
+kind: ProcessModel
+metadata:
+  name: prior-authorization
+  namespace: um
+  title: From a request for approval to the letter
+  description: How the plans decide whether they pay for a treatment before it begins. The clock stops while information is missing.
+  lifecycle: active
+  owners: [steward.utilization-management]
+spec:
+  holds: [health]
+  objects:
+    approval request:
+      initial: new
+      final: [told]
+      transitions:
+        - {activity: Request received, from: new, to: received}
+        - {activity: Reviewer assigned, from: received, to: in review}
+        - {activity: Information requested, from: in review, to: waiting}
+        - {activity: Information received, from: waiting, to: in review}
+        - {activity: Discussed with the doctor, from: in review}
+        - {activity: Time extended, from: [in review, waiting]}
+        - {activity: Decided, from: in review, to: decided}
+        - {activity: Letter sent, from: decided, to: told}
+  service_levels:
+    - {name: decided within seven days, object_type: approval request, start: Request received, stop: [Decided], within_hours: 168}
+---
+apiVersion: kite.dev/v1
+kind: SignalDefinition
+metadata:
+  name: paper-we-hold
+  namespace: um
+  title: An approval waits for a paper that the group holds already
+  description: The insurer asked for a document, the clock stands still, and a laboratory of the group has the document.
+  lifecycle: active
+  owners: [steward.utilization-management]
+spec:
+  "on":
+    topic: authorizations
+    type: quillmark.authorization.waiting.v1
+    fields: {order: string, missing: number, held: number}
+  attach: {node: {field: order}}  # of the clinic, whose people may see it; the review itself stays with the insurer
+  every: 1h
+  features: {missing: "last(missing, 3d)", held: "last(held, 3d)"}
+  weights: {missing: {value: 0.4}, held: {value: 0.5}}
+  levels:
+    - {name: waiting, enter: 0.35, exit: 0.2}
+    - {name: needless, enter: 0.8, exit: 0.7}
+  spread: {follow: ["https://quillmark.example/health#orderedFor"], hops: 1}
+  holds: [health]
+---
+apiVersion: kite.dev/v1
+kind: AlertRule
+metadata:
+  name: needless-wait
+  namespace: um
+  title: Tell the navigators when an approval waits for a paper that we hold
+  lifecycle: active
+  owners: [steward.utilization-management]
+spec:
+  when: {kind: signal, name: um/paper-we-hold, states: [needless]}
+  tell: [{team: oncology-navigation}]
+  by: [inbox]
+  hours: any-time
+  ask: acknowledge
+  otherwise:
+    - {after: 4h, tell: [{team: oncology-physicians}]}
+---
+apiVersion: kite.dev/v1
+kind: ActionType
+metadata:
+  name: hand-over-tissue-report
+  namespace: um
+  title: Send the tissue report to the reviewer
+  description: Hands the report that an approval waits for from the laboratory to the insurer, once for each request.
+  lifecycle: active
+  owners: [steward.utilization-management]
+spec:
+  "on": https://quillmark.example/health#ClinicalOrder
+  about: facts.object.orderedFor
+  parameters:
+    request: {type: string, description: Number of the request at the insurer, pattern: "^A[0-9]+$"}
+  preconditions:
+    - name: same_order
+      when: facts.object.id.endsWith('/' + live.hand_over.order_id)
+      otherwise: the request is about another order
+    - name: not_sent
+      when: live.hand_over.sent_on == null
+      otherwise: the report has been sent already
+  operations:
+    - name: hand_over
+      system: document_exchange
+      record: paper
+      key: request
+      id: params.request
+      set: {sent_on: "string(now)"}
+  intent: params.request
+  approval:
+    - {tier: 1, roles: [oncologist]}
+---
+# What the action and its parameter give away when somebody reads them.
+apiVersion: kite.dev/v1
+kind: FactPolicy
+metadata: {name: hand-over-tissue-report, namespace: um, lifecycle: active}
+spec: {predicate: um/hand-over-tissue-report, holds: [health]}
+---
+apiVersion: kite.dev/v1
+kind: FactPolicy
+metadata: {name: hand-over-tissue-report-request, namespace: um, lifecycle: active}
+spec: {predicate: request, holds: [internal]}

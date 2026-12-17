@@ -1,0 +1,123 @@
+apiVersion: kite.dev/v1
+kind: EntityType
+metadata:
+  name: person
+  namespace: health
+  description: 'One human being, whatever role each system knows them in: member, patient, consumer, clinician, employee.'
+  owners:
+  - steward.health
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.health
+    at: '2026-12-17T00:00:00Z'
+spec:
+  iri: qh:Person
+  properties:
+  - name: firstName
+    type: String
+    iri: qh:firstName
+  - name: lastName
+    type: String
+    iri: qh:lastName
+  - name: formerName
+    type: String
+    iri: qh:formerName
+  - name: birthDate
+    type: Date
+    iri: qh:birthDate
+  - name: sexAtBirth
+    type: String
+    iri: qh:sexAtBirth
+  - name: sex
+    type: String
+    iri: qh:sex
+  - name: addressLine1
+    type: String
+    iri: qh:addressLine1
+    annotations:
+      kite.dev/contact: 'address:mail'
+  - name: state
+    type: String
+    iri: qh:state
+    description: The US state of the person's home address, as its two-letter postal code.
+  - name: zip
+    type: String
+    iri: qh:zip
+  - name: phone
+    type: String
+    iri: qh:phone
+    annotations:
+      kite.dev/contact: 'address:text_message,phone'
+  - name: email
+    type: String
+    iri: qh:email
+    annotations:
+      kite.dev/contact: 'address:email'
+  - name: confirmedEmail
+    type: String
+    iri: qh:confirmedEmail
+    description: The email address as the person confirmed it herself, valid from the day she did.
+    annotations:
+      kite.dev/contact: 'confirmed:email'
+  - name: confirmedEmailDate
+    type: Date
+    iri: qh:confirmedEmailDate
+  - name: confirmedPhone
+    type: String
+    iri: qh:confirmedPhone
+    description: The telephone number as the person confirmed it herself; a number on record may belong to somebody else by
+      now.
+    annotations:
+      kite.dev/contact: 'confirmed:text_message,phone'
+  - name: confirmedPhoneDate
+    type: Date
+    iri: qh:confirmedPhoneDate
+  - name: confirmedAddressLine1
+    type: String
+    iri: qh:confirmedAddressLine1
+    description: The postal address as the person confirmed it at open enrolment.
+    annotations:
+      kite.dev/contact: 'confirmed:mail'
+  - name: language
+    type: String
+    iri: qh:language
+    annotations:
+      kite.dev/contact: 'language'
+  - name: deathDate
+    type: Date
+    iri: qh:deathDate
+    annotations:
+      kite.dev/contact: 'deceased'
+  - name: timeZone
+    type: String
+    iri: qh:timeZone
+    annotations:
+      kite.dev/contact: 'zone'
+  - name: hasDiabetes
+    type: Boolean
+    iri: qh:hasDiabetes
+  - name: ssn
+    type: String
+    iri: qh:ssn
+  relationships:
+  - name: memberOf
+    iri: qh:memberOf
+    roles:
+    - concept: household
+    multiplicity: ManyToOne
+    inverse: members
+  - name: relativeOf
+    iri: qh:relativeOf
+    roles:
+    - concept: person
+    multiplicity: ManyToMany
+    inverse: relativeOf
+    characteristics:
+    - symmetric
+    - irreflexive
+    annotations:
+      kite.dev/class: genetic when used for hereditary risk
+  title_property: lastName

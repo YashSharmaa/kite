@@ -1,0 +1,321 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:ListResponse"
+  ],
+  "totalResults": 15,
+  "itemsPerPage": 15,
+  "startIndex": 1,
+  "Resources": [
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "u-demo",
+      "userName": "dana.whitmore@kitedemo.example",
+      "name": {
+        "givenName": "Dana",
+        "familyName": "Whitmore"
+      },
+      "displayName": "Dana Whitmore",
+      "title": "Data steward",
+      "emails": [
+        {
+          "value": "dana.whitmore@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Data office"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "lena",
+      "userName": "lena.brandt@kitedemo.example",
+      "name": {
+        "givenName": "Lena",
+        "familyName": "Brandt"
+      },
+      "displayName": "Lena Brandt",
+      "title": "Account executive",
+      "emails": [
+        {
+          "value": "lena.brandt@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Sales"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "keiko",
+      "userName": "keiko.sato@kitedemo.example",
+      "name": {
+        "givenName": "Keiko",
+        "familyName": "Sato"
+      },
+      "displayName": "Keiko Sato",
+      "title": "Head of sales",
+      "emails": [
+        {
+          "value": "keiko.sato@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Sales"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "ravi",
+      "userName": "ravi.menon@kitedemo.example",
+      "name": {
+        "givenName": "Ravi",
+        "familyName": "Menon"
+      },
+      "displayName": "Ravi Menon",
+      "title": "Regional sales lead",
+      "emails": [
+        {
+          "value": "ravi.menon@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Sales"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "omar",
+      "userName": "omar.haddad@kitedemo.example",
+      "name": {
+        "givenName": "Omar",
+        "familyName": "Haddad"
+      },
+      "displayName": "Omar Haddad",
+      "title": "Support agent",
+      "emails": [
+        {
+          "value": "omar.haddad@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Customer support"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "jonas",
+      "userName": "jonas.weber@kitedemo.example",
+      "name": {
+        "givenName": "Jonas",
+        "familyName": "Weber"
+      },
+      "displayName": "Jonas Weber",
+      "title": "Finance controller",
+      "emails": [
+        {
+          "value": "jonas.weber@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Finance"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "mei",
+      "userName": "mei.lin@kitedemo.example",
+      "name": {
+        "givenName": "Mei",
+        "familyName": "Lin"
+      },
+      "displayName": "Mei Lin",
+      "title": "Revenue operations analyst",
+      "emails": [
+        {
+          "value": "mei.lin@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Revenue operations"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:User",
+        "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+      ],
+      "externalId": "marco",
+      "userName": "marco.silva@kitedemo.example",
+      "name": {
+        "givenName": "Marco",
+        "familyName": "Silva"
+      },
+      "displayName": "Marco Silva",
+      "title": "Fulfilment manager",
+      "emails": [
+        {
+          "value": "marco.silva@kitedemo.example",
+          "type": "work",
+          "primary": true
+        }
+      ],
+      "active": true,
+      "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+        "organization": "Kite Demo Industries",
+        "department": "Fulfilment"
+      }
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "data-stewards",
+      "displayName": "Data Stewards",
+      "members": [
+        {
+          "value": "u-demo",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "sales",
+      "displayName": "Sales",
+      "members": [
+        {
+          "value": "lena",
+          "type": "User"
+        },
+        {
+          "value": "keiko",
+          "type": "User"
+        },
+        {
+          "value": "ravi",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "sales-leads",
+      "displayName": "Sales Leads",
+      "members": [
+        {
+          "value": "keiko",
+          "type": "User"
+        },
+        {
+          "value": "ravi",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "support",
+      "displayName": "Support",
+      "members": [
+        {
+          "value": "omar",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "finance",
+      "displayName": "Finance",
+      "members": [
+        {
+          "value": "jonas",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "revops",
+      "displayName": "RevOps",
+      "members": [
+        {
+          "value": "mei",
+          "type": "User"
+        }
+      ]
+    },
+    {
+      "schemas": [
+        "urn:ietf:params:scim:schemas:core:2.0:Group"
+      ],
+      "externalId": "fulfilment",
+      "displayName": "Fulfilment",
+      "members": [
+        {
+          "value": "marco",
+          "type": "User"
+        }
+      ]
+    }
+  ]
+}

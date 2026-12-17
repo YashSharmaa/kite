@@ -1,0 +1,48 @@
+# What stands first in a context when no recipe says it, in words that belong to no industry. `asked`: words of a task;
+# `tells`: words in the name of a property. A company adds its own words as Terms of its ontology, and what one task
+# always needs as `first` of a recipe. `apart`: out of place unless the task is about it. Compared by their stems.
+little: [a, an, the, of, for, to, in, "on", at, by, with, from, and, or, is, are, be, do, does, can, could, may, we, i, you,
+  she, he, it, they, her, his, its, their, my, our, us, me, this, that, what, which, who, why, how, please, first, last,
+  date, time, number, line, "1", "2", months, year]
+topics:
+  reach:
+    asked: [call, phone, telephone, ring, contact, reach, write, email, text, message, letter, invite, remind, visit, meet,
+      speak, talk, inform, notify]
+    tells: [phone, mobile, email, address, language, interpreter, zone, preferred, channel, confirmed, consent, name, zip,
+      city]
+  money:
+    apart: true
+    asked: [pay, payment, fee, waive, refund, credit, price, cost, charge, invoice, bill, discount, debt, overdue, collect,
+      budget, quote, renew, renewal, contract, subscription, offer, negotiate, sell, upgrade]
+    tells: [amount, fee, balance, due, paid, price, cost, invoice, credit, debt, currency, discount, billed, payment,
+      financial, revenue, value, limit, terms, tier, contract]
+  time:
+    asked: [prepare, plan, schedule, appointment, book, when, next, deadline, expedite, late, delay, urgent, today, week]
+    tells: [start, due, needed, expected, promised, planned, scheduled, appointment, next, end, deadline, delivered,
+      shipped, drive, distance, department]
+  goods:
+    asked: [ship, shipment, deliver, delivery, order, expedite, stock, return, replace]
+    tells: [ship, shipped, delivery, delivered, carrier, tracking, order, quantity, stock, warehouse, planned, product,
+      route]
+  place:
+    asked: [trip, travel, transport, ride, drive, arrive, arrange, route, direction, where, visit, visiting, site, location]
+    tells: [drive, distance, miles, address, street, city, zip, location, facility, site, department, start, appointment,
+      parking, phone]
+  paper:
+    asked: [paper, document, form, evidence, file, report, missing, attach, proof, send]
+    tells: [document, documentation, report, uri, attachment, information, missing, requested, received, reason, note,
+      reference]
+  people:
+    asked: [escalate, assign, owner, responsible, team, who]
+    tells: [owner, assigned, manager, team, responsible, attributed]
+# how things stand, whatever the task
+standing: [name, language, status, state, stage, decision, result, outcome, reason, priority, urgent, requested, needed, missing, complete,
+  intent, comment, note, summary, finding, recommendation, risk, severity, diagnosis, sex, birth]
+# restricts what may be done with somebody or something: never left to the ranking where it says so
+handling: [restricted, restriction, confidential, blocked, embargo, hold, deceased, death, refused, revoked, interpreter,
+  consent, warning, alert, hazard, dangerous]
+# a number under such a name counts and measures nothing
+names: [id, number, code, key, version, year, zip, phone, fax, uri, account, month, day]
+# tells a person little, unless the task names it
+dull: [uri, url, link, card, id, key, ending, hash, digest, checksum, serial, accession, machine, created, updated, loaded,
+  batch, row, sequence, version, signed, registered, portal, received]

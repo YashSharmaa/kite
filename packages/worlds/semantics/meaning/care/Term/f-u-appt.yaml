@@ -1,0 +1,22 @@
+apiVersion: kite.dev/v1
+kind: Term
+metadata:
+  name: f-u-appt
+  namespace: care
+  description: A follow-up appointment, as the clinics write it.
+  owners:
+  - steward.scheduling
+  lifecycle: active
+  provenance:
+    method: authored
+    by:
+      kind: human
+      id: steward.scheduling
+    at: '2026-12-17T00:00:00Z'
+spec:
+  text: 'f/u appt'
+  kind: abbreviation
+  language: en
+  expansion: follow-up appointment
+  denotes:
+  - https://quillmark.example/health/concepts#appointment

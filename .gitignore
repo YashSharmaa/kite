@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+target/
+dist/
+node_modules/
+.env
+.DS_Store
+docs/generated/
+var/
+data/

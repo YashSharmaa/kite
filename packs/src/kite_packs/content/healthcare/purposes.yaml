@@ -1,0 +1,51 @@
+kind: Purpose
+metadata: {name: operations.plan-performance, namespace: privacy, title: Seeing how well the plan works, description: "Numbers over many members. They are a little off on purpose, so that nobody can be found by comparing two of them, and a number over fewer people than your smallest group is not shown.", annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  dpv: https://w3id.org/dpv#ServiceOptimisation
+  grounds:
+    - {basis: health_operations, covers: [personal, health, financial, children, location], regions: [us]}
+  treats: {personal: token, health: aggregate, financial: aggregate, children: aggregate, location: aggregate}
+  children: as_adults
+  codes: {fhir: [HOPERAT]}
+---
+kind: Purpose
+metadata:
+  name: operations.plan-performance.exact
+  namespace: privacy
+  title: Exact totals of what the plan paid
+  description: >-
+    Opens totals of money over members that are exact, such as what was paid for claims in a month. Meant for people who
+    may open the claims themselves, for whom such a total says nothing new. The risk: whoever compares two exact totals
+    that differ in one person learns what that person cost, even though small groups stay hidden. Nothing in Kite
+    prevents that for this purpose, so your privacy office decides whether it comes into force.
+  annotations: {kite.dev/from: cfr-164-501, kite.dev/option: exact-totals}
+spec:
+  dpv: https://w3id.org/dpv#ServiceOptimisation
+  grounds:
+    - {basis: health_operations, covers: [personal, health, financial, children, location], regions: [us]}
+  treats: {personal: allow, health: allow, financial: allow, children: allow, location: allow}
+  children: as_adults
+  codes: {fhir: [HOPERAT]}
+---
+kind: CedarPolicySet
+metadata:
+  name: exact-totals
+  namespace: healthcare
+  title: Who sees exact totals
+  description: Only the role healthcare-records may state that purpose. Give it to nobody who may not open the records themselves.
+  annotations: {kite.dev/from: cfr-164-501, kite.dev/option: exact-totals}
+spec:
+  text: |
+    @id("exact-totals-for-those-who-see-the-records")
+    permit(principal in Kite::Role::"healthcare-records", action in Kite::Action::"read", resource is Kite::Capability)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance.exact") }
+    when { ["metrics", "semantic", "usecases", "packs"].contains(resource.layer) };
+
+    @id("exact-totals-tables")
+    permit(principal in Kite::Role::"healthcare-records", action == Kite::Action::"table.read", resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance.exact") };
+
+    @id("exact-totals-for-nobody-else")
+    forbid(principal, action, resource)
+    when { context has purpose_lineage && context.purpose_lineage.contains("operations.plan-performance.exact") }
+    unless { principal in Kite::Role::"healthcare-records" || principal == Kite::Service::"kite" };

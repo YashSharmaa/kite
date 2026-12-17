@@ -1,0 +1,6 @@
+Entity resolution of world size M through PostgreSQL in one part, one Mac (see docs/evidence.yaml, machines.dev-mac).
+Lines from the run log of 2026-12-17, unchanged but for a commit reference left out:
+
+- M through PostgreSQL in one part: 8,329,557 records in 1,372 s, 6,073 a second, machine load about 10 to 17. 80 % of the time is the database writing over one connection, mostly block keys and records. Our own side alone does 50,000 a second.
+- Memory at the peak, measured on a Mac without a database for 0.13 to 8.3 million records: about 0.3 GB + 1.6 GB for each million records + up to 0.6 GB for each million questions. It overstates 8.3 million by a quarter (13.6 GB against 10.7). Not checked on Linux.
+255. 21:45 IDENTITY ROUND 6 LANDED: new M 8.33 M records in 1,372 s = 6,073/s, 0 wrong merges, recall 0.9367; XS 0.9289. Memory formula 0.3 GB + 1.6/M records + 0.6/M questions (M ~14 GB, worker 16 GB); refused before start if it does not fit. Ledger held median 0.70 s, max 3.15.

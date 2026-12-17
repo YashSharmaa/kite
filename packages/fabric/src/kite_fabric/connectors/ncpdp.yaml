@@ -1,0 +1,102 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: ncpdp
+  namespace: connectors
+  title: NCPDP pharmacy claims
+  description: "Pharmacy claims and their answers in Telecommunication D.0, alone or in a batch. Field names are those that state Medicaid payer sheets publish; the standard itself is for members of NCPDP."
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: NCPDP
+  category: documents
+  driver: files
+  driver_options:
+    format: ncpdp
+    suffixes: [ncpdp, d0, dat, txt]
+    implied_decimals: true
+  ports: [443, 22]  # an object store, or a file server
+  auth:
+    # url: a path, s3://bucket/prefix, abfss://container@account/prefix, gs://bucket/prefix or sftp://user@host/path
+    - {method: none, options: [url]}  # a folder of this machine
+    - {method: workload_identity, options: [url]}  # options such as region and endpoint
+    - {method: key_pair, options: [url]}  # S3: secrets aws_access_key_id, aws_secret_access_key; SFTP: option key
+    - {method: entra_id, options: [client_id, tenant_id, url], secrets: [client_secret]}
+    - {method: token, options: [url], secrets: [sas_token]}
+    - {method: oauth_client, options: [url], secrets: [service_account_key]}  # Google
+  pushdown:
+    operations: [filter, limit, project, semi_join]
+    exact: [boolean, date, decimal, integer, text_equality, text_order, timestamptz]
+  introspection:
+    privileges:
+      - the right to list and read the files
+  # AM and a number is a segment, two characters are a field. Amounts carry their sign in the last character
+  endpoints:
+    - name: claim
+      path: "request"
+      records: "$.transaction[*]"
+      key: [pharmacy_id, prescription, fill, service_date, transaction]
+      cursor: service_date
+      fields:
+        - {name: service_date, type: "date32[day]", path: /.head.D1}
+        - {name: pharmacy_id, path: /.head.B1}
+        - {name: transaction, path: /.head.A3}
+        - {name: bin, path: /.head.A1}
+        - {name: processor, path: /.head.A4}
+        - {name: place, type: int64, path: "/#"}
+        - {name: member_id, path: /.AM04.C2}
+        - {name: group_number, path: /.AM04.C1}
+        - {name: person_code, path: /.AM04.C3}
+        - {name: relationship, path: /.AM04.C6}
+        - {name: family, path: /.AM01.CB}
+        - {name: given, path: /.AM01.CA}
+        - {name: birth_date, type: "date32[day]", path: /.AM01.C4}
+        - {name: sex, path: /.AM01.C5}
+        - {name: prescription, path: $.AM07.D2}
+        - {name: fill, path: $.AM07.D3}
+        - {name: drug_system, path: $.AM07.E1}
+        - {name: drug_code, path: $.AM07.D7}
+        - {name: quantity, type: "decimal128(38, 4)", path: $.AM07.E7, literal: thousandths}
+        - {name: days_supply, type: int64, path: $.AM07.D5}
+        - {name: compound, path: $.AM07.D6}
+        - {name: substitution, path: $.AM07.D8}
+        - {name: written_on, type: "date32[day]", path: $.AM07.DE}
+        - {name: authorization_kind, path: $.AM07.EU}
+        - {name: authorization, path: $.AM07.EV}
+        - {name: prescriber_id, path: $.AM03.DB}
+        - {name: ingredient_cost, type: "decimal128(38, 2)", path: $.AM11.D9}
+        - {name: dispensing_fee, type: "decimal128(38, 2)", path: $.AM11.DC}
+        - {name: usual_price, type: "decimal128(38, 2)", path: $.AM11.DQ}
+        - {name: charge, type: "decimal128(38, 2)", path: $.AM11.DU}
+    - name: answer
+      path: "response"
+      records: "$.transaction[*]"
+      key: [pharmacy_id, prescription, service_date, place]
+      cursor: service_date
+      fields:
+        - {name: service_date, type: "date32[day]", path: /.head.D1}
+        - {name: pharmacy_id, path: /.head.B1}
+        - {name: transaction, path: /.head.A3}
+        - {name: place, type: int64, path: "/#"}
+        - {name: accepted, path: /.head.F1}
+        - {name: status, path: $.AM21.AN}
+        - {name: authorization, path: $.AM21.F3}
+        - {name: rejections, type: int64, path: $.AM21.FA}
+        - {name: message, path: $.AM21.F4}
+        - {name: prescription, path: $.AM22.D2}
+        - {name: patient_pays, type: "decimal128(38, 2)", path: $.AM23.F5}
+        - {name: ingredient_paid, type: "decimal128(38, 2)", path: $.AM23.F6}
+        - {name: fee_paid, type: "decimal128(38, 2)", path: $.AM23.F7}
+        - {name: paid, type: "decimal128(38, 2)", path: $.AM23.F9}
+    - name: rejection
+      path: "response"
+      records: "$.transaction[*].AM21.FB[*]"
+      key: [pharmacy_id, prescription, service_date, code]
+      cursor: service_date
+      fields:
+        - {name: service_date, type: "date32[day]", path: /.head.D1}
+        - {name: pharmacy_id, path: /.head.B1}
+        - {name: place, type: int64, path: "$['^']['#']"}
+        - {name: prescription, path: "$['^'].AM22.D2"}
+        - {name: code, path: $.value}
+  terms: {reference: "https://standards.ncpdp.org/"}

@@ -1,0 +1,137 @@
+apiVersion: kite.dev/v1
+kind: Connector
+metadata:
+  name: confluence
+  namespace: connectors
+  title: Confluence Cloud
+  lifecycle: active
+  labels: {kite.dev/verified: syntax}
+spec:
+  vendor: Atlassian
+  category: documents
+  driver: documents
+  auth:
+    - {method: oauth_client, options: [cloud_id, site, client_id], secrets: [client_secret]}
+    - {method: token, options: [cloud_id, site, email], secrets: [api_token]}
+  driver_options:
+    base_url: https://api.atlassian.com/ex/confluence/{cloud_id}
+    sign_in:
+      oauth_client:
+        url: https://auth.atlassian.com/oauth/token
+        form: {grant_type: client_credentials, client_id: "{client_id}", client_secret: "{client_secret}"}
+      token: {basic: "{email}:{api_token}", headers: {Authorization: "Basic {basic}"}}
+    headers: {Accept: application/json}
+    language: cql
+    ping: /wiki/api/v2/spaces?limit=1
+    feed:
+      uri: https://{site}/wiki/pages/viewpage.action?pageId={id}
+      walk:
+        - name: spaces
+          path: /wiki/api/v2/spaces
+          params: {limit: "{limit}"}
+          records: $.results
+          fields:
+            - {name: space, path: $.key}
+            - {name: space_id, path: $.id}
+          pagination: next_url
+          next: $._links.next
+          next_param: cursor
+          page_size: 250
+      mimes: {"": text/html}
+      readers:
+        endpoint:
+          name: space permissions
+          path: /wiki/api/v2/spaces/{space_id}/permissions
+          params: {limit: "{limit}"}
+          records: $.results
+          fields:
+            - {name: kind, path: $.principal.type}
+            - {name: principal, path: $.principal.id}
+            - {name: operation, path: $.operation.key}
+            - {name: target, path: $.operation.targetType}
+          pagination: next_url
+          next: $._links.next
+          next_param: cursor
+          page_size: 250
+        principals: &principals
+          - {principal: "{kind}:{principal}"}
+        only: {operation: read, target: space}
+        # a page that is narrowed down to people is read by those of them whom the space names in the same way
+        above:
+          name: ancestors
+          path: /wiki/api/v2/pages/{id}/ancestors
+          params: {limit: "{limit}"}
+          records: $.results
+          fields:
+            - {name: id}
+            - {name: type}
+          page_size: 250
+        narrowed:
+          name: content permissions
+          path: /wiki/api/v2/{type}s/{id}/permissions
+          params: {operation: read, limit: "{limit}"}
+          records: $.results
+          fields:
+            - {name: kind, path: $.principal.principalType}
+            - {name: principal, path: $.principal.principalId}
+          pagination: next_url
+          next: $._links.next
+          next_param: cursor
+          page_size: 250
+        narrows: *principals
+      directory:  # Atlassian hides addresses, so the request has to bring the account id: attribute `id:<source>`
+        groups:
+          name: groups
+          path: /wiki/rest/api/user/memberof
+          params: {accountId: "{id}", limit: "{limit}"}
+          records: $.results
+          fields:
+            - {name: id}
+          pagination: next_url
+          next: $._links.next
+          next_param: start
+          page_size: 200
+  endpoints:
+    - name: pages
+      path: /wiki/rest/api/content/search
+      params:
+        cql: "[[{where} AND ]]type = page AND space = \"{space}\" ORDER BY created"
+        expand: body.storage,version
+        limit: "{limit}"
+      records: $.results
+      fields: &page
+        - {name: id}
+        - {name: type}
+        - {name: title}
+        - {name: text, path: $.body.storage.value}
+        - {name: author, path: $.version.by.displayName}
+        - {name: modified_at, path: $.version.when, type: "timestamp[us, tz=UTC]"}
+        - {name: lastmodified, path: $.version.when, type: "timestamp[us, tz=UTC]"}
+      cursor: lastmodified
+      settle_s: 300  # search shows changes after a while
+      pagination: next_url
+      next: $._links.next
+      next_param: cursor
+      page_size: 50
+    - name: trashed pages
+      path: /wiki/api/v2/spaces/{space_id}/pages
+      params: {status: trashed, limit: "{limit}"}
+      records: $.results
+      fields:
+        - {name: id}
+        - {name: modified_at, path: $.version.createdAt, type: "timestamp[us, tz=UTC]"}
+        - {name: deleted, path: $.status}
+      pagination: next_url
+      next: $._links.next
+      next_param: cursor
+      page_size: 250
+  pushdown:
+    operations: [filter, limit, project]
+    exact: [text_equality, timestamptz]
+  introspection:
+    privileges:
+      - "a service account that reads the spaces in use: read:page, read:space, read:content.metadata, search"
+  limits: {requests_per_second: 10, concurrency: 4}
+  terms:
+    storage: consent
+    reference: https://developer.atlassian.com/platform/marketplace/atlassian-developer-terms/

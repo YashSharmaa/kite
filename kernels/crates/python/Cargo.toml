@@ -1,0 +1,31 @@
+[package]
+name = "kite-kernels"
+description = "Python bindings for the Kite Rust kernels"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[lib]
+name = "kite_kernels"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-select.workspace = true
+kite-graph.workspace = true
+kite-identity = { workspace = true, features = ["python"] }
+kite-process = { workspace = true, features = ["python"] }
+kite-kinetic = { workspace = true, features = ["python"] }
+kite-seal.workspace = true
+kite-signals = { workspace = true, features = ["python"] }
+pyo3.workspace = true
+pyo3-arrow.workspace = true
+
+[lints]
+workspace = true

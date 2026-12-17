@@ -1,0 +1,38 @@
+kind: Purpose
+metadata: {name: operations.underwriting, namespace: privacy, title: Deciding who is insured and at which price, description: 'A health plan may not use genetic information for this (45 CFR 164.502(a)(5)(i)). So an answer for this purpose that would read a genetic result is refused as a whole, for everybody, also for those who may see the result for another reason. It works on columns that a steward has labelled as genetic. The rule was read on 2026-12-17; let your lawyer confirm that it holds for you.', annotations: {kite.dev/from: cfr-164-502}}
+spec:
+  dpv: https://w3id.org/dpv#ServiceProvision
+  grounds: [{basis: health_operations, covers: [personal, health, financial], regions: [us]}]
+  treats: {personal: token, health: aggregate, financial: allow}
+  children: as_adults
+  codes: {fhir: [HOPERAT]}
+---
+kind: RetentionPolicy
+metadata: {name: medicare-advantage-records, namespace: healthcare, title: Medicare Advantage records stay for ten years, description: 'Keeps what an auditor may ask for, and makes an erasure wait for it. The rule was read on 2026-12-17; let your lawyer confirm that it holds for you. It is a draft: name the sources that hold records of Medicare Advantage in `sources` before you put it into force, or it holds everything.', lifecycle: draft, annotations: {kite.dev/from: cfr-422-504}}
+spec:
+  at_least_days: 3653
+  because: '42 CFR 422.504(d): a Medicare Advantage organization keeps its books and records for ten years'
+---
+kind: FactPolicy
+metadata: {name: asks-for-a-clinician, namespace: healthcare, title: What giving a request to a clinician tells, description: That a request was given to a clinician tells that somebody needs care. So it is shown only for a purpose that covers health data., annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  predicate: healthcare/ask-for-a-clinician
+  holds: [health]
+---
+kind: FactPolicy
+metadata: {name: asks-for-information, namespace: healthcare, title: What asking the clinic tells, description: That papers are missing for a request tells that somebody needs care. So it is shown only for a purpose that covers health data., annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  predicate: healthcare/ask-for-information
+  holds: [health]
+---
+kind: FactPolicy
+metadata: {name: authorization-number, namespace: healthcare, title: What the number of a request tells, description: Whoever knows the number can look up what was asked for., annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  predicate: authorization_number
+  holds: [health]
+---
+kind: FactPolicy
+metadata: {name: assigned-clinician, namespace: healthcare, title: Who was given a request, description: 'The number of a clinician, who is a person too.', annotations: {kite.dev/from: cfr-164-501}}
+spec:
+  predicate: assigned_clinician
+  holds: [personal]

@@ -1,0 +1,40 @@
+[project]
+name = "kite-metrics"
+version = "0.1.0"
+license = "PolyForm-Noncommercial-1.0.0"
+description = "L4 deterministic semantic metric compiler: metric intent to verified, grain-correct SQL"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "kite-kernel",
+    "kite-fabric",
+    "kite-governance",
+    "kite-identity",
+    "kite-lineage",
+    "kite-privacy",
+    "kite-usecases",
+    "pyarrow>=26",
+    "sqlglot[c]>=30.40,<30.41",
+]
+
+[project.entry-points."kite.plugins"]
+metrics = "kite_metrics.plugin"
+
+[dependency-groups]
+dev = ["duckdb>=2.0.1", "kite-adapters[blob,duckdb]"]
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "kite_metrics"
+
+[tool.uv.sources]
+kite-kernel = { workspace = true }
+kite-fabric = { workspace = true }
+kite-governance = { workspace = true }
+kite-identity = { workspace = true }
+kite-lineage = { workspace = true }
+kite-privacy = { workspace = true }
+kite-usecases = { workspace = true }
+kite-adapters = { workspace = true }

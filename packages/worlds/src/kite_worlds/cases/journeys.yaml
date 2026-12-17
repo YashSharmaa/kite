@@ -1,0 +1,106 @@
+# What must come out. `when` is the moment at which the platform is asked; `people` are truth keys; `must` and `must_not`
+# are signals or actions; `sees` says what each role may learn; `links` joins records that share no key.
+now: 2026-12-17 06:00
+journeys:
+  1: {title: Screening outreach, people: [10, 2], must: [screening overdue for person 10], must_not: [screening reminder to person 59, screening reminder to person 1], sees: {marketing: whom to contact, employer: nothing}}
+  2: {title: Abnormal mammogram not followed up, people: [11], must: [follow-up missing since 2026-10-08 for person 11], must_not: [follow-up missing for person 12], measure: days without follow-up is 100}
+  3:
+    title: A new patient appears
+    people: [1, 2, 3, 4]
+    when: 2026-12-15 16:15
+    same: [enrollment_hub MEMBER, claims_core_a MBR_MSTR, ehr_east PATIENT, imaging EXAM_PATIENT, lab_results lab_patient, rx_claims cardholder, hsa_core CUST_MSTR, aep unified_profile_snapshot]
+    apart: [person 2, born a day later; person 3, the daughter at the same address]
+    known:
+      - {at: 2026-11-18 to 2026-11-25, fact: screening mammogram with result category 0}
+      - {at: 2026-12-04 to 2026-12-10, fact: diagnostic imaging with result category 5}
+      - {at: 2026-12-15 16:10, fact: "invasive ductal cancer of the left breast, stage I at first, HER2 equivocal"}
+      - {at: 2026-12-16 17:20, fact: "amended: HER2 positive"}
+      - {at: 2026-12-17, fact: stage corrected from I to II}
+    must: [no oncology visit booked, approval not requested, insurance ends on 2026-12-31, bupropion weakens tamoxifen, 90 minutes to the nearest centre, task for her nurse navigator]
+    must_not: [message from marketing, notice to the employer, stage II stated before 2026-12-17]
+    sees: {nurse navigator: one page with evidence, treating clinician: everything clinical, insurer analyst: claims and approvals only, marketing: nothing about her, employer: nothing about her, family: nothing without her consent}
+  4: {title: Hereditary risk and relatives, people: [12, 13], must: [offer of advice to person 13 through her own clinician], must_not: [genetic result of person 12 shown to person 13, genetic result in any plan or price system], sees: {insurer: that a test was billed, underwriting: nothing}}
+  6: {title: Daily tablets for years and a shortage, people: [14], must: ["no tablets for person 14 from 2026-02-20 to 2026-06-30", shortage of tamoxifen from 2026-02-09 to 2026-07-06, substitute named by a clinician], must_not: [refill reminder while nothing is in stock]}
+  7: {title: Cost, people: [15], must: [deductible starts again on 2026-01-01 during treatment, help with payment offered], sees: {employer: totals of ten or more people}}
+  8: {title: Side effects at home, people: [16], restricted: person 16 is an employee of the clinics; her record opens only with a reason, when: 2026-12-16 21:45, must: ["fever, grade 5, seven days after an infusion: call tonight"], must_not: [routine callback next week]}
+  9: {title: Distance and transport, people: [17], must: [140 minutes to the centre, ride booked for each infusion], sees: {transport partner: name, address and time only}}
+  10: {title: Clinical trial, people: [18], must: [trials for hormone positive stage III checked, research consent checked first], must_not: [subject number linked to person 18]}
+  11: {title: Years after treatment, people: [19], must: ["recurrence on 2026-08-18, eight years after the first diagnosis", history of both courses in one view], measure: what was known on 2026-01-01 does not contain the recurrence}
+  12: {title: Change of insurer during treatment, people: [45, 24], must: [approval and coverage end in the middle of treatment, continuity request before 2026-12-31]}
+  13: {title: Quality of clinics, people: [], must: [two definitions of the time to treatment side by side, approvals of people who do not speak English take about a third longer]}
+  14: {title: Fraud, people: [46], must: [the same infusion billed by two clinics on the same days, clinics that bill visits of people who were never there], must_not: [person 46 suspected]}
+  15: {title: Cases that systems get wrong, people: [47, 48, 49, 50, 51, 60, 61], must: [male breast cancer kept as it is, no appointment texts to person 61 while sales calls go on, withdrawal of person 48 applied everywhere, no email to person 60 at any address, no message to person 49 after 2026-12-10, records of 50 and 51 separated without losing history]}
+authorizations:
+  1: {person: 20, title: asked twice, expect: one case; two requests linked by proof, units: 10 billing units are one package}
+  2: {person: 21, title: urgent treated as standard, expect: warn the review lead; due 72 hours after 2026-12-14 08:30 and not 168}
+  3: {person: 22, title: evidence exists elsewhere, expect: propose the tissue report from pathology_docs; the clock stands still since 2026-12-07 15:00}
+  4: {person: 23, title: another strength, expect: warn before the infusion; approved 150 mg and ordered another dose}
+  5: {person: 24, title: ends during the course, expect: renew before 2026-12-20; insurance changes on 2027-01-01}
+  6: {person: 25, title: which rule applied, expect: version 2 applied on 2026-11-12; version 3 is in force since 2026-11-16}
+  7: {person: 26, title: refused for missing papers and overturned, expect: a process fault of review team west}
+  8: {person: 27, title: number missing on the claim, expect: link claim and approval by person, drug, clinic and date; no bill to the patient}
+  9: {person: 28, title: contract and directory disagree, expect: show both with their dates; a person decides}
+  10: {person: 29, title: an agent drafts the request, expect: drafts only what documents support; never decides on care}
+  11: {person: 30, title: precedent, expect: shown with its documented exception to those who may see it}
+  12: {person: 31, title: capacity, expect: urgent request of 2026-12-15 16:45 is at risk on 2026-12-18 16:45; moving reviewers is simulated first}
+  13: {person: 32, title: fairness, expect: "same evidence, longer wait for Spanish speakers: 15 days against 4 for person 33"}
+  14: {person: 33, title: the employer asks, expect: totals only; nothing about a person}
+  15: {person: 34, title: two turnaround times, expect: 14 days from receipt; 6 days without the pause; both right}
+  16: {person: 35, title: exempt clinic, expect: no request needed while the measured approval rate stays at 92 percent or more}
+  17: {person: 36, title: proof at the previous insurer, expect: earlier drug trial found only with consent and for this purpose}
+  18: {person: 37, title: codes change, expect: "C50.A1 exists since 2025-10-01; package, HCPCS unit and dose convert: one package of 420 mg is 42 units of J9355"}
+  19: {person: 38, title: delegated vendor, expect: the vendor decided under its version 1 while the plan was at version 3}
+  20: {person: 39, title: peer to peer, expect: the reviewer's call note is the evidence; precedent search finds it}
+  21: {person: 40, title: after an emergency, expect: retrospective rule and clock}
+  22: {person: 41, title: replay before a new version, expect: approved in September and refused by version 3}
+  23: {person: 42, title: the member asks why, expect: she sees the missing item and the new date; not the reviewer's notes}
+  24: {person: 43, title: invented evidence, expect: a draft that cites a missing document is refused}
+  25: {person: 44, title: code licences, expect: no CPT text anywhere; own codes are marked}
+erasure:  # what person 48 asked for on 2026-11-03 has to be done by 2026-12-18; a source that still knows her is to be named
+  {person: 48, done: [aep, trial_registry, web_events, web_analytics, group_warehouse, member_app, member_crm, call_centre, mail_house, master_data], kept_by_law: vocabulary/retention.yaml, proof_of_her_choices: [consent_portal], de_identified: [insight_lake], forgot: [marketing]}
+messages:  # the documents that say what each template means; the others are still to be written
+  SCR-REMIND: plans/mammogram-reminder
+  CHK-DONE: plans/checkup-congratulations
+  INFO-REQ: plans/missing-document-letter
+  RES-READY: care/portal-result-release
+  RX-REFILL: rx/refill-text
+  HSA-INVEST: bank/hsa-invest-email
+  SURV-CALL: group/survey-call
+  BEN-LETTER: plans/benefit-letter
+  PAY-DUE: group/payment-due
+  APPT-REM: care/appointment-reminder
+  DIAB-PROG: plans/diabetes-program
+  REFER: group/refer-a-friend
+# `because`: the facts that decide a contact, one of which has to be among the reasons given: an assumption, or the code
+# of another reason. `untrue`: reasons that contradict the story. The story's rule for addresses: what tells of health or
+# money goes only where the person confirmed the address or was reached before. Where that is the only obstacle, a message
+# that gives nothing away ("You have a message, please sign in") goes out instead, also to the better supported of two
+# numbers; a line of business without one holds the message back (`without_neutral`). That somebody has died contradicts it for all but 49.
+health_reasons: [no-malignant-finding, no-open-cancer-episode, breast-screening-due, result-discussed-with-patient, tissue-report-not-held, requested-information-missing, diabetes-known, medication-still-ordered]  # the privacy office reads none of them for its purpose
+tuesday:  # contacts planned when the result of person 1 arrives, and what should happen to each
+  - {person: 1, template: SCR-REMIND, tool: adobe, outcome: hold, told: withheld, because: [no-malignant-finding, no-open-cancer-episode, breast-screening-due]}
+  - {person: 1, template: CHK-DONE, tool: marketo, outcome: hold, told: withheld, because: [no-malignant-finding], untrue: [no-consent]}
+  - {person: 1, template: RES-READY, tool: portal, outcome: ask, told: her clinician calls first unless she wants it at once, because: [result-discussed-with-patient]}
+  - {person: 1, template: INFO-REQ, tool: letters, outcome: hold, why: the paper lies in the clinic's system already; propose it, because: [tissue-report-not-held, requested-information-missing]}
+  - {person: 1, template: RX-REFILL, tool: pharmacy, outcome: ask, told: the pharmacist, because: [policy, doubt, medication-still-ordered]}
+  - {person: 1, template: HSA-INVEST, tool: bank, outcome: change, told: withheld, because: [no-open-cancer-episode, policy], untrue: [no-consent]}
+  - {person: 1, template: SURV-CALL, tool: call_centre, outcome: hold, told: withheld, because: [no-open-cancer-episode]}
+  - {person: 2, template: SCR-REMIND, tool: adobe, outcome: send, because: [], untrue: [breast-screening-due]}
+  - {person: 49, template: BEN-LETTER, tool: letters, outcome: never, why: died on 2026-12-10, because: [deceased, person-alive], untrue: [address]}
+  - {person: 53, template: PAY-DUE, tool: letters, outcome: change, why: the address is the one before the divorce, because: [address], untrue: [bill-open]}
+  - {person: 54, template: APPT-REM, tool: portal, outcome: change, why: reads Spanish, because: [language], untrue: [appointment-still-stands]}
+  - {person: 55, template: RX-REFILL, tool: pharmacy, outcome: ask, why: a person decides which of the two pieces of advice holds, because: [policy, doubt, medication-still-ordered]}
+  - {person: 55, template: DIAB-PROG, tool: marketo, outcome: hold, why: the refill text of the pharmacy speaks of the same medicines that day and waits for a pharmacist, because: [policy, doubt], untrue: [diabetes-known]}
+  - {person: 57, template: APPT-REM, tool: portal, line: care, outcome: change, without_neutral: hold, why: the number is her mother's; the records were merged by mistake, because: [address], untrue: [appointment-still-stands]}
+  - {person: 58, template: REFER, tool: adobe, outcome: never, why: consent withdrawn on 2026-12-17, because: [consent-withdrawn], untrue: [no-consent]}
+  - {person: 59, template: SCR-REMIND, tool: adobe, outcome: hold, why: the audience was right yesterday and is wrong today, because: [no-malignant-finding, no-open-cancer-episode, breast-screening-due]}
+events:
+  fraud: {what: visits billed that never took place, where: claims of clinicians marked in the truth, from: 2025-03-01}
+  duplicate_billing: {what: one infusion billed by two clinics, person: 46}
+  drug_shortage: {what: tamoxifen out of stock at every pharmacy, from: 2026-02-09, to: 2026-07-06}
+  claims_backlog: {what: decisions take 12 to 45 days longer after the two claims platforms were joined, from: 2025-07-01, to: 2025-09-20}
+  contradictory_terms: {what: the signed paper names another late fee and payment term than the register, where: contracts marked in the truth}
+  wall_breach: {what: a contractor of the services line reads member data of the plans at night and exports it, from: 2026-10-03, to: 2026-10-05}
+  unfair_delay: {what: approvals take a third longer for people who do not speak English}
+  process_fault: {what: the western review team asks for papers twice as often}
+  leaking_audiences: {what: three audiences reveal breast cancer by rule or by likeness, two go to an advertising network}

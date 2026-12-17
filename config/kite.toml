@@ -1,0 +1,534 @@
+# The one place for Kite configuration. Override any key with KITE__<SECTION>__<KEY>=<value>: quoted strings,
+# true/false, arrays and inline tables are TOML; anything else is text that the section converts.
+# Secrets are never written here: name the environment variable that holds them.
+
+[kite]
+env = "dev"
+default_tenant = "demo"        # also hears Kite's own alerts (audit log, backups, workers)
+tenants = []                   # every tenant served; each worker serves all of them, [workers.<name>].tenants only
+                               # narrows; must hold default_tenant; empty: default_tenant alone
+
+[telemetry]
+service_name = "kite"
+exporter = "none"              # otlp | console | none: a decision prod refuses to start without
+endpoint = "http://localhost:4318"  # OTLP/HTTP; unset: the standard $OTEL_EXPORTER_OTLP_*ENDPOINT, else this
+sample_ratio = 1.0
+capture_content = false
+
+[telemetry.alerts]             # thresholds of the generated rules over capability calls (`kite alerts`)
+faults = 0.05                  # share of a capability's calls that fail by Kite's fault, not refusals or bad input
+slow_s = 10.0                  # 95th percentile answer time of a reading capability
+lasting = "10m"
+
+[workers]                      # the supervisor of background work (`kite work`, or `kite serve` with workers)
+grace_s = 30.0                 # a stopped worker gets this long to finish, then it is cancelled
+backoff_s = 1.0                # first wait before a crashed worker restarts, doubled up to backoff_max_s
+backoff_max_s = 60.0
+watch_s = 15.0                 # how often worker state, restarts, lag and progress are recorded as metrics
+look_timeout_s = 10.0          # a worker's health, and telling its trouble on the bus, get this long each
+stalled_after_s = 3600.0       # running, no progress this long while it reports a lag above 0: "stalled"
+behind_s = 900.0               # lag above this is an alert of the generated rules
+restarts_alert = 3             # restarts within 30 minutes that are an alert of the generated rules
+alert_topic = "audit"          # trouble (failed, stalled, restarting) and its end: dev.kite.state.entered, kind
+                               # "audit", named worker.<name>, heard by default_tenant's alert rules
+alert_quiet_s = 900.0          # the same trouble of one worker is told at most once in this time
+
+[workers.privacy-retention]
+stalled_after_s = 93600.0      # it works once a day
+
+[adapters]                     # which adapter serves each generic port
+sql = "duckdb"
+compute = "duckdb"
+tables = "iceberg"
+blob = "local"
+bus = "local"
+prompts = "files"
+ir = "git"
+clock = "system"
+auth = "dev"                   # dev | oidc (any enterprise IdP)
+state = "sqlite"               # sqlite | postgres: identity, guard, actions, approvals, runs
+
+[adapters.enabled]             # every adapter has an on/off switch; unlisted adapters are on when installed
+# keys: module path ("llm.gemini", "blob.obstore") or "<port>.<adapter>" ("bus.kafka", "blob.s3");
+# a parent key covers everything below it ("llm" = false turns every model adapter off); the most specific wins
+
+[duckdb]
+path = "data/duckdb"           # extensions and spill files
+threads = 4
+memory_limit = "4GB"           # per engine, and per compute run
+max_spill = "20GB"
+max_timeout_s = 300            # ceiling for every statement
+batch_rows = 65_536
+
+[iceberg]
+catalog = "sqlite"             # sqlite | rest
+path = "data/iceberg"
+commit_attempts = 10
+
+[blob]
+path = "data/blob"             # local; cloud adapters need url, such as "s3://bucket/prefix"
+
+[bus]
+path = "data/bus/events.db"
+partitions = 16
+lease_s = 30
+poll_s = 0.25
+retention_s = 604_800
+
+[kafka]                        # used when adapters.bus = "kafka"
+bootstrap_servers = "localhost:9092"
+security_protocol = "PLAINTEXT"
+handling_s = 300
+
+[llm]
+# Defaults need no hosted model and no paid key: an OpenAI-compatible server (vLLM, SGLang, llama.cpp, Ollama)
+# running open-weights models under permissive licences. Hosted providers are customer overlays, e.g.:
+#   [llm.providers.azure]   adapter = "openai_compat", platform = "azure", auth = "cloud", base_url = "...", api_version = "..."
+#   [llm.providers.vertex]  adapter = "gemini", platform = "vertex", project = "...", region = "global"
+#   [llm.providers.bedrock] adapter = "bedrock", platform = "bedrock", region = "us-east-1"
+default = "reasoning"
+
+[llm.aliases.deep]             # hard problems only. The first enabled route serves: openai (off by default)
+                               # is listed first, so its one switch really moves traffic both ways
+routes = [{ provider = "openai", model = "gpt-5.5" }, { provider = "local", model = "deep" }]
+
+[llm.aliases.reasoning]
+routes = [{ provider = "openai", model = "gpt-5.4-mini" }, { provider = "local", model = "reasoning" }]
+
+[llm.aliases.fast]
+routes = [{ provider = "openai", model = "gpt-5.4-nano" }, { provider = "local", model = "fast" }]
+
+[llm.providers.local]
+adapter = "openai_compat"
+base_url = "http://localhost:8000/v1"
+enabled = true
+
+[llm.providers.openai]         # for local testing; one switch: enabled = true, or KITE__LLM__PROVIDERS__OPENAI__ENABLED=true
+adapter = "openai_compat"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+enabled = false
+
+[llm.budget]                   # tokens in and out a tenant may spend on a model alias per calendar month (UTC): a call
+                               # holds what it may take before it runs and is refused, naming the limit, past it; every
+                               # process and copy counts together with [adapters] state = "postgres", each alone otherwise
+monthly = {}                   # alias -> tokens, "*" every alias not named, e.g. { "*" = 50000000, deep = 5000000 }; empty: no limit
+tenants = {}                   # tenant -> its own limits over `monthly`, a named alias before "*", e.g. { demo = { deep = 1000000 } }
+reserve_output = 4096          # the answer of a limited call that sets no max_tokens is held to this
+
+[prompts]
+dir = "prompts"
+pins = {}                      # "<domain>/<name>" = <version>; unpinned prompts use their latest version
+
+[irstore]                      # the Git repository of ontology, metrics and policies
+path = "var/brain.git"         # bare repository; with a remote, this copy's own cache of it
+default_branch = "main"
+# remote = "https://git.example.com/org/brain.git"   # the customer's Git server (https or ssh); copies then share no volume.
+#                              # Set on a repository in use, its history is pushed to an empty server, never dropped
+# username = "kite"            # https; token = "KITE_GIT_TOKEN" names the secret (env, file:/path or vault URI)
+# ca_bundle = "config/git-ca.pem"                    # https; authorities trusted for the server, else the system's
+# ssh_key = "file:/var/run/secrets/kite/git-key"     # ssh; known_hosts = "config/known_hosts", unknown hosts refused
+timeout_s = 10                 # each request to the remote; a silent one is not repeated
+fresh_s = 1.0                  # a read asks the remote again once its last answer is this old
+stale_s = 300                  # while the remote does not answer, reads go on from the last fetch this long without waiting
+backoff_s = 30                 # longest pause between asks while the remote does not answer
+push_tries = 8                 # a commit is rebuilt on the server's newer head this often before it is a Conflict
+untenanted_keep_s = 604_800    # kite check reports a site that read without a tenant this long after it last did
+document_bytes = 4_194_304     # a larger document is refused unread
+document_nodes = 200_000       # nodes a document may expand to through YAML aliases; more is refused unbuilt
+objects = "kite/irstore"       # object store prefix: the bundle a new copy starts from while the remote is away, and,
+                               # without a state database, the commit in force (no copy is rolled back below it)
+bundle_every_s = 300           # with a remote, the bundle is rewritten in the background at most this often after fetches,
+                               # and at once when the definitions in force change; 0: never
+
+[irstore.trust]                # who approves policies, purposes, retention and other restrictive definitions
+# Commits and tags signed with SSH keys (git config gpg.format ssh; commit -S, or `git tag -s` per reviewer on the
+# commit that makes the change; a later commit's signature never approves it). Kite holds only public keys: nothing it
+# writes approves itself, and with signers named it proposes such changes on proposals/* only. Until approved, the main
+# branch's head is refused for those kinds: the last good commit keeps serving, an alert is raised, /healthz says why.
+# The last good commit is kept in refs/kite/trusted/<branch>; a head that does not descend from it (rolled back,
+# rewritten) is refused too: undo a change with a new signed commit. No signers: a readable change takes effect
+# unsigned (an error of kite check in prod). What the release ships (the governance baseline) needs no signer: the
+# signed image vouches for it, and only forward; the customer's own changes, and any change to it, are signed, and so
+# is bringing back a document they deleted. A new repository starts from it, the same first commit at every copy, so
+# proposals share one history; a server that reviews every change to main gets it with the first proposal.
+signers = []                   # [{ name = "ana", key = "ssh-ed25519 AAAA... ana@corp" }, ...]; the customer's Git server
+                               # as { name = "git", key = "...", server = true } when its branch rules require reviews
+                               # for every change to main: its signature then stands for all approvals
+# approvals = 2                # distinct signers a change needs; unset: 2 in prod, 1 elsewhere
+depth = 10_000                 # commits looked back for a good one when none is remembered, as at a first start
+
+# Layer sections (owned by their layer; values are starting defaults)
+
+[governance]
+mode = "enforce"               # enforce | observe (records every capability and table decision and refuses none; read scopes still cut sources and rows)
+# observe_until = "2027-01-31T00:00:00Z"  # the end of observing, when policy applies by itself; in prod it applies at once
+                               # without one or with one further ahead than observe_max_days, and `kite check` says so
+observe_max_days = 90
+authorizer = "cedar"
+ledger = "merkle"                # merkle (in memory, dev) | postgres (shared, durable; needs signing_key_env and [audit])
+directory = "registry"
+refresh_s = 30.0               # how often the policy bundle and purposes are reread: the bound for a policy edit
+alert_topic = "audit"          # a policy bundle coming into force and a refused head of definitions are alerts here
+alert_timeout_s = 5.0          # the bus takes one such alert within this, or the worker "policy" sends it again later
+watch_s = 15.0                 # how often every copy looks at the definitions served and rereads its bundles, calls or not
+rights_topic = "rights"        # SCIM writes are announced here and end every copy's cached tokens and Entra groups at
+                               # once; it must exist on the bus (create it where topics are not created on demand).
+                               # `kite check` states the longest a revoked right may still work on another copy
+scope_prefix = "kite:"         # delegation scopes: kite:*, kite:<effect>, kite:<domain>.*, kite:<action>
+log_origin = "kite.dev/audit"
+# signing_key_env = "KITE_AUDIT_SIGNING_KEY"   # base64 Ed25519 seed; required when [kite].env = "prod"
+max_view_paths = 4096           # (table, views) paths one plan may read through; each is one decision
+max_view_depth = 32             # views stacked on views; deeper is refused
+emergency_never = ["export", "bulk"]   # capability tags or actions no emergency grant ever covers
+emergency_purposes = ["care.emergency"]  # stating one needs the caller's own active emergency grant
+# under a grant only a capability that names its people runs, and only for people the grant opens
+# oneself = "member_key"       # attribute (a String in principal_attrs) naming the caller among the people of the records,
+                               # which policy sees as context.oneself: from their directory entry, never a token, when they
+                               # signed in through an identity provider; unset: the caller's id where it is a record key
+oneself_good_for_s = 60.0      # how long who a caller is among the people is kept: a merge or split reaches them within this
+# purposes: used only when no privacy vocabulary is installed
+
+[governance.principal_attrs]   # typed claims policies may read as optional principal attributes
+# clearance = "Long"
+
+[governance.care_teams]        # callers in these roles carry context.panel: the patients their care team treats
+roles = []                     # e.g. ["nurse-navigator", "oncologist"]; roles need paths
+adapter = "graph"              # walks the graph from the caller along paths
+# key = "employee_key"         # principal attribute naming the caller in the graph (a String in principal_attrs); unset: the caller's id
+paths = []                     # e.g. ["^attributedTo", "^navigator/subject"]; "^" walks a link backwards; a step is a
+                               # property as the active ontology names it (assignedTo) or prefix:local (qh:assignedTo);
+                               # a step of two meanings walks nothing and is logged: write it as prefix:local
+statuses = ["accepted"]        # facts walked: a claim nobody confirmed ties nobody to a caller
+good_for_s = 60.0              # how long a panel is kept where no change of facts is announced
+
+[governance.case_loads]        # callers in these roles carry context.cases: the cases assigned to them, so a case they name is their own
+roles = []                     # e.g. ["um-nurse", "medical-director", "privacy-officer"]
+adapter = "graph"
+paths = []                     # e.g. ["^assignedTo"]
+statuses = ["accepted"]
+good_for_s = 60.0
+
+[semantic]
+base_iri = "https://kite.dev/ns"   # where IRIs of types and properties that declare none begin; use a domain the customer owns
+# approval_keys = ["KITE_APPROVAL_KEY"]   # secret references that seal criterion approvals; the first seals, every one verifies; required in prod
+
+[metrics]
+max_rows = 10_000            # rows metrics.query returns to a caller
+timeout_s = 60.0
+min_assurance = "declared"   # declared | tested | enforced: a to-one join assured less than this is de-duplicated on row identity
+cache_size = 1024            # compiled statements kept
+people_rows = 5_000_000      # person-periods one totals answer reads, and people one exact answer counts, at most: beyond,
+                             # picked by a key; below 99 in 100 of those a question covers it is refused. A memory limit
+                             # for totals only: the privacy layer takes each person's rows, measured ~330 bytes each
+                             # (5M ~1.7 GB, 18M people x 12 months ~70 GB). Exact answers page 1M people at a time and
+                             # keep only those refused, so raising it costs them time, not memory
+parts_per_person = 12        # groups of one answer of totals a person may count in (<= 100): a question that can put
+                             # them in more is refused; where it cannot tell, that many are picked by a key
+
+[metrics.outsiders]          # callers who see totals over enough people and nothing else (an employer, a plan sponsor)
+roles = []                   # e.g. ["employer-benefits-admin"]
+purposes = []                # e.g. ["operations.plan-sponsor"], each with its parts
+
+[usecases]
+ai_review_role = "model-governance"   # signs off a use case whose questions or steps reach a model
+model_ports = ["LLM"]                 # ports through which a capability reaches a model
+
+[fabric]
+max_scan_bytes = 10_737_418_240
+freshness_slo_s = 900
+semijoin_max_keys = 100_000
+timeout_s = 300.0
+
+[identity]
+match_threshold = 0.95
+review_threshold = 0.70
+max_block_size = 1000
+path = "var/identity.db"
+id_secrets = {}
+# id_secrets = { demo = "KITE_ID_SECRET_DEMO" }   # required in prod; never changes; keep it in the backups
+
+[postgres]
+hosts = ["localhost:5432"]     # every server of the cluster; the primary is found
+database = "kite"
+user = "kite"
+auth = "password"              # password | certificate | azure | aws | gcp
+password_env = "KITE_POSTGRES_PASSWORD"
+tls = "verify-full"            # verify-ca when the certificate has no host name; off is refused in prod
+connections = 10               # per copy
+statement_timeout_s = 30
+failover_s = 60
+prepared_statements = true     # false behind a transaction pooler
+idle_s = 10                    # a copy that stands still in a transaction holds up others this long
+
+[backup]
+store = "local"
+path = "data/backup"
+every_s = 10
+copy_every_h = 24              # a full copy of the database
+keep_days = 35
+late_after_s = 900             # `status` fails when the last moment is older
+
+[graph]
+ppr_alpha = 0.5
+ppr_epsilon = 1e-6
+token_budget = 4000
+node_tokens = 400
+max_degree = 1000
+max_settled = 10_000
+max_vanished = 0.5
+refresh_s = 2.0
+max_stale_s = 10.0
+fade_s = 3600.0
+views = 8
+topic = "facts"
+correction_accuracy = 0.98     # how far a person who corrects a fact is believed (graph.correct)
+path = "var/graph.db"           # plans of loads, with [adapters] state = "sqlite"
+load_at_once = 2               # pieces of loads that one process does at a time
+loads_here = true              # false for processes that must not do loads (the chart sets it)
+
+[signals]
+allowed_lateness_s = 60
+cooldown_s = 900
+max_cascade_depth = 4
+topic = "signals"
+group = "kite-signals"
+max_ahead_s = 300
+idle_s = 60.0
+refresh_s = 30.0
+breaker_max_fires = 100
+breaker_window_s = 600
+breaker_open_s = 300
+actions_topic = "kinetic"
+reaction_s = 3600
+max_reactions = 3
+reaction_window_s = 86400
+evidence = 100
+max_places = 1000
+labels_per_proposal = 20
+checkpoint_every = 200
+journal_retention_s = 86400
+explanation_days = 90
+senders = {}
+log_days = 100
+poll_s = 1.0
+lease_s = 30.0
+step_events = 200000
+judges_per_proposal = 2
+forecaster = "seasonal"       # what tells the expected band of a metric: seasonal | open-model
+measured_topic = "measurements" # metrics beside what was expected of them
+outside_topic = "outside"       # what happened outside the company to entities it knows (outside feeds ship off)
+# [signals.open_model]          # an open-weights time-series model the company runs itself (Chronos-2, TimesFM 2.5)
+# url = "https://forecast.internal/predict"   # absent: none
+# key = "KITE_FORECAST_TOKEN"   # secret reference, sent as a bearer token
+
+[process]
+guard_mode = "enforce"         # enforce | observe
+path = "var/process.db"
+refresh_s = 5.0
+max_override_hours = 72.0
+busy_timeout_s = 5.0
+
+[kinetic]
+carry_out_s = 2.0              # how often the worker looks for approved actions to carry out
+simulation_runs = 2000
+seed = 7
+approval_blast_radius = 0.2
+two_approvers_at = 0.45
+executive_at = 0.75
+approval_hours = 24.0
+materiality_floor = 0.0
+agent_clean_runs = 50
+max_hops = 12
+max_nodes = 5000
+timeout_s = 30.0
+retry_s = [0.5, 2.0, 8.0]
+least_confidence = 0.5
+start_within_s = 300.0
+lease_s = 60.0
+path = "data/kinetic/actions.db"
+busy_timeout_s = 10.0
+topic = "kinetic"
+systems = {}
+recover_s = 30.0
+revisit_s = 60.0
+forecast_doubt = 0.05
+change_windows = []   # e.g. { days = ["sat"], from = "22:00", to = "04:00", zone = "Europe/Berlin" }; without one, the highest tier cannot begin
+
+[mesh]
+public_url = "http://localhost:8080"
+allowed_hosts = ["localhost:*", "127.0.0.1:*"]
+trusted_proxies = ["127.0.0.1", "::1"]   # whose X-Forwarded-For `kite serve` believes: name the load balancer's networks
+web_dir = ""                    # the built web app (e.g. "apps/web/dist") served at / beside the API; empty: off
+# With [adapters] auth = "oidc": the one identity provider when [auth.providers] enables none. MCP clients are sent to
+# `issuer` to sign in, else to the one issuer an enabled [auth.providers] entry names. An issuer that is none of the
+# enabled providers' own is trusted as one more, for any tenant its tokens name, and then needs `audience`.
+# issuer = "https://login.microsoftonline.com/<tenant>/v2.0"
+# audience = "api://kite"
+# jwks_url = "https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys"
+# Whatever signs a caller in, a call states its purpose of use in the x-kite-purpose header (REST, GraphQL, A2A) or as
+# kite/purpose in MCP _meta or A2A metadata; unstated, a person gets the one default_purpose their roles declare in an
+# active Organization, recorded as defaulted. Otherwise a call on personal data is refused naming what they may state.
+tenant_claim = "tid"
+roles_claim = "roles"
+scopes_claim = "scp"
+a2a_task_ttl_s = 3600.0         # finished A2A tasks are swept after this; live tasks are never evicted; the tasks begun before an erasure, which may be the person's, fade by then
+a2a_max_tasks_per_owner = 1000  # unfinished tasks of one caller on every copy together, those just admitted included
+a2a_max_tasks = 100000
+# a2a_task_store = "memory"     # unset: "database" (the shared state database) with [adapters] state = "postgres"
+mcp_events_topic = "mcp-events" # subscriptions/listen events reach the listen streams of every copy over the event bus
+mcp_state_keys = []             # secret references, newest first, held by every copy: MCP request state opens on any
+a2a_card_keys = []            # secret references, newest first: the first signs the A2A agent card (A2A 1.0 section 8.4), every one is published at /.well-known/jwks.json; a PEM private key (Ed25519, EC P-256/384/521, RSA>=2048) or a base64 Ed25519 seed; none: unsigned
+deadline_s = 60.0               # every call from outside ends by then; [mesh.deadlines] or the capability may say longer
+max_in_flight = 64              # requests in hand on one copy; past it 503 with Retry-After (probes, listen streams aside)
+retry_after_s = 1
+limit_concurrency = 512         # connections uvicorn takes before its own bare 503; above max_in_flight
+graceful_s = 25                 # on shutdown requests in hand get this long; below the pod's termination grace period
+# [mesh.deadlines]              # capability name -> seconds, e.g. "onboarding.discover" = 600
+# [mesh.step_up]  # a stronger sign-in; keys "effect:<e>", "tag:<t>", "capability:<name>" or "people_only"
+# "effect:act" = { acr = ["c1"], max_age_s = 600 }   # an Entra authentication context that Conditional Access enforces
+# "tag:export" = { amr = ["mfa"] }
+# people_only = { max_age_s = 900 }  # the default for approvals, certifications and emergency access, wherever the
+#                                    # OpenID sign-in says when it happened; an empty table lifts it
+
+# Sign-in with [adapters] auth = "oidc" (entra, saml and scim extras). With providers enabled, [mesh] jwks_url is
+# not needed and [mesh] issuer only names MCP's sign-in (see [mesh]). Secrets are references only: an environment
+# variable, file:/path or a vault URI. [auth] token_cache_s = 60 and groups_cache_s = 300 bound how long a copy keeps
+# a validated token and a member's Graph groups; a SCIM write on any copy ends both ([governance] rights_topic). A
+# group changed in Entra without SCIM is seen after groups_cache_s; roles a token carries last until it expires.
+# [auth] ca = "certs/company-root.pem" trusts that authority for discovery, keys and Graph (default: system store or
+# SSL_CERT_FILE). [auth] record_attribute names where a person's own record keys or golden ids are (space-separated),
+# so access and erasure requests find what they did as themselves: a SCIM attribute, such as
+# "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:employeeNumber", or a sign-in claim of that name.
+# [auth.providers.entra]
+# kind = "entra"
+# issuer = "https://login.microsoftonline.com/{tenantid}/v2.0"   # {tenantid}: each tenant listed in `tenants`
+# issuers = ["https://sts.windows.net/{tenantid}/"]              # v1 tokens too
+# tenants = ["<directory tenant id>"]                            # "*" any tenant that consented
+# audience = ["api://kite"]
+# graph = { credential = "managed_identity" }                    # groups past the token's limit, from Microsoft Graph
+# assistant_clients = ["<app id of an assistant's client>"]      # signs people in, but nothing people-only runs for it
+# [auth.providers.any-oidc]
+# kind = "oidc"
+# issuer = "https://sign-in.example.com/realms/kite"             # tokens are matched by issuer
+# discovery_url = "https://sign-in.example.com/realms/kite/.well-known/openid-configuration"   # names the issuer if unset
+# audience = ["kite"]
+# tenant = "demo"                                                # or `tenants` / `tenant_map` from a tenant claim
+# [auth.providers.any-saml]
+# kind = "saml"
+# tenant = "demo"
+# entity_id = "https://idp.example.com/saml"
+# sso_url = "https://idp.example.com/saml/sso"
+# certificates = ["file:/etc/kite/idp-signing.pem"]              # several while the provider rotates its key
+# [auth.roles]                                                   # group id or name -> Kite roles
+# "<group object id>" = ["steward"]
+# analysts = ["analyst"]
+# [auth.session]                                                 # SAML sign-in sessions; without a key SAML is off
+# key = "KITE_SESSION_KEY"                                       # base64 Ed25519 seed; required in prod with SAML
+# ttl_s = 900
+# [auth.break_glass]                                             # audited emergency accounts, off unless set
+# people = { ana = "KITE_BREAK_GLASS_ANA", ben = "KITE_BREAK_GLASS_BEN" }   # one secret each, audited as break-glass:ana
+# roles = ["steward"]
+# [auth.scim]                                                    # provisioning at /scim/v2; leavers lose access at once
+# tokens = { demo = "KITE_SCIM_TOKEN_DEMO" }                     # Kite tenant -> the bearer token its client sends
+# verified_domains = ["example.com"]
+
+[mesh.public]          # entry points that prove their callers themselves (signed webhooks under /hooks)
+max_bytes = 1048576     # a larger body is refused with 413 before it is read
+rate_per_s = 20.0       # sustained requests per sender and entry point; past the burst, 429 with Retry-After
+burst = 100
+senders = 100000        # rate buckets kept in memory
+# limiter = "memory"    # unset: one limit for all copies, in the state database, with [adapters] state = "postgres"
+
+[mesh.health]          # /healthz liveness and definitions served; /readyz readiness: the state database answers (bus
+                       # and object store are reported in its body and as kite.health.dependency, never a condition)
+host = "127.0.0.1"      # where `kite work` answers both; 0.0.0.0 inside a container (`kite serve` answers on its own port)
+port = 8081             # 0: `kite work` answers no probes
+timeout_s = 2.0         # each dependency answers /readyz within this
+cache_s = 1.0           # a /readyz answer is reused this long, so open probes cannot multiply load on dependencies
+
+[mesh.graphql]
+path = "/graphql"
+max_depth = 10          # nested field levels per operation, fragments expanded
+max_complexity = 1000   # field selections per operation, aliases and fragments counted
+max_tokens = 10000      # the parser stops a document past this many tokens
+introspection = true
+
+[privacy]
+path = "var/privacy.db"
+# master_key = "KITE_PRIVACY_MASTER_KEY"   # name of the variable: 32 bytes, base64; required in prod
+# earlier_master_keys = []   # the latest first, until rotate has run
+# region = "us"
+good_for_s = 60.0
+answer_within_days = 30
+smallest_group = 11
+sample_rows = 500
+
+[privacy.places]
+# blob = "eu-central-1"
+
+[notify]
+path = "data/notify/notify.db"
+public_url = "http://localhost:8080"
+topics = ["signals", "decisions", "facts", "security", "audit"]
+purpose = "operations"
+read_later = ["email", "mail", "letter", "post", "portal", "app"]   # wait until they are read
+veil = "handed-over"          # senders see no status per person, only banded totals
+refresh_at = "02:00"
+reveal_to = ["privacy-officer"]
+gates = ["sending-tool"]
+# signing_key = "KITE_NOTIFY_SIGNING_KEY"   # required in prod
+# watchdog = { team = "communications" }    # told when a recall comes too late
+# [notify.person] deceased, language, zone and addresses = IRIs; what is not named is not checked
+# [notify.channels.email] adapter = "smtp", options = {...}, secrets = {...}
+# [notify.systems.<tool>] adapter = "rest", options = { tool = "marketo", base_url = "..." }
+
+[audit]                        # with [governance] ledger = "postgres": signed checkpoints copied out of the database's reach
+store = ""                     # an object store adapter (local, s3, gcs, azure) out of reach of the database's admins; empty: [adapters].blob
+path = "data/audit"
+prefix = "audit"               # one object per checkpoint, never replaced: Kite needs create, read and list only
+checkpoint_every = 1000        # entries between copies; a rollback losing fewer than this before a crash is not detected
+checkpoint_every_s = 60
+alert_after_s = 900            # entries this old in no checkpoint copied out: health degraded, alert on alert_topic
+alert_topic = "audit"          # dev.kite.state.entered, kind "audit": not-copied, copied, rolled-back, forked, foreign, retired-key, restored
+earlier_keys_env = []          # retired signing keys, most recent first, verify only: a verifier key "<origin>+<hash>+<key>" or the seed;
+                               # each signs nothing from its successor's first head, recorded as <prefix>/<origin>/key-<hash>
+group_max = 256                # entries a copy appends in one transaction, under one signed head (group commit)
+group_wait_ms = 0              # how long a copy waits for more entries; 0: those that arrive while a group commits join the next
+lock_wait_s = 20               # an append waits this long while another copy holds the log, as one frozen mid-append does;
+                               # above [postgres].idle_s, which frees the log from it, and below statement_timeout_s
+operator_env = "KITE_OPERATOR" # who accepts a restore (kite audit accept-restore); unset: the account that runs the command
+
+[onboarding]                   # the guided first hour: what discovery may read and how much it asks of people
+byte_budget = 2147483648       # bytes read from sources per onboarding
+tables = 40
+sample_rows = 5000
+columns = 400
+unpriced_s = 20.0
+history_days = 30
+described = 20000
+at_once = 4
+facts = 500000
+cards = 10                     # at most this many decisions shown at once
+link_days = 14                 # an access link for an administrator stays valid this long
+public_url = "http://localhost:8080"
+ask_model = false              # recognition works with every model off; true lets a model suggest too
+model = "reasoning"
+namespace = "shared"
+
+[sync]                         # keeps bound tables fresh: one loader per table across copies
+look_s = 15.0
+at_once = 4
+lease_s = 900.0
+jitter = 0.1
+longest_wait_s = 3600.0
+whole_every_s = 86400.0
+
+[fabric.added]                 # sources people add on a screen: public addresses only, no local files, two people
+directories = []
+internal_hosts = []
+ambient_identity = false
+# vault = "azure-kv://<vault>"  # where their secrets are stored; unset: the environment
+approval_keys = []
+trial = false                  # true: one person may propose and approve (a trial, never prod)
+

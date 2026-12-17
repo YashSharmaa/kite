@@ -1,0 +1,50 @@
+- name: lower-than-expected
+  title: A number is lower than usual for this time
+  says: >-
+    A metric is lower than was to be expected on that weekday, at that time of the year and beside that holiday, either
+    far lower once or somewhat lower for a week.
+  needs: {topic: measurements, type: dev.kite.value.compared, from: "a metric that is followed, see signals.expect"}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: lower-than-expected, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: measurements
+          type: dev.kite.value.compared
+          fields: {entity: string, expectation: string, value: number, expected: number, "off": number}
+        attach: {node: entity}
+        every: 1h
+        features:
+          once: -last(off, 25h) / 4
+          lasting: if(count(7d) >= 5, -mean(off, 7d) / 2, 0)
+          below: clamp(greatest(coalesce(once, 0), lasting), 0, 1)
+        weights: {below: {value: 1.0, bounds: [0.5, 1.0]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.25}, {name: critical, enter: 0.9, exit: 0.5}]
+        cooldown: 2d
+        holds: [internal]
+- name: higher-than-expected
+  title: A number is higher than usual for this time
+  says: >-
+    A metric is higher than was to be expected on that weekday, at that time of the year and beside that holiday, either
+    far higher once or somewhat higher for a week.
+  needs: {topic: measurements, type: dev.kite.value.compared, from: "a metric that is followed, see signals.expect"}
+  resources:
+    - apiVersion: kite.dev/v1
+      kind: SignalDefinition
+      metadata: {name: higher-than-expected, namespace: standard, owners: [data-governance]}
+      spec:
+        "on":
+          topic: measurements
+          type: dev.kite.value.compared
+          fields: {entity: string, expectation: string, value: number, expected: number, "off": number}
+        attach: {node: entity}
+        every: 1h
+        features:
+          once: last(off, 25h) / 4
+          lasting: if(count(7d) >= 5, mean(off, 7d) / 2, 0)
+          above: clamp(greatest(coalesce(once, 0), lasting), 0, 1)
+        weights: {above: {value: 1.0, bounds: [0.5, 1.0]}}
+        levels: [{name: warning, enter: 0.5, exit: 0.25}, {name: critical, enter: 0.9, exit: 0.5}]
+        cooldown: 2d
+        holds: [internal]
