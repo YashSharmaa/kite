@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="136" viewBox="0 0 360 136" role="img" aria-labelledby="t">
+  <title id="t">Kite</title>
+  <style>
+    .ink { fill: #14213d; }
+    .spar { stroke: #14213d; }
+    .tail { stroke: #14213d; }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #e8eef6; }
+      .spar { stroke: #e8eef6; }
+      .tail { stroke: #e8eef6; }
+    }
+  </style>
+  <g transform="translate(14 8)">
+    <path d="M44 0 L80 40 L44 52 Z" fill="#0f766e" />
+    <path d="M44 0 L44 52 L8 40 Z" fill="#14b8a6" />
+    <path d="M8 40 L44 52 L44 96 Z" fill="#f59e0b" />
+    <path d="M44 52 L80 40 L44 96 Z" fill="#d97706" />
+    <path class="spar" d="M44 0 V96 M8 40 H80" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55" />
+    <path class="tail" d="M44 96 C 40 104, 52 108, 46 116" stroke-width="2" fill="none" stroke-linecap="round" />
+    <path d="M38 103 l6 3 l-6 3 z M52 109 l-6 3 l6 3 z" fill="#0f766e" />
+  </g>
+  <text class="ink" x="116" y="78" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">Kite</text>
+</svg>

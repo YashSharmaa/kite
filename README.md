@@ -1,10 +1,28 @@
-# Kite
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Kite" width="300">
+</p>
+
+<p align="center">
+  <strong>Enterprise context, signal and world-model engine</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence: PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-0f766e"></a>
+  <img alt="Source available" src="https://img.shields.io/badge/source-available-14213d">
+  <img alt="Python 3.14" src="https://img.shields.io/badge/python-3.14-3776ab?logo=python&amp;logoColor=white">
+  <img alt="Rust kernels" src="https://img.shields.io/badge/kernels-Rust-b7410e?logo=rust&amp;logoColor=white">
+  <img alt="TypeScript web app" src="https://img.shields.io/badge/web-TypeScript%20%2B%20React-3178c6?logo=typescript&amp;logoColor=white">
+  <img alt="MCP and A2A" src="https://img.shields.io/badge/agents-MCP%20%7C%20A2A-d97706">
+  <img alt="Status: first public version" src="https://img.shields.io/badge/status-early-f59e0b">
+</p>
 
 Kite is an engine for enterprise context, signals and a world model. It connects to the systems a company already has, works out what their tables mean, matches the same person or thing across systems, keeps the facts in a bi-temporal graph, watches for signals, and answers questions with cited, permission-cut context, for people and for AI agents alike.
 
 Kite is **source available**: free for non-commercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE). A company using it commercially needs a paid licence; see [COMMERCIAL.md](COMMERCIAL.md).
 
 ## Architecture in a few lines
+
+<p align="center"><img src="docs/assets/architecture.svg" alt="Kite architecture: sources feed layers L0 to L9 on a kernel, wrapped by L10 governance, served as REST, MCP, A2A, a web app and exports" width="100%"></p>
 
 - **Hexagonal.** `packages/kernel` holds only contracts: the IR envelope, ids, provenance, bi-temporal types, ports, config, telemetry and registries. Every layer is its own package with its own ports; adapters (LLMs, databases, buses, object stores, identity providers) sit behind ports and can each be switched off.
 - **Glass box.** Everything induced or authored (ontology, metrics, policies, signals, use cases) is a declarative, Git-versioned IR resource with provenance.
