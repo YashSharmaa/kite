@@ -1,23 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="136" viewBox="0 0 360 136" role="img" aria-labelledby="t">
-  <title id="t">Kite</title>
-  <style>
-    .ink { fill: #14213d; }
-    .spar { stroke: #14213d; }
-    .tail { stroke: #14213d; }
-    @media (prefers-color-scheme: dark) {
-      .ink { fill: #e8eef6; }
-      .spar { stroke: #e8eef6; }
-      .tail { stroke: #e8eef6; }
-    }
-  </style>
-  <g transform="translate(14 8)">
-    <path d="M44 0 L80 40 L44 52 Z" fill="#0f766e" />
-    <path d="M44 0 L44 52 L8 40 Z" fill="#14b8a6" />
-    <path d="M8 40 L44 52 L44 96 Z" fill="#f59e0b" />
-    <path d="M44 52 L80 40 L44 96 Z" fill="#d97706" />
-    <path class="spar" d="M44 0 V96 M8 40 H80" stroke-width="2" stroke-linecap="round" fill="none" opacity=".55" />
-    <path class="tail" d="M44 96 C 40 104, 52 108, 46 116" stroke-width="2" fill="none" stroke-linecap="round" />
-    <path d="M38 103 l6 3 l-6 3 z M52 109 l-6 3 l6 3 z" fill="#0f766e" />
-  </g>
-  <text class="ink" x="116" y="78" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1.5">Kite</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="290" height="120" viewBox="0 0 290 120" role="img" aria-labelledby="t d">
+<title id="t">Kite</title><desc id="d">A kite cut like a core sample into six strata, beside the word kite.</desc>
+<style>.ink{stroke:#172124}@media (prefers-color-scheme: dark){.ink{stroke:#eef2ef}}</style>
+<defs><clipPath id="k"><path d="M40 4 L76 46 L40 112 L4 46 Z"/></clipPath></defs>
+<g clip-path="url(#k)"><rect x="0" y="4.00" width="80" height="15.92" fill="#7fc64e"/><rect x="0" y="22.42" width="80" height="15.92" fill="#34b2c9"/><rect x="0" y="40.83" width="80" height="15.92" fill="#812b92"/><rect x="0" y="59.25" width="80" height="15.92" fill="#cb8c37"/><rect x="0" y="77.67" width="80" height="15.92" fill="#f04028"/><rect x="0" y="96.08" width="80" height="15.92" fill="#67a599"/></g>
+<g class="ink" fill="none" stroke-width="11" stroke-linejoin="round">
+<path d="M120 22 V96"/><path d="M156 50 L125 73 L158 96" stroke-linejoin="miter"/>
+<path d="M178 52 V96"/>
+<path d="M203 34 V82 Q203 94 216 94 H220"/><path d="M191 52 H219"/>
+<path d="M230 73 H270 A20 20 0 1 0 263.2 88.5"/>
+</g>
+<path d="M178 23 L185.5 32 L178 41 L170.5 32 Z" fill="#7fc64e"/>
 </svg>
